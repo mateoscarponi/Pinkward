@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Contacts · {{ organization.name }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'remediation:detail' organization.slug finding.pk %}">← {{ finding.title }}</a></p>
+<h1>Who should be told about <code>{{ finding.asset.endpoint }}</code>?</h1>
+{% if contacts %}
+  <table>
+    <thead><tr><th scope="col">Contact</th><th scope="col">Source</th><th scope="col">Detail</th><th scope="col"></th></tr></thead>
+    <tbody>
+      {% for contact in contacts %}
+        <tr>
+          <td>{{ contact.email }}{% if contact.note %}<br><span class="muted">{{ contact.note }}</span>{% endif %}</td>
+          <td>{{ contact.source }}</td>
+          <td><code>{{ contact.detail }}</code></td>
+          <td><a class="button secondary" href="{% url 'notices:new' organization.slug %}?finding={{ finding.pk }}&amp;recipient={{ contact.email|urlencode }}&amp;source={{ contact.source|urlencode }}&amp;detail={{ contact.detail|urlencode }}">Use</a></td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p>No authoritative contact was found. Ask your CERT or the network provider for the right contact, then enter it manually.</p>
+  <p><a class="button secondary" href="{% url 'notices:new' organization.slug %}?finding={{ finding.pk }}">Enter a contact manually</a></p>
+{% endif %}
+{% endblock %}

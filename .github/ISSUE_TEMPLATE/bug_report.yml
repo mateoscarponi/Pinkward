@@ -1,0 +1,29 @@
+name: Bug report
+description: Something does not work as documented. For security issues, follow SECURITY.md instead.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please do not include real IP addresses, organisation names or exposure data. Use documentation ranges such as 192.0.2.0/24.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs
+      render: text

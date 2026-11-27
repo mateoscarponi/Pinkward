@@ -19,3 +19,13 @@ All notable changes to this project are documented here. The format follows
   /24, and staff attestation with a two-person rule. Proofs expire and are re-checked on a schedule.
 - SSRF-safe HTTPS client: IP pinning, TLS verification for the original host name, no redirects,
   size and time limits.
+- Knowledge base of 17 fingerprints (ICS, building, fuel, IoT, remote access, medical), each with
+  current ATT&CK for ICS mappings, cited evidence, ordered remediation steps and Suricata
+  templates. Validated by a strict schema and a Django system check.
+- Importers for Shadowserver reports and the platform's own inventory CSV. The scope lock drops
+  rows outside verified scopes before storage.
+- Bulk synchronisation of CISA KEV and FIRST EPSS.
+- Transparent, monotonic prioritisation model (Immediate, Urgent, Planned, Monitor) with an
+  explanation for every finding, owner context (criticality, compensating controls, decoys), and
+  remediation tracking through complete snapshots.
+- Training scenario with synthetic data (`load_training_data`).

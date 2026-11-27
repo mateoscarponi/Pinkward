@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <h1>See what attackers can see. Fix it. Prove it is fixed.</h1>
+  <p class="lead">
+    {{ platform_name }} helps owners of industrial, building, IoT and medical devices find out which of
+    their own systems are reachable from the internet, understand the risk in plain language, and close the
+    exposure. CERTs can use it to coordinate notifications and measure how quickly exposure goes away.
+  </p>
+  {% if not user.is_authenticated %}
+    <p><a class="button" href="{% url 'login' %}">Sign in</a></p>
+  {% else %}
+    <p><a class="button" href="{% url 'orgs:list' %}">Go to my organizations</a></p>
+  {% endif %}
+</section>
+
+<section class="principles" aria-labelledby="principles-title">
+  <h2 id="principles-title">How it works</h2>
+  <ol class="cards">
+    <li class="card">
+      <h3>Prove ownership first</h3>
+      <p>Detailed exposure data is shown only for networks and domains you control, verified through DNS, HTTPS,
+        reverse DNS or an attestation by your CERT. Everyone else sees aggregate statistics only.</p>
+    </li>
+    <li class="card">
+      <h3>Passive by design</h3>
+      <p>Findings come from data you import or from search-engine records about your own scope. The platform never
+        connects to, scans or exploits the devices it reports on.</p>
+    </li>
+    <li class="card">
+      <h3>Remediation, not target lists</h3>
+      <p>Each finding comes with a prioritised, step-by-step plan, detection rules for your network, and a way to
+        confirm that the exposure is gone.</p>
+    </li>
+  </ol>
+</section>
+{% endblock %}

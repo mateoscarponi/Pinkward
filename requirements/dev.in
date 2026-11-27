@@ -1,0 +1,12 @@
+# Development and CI tooling, constrained to the same runtime versions.
+# Compile with:
+#   pip-compile --generate-hashes --allow-unsafe --strip-extras -o requirements/dev.txt requirements/dev.in
+-c base.txt
+-r base.in
+pip-tools
+pytest
+pytest-django
+pytest-cov
+ruff
+pip-audit
+cyclonedx-bom

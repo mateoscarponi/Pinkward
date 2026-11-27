@@ -12,6 +12,7 @@
     <nav class="nav" aria-label="Main">
       <a class="brand" href="{% url 'home' %}">{{ platform_name }}</a>
       <ul class="nav-links">
+        <li><a href="{% url 'public_stats' %}">Public statistics</a></li>
         {% block nav_extra %}{% endblock %}
         {% if user.is_authenticated %}
           <li><a href="{% url 'orgs:list' %}">My organizations</a></li>

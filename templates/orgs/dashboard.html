@@ -33,6 +33,10 @@
     <p><a href="{% url 'inventory:imports' organization.slug %}">Import data</a></p>
   </li>
 </ul>
+<p class="toolbar">
+  <a href="{% url 'notices:list' organization.slug %}">Notices</a>
+  <a href="{% url 'metrics:organization' organization.slug %}">Remediation metrics</a>
+</p>
 
 {% if not active_scope_count %}
   <p>Start by adding the networks and domains your organization controls, then prove that you control them.

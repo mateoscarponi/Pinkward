@@ -1,0 +1,54 @@
+id: unitronics-pcom
+name: Unitronics PLC/HMI (PCOM)
+category: ics
+summary: >
+  Unitronics Vision and similar PLC/HMI units are common in water and wastewater plants. In 2023,
+  attackers logged in to internet-exposed units on the default PCOM port using the default or a missing
+  password and defaced their screens; at least 75 devices were compromised, many in US water systems.
+match:
+  transports: [tcp]
+  ports: [20256]
+  iana_registered: false
+  protocols: [pcom, unitronics]
+  products: [unitronics]
+authentication: optional
+automatable: true
+exploitation:
+  level: active
+  evidence: [R2.1, R2.2]
+human_impact: high
+attack:
+  techniques: [T0883, T1694.001, T0832, T0836]
+  mitigations: [M0927, M0930, M0932, M0951, M0801]
+remediation:
+  - title: Disconnect the PLC from the public internet
+    detail: >
+      Close the port forward or firewall rule for TCP 20256. If remote access is essential, put a
+      firewall or VPN gateway in front of the device and allow only known addresses.
+  - title: Change the default password now
+    detail: >
+      Replace the default password with a strong, unique one. CISA warns that the default value must
+      never be used.
+  - title: Require MFA for remote access to the OT network
+    detail: >
+      Any remote path to the PLC must use phishing-resistant multi-factor authentication.
+  - title: Update the programming software and firmware
+    detail: >
+      Apply the vendor updates referenced in the CISA advisory, and consider moving off the default
+      port once the device is no longer exposed.
+  - title: Back up logic and practise manual operation
+    detail: >
+      Keep a verified backup of the PLC program and configuration, and make sure staff can run the
+      plant manually if the HMI is tampered with.
+detection:
+  suricata:
+    - sid: 1005001
+      msg: "OT exposure: inbound Unitronics PCOM session from an external network"
+      rule: 'alert tcp $EXTERNAL_NET any -> $OT_ASSETS 20256 (msg:"OT exposure: inbound Unitronics PCOM session from an external network"; flow:to_server,established; classtype:policy-violation; sid:1005001; rev:1;)'
+references:
+  - title: "CISA AA23-335A: IRGC-affiliated actors exploit PLCs in multiple sectors"
+    url: https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-335a
+  - title: "CISA: Exploitation of Unitronics PLCs used in water and wastewater systems"
+    url: https://www.cisa.gov/news-events/alerts/2023/11/28/exploitation-unitronics-plcs-used-water-and-wastewater-systems
+  - title: "MITRE ATT&CK for ICS: T1694.001 Default Credentials"
+    url: https://attack.mitre.org/techniques/T1694/001/

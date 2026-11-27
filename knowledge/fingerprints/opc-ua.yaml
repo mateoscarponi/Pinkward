@@ -1,0 +1,51 @@
+id: opc-ua
+name: OPC UA server
+category: ics
+summary: >
+  OPC UA servers expose process data and sometimes control functions to SCADA, MES and cloud systems.
+  OPC UA supports encryption, signing and certificate-based authentication, but servers are often
+  deployed with anonymous access or security disabled. Government advisories describe attacker tooling
+  aimed at OPC UA servers.
+match:
+  transports: [tcp]
+  ports: [4840]
+  iana_registered: true
+  protocols: [opcua, opc-ua]
+  products: [opc ua, opc-ua]
+authentication: optional
+automatable: false
+exploitation:
+  level: public
+  evidence: [R2.5]
+human_impact: medium
+attack:
+  techniques: [T0883, T0866, T0861, T0882]
+  mitigations: [M0813, M0802, M0808, M0930, M0951]
+remediation:
+  - title: Remove the server from the public internet
+    detail: >
+      Close the firewall rule for TCP 4840. If a cloud service needs the data, use an outbound-only
+      connection or a broker in a DMZ instead of an inbound listener.
+  - title: Disable anonymous access and insecure endpoints
+    detail: >
+      Require signed and encrypted sessions, certificate-based application authentication and user
+      authentication; remove endpoints that allow no security.
+  - title: Manage the trust list
+    detail: >
+      Accept only client certificates you have explicitly trusted, and remove unused ones.
+  - title: Apply vendor and OPC Foundation advisories
+    detail: >
+      Check your server vendor's advisories and the OPC Foundation security bulletins, and update.
+detection:
+  suricata:
+    - sid: 1008001
+      msg: "OT exposure: inbound OPC UA session from an external network"
+      rule: 'alert tcp $EXTERNAL_NET any -> $OT_ASSETS 4840 (msg:"OT exposure: inbound OPC UA session from an external network"; flow:to_server,established; classtype:policy-violation; sid:1008001; rev:1;)'
+decoy:
+  conpot_template: opcua
+  notes: Populate a realistic address space; empty servers look artificial.
+references:
+  - title: "CISA AA22-103A: APT cyber tools targeting ICS/SCADA devices"
+    url: https://www.cisa.gov/news-events/cybersecurity-advisories/aa22-103a
+  - title: "OPC Foundation: Security"
+    url: https://opcfoundation.org/security/

@@ -1,0 +1,55 @@
+id: ip-camera
+name: IP camera or video recorder
+category: iot
+summary: >
+  Network cameras and video recorders often sit on the same networks as industrial systems. Exposed
+  devices are frequently hijacked with default passwords or known flaws and used to watch sites or to
+  launch further attacks. Some camera vulnerabilities are listed in CISA's catalogue of actively
+  exploited vulnerabilities.
+match:
+  transports: [tcp]
+  ports: [554]
+  iana_registered: true
+  protocols: [rtsp]
+  products: [hikvision, dahua, axis communications, ip camera, network camera, webcam]
+authentication: optional
+automatable: true
+exploitation:
+  level: active
+  evidence: [R4.7, R3.2]
+human_impact: low
+attack:
+  techniques: [T0883, T1694.001, T0866, T0819]
+  mitigations: [M0930, M0927, M0951, M0942]
+remediation:
+  - title: Remove the camera or recorder from the public internet
+    detail: >
+      Close port forwards for video streaming and the web interface. View video remotely through a VPN
+      or the vendor's authenticated relay service instead.
+  - title: Change default passwords
+    detail: >
+      Set a strong, unique password for every account and remove unused accounts.
+  - title: Update the firmware
+    detail: >
+      Install the manufacturer's latest firmware. Some flaws in camera products are being actively
+      exploited.
+  - title: Isolate cameras from control systems
+    detail: >
+      Put cameras on their own network segment so a compromised camera cannot reach PLCs or HMIs.
+detection:
+  suricata:
+    - sid: 1016001
+      msg: "Exposure: inbound RTSP video session from an external network"
+      rule: 'alert tcp $EXTERNAL_NET any -> $OT_ASSETS 554 (msg:"Exposure: inbound RTSP video session from an external network"; flow:to_server,established; classtype:policy-violation; sid:1016001; rev:1;)'
+cves:
+  - id: CVE-2017-7921
+    vendors: [hikvision]
+  - id: CVE-2021-36260
+    vendors: [hikvision]
+references:
+  - title: "NVD: CVE-2017-7921"
+    url: https://nvd.nist.gov/vuln/detail/CVE-2017-7921
+  - title: "NVD: CVE-2021-36260"
+    url: https://nvd.nist.gov/vuln/detail/CVE-2021-36260
+  - title: "Antonakakis et al.: Understanding the Mirai Botnet (USENIX Security 2017)"
+    url: https://www.usenix.org/conference/usenixsecurity17/technical-sessions/presentation/antonakakis

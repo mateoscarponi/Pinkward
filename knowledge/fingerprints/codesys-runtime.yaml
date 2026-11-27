@@ -1,0 +1,47 @@
+id: codesys-runtime
+name: CODESYS runtime
+category: ics
+summary: >
+  CODESYS is a runtime used by PLCs from many manufacturers. Its network services let engineering tools
+  log in, download programs and change the controller. Government advisories describe attacker tooling
+  that brute-forces CODESYS logins over UDP 1740, and attackers have modified internet-accessible PLCs.
+match:
+  transports: [udp]
+  ports: [1740]
+  iana_registered: false
+  protocols: [codesys]
+  products: [codesys, 3s-smart]
+authentication: optional
+automatable: true
+exploitation:
+  level: active
+  evidence: [R2.3, R2.5]
+human_impact: medium
+attack:
+  techniques: [T0883, T0843, T0858, T0816]
+  mitigations: [M0930, M0937, M0801, M0927, M0951]
+remediation:
+  - title: Remove the controller from the public internet
+    detail: >
+      Close the firewall rule or port forward for UDP 1740 and any other CODESYS ports your device uses.
+  - title: Require strong, unique credentials on the runtime
+    detail: >
+      Enable user management on the CODESYS runtime, remove default accounts and set unique passwords,
+      so that downloads and online changes need authentication.
+  - title: Use a VPN with MFA for engineering access
+    detail: >
+      Remote engineering must go through a VPN or jump host with phishing-resistant MFA.
+  - title: Update the runtime
+    detail: >
+      Check the manufacturer's advisories and CISA ICS advisories for your runtime version and apply
+      fixes during a maintenance window.
+detection:
+  suricata:
+    - sid: 1004001
+      msg: "OT exposure: inbound CODESYS traffic from an external network"
+      rule: 'alert udp $EXTERNAL_NET any -> $OT_ASSETS 1740 (msg:"OT exposure: inbound CODESYS traffic from an external network"; flow:to_server; classtype:policy-violation; sid:1004001; rev:1;)'
+references:
+  - title: "CISA AA22-103A: APT cyber tools targeting ICS/SCADA devices"
+    url: https://www.cisa.gov/news-events/cybersecurity-advisories/aa22-103a
+  - title: "NSA/CISA AA20-205A: Reduce exposure across operational technologies"
+    url: https://www.cisa.gov/news-events/cybersecurity-advisories/aa20-205a

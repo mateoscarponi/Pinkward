@@ -1,0 +1,52 @@
+id: vnc-remote-screen
+name: Remote screen access (VNC)
+category: remote-access
+summary: >
+  VNC shares a computer's screen and keyboard over the network and is one way operator screens (HMIs)
+  end up on the internet. Anyone who reaches an exposed HMI with a weak or missing password can operate
+  the process as if they were in the control room. Hacktivists did exactly that to water utilities in
+  2024: they changed set points, disabled alarms and locked operators out.
+match:
+  transports: [tcp]
+  ports: [5900]
+  iana_registered: true
+  protocols: [vnc, rfb]
+  products: [vnc, realvnc, tightvnc, ultravnc]
+authentication: optional
+automatable: true
+exploitation:
+  level: active
+  evidence: [R1.6]
+human_impact: medium
+attack:
+  techniques: [T0883, T0822, T0886, T1694.001, T0832]
+  mitigations: [M0930, M0932, M0927, M0942, M0937]
+remediation:
+  - title: Disconnect the remote screen from the public internet
+    detail: >
+      Close the firewall rule or port forward for TCP 5900. Inventory every internet-exposed device so
+      that none is forgotten.
+  - title: Use a remote-access gateway with MFA
+    detail: >
+      If remote support is needed, use a VPN or bastion host with phishing-resistant MFA in a DMZ,
+      and allow sessions only when needed.
+  - title: Set a strong password and change factory defaults
+    detail: >
+      If the device cannot be disconnected immediately, set a username and a strong, unique password
+      at once.
+  - title: Disable VNC where it is not needed
+    detail: >
+      Remove or disable remote-screen services that nobody uses.
+  - title: Practise manual operation
+    detail: >
+      Make sure operators can run the process manually if the HMI is manipulated.
+detection:
+  suricata:
+    - sid: 1013001
+      msg: "OT exposure: inbound VNC session from an external network"
+      rule: 'alert tcp $EXTERNAL_NET any -> $OT_ASSETS 5900 (msg:"OT exposure: inbound VNC session from an external network"; flow:to_server,established; classtype:policy-violation; sid:1013001; rev:1;)'
+references:
+  - title: "EPA/CISA: Internet-exposed HMIs pose cybersecurity risks to water and wastewater systems (2024)"
+    url: https://www.epa.gov/system/files/documents/2024-12/joint-factsheet-epa-cisa-internet-exposed-human-machine-interfaces-508c.pdf
+  - title: "MITRE ATT&CK for ICS: T0822 External Remote Services"
+    url: https://attack.mitre.org/techniques/T0822/

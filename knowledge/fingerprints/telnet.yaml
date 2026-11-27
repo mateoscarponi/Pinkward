@@ -1,0 +1,45 @@
+id: telnet
+name: Telnet management interface
+category: remote-access
+summary: >
+  Telnet is an unencrypted remote login protocol still found on routers, gateways, serial servers and
+  embedded industrial devices. Credentials travel in clear text, and botnets such as Mirai spread by
+  logging in to exposed Telnet services with lists of default passwords.
+match:
+  transports: [tcp]
+  ports: [23]
+  iana_registered: true
+  protocols: [telnet]
+  products: []
+authentication: optional
+automatable: true
+exploitation:
+  level: active
+  evidence: [R3.2]
+human_impact: medium
+attack:
+  techniques: [T0883, T0886, T1694.001, T0859]
+  mitigations: [M0942, M0930, M0927]
+remediation:
+  - title: Disable Telnet
+    detail: >
+      Turn the service off on the device. Use SSH or a local console for management instead.
+  - title: If it cannot be disabled, block it at the firewall
+    detail: >
+      Close TCP 23 on every internet-facing firewall and router.
+  - title: Change default passwords
+    detail: >
+      Replace any default or shared credentials with strong, unique ones.
+  - title: Update the device firmware
+    detail: >
+      Check whether the manufacturer offers firmware that removes Telnet or fixes known issues.
+detection:
+  suricata:
+    - sid: 1017001
+      msg: "Exposure: inbound Telnet session from an external network"
+      rule: 'alert tcp $EXTERNAL_NET any -> $OT_ASSETS 23 (msg:"Exposure: inbound Telnet session from an external network"; flow:to_server,established; classtype:policy-violation; sid:1017001; rev:1;)'
+references:
+  - title: "Antonakakis et al.: Understanding the Mirai Botnet (USENIX Security 2017)"
+    url: https://www.usenix.org/conference/usenixsecurity17/technical-sessions/presentation/antonakakis
+  - title: "Unit 42: FrostyGoop's Zoom-In (2024)"
+    url: https://unit42.paloaltonetworks.com/frostygoop-malware-analysis/

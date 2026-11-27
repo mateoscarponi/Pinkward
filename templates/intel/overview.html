@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Decoys · {{ organization.name }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'orgs:dashboard' organization.slug %}">← {{ organization.name }}</a></p>
+<h1>Decoys and shared indicators</h1>
+<p class="lead">A decoy is a fake controller placed <strong>inside</strong> your network. Nobody has a reason to touch it, so any
+  interaction is a strong alert. Use decoys alongside removing exposure, not instead of it.</p>
+
+<h2>Your decoys</h2>
+{% if decoys %}
+  <ul>{% for asset in decoys %}<li><a href="{% url 'inventory:asset' organization.slug asset.pk %}"><code>{{ asset.endpoint }}</code></a> {{ asset.fingerprint_id }}</li>{% endfor %}</ul>
+{% else %}
+  <p class="muted">No assets are marked as decoys. Mark a service as a decoy on its page so it is excluded from findings, notices and metrics.</p>
+{% endif %}
+
+<h2>Recent sources ({{ event_count }} event{{ event_count|pluralize }})</h2>
+{% if sources %}
+  <table>
+    <thead><tr><th scope="col">Source address</th><th scope="col">Events</th><th scope="col">Last seen</th></tr></thead>
+    <tbody>{% for source in sources %}<tr><td><code>{{ source.src_ip }}</code></td><td>{{ source.events }}</td><td>{{ source.last|date:"Y-m-d H:i" }}</td></tr>{% endfor %}</tbody>
+  </table>
+{% else %}
+  <p class="muted">No decoy events imported yet.</p>
+{% endif %}
+
+{% if upload_form %}
+  <h2>Import decoy logs</h2>
+  <form method="post" action="{% url 'intel:upload' organization.slug %}" enctype="multipart/form-data" class="narrow">
+    {% csrf_token %}{{ upload_form.as_div }}
+    <button type="submit" class="button">Import</button>
+  </form>
+
+  <h2>Share indicators (STIX 2.1)</h2>
+  <p class="help">Exports only public source addresses that touched your decoys, marked with the TLP label you choose. Internal
+    addresses and your exposure data are never exported.</p>
+  <form method="post" action="{% url 'intel:stix' organization.slug %}" class="narrow">
+    {% csrf_token %}{{ export_form.as_div }}
+    <button type="submit" class="button secondary">Download STIX bundle</button>
+  </form>
+{% endif %}
+
+<h2>Suggested decoy templates</h2>
+<p class="help">Customise every template before deployment: identities, register maps and timing. Default honeypot
+  configurations are easy to recognise.</p>
+<table>
+  <thead><tr><th scope="col">Service</th><th scope="col">Conpot template</th><th scope="col">Notes</th></tr></thead>
+  <tbody>{% for fp in suggestions %}<tr><td>{{ fp.name }}</td><td>{% if fp.decoy_template %}<code>{{ fp.decoy_template }}</code>{% else %}—{% endif %}</td><td>{{ fp.decoy_notes }}</td></tr>{% endfor %}</tbody>
+</table>
+{% endblock %}

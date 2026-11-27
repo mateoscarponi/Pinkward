@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Scopes · {{ organization.name }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'orgs:dashboard' organization.slug %}">← {{ organization.name }}</a></p>
+<h1>Scopes</h1>
+<p class="lead">A scope is a network or domain your organization controls. Exposure data are collected and
+  shown only for scopes with a valid proof of control.</p>
+
+{% if scopes %}
+  <table>
+    <caption class="visually-hidden">Scopes of {{ organization.name }}</caption>
+    <thead><tr><th scope="col">Scope</th><th scope="col">Type</th><th scope="col">Status</th><th scope="col">Valid until</th></tr></thead>
+    <tbody>
+      {% for scope in scopes %}
+        <tr>
+          <td><a href="{% url 'scopes:detail' organization.slug scope.pk %}"><code>{{ scope.value }}</code></a>{% if scope.label %}<br><span class="muted">{{ scope.label }}</span>{% endif %}</td>
+          <td>{{ scope.get_kind_display }}</td>
+          <td>{% if scope.is_active %}<span class="badge badge-ok">Verified</span>{% else %}<span class="badge badge-monitor">Not verified</span>{% endif %}</td>
+          <td>{{ scope.verified_until|date:"Y-m-d"|default:"—" }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p>No scopes yet.</p>
+{% endif %}
+
+{% if form %}
+  <h2>Add a scope</h2>
+  <form method="post" action="{% url 'scopes:create' organization.slug %}" class="narrow">
+    {% csrf_token %}
+    {{ form.as_div }}
+    <button type="submit" class="button">Add scope</button>
+  </form>
+{% endif %}
+{% endblock %}

@@ -17,8 +17,17 @@ def organization_list(request):
 @require_GET
 @org_member_required()
 def dashboard(request):
-    return render(
-        request,
-        "orgs/dashboard.html",
-        {"organization": request.organization, "membership": request.membership},
-    )
+    from scopes.models import OwnershipProof
+
+    organization = request.organization
+    scopes = organization.scopes.all()
+    context = {
+        "organization": organization,
+        "membership": request.membership,
+        "scope_count": scopes.count(),
+        "active_scope_count": scopes.active().count(),
+        "pending_proof_count": OwnershipProof.objects.filter(
+            scope__organization=organization, status=OwnershipProof.Status.PENDING
+        ).count(),
+    }
+    return render(request, "orgs/dashboard.html", context)

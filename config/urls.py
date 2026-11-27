@@ -11,6 +11,8 @@ urlpatterns = [
     path("accounts/login/", core_views.RateLimitedLoginView.as_view(), name="login"),
     path("accounts/logout/", auth_views.LogoutView.as_view(), name="logout"),
     path("orgs/", include("orgs.urls")),
+    path("orgs/<slug:org_slug>/scopes/", include("scopes.urls")),
+    path("staff/", include("scopes.staff_urls")),
     path(settings.ADMIN_URL, admin.site.urls),
 ]
 

@@ -33,7 +33,7 @@ filterwarnings = ["error::DeprecationWarning:django.*"]
 
 [tool.coverage.run]
 branch = true
-source = ["config", "core", "orgs"]
+source = ["config", "core", "orgs", "scopes"]
 omit = ["*/migrations/*", "config/wsgi.py", "config/asgi.py"]
 
 [tool.coverage.report]

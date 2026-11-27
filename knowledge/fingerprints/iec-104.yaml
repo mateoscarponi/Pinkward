@@ -1,0 +1,52 @@
+id: iec-104
+name: IEC 60870-5-104 telecontrol
+category: ics
+summary: >
+  IEC 60870-5-104 links control centres to substations and RTUs in power and other utilities. It has
+  no built-in authentication, so a reachable endpoint can be sent control commands. Malware that
+  attacked a power grid used this protocol to operate breakers.
+match:
+  transports: [tcp]
+  ports: [2404]
+  iana_registered: true
+  protocols: [iec104, iec-104, iec60870-5-104]
+  products: []
+authentication: none
+automatable: true
+exploitation:
+  level: active
+  evidence: [R2.11]
+human_impact: high
+attack:
+  techniques: [T0883, T1692.001, T0831, T0826, T0827]
+  mitigations: [M0930, M0937, M0807, M0802]
+remediation:
+  - title: Remove the endpoint from the public internet
+    detail: >
+      Close the firewall rule that exposes TCP 2404. Telecontrol links belong on dedicated networks or
+      encrypted tunnels between known sites.
+  - title: Restrict peers to known control-centre addresses
+    detail: >
+      Configure the RTU or gateway, and the firewall in front of it, to accept connections only from
+      the control centres that are supposed to send commands.
+  - title: Protect links with VPN tunnels and plan for IEC 62351
+    detail: >
+      Carry the protocol inside authenticated, encrypted tunnels, and ask your vendor about IEC 62351
+      security extensions for the long term.
+  - title: Monitor for unexpected commands
+    detail: >
+      Use a sensor with an IEC 104 parser (for example Zeek) and alert on commands from unexpected
+      sources.
+detection:
+  suricata:
+    - sid: 1006001
+      msg: "OT exposure: inbound IEC 60870-5-104 session from an external network"
+      rule: 'alert tcp $EXTERNAL_NET any -> $OT_ASSETS 2404 (msg:"OT exposure: inbound IEC 60870-5-104 session from an external network"; flow:to_server,established; classtype:policy-violation; sid:1006001; rev:1;)'
+decoy:
+  conpot_template: IEC104
+  notes: Change station addresses and information object values to match a plausible site.
+references:
+  - title: "CISA TA17-163A: CrashOverride malware"
+    url: https://www.cisa.gov/news-events/alerts/2017/06/12/crashoverride-malware
+  - title: "CISA et al.: Primary Mitigations to Reduce Cyber Threats to OT (2025)"
+    url: https://www.cisa.gov/resources-tools/resources/primary-mitigations-reduce-cyber-threats-operational-technology

@@ -1,0 +1,47 @@
+id: rdp-remote-desktop
+name: Remote Desktop (RDP)
+category: remote-access
+summary: >
+  Remote Desktop gives full interactive control of a Windows machine. In OT environments it often
+  leads to engineering workstations or HMI servers. Exposed to the internet, it invites password
+  guessing and attacks on unpatched systems.
+match:
+  transports: [tcp]
+  ports: [3389]
+  iana_registered: true
+  protocols: [rdp, ms-wbt-server]
+  products: [remote desktop]
+authentication: required
+automatable: true
+exploitation:
+  level: none
+  evidence: []
+human_impact: medium
+attack:
+  techniques: [T0822, T0886, T0859, T0883]
+  mitigations: [M0932, M0930, M0927, M0942, M0951, M0936]
+remediation:
+  - title: Remove Remote Desktop from the public internet
+    detail: >
+      Close the firewall rule or port forward for TCP 3389.
+  - title: Use a VPN or remote-access gateway with MFA
+    detail: >
+      Require phishing-resistant MFA for every remote session, and route sessions through a gateway
+      in a DMZ rather than directly to OT systems.
+  - title: Harden accounts
+    detail: >
+      Disable unused and shared accounts, enforce strong passwords and account lockout, and give
+      remote users the least privilege they need.
+  - title: Patch the operating system
+    detail: >
+      Keep Windows and the remote-desktop service updated.
+detection:
+  suricata:
+    - sid: 1014001
+      msg: "OT exposure: inbound RDP session from an external network"
+      rule: 'alert tcp $EXTERNAL_NET any -> $OT_ASSETS 3389 (msg:"OT exposure: inbound RDP session from an external network"; flow:to_server,established; classtype:policy-violation; sid:1014001; rev:1;)'
+references:
+  - title: "MITRE ATT&CK for ICS: T0822 External Remote Services"
+    url: https://attack.mitre.org/techniques/T0822/
+  - title: "CISA et al.: Primary Mitigations to Reduce Cyber Threats to OT (2025)"
+    url: https://www.cisa.gov/resources-tools/resources/primary-mitigations-reduce-cyber-threats-operational-technology

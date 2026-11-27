@@ -1,0 +1,75 @@
+id: modbus-tcp
+name: Modbus/TCP controller
+category: ics
+summary: >
+  Modbus/TCP is a widely used industrial protocol for reading and writing values in PLCs, meters and
+  gateways. It has no authentication: anyone who can reach the port can read the process and write
+  set points or coils. In 2024, Modbus TCP commands sent to reachable controllers cut heating to more
+  than 600 apartment buildings in winter.
+match:
+  transports: [tcp]
+  ports: [502]
+  iana_registered: true
+  protocols: [modbus, modbus-tcp, mbap]
+  products: [modbus]
+authentication: none
+automatable: true
+exploitation:
+  level: active
+  evidence: [R2.6, R2.5]
+human_impact: medium
+attack:
+  techniques: [T0883, T1692.001, T0836, T0831, T0801, T0814]
+  mitigations: [M0930, M0937, M0807, M0802, M0813]
+remediation:
+  - title: Remove the device from the public internet
+    detail: >
+      Close the firewall rule or port forward that exposes TCP 502. Modbus was never meant to cross
+      the internet, and there is no safe way to expose it directly.
+  - title: Put any required remote access behind a VPN with MFA
+    detail: >
+      If engineers or vendors need remote access, use a VPN or jump host with phishing-resistant
+      multi-factor authentication, and restrict it to known source addresses.
+  - title: Segment the OT network
+    detail: >
+      Place controllers in their own zone and allow Modbus only from the HMIs and engineering
+      workstations that need it (an allowlist), never from the IT network or the internet.
+  - title: Plan for Modbus/TCP Security where devices support it
+    detail: >
+      The secure variant runs over TLS on port 802 with certificates and roles. Ask your vendor or
+      integrator which devices support it and include it in your next upgrade.
+  - title: Watch for writes from unexpected hosts
+    detail: >
+      Deploy the detection rules for this asset and alert on any Modbus write that does not come from
+      an approved management host.
+  - title: Make sure the process can run manually
+    detail: >
+      Document and practise manual operation, so an unauthorised change can be contained without
+      losing the service.
+detection:
+  suricata:
+    - sid: 1001001
+      msg: "OT exposure: inbound Modbus/TCP session from an external network"
+      rule: 'alert tcp $EXTERNAL_NET any -> $OT_ASSETS 502 (msg:"OT exposure: inbound Modbus/TCP session from an external network"; flow:to_server,established; classtype:policy-violation; sid:1001001; rev:1;)'
+    - sid: 1001002
+      msg: "OT: Modbus write request from a host outside OT_MANAGEMENT"
+      rule: 'alert modbus !$OT_MANAGEMENT any -> $OT_ASSETS 502 (msg:"OT: Modbus write request from a host outside OT_MANAGEMENT"; modbus: access write; classtype:attempted-admin; sid:1001002; rev:1;)'
+    - sid: 1001003
+      msg: "OT: Modbus device identification request (reconnaissance)"
+      rule: 'alert modbus !$OT_MANAGEMENT any -> $OT_ASSETS 502 (msg:"OT: Modbus device identification request (reconnaissance)"; modbus: function 43, subfunction 14; classtype:attempted-recon; sid:1001003; rev:1;)'
+decoy:
+  conpot_template: plc_modbus
+  notes: >
+    Change the device identity, register map and timing from the defaults before deployment;
+    default honeypot configurations are easy to recognise.
+references:
+  - title: "CISA et al.: Primary Mitigations to Reduce Cyber Threats to OT (2025)"
+    url: https://www.cisa.gov/resources-tools/resources/primary-mitigations-reduce-cyber-threats-operational-technology
+  - title: "Unit 42: FrostyGoop's Zoom-In (2024)"
+    url: https://unit42.paloaltonetworks.com/frostygoop-malware-analysis/
+  - title: "CISA AA22-103A: APT cyber tools targeting ICS/SCADA devices"
+    url: https://www.cisa.gov/news-events/cybersecurity-advisories/aa22-103a
+  - title: "INCIBE-CERT: Evolving towards secure Modbus"
+    url: https://www.incibe.es/en/incibe-cert/blog/evolving-towards-secure-modbus
+  - title: "MITRE ATT&CK for ICS: T0883 Internet Accessible Device"
+    url: https://attack.mitre.org/techniques/T0883/

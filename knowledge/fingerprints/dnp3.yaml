@@ -1,0 +1,56 @@
+id: dnp3
+name: DNP3 outstation
+category: ics
+summary: >
+  DNP3 is used by electric, water and other utilities to poll and control remote outstations. Unless
+  DNP3 Secure Authentication is in use, a reachable outstation accepts read, write and control requests
+  from anyone who can talk to it.
+match:
+  transports: [tcp, udp]
+  ports: [20000]
+  iana_registered: true
+  protocols: [dnp3, dnp]
+  products: []
+authentication: optional
+automatable: true
+exploitation:
+  level: none
+  evidence: []
+human_impact: high
+attack:
+  techniques: [T0883, T1692.001, T0831, T0816, T0826]
+  mitigations: [M0930, M0937, M0807, M0802]
+remediation:
+  - title: Remove the outstation from the public internet
+    detail: >
+      Close the firewall rule that exposes TCP/UDP 20000. Master stations should reach outstations
+      over private links or VPN tunnels.
+  - title: Restrict the master station addresses
+    detail: >
+      Configure the outstation and the firewall to accept DNP3 only from the expected master station.
+  - title: Enable DNP3 Secure Authentication where supported
+    detail: >
+      Ask your vendor whether the outstation supports Secure Authentication and plan to enable it.
+  - title: Alert on control and restart functions
+    detail: >
+      Use the detection rules for this asset to flag write, operate and restart requests from
+      unexpected hosts.
+detection:
+  suricata:
+    - sid: 1007001
+      msg: "OT exposure: inbound DNP3 session from an external network"
+      rule: 'alert tcp $EXTERNAL_NET any -> $OT_ASSETS 20000 (msg:"OT exposure: inbound DNP3 session from an external network"; flow:to_server,established; classtype:policy-violation; sid:1007001; rev:1;)'
+    - sid: 1007002
+      msg: "OT: DNP3 write request from a host outside OT_MANAGEMENT"
+      rule: 'alert dnp3 !$OT_MANAGEMENT any -> $OT_ASSETS any (msg:"OT: DNP3 write request from a host outside OT_MANAGEMENT"; dnp3_func:write; classtype:attempted-admin; sid:1007002; rev:1;)'
+    - sid: 1007003
+      msg: "OT: DNP3 cold restart request from a host outside OT_MANAGEMENT"
+      rule: 'alert dnp3 !$OT_MANAGEMENT any -> $OT_ASSETS any (msg:"OT: DNP3 cold restart request from a host outside OT_MANAGEMENT"; dnp3_func:cold_restart; classtype:attempted-dos; sid:1007003; rev:1;)'
+decoy:
+  conpot_template: dnp3
+  notes: Configure realistic point lists and outstation addresses.
+references:
+  - title: "Mirian et al.: An Internet-Wide View of ICS Devices (PST 2016)"
+    url: https://jhalderm.com/pub/papers/ics-pst16.pdf
+  - title: "Suricata DNP3 keywords"
+    url: https://docs.suricata.io/en/latest/rules/dnp3-keywords.html

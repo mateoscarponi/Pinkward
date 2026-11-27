@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}New notice · {{ organization.name }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'notices:list' organization.slug %}">← Notices</a></p>
+<h1>New notice</h1>
+<p class="help">Use a contact from an authoritative source (security.txt or the RDAP abuse contact). The message body is
+  generated from a fixed template; you can only add a short note.</p>
+<form method="post" class="narrow">
+  {% csrf_token %}
+  {{ form.as_div }}
+  <button type="submit" class="button">Create draft</button>
+</form>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% autoescape off %}{{ notice.tlp }} - Exposure notice {{ notice.reference }}
+
+Hello,
+
+We are {{ sender.name }} ({{ sender.get_kind_display }}). We are writing because one or more systems
+on your network can be reached from the internet in a way that could let someone interfere with
+them. We have not accessed, tested or changed these systems. This information comes from
+{{ sources }}.
+{% for item in items %}
+{{ forloop.counter }}. {{ item.title }} at {{ item.endpoint }}
+   Seen from {{ item.first_seen }} to {{ item.last_seen }}.
+   Why it matters: {{ item.summary }}
+   What to do first:{% for step in item.steps %}
+   - {{ step }}{% endfor %}
+{% endfor %}
+How to confirm the fix: once a service is no longer reachable from the internet, it disappears
+from the next scan of your network, and we will see that too.
+{% if notice.note %}
+Note from the sender: {{ notice.note }}
+{% endif %}
+This message is marked {{ notice.tlp }}: {{ tlp_meaning }}
+
+If you are not the right contact, please forward this message to the person responsible for these
+systems, or reply and tell us. To stop receiving notices like this, reply with "opt out".
+
+{{ sender.name }}{% if platform_url %}
+{{ platform_url }}{% endif %}
+Reference: {{ notice.reference }}
+{% endautoescape %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Detection · {{ organization.name }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'orgs:dashboard' organization.slug %}">← {{ organization.name }}</a></p>
+<h1>Detection rules</h1>
+<p class="lead">While an exposure is being removed, watch it. These rules are generated for the services found in your
+  verified scopes: Suricata rules for a network sensor, and Sigma rules for firewall logs if you have no sensor.</p>
+{% if items %}
+  <table>
+    <thead><tr><th scope="col">Service</th><th scope="col">Assets</th><th scope="col">Suricata rules</th><th scope="col">Suggested decoy template</th></tr></thead>
+    <tbody>
+      {% for item in items %}
+        <tr>
+          <td>{{ item.fingerprint.name }}</td>
+          <td>{{ item.addresses|length }}</td>
+          <td>{{ item.fingerprint.suricata|length }}</td>
+          <td>{% if item.fingerprint.decoy_template %}<code>{{ item.fingerprint.decoy_template }}</code>{% else %}—{% endif %}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p><a class="button" href="{% url 'detection:download' organization.slug %}">Download bundle ({{ rule_count }} Suricata rules, {{ items|length }} Sigma rules)</a></p>
+  <p class="help">Rules detect the use of exposures that still exist. Removing the exposure, the first step of every plan, is still the fix.</p>
+{% else %}
+  <p>No classified services in verified scopes yet. Import exposure data first.</p>
+{% endif %}
+{% endblock %}

@@ -62,7 +62,8 @@ flowchart LR
 | Ownership verification: DNS, HTTPS, reverse DNS, staff attestation | Done |
 | Passive analysis: scope-locked imports, 17-fingerprint knowledge base, KEV/EPSS, prioritisation, remediation plans | Done |
 | Notices (two-person approval, RDAP and security.txt contacts) and remediation metrics with k-anonymous public statistics | Done |
-| Detection rules, decoy guidance and STIX export | In progress |
+| Detection rules (Suricata, Sigma), decoy guidance and STIX 2.1 export | Done |
+| Validation report and first tagged release | In progress |
 
 ## Quick start
 
@@ -113,6 +114,7 @@ pytest --cov
 | [`docs/design.md`](docs/design.md) | Architecture, data model, verification, prioritisation, notices |
 | [`docs/threat-model.md`](docs/threat-model.md) | STRIDE, abuse cases and privacy review |
 | [`docs/adr/`](docs/adr/) | Architecture decision records |
+| [`docs/guides/detection-and-deception.md`](docs/guides/detection-and-deception.md) | Using the detection bundle, placing decoys, sharing indicators |
 
 ## Security and responsible use
 

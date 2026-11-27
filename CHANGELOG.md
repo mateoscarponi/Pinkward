@@ -38,3 +38,9 @@ All notable changes to this project are documented here. The format follows
 - Remediation metrics per organization (median time to remediation, 30- and 90-day rates, notice
   outcomes by channel) and opt-in public statistics that suppress cells with fewer than 10 findings or
   3 organizations.
+- Detection bundle per organization: Suricata rules from the knowledge base, `OT_ASSETS` and
+  `OT_MANAGEMENT` address groups for the organization's own assets, and Sigma rules for firewall
+  logs with stable identifiers.
+- Decoy event import (Conpot JSON logs or a generic JSON Lines schema) that keeps metadata only, with
+  retention-based purging. STIX 2.1 export of public source addresses with official TLP markings.
+- Guide to detection rules and decoys inside the network.

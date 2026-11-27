@@ -53,6 +53,10 @@
   <ul>{% for ref in fingerprint.references %}<li><a href="{{ ref.url }}" rel="noopener noreferrer">{{ ref.title }}</a></li>{% endfor %}</ul>
 {% endif %}
 
+{% if can_edit and finding.status == "open" or can_edit and finding.status == "mitigated" %}
+  <p><a class="button secondary" href="{% url 'notices:contacts' organization.slug finding.pk %}">Find the owner's contact and prepare a notice</a></p>
+{% endif %}
+
 {% if can_edit %}
   <h2>Update status</h2>
   <form method="post" action="{% url 'remediation:action' organization.slug finding.pk %}" class="narrow">

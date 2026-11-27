@@ -53,6 +53,8 @@ INSTALLED_APPS = [
     "vulns",
     "inventory",
     "remediation",
+    "notices",
+    "metrics",
 ]
 
 MIDDLEWARE = [
@@ -266,7 +268,22 @@ CELERY_BEAT_SCHEDULE = {
         "task": "vulns.sync_vulnerability_context",
         "schedule": 24 * 60 * 60,
     },
+    "refresh-notice-outcomes": {
+        "task": "notices.refresh_outcomes",
+        "schedule": 24 * 60 * 60,
+    },
 }
+
+# --- Notices and metrics ---------------------------------------------------------------------
+NOTICE_DAILY_LIMIT_PER_ORG = env_int("NOTICE_DAILY_LIMIT_PER_ORG", 50)
+NOTICE_DAILY_LIMIT_PER_RECIPIENT = env_int("NOTICE_DAILY_LIMIT_PER_RECIPIENT", 3)
+NOTICE_EXPIRY_DAYS = env_int("NOTICE_EXPIRY_DAYS", 90)
+NOTICE_REPLY_TO = env_str("NOTICE_REPLY_TO", "")
+CONTACT_LOOKUPS_PER_HOUR = env_int("CONTACT_LOOKUPS_PER_HOUR", 30)
+PUBLIC_STATS_MIN_GROUP_SIZE = env_int("PUBLIC_STATS_MIN_GROUP_SIZE", 10)
+PUBLIC_STATS_MIN_ORGANIZATIONS = env_int("PUBLIC_STATS_MIN_ORGANIZATIONS", 3)
+# Public URL of this instance, included in notices so recipients can verify the sender.
+PLATFORM_URL = env_str("PLATFORM_URL", "")
 
 # --- Platform --------------------------------------------------------------------------------
 PLATFORM_NAME = env_str("PLATFORM_NAME", "Breakwater")

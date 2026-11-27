@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}{{ organization.name }} · {{ platform_name }}{% endblock %}
+{% block content %}
+<h1>{{ organization.name }}</h1>
+<p class="muted">{{ organization.get_kind_display }} · {{ organization.get_sector_display }} · your role: {{ membership.get_role_display }}</p>
+<p>Nothing to show yet. Start by adding and verifying the networks and domains your organization controls.</p>
+{% endblock %}

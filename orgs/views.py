@@ -1,4 +1,5 @@
 from django.contrib.auth.decorators import login_required
+from django.db.models import Count
 from django.shortcuts import render
 from django.views.decorators.http import require_GET
 
@@ -17,10 +18,15 @@ def organization_list(request):
 @require_GET
 @org_member_required()
 def dashboard(request):
+    from inventory.views import visible_assets
+    from remediation.models import Finding
+    from remediation.views import visible_findings
     from scopes.models import OwnershipProof
 
     organization = request.organization
     scopes = organization.scopes.all()
+    active = visible_findings(organization).filter(status__in=Finding.ACTIVE_STATUSES)
+    by_priority = dict(active.values_list("priority").annotate(n=Count("id")))
     context = {
         "organization": organization,
         "membership": request.membership,
@@ -29,5 +35,11 @@ def dashboard(request):
         "pending_proof_count": OwnershipProof.objects.filter(
             scope__organization=organization, status=OwnershipProof.Status.PENDING
         ).count(),
+        "asset_count": visible_assets(organization).count(),
+        "priorities": [
+            (value, label, by_priority.get(value, 0)) for value, label in Finding.Priority.choices
+        ],
+        "open_count": sum(by_priority.values()),
+        "last_import": organization.import_batches.first(),
     }
     return render(request, "orgs/dashboard.html", context)

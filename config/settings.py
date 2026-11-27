@@ -55,6 +55,8 @@ INSTALLED_APPS = [
     "remediation",
     "notices",
     "metrics",
+    "detection",
+    "intel",
 ]
 
 MIDDLEWARE = [
@@ -272,7 +274,13 @@ CELERY_BEAT_SCHEDULE = {
         "task": "notices.refresh_outcomes",
         "schedule": 24 * 60 * 60,
     },
+    "purge-old-decoy-events": {
+        "task": "intel.purge_old_decoy_events",
+        "schedule": 24 * 60 * 60,
+    },
 }
+
+DECOY_EVENT_RETENTION_DAYS = env_int("DECOY_EVENT_RETENTION_DAYS", 180)
 
 # --- Notices and metrics ---------------------------------------------------------------------
 NOTICE_DAILY_LIMIT_PER_ORG = env_int("NOTICE_DAILY_LIMIT_PER_ORG", 50)

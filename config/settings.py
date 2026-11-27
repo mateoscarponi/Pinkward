@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "core",
     "orgs",
+    "scopes",
 ]
 
 MIDDLEWARE = [
@@ -228,6 +229,24 @@ LOGGING = {
     "formatters": {"plain": {"format": "%(asctime)s %(levelname)s %(name)s %(message)s"}},
     "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "plain"}},
     "root": {"handlers": ["console"], "level": env_str("LOG_LEVEL", "INFO")},
+}
+
+# --- Ownership verification (ADR 0001) -------------------------------------------------------
+OWNERSHIP_CHALLENGE_TTL_DAYS = env_int("OWNERSHIP_CHALLENGE_TTL_DAYS", 7)
+OWNERSHIP_PROOF_TTL_DAYS = env_int("OWNERSHIP_PROOF_TTL_DAYS", 90)
+ATTESTATION_TTL_DAYS = env_int("ATTESTATION_TTL_DAYS", 365)
+OWNERSHIP_RECHECK_DAYS_BEFORE_EXPIRY = env_int("OWNERSHIP_RECHECK_DAYS_BEFORE_EXPIRY", 7)
+OWNERSHIP_CHECKS_PER_HOUR = env_int("OWNERSHIP_CHECKS_PER_HOUR", 20)
+# RFC 5737 / RFC 3849 documentation ranges are allowed outside production for training data.
+ALLOW_DOCUMENTATION_RANGES = env_bool("ALLOW_DOCUMENTATION_RANGES", not IS_PRODUCTION)
+# Optional resolver list; a validating resolver is recommended.
+DNS_RESOLVERS = env_list("DNS_RESOLVERS")
+
+CELERY_BEAT_SCHEDULE = {
+    "refresh-ownership-proofs": {
+        "task": "scopes.refresh_ownership_proofs",
+        "schedule": 6 * 60 * 60,
+    },
 }
 
 # --- Platform --------------------------------------------------------------------------------

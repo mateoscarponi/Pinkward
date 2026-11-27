@@ -3,5 +3,19 @@
 {% block content %}
 <h1>{{ organization.name }}</h1>
 <p class="muted">{{ organization.get_kind_display }} · {{ organization.get_sector_display }} · your role: {{ membership.get_role_display }}</p>
-<p>Nothing to show yet. Start by adding and verifying the networks and domains your organization controls.</p>
+
+<ul class="cards">
+  <li class="card">
+    <h2 class="visually-hidden">Scopes</h2>
+    <p class="stat">{{ active_scope_count }} / {{ scope_count }}</p>
+    <p>verified scopes</p>
+    {% if pending_proof_count %}<p class="muted">{{ pending_proof_count }} proof{{ pending_proof_count|pluralize }} pending</p>{% endif %}
+    <p><a href="{% url 'scopes:list' organization.slug %}">Manage scopes</a></p>
+  </li>
+</ul>
+
+{% if not active_scope_count %}
+  <p>Start by adding the networks and domains your organization controls, then prove that you control them.
+    Exposure data are only collected and shown for verified scopes.</p>
+{% endif %}
 {% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Import · {{ organization.name }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'inventory:imports' organization.slug %}">← Imports</a></p>
+<h1>Import of {{ batch.created_at|date:"Y-m-d H:i" }}</h1>
+<p class="muted">{{ batch.get_source_display }}{% if batch.filename %} · {{ batch.filename }}{% endif %}{% if batch.is_complete_snapshot %} · complete snapshot{% endif %}</p>
+
+<table>
+  <caption class="visually-hidden">Import summary</caption>
+  <tbody>
+    <tr><th scope="row">Rows read</th><td>{{ batch.rows_total }}</td></tr>
+    <tr><th scope="row">Kept (inside verified scopes)</th><td>{{ batch.rows_accepted }}</td></tr>
+    <tr><th scope="row">Discarded (outside verified scopes, never stored)</th><td>{{ batch.rows_out_of_scope }}</td></tr>
+    <tr><th scope="row">Invalid rows</th><td>{{ batch.rows_invalid }}</td></tr>
+    <tr><th scope="row">Not matched to a known service</th><td>{{ batch.rows_unclassified }}</td></tr>
+    <tr><th scope="row">New services</th><td>{{ batch.assets_new }}</td></tr>
+    <tr><th scope="row">Findings opened</th><td>{{ batch.findings_opened }}</td></tr>
+    <tr><th scope="row">Findings reopened</th><td>{{ batch.findings_reopened }}</td></tr>
+    <tr><th scope="row">Findings resolved</th><td>{{ batch.findings_resolved }}</td></tr>
+  </tbody>
+</table>
+
+{% if batch.errors %}
+  <h2>Row errors (first {{ batch.errors|length }})</h2>
+  <ul>{% for error in batch.errors %}<li>Line {{ error.line }}: {{ error.reason }}</li>{% endfor %}</ul>
+{% endif %}
+<p><a class="button" href="{% url 'remediation:list' organization.slug %}">Review findings</a></p>
+{% endblock %}

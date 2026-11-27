@@ -1,0 +1,253 @@
+# Design
+
+This document describes the architecture and the main design decisions. Decision IDs (`D…`)
+and research IDs (`R…`) refer to [`research.md`](research.md). The reasoning about purpose and
+misuse is in [`impact.md`](impact.md); the security analysis is in
+[`threat-model.md`](threat-model.md).
+
+## Goals
+
+1. Show each owner what the internet can see of **their own** systems, and how to fix it.
+2. Make every finding actionable: a priority, plain-language steps, detection rules, and a way to
+   confirm the fix.
+3. Help CERTs turn exposure data into deliverable notices and measure the outcome.
+4. Give an attacker nothing they do not already have.
+
+## Non-goals
+
+Scanning, probing, exploitation, credential testing, Internet-wide search, screenshots of remote
+systems, and public lists of exposed devices. See [ADR 0002](adr/0002-passive-only-collection.md).
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Sources["Data the owner already has or is entitled to"]
+    SS["Shadowserver report CSV"]
+    INV["Own inventory CSV"]
+    SH["Shodan API (optional, verified scopes only)"]
+  end
+  subgraph Platform
+    SC["Scope lock: drop anything outside verified scopes"]
+    KB["Knowledge base: fingerprints (YAML)"]
+    VI["KEV + EPSS (bulk sync)"]
+    PR["Prioritisation model"]
+    RM["Remediation plans"]
+    NT["Notices (two-person approval)"]
+    MT["Metrics (k-anonymous public stats)"]
+    DT["Detection rules + decoy guidance"]
+  end
+  OWN["Verified owner / CERT"]
+  SS --> SC
+  INV --> SC
+  SH --> SC
+  SC --> KB --> PR
+  VI --> PR
+  PR --> RM --> OWN
+  PR --> NT --> OWN
+  RM --> MT
+  KB --> DT --> OWN
+```
+
+The application is a Django 5.2 LTS monolith with Celery workers for background jobs,
+PostgreSQL for storage and Valkey (or Redis) as broker and cache. There are no external
+front-end dependencies, so a strict Content-Security-Policy is possible.
+
+### Modules
+
+| App | Responsibility | Iteration |
+|-----|----------------|-----------|
+| `core` | Security headers, rate limiting, audit log, SSRF-safe HTTP client, shared utilities | 1–2 |
+| `orgs` | Organizations (tenants), memberships, roles, tenant isolation | 1 |
+| `scopes` | Networks and domains an organization claims, and proofs of control | 2 |
+| `knowledge` | Fingerprint knowledge base loader and validator | 3 |
+| `inventory` | Assets, observations, importers, scope lock | 3 |
+| `vulns` | KEV and EPSS synchronisation | 3 |
+| `remediation` | Findings, prioritisation, remediation steps | 3 |
+| `notices` | Contact discovery and the notice workflow | 4 |
+| `metrics` | Remediation tracking and public aggregate statistics | 4 |
+| `detection` | Suricata and Sigma rule generation | 5 |
+| `intel` | Decoy event import and STIX 2.1 export | 5 |
+
+## Tenancy, roles and accounts
+
+- **Organization kinds:** asset owner/operator, CERT/CSIRT, research. **Sector** feeds the
+  human-impact estimate (life-safety sectors: water, energy, health care, chemical, fuel,
+  transportation, food).
+- **Roles:** viewer (read), analyst (import, edit plans, draft notices) and administrator (manage
+  scopes, approve notices).
+- **Isolation:** every organization-scoped view resolves the organization through
+  `orgs.access.org_member_required`. Non-members get 404 (`D8.1`).
+- **Accounts** are created by the instance operator. There is no self-service sign-up, which keeps
+  the set of people who can hold verified scopes small and accountable.
+
+## Ownership verification (`scopes`)
+
+A **scope** is a CIDR network or a DNS domain. Detailed data are collected and shown only for
+scopes with a valid, unexpired proof. The design borrows the ACME idea of proving control of an
+identifier with a random challenge ([ADR 0001](adr/0001-owner-verified-access.md)).
+
+| Method | Scope type | What the owner does | Why it proves control |
+|--------|-----------|---------------------|-----------------------|
+| DNS TXT | Domain | Publish `exposure-ownership=<token>` at `_exposure-ownership.<domain>` | Only the domain's DNS operator can publish it |
+| HTTPS file | Domain | Serve the token at `https://<domain>/.well-known/exposure-ownership/<challenge-id>` | Only the operator of the HTTPS origin can serve it |
+| Reverse DNS TXT | CIDR | Publish the TXT record at the reverse-DNS name of the network address, for every /24 in the scope | Reverse zones are delegated to the address holder. Classless (RFC 2317) delegations work because resolvers follow the CNAME. |
+| Attestation | Any | A staff member other than the requester records why the organization controls the scope (for example a CERT mandate or confirmation from the ISP) | Accountable human decision, fully audited |
+
+- Tokens are 32 random bytes (`secrets.token_urlsafe`). Challenges expire after 7 days; proofs are
+  valid for 90 days (attestations for 365) and are re-checked automatically before expiry.
+- Size limits stop anyone from claiming huge ranges: reverse DNS covers IPv4 /20 to /32 and IPv6
+  /48 to /128; attestations cover IPv4 /16 or smaller and IPv6 /32 or smaller.
+- HTTPS proofs use the SSRF-safe client (`D8.3`): resolve, reject non-global addresses, pin the
+  checked IP, verify TLS for the original host name, no redirects, a 4 KB limit and short timeouts.
+
+## Data collection (`inventory`)
+
+**Scope lock.** Every importer passes rows through one function that accepts a row only if its
+IP lies inside an active CIDR scope, or its host name inside an active domain scope, of the
+importing organization. Everything else is discarded **before** storage and only counted. A
+mixed or malicious file therefore cannot be used to store other people's data.
+
+| Source | Format | Notes |
+|--------|--------|-------|
+| Shadowserver reports (R3.4, R3.5) | CSV | Native parser for the Accessible ICS report and other scan reports that share its core columns |
+| Owner inventory | CSV with documented columns | For operators who know their public addresses |
+| Shodan (R3.7) | API, optional | Queries are built only from verified scopes (`net:` / `hostname:`), never from user text |
+
+**Minimisation.** Stored per observation: IP, port, transport, protocol, vendor, product,
+version, host name, country, time, source, and a banner excerpt cut to 256 printable characters
+and always rendered escaped. Never stored: full banners, raw responses, screenshots, credentials,
+medical content.
+
+**Decoys.** Owners can mark an asset as a decoy. Decoys produce no findings, notices or metrics
+(`D6.3`).
+
+## Knowledge base (`knowledge`)
+
+One YAML file per fingerprint in `knowledge/fingerprints/`. Each file is validated against a
+strict schema at load time and in CI.
+
+```yaml
+id: modbus-tcp
+name: Modbus/TCP
+category: ics            # ics | building | fuel | iot | remote-access | medical
+summary: Plain-language description of what it is and why exposure matters.
+match:                   # how to classify an observation already in scope
+  transports: [tcp]
+  ports: [502]
+  protocols: [modbus]    # protocol names or tags reported by sources
+  products: [modbus]     # case-insensitive substrings of vendor/product
+authentication: none     # none | optional | required
+automatable: true
+exploitation: {level: active, evidence: R2.6}
+human_impact: medium     # baseline; adjusted by sector and asset criticality
+attack: {techniques: [T0883, T1692.001], mitigations: [M0930, M0807]}
+remediation:             # ordered: removing exposure always comes first (D1.1)
+  - {title: ..., detail: ...}
+detection:
+  suricata: [{sid: 1001001, msg: ..., rule: ...}]
+decoy: {conpot_template: plc_modbus, notes: ...}
+cves: [{id: CVE-…, vendors: [...]}]   # optional, vendor-scoped
+references: [{title: ..., url: ...}]
+```
+
+The knowledge base contains **no** search queries, exploit steps or credential lists.
+[ADR 0004](adr/0004-knowledge-base-format.md) explains the format.
+
+**Classification confidence:**
+- *High*: the source reports the protocol by name, or vendor/product match.
+- *Medium*: the port matches and the transport matches.
+- *Low*: only the port matches.
+
+Unregistered vendor ports never yield high confidence on their own (`D1.4`).
+
+## Vulnerability context (`vulns`)
+
+- KEV is synchronised from the official JSON feed and EPSS from the daily CSV, both in bulk and on
+  a schedule (`D4.4`).
+- A fingerprint can name vendor-scoped CVEs (for example the two Hikvision camera CVEs in R4.7).
+  They are attached to an observation only when the observed vendor matches, and are always
+  labelled "possible: confirm firmware version" because a passive view cannot see the version.
+
+## Prioritisation (`remediation`)
+
+The model is documented in [ADR 0003](adr/0003-prioritization-model.md). In short:
+
+| Input | Values | Source |
+|-------|--------|--------|
+| Exploitation evidence | none (0) · public (1) · active (2) | Fingerprint evidence; KEV listing raises it to active |
+| Exposure | controlled (0) · open (1) | Open when observed from the internet; controlled only if an administrator records a compensating control |
+| Automatable | no (0) · yes (1) | Fingerprint (for example, no authentication) |
+| Human impact | low (0) · medium (1) · high (2) · very high (3) | Fingerprint baseline, +1 for life-safety sectors, or the owner's asset criticality |
+
+The score is the sum (0–7):
+- **Immediate**: 6 or more, or active exploitation with open exposure and high or very high impact.
+- **Urgent**: 4–5.
+- **Planned**: 2–3, and any finding with active exploitation that scores lower.
+- **Monitor**: 0–1.
+
+Recommended response windows reuse the 3/14/60-day buckets of CISA's BOD 26-04 timelines (R4.4).
+Every finding stores its inputs and the rule that fired, so the priority can always be explained.
+
+## Notices (`notices`)
+
+- **Contacts (`D5.1`):** `security.txt` on the owner's domain, the RDAP `abuse` role for the IP
+  block via the IANA bootstrap, the RFC 2142 mailboxes as a fallback, or a manually entered contact
+  with a source note.
+- **Workflow:** draft → pending approval → approved → sent → acknowledged → closed (remediated,
+  expired or cancelled). The approver must be an administrator **other than the author**. Sending
+  happens only from the approved state.
+- **Content (`D10.1`):** who is writing and why, what was observed (service, port, time, source),
+  why it matters in plain language, the first three remediation steps, how to confirm the fix, the
+  TLP label (default TLP:AMBER+STRICT), and how to reply or opt out. Never exploit details.
+- Rate limits per organization and recipient; every transition is audited.
+
+## Metrics (`metrics`)
+
+- **Time to remediation** per finding: first seen → first observation without the service, or →
+  owner-confirmed fix verified by a later observation.
+- **Public statistics:** organizations opt in (off by default). Aggregates by country, sector and
+  category; any cell with fewer than 10 findings is suppressed; monthly granularity; no IPs, names
+  or vendors below the minimum group size.
+
+## Detection, decoys and sharing (`detection`, `intel`)
+
+- Suricata rules come from fingerprint templates using only documented keywords (R7.1). An
+  address-groups snippet (`OT_ASSETS`, `OT_MANAGEMENT`) is generated from the owner's verified
+  scopes.
+- Sigma rules for firewall logs, one per fingerprint present, validated for the required fields
+  (R7.4).
+- Decoy guidance: internal placement, customisation, licence notes (`D6.1`–`D6.4`).
+- Decoy logs (Conpot JSON lines, or a generic JSON-lines schema) become indicator objects in a STIX
+  2.1 bundle with official TLP markings. **Exposure data are never exported.**
+
+## Security controls
+
+| Risk (OWASP Top 10:2025) | Control |
+|--------------------------|---------|
+| A01 Broken access control | Single tenant-resolution path; 404 for non-members; two-person approval for notices; tests for every org-scoped view |
+| A02 Security misconfiguration | Secure-by-default settings; production refuses insecure values; `check --deploy` in CI |
+| A03 Software supply chain | Hash-pinned dependencies, SHA-pinned Actions, Dependabot, `pip-audit`, CycloneDX SBOM, CodeQL, Scorecard |
+| A04 Cryptographic failures | TLS verification always on; HSTS; secure cookies; tokens from `secrets` |
+| A05 Injection | ORM only; auto-escaping everywhere (enforced by a test); strict CSP; banner sanitisation; YAML loaded with `safe_load` |
+| A06 Insecure design | Threat model and abuse cases; scope lock; passive-only architecture |
+| A07 Authentication failures | Rate-limited login; strong password validators; short sessions; MFA via an SSO/reverse proxy recommended |
+| A08 Software or data integrity | Celery JSON only; signed releases on the roadmap |
+| A09 Logging and alerting | Append-only audit log for authentication, proofs, imports, notice transitions and sensitive views |
+| A10 Exceptional conditions | Bounded timeouts and sizes on all I/O; importers report rejected rows instead of failing silently |
+
+## Deployment
+
+`docker compose` runs `web` (gunicorn), `worker`, `beat`, PostgreSQL and Valkey. Only the web
+port is published, on the loopback interface, and a TLS reverse proxy is expected in front.
+Valkey requires a password. Containers run as a non-root user.
+
+## Decision records
+
+| ADR | Title |
+|-----|-------|
+| [0001](adr/0001-owner-verified-access.md) | Owner-verified access to exposure data |
+| [0002](adr/0002-passive-only-collection.md) | Passive-only data collection |
+| [0003](adr/0003-prioritization-model.md) | Transparent prioritisation model |
+| [0004](adr/0004-knowledge-base-format.md) | YAML knowledge base with strict validation |
+| [0005](adr/0005-supply-chain.md) | Supply-chain controls |

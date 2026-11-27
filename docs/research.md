@@ -1,0 +1,274 @@
+# Research foundation
+
+This document records the research behind Breakwater's design. Each design decision in
+[`design.md`](design.md) and [`impact.md`](impact.md) is traceable to a source here by its ID
+(for example `R2.3`).
+
+**Method.** Every source was opened and read before it was used. "Verified" means the
+document was retrieved from the publisher (or, for PDFs, downloaded and text-extracted) and the
+cited facts were checked against its text. Where a publisher refused automated access, the
+table says so, and the source is used only for context, never as the sole basis for a
+decision. Facts are paraphrased. Retrieval date for all sources: **2026-11-27**.
+
+Status legend: **V** verified from the primary source · **V2** verified from a reputable
+secondary source (named) because the primary refused automated access · **NV** not verified,
+listed for completeness and not used for decisions.
+
+---
+
+## 1. Operational technology (OT) security fundamentals
+
+**What we learned.** Industrial protocols such as Modbus, DNP3, BACnet and S7 were designed for
+closed networks and largely lack authentication. Guidance from NIST, ISA and CISA converges on
+the same first steps: know what you have, remove direct internet exposure, eliminate default
+credentials, secure any remote access that is truly needed, and segment OT from IT. MITRE ATT&CK
+for ICS gives a shared vocabulary for what an exposed device enables an adversary to do.
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R1.1 | [SP 800-82 Rev. 3, *Guide to Operational Technology (OT) Security*](https://csrc.nist.gov/pubs/sp/800/82/r3/final) | NIST | Sep 2023 | V | Reference guidance on OT topologies, threats and countermeasures that balances performance, reliability and safety. A Rev. 4 public draft is open for comment until 2026-11-30. |
+| R1.2 | [ISA/IEC 62443 series](https://www.isa.org/standards-and-publications/isa-standards/isa-iec-62443-series-of-standards) | ISA / IEC | 2013–2025 parts | V | Parts include 2-1 (asset-owner security programme, 2024), TR 2-3 (patch management, 2015), 3-2 (risk assessment, 2020), 3-3 (system requirements and security levels, 2013), 4-1 (secure development lifecycle, 2018) and 4-2 (component requirements, 2018). |
+| R1.3 | [ATT&CK for ICS: techniques](https://attack.mitre.org/techniques/ics/) and [mitigations](https://attack.mitre.org/mitigations/ics/) | MITRE | v20.1 | V | 78 techniques and 53 mitigations. T0883 *Internet Accessible Device* (Initial Access) lists recent water-sector campaigns among its procedure examples. Two legacy IDs have changed: *Default Credentials* is now **T1694.001** and *Command Message* is now **T1692.001**. |
+| R1.4 | [Primary Mitigations to Reduce Cyber Threats to Operational Technology](https://www.cisa.gov/resources-tools/resources/primary-mitigations-reduce-cyber-threats-operational-technology) | CISA, FBI, EPA, DOE | 2025-05-06 | V | Ordered mitigations: (1) remove OT connections to the public internet; (2) change default passwords; (3) secure remote access (VPN, phishing-resistant MFA, least privilege); (4) segment IT and OT; (5) practise manual operations. |
+| R1.5 | [Foundations for OT Cybersecurity: Asset Inventory Guidance](https://www.cisa.gov/resources-tools/resources/foundations-ot-cybersecurity-asset-inventory-guidance-owners-and-operators) | CISA and 8 partner agencies | 2025-08-13 | V | Defines 14 high-priority inventory attributes, including protocols, criticality, role, hostname, IP address, manufacturer, model and ports/services. Also defines *zones* and *conduits*. |
+| R1.6 | [Internet-Exposed HMIs Pose Cybersecurity Risks to Water and Wastewater Systems](https://www.epa.gov/system/files/documents/2024-12/joint-factsheet-epa-cisa-internet-exposed-human-machine-interfaces-508c.pdf) | EPA, CISA | 2024-12-13 | V | In 2024, hacktivists manipulated internet-exposed HMIs at water utilities: they maxed out set points, disabled alarms and locked out operators, forcing manual operations. Recommendations: inventory internet-exposed devices, disconnect HMIs, change default passwords, use MFA, and add a DMZ or bastion host. |
+| R1.7 | [Evolving towards secure Modbus](https://www.incibe.es/en/incibe-cert/blog/evolving-towards-secure-modbus) | INCIBE-CERT | 2020-02-20 | V2 | Modbus/TCP Security runs over TLS on port 802 with X.509v3 certificates and roles carried in certificate extensions. The Modbus Organization's specification site refused automated access. |
+| R1.8 | [OPC Foundation security](https://opcfoundation.org/security/) and [OPC UA overview](https://opcfoundation.org/about/opc-technologies/opc-ua/) | OPC Foundation | 2025–2026 | V | OPC UA supports message signing and encryption, X.509 application authentication, user authentication and auditing. Advisories are published on GitHub. |
+| R1.9 | [Service Name and Transport Protocol Port Number Registry](https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml) | IANA | updated 2026-11-24 | V | Registered: 502 `mbap`, 802 `mbap-s`, 102 `iso-tsap`, 47808 `bacnet`, 20000 `dnp`, 44818/2222 EtherNet/IP, 2404 `iec-104`, 4840 `opcua-tcp`, 1883/8883 MQTT, 5900 `rfb`, 3389 `ms-wbt-server`, 104/11112 DICOM, 554 `rtsp`, 23 `telnet`. Vendor defaults that are **not** registered for that use: 20256 (Unitronics PCOM), 1911 (Niagara Fox, registered to another service), 10001 (tank gauges, registered to another service), 1740 (CODESYS, registered to another service). |
+| R1.10 | Mirian et al., [*An Internet-Wide View of ICS Devices*](https://jhalderm.com/pub/papers/ics-pst16.pdf) | PST 2016 | 2016 | V | Full IPv4 scans of Modbus (TCP/502), S7 (TCP/102), BACnet (UDP/47808), Tridium Fox (TCP/1911) and DNP3 (TCP/UDP 20000) found more than 60,000 exposed systems, including over 38,000 building-automation devices. More than 98% of scanning traffic for these protocols came from a small number of organisations. |
+
+**Design decisions.**
+- `D1.1` Remediation steps follow the R1.4 order: removing internet exposure always comes first, credentials second (R1.4, R1.6).
+- `D1.2` Every knowledge-base fingerprint maps to current ATT&CK for ICS technique and mitigation IDs. A test validates the ID format, and the legacy IDs `T0812` and `T0855` are rejected (R1.3).
+- `D1.3` The asset model stores the R1.5 attributes that a passive, outside-in view can know: IP, ports and services, protocol, manufacturer, model, hostname and owner-assigned criticality. MAC addresses and user accounts cannot be known from outside, so they are not stored.
+- `D1.4` Classification never trusts a port number alone with high confidence. Several OT vendor defaults are unregistered or registered to unrelated services (R1.9).
+- `D1.5` Where a protocol has a secure variant (Modbus/TCP Security, OPC UA signing and encryption), remediation recommends it as the long-term fix after exposure is removed (R1.7, R1.8).
+
+---
+
+## 2. Real-world attacks that start with an exposed device
+
+**What we learned.** Recent OT incidents rarely need novel exploits. They reuse internet-reachable
+controllers, HMIs and gauges with default or missing passwords. Attackers find these devices with
+internet search engines. The consequences are physical: lost heating, manipulated water
+treatment, and fuel-tank readings that can hide leaks.
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R2.1 | [AA23-335A: IRGC-affiliated actors exploit PLCs](https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-335a) | FBI, CISA, NSA, EPA, INCD, CCCS, NCSC | 2023-12-01, rev. 2024-12-18 | V | Internet-exposed Unitronics PLCs were accessed with default or missing passwords on TCP 20256. At least 75 devices were compromised, at least 34 of them in US water and wastewater. |
+| R2.2 | [Exploitation of Unitronics PLCs used in water and wastewater systems](https://www.cisa.gov/news-events/alerts/2023/11/28/exploitation-unitronics-plcs-used-water-and-wastewater-systems) | CISA | 2023-11-28 | V | A municipal water authority moved to manual operations. CISA's immediate actions: never use the default password `1111`, require MFA, disconnect from the internet or put a firewall or VPN in front, and move off the default port. |
+| R2.3 | [AA20-205A: Reduce exposure across OT](https://www.cisa.gov/news-events/cybersecurity-advisories/aa20-205a) | NSA, CISA | 2020-07-23, rev. 2020-10-24 | V | Observed tactics include connecting to internet-accessible PLCs that require no authentication. Recommendations include removing unneeded internet connectivity, asset owners **using internet search engines to find their own exposure**, VPN with MFA, and no default passwords. |
+| R2.4 | [AA24-038A: PRC state-sponsored actors pre-position in critical infrastructure](https://www.cisa.gov/news-events/cybersecurity-advisories/aa24-038a) | CISA, NSA, FBI and Five Eyes partners | 2024-02-07 | V | The actors used Shodan, Censys and FOFA to find exposed infrastructure, and pre-positioned for possible disruption of OT functions. |
+| R2.5 | [AA22-103A: APT cyber tools targeting ICS/SCADA devices](https://www.cisa.gov/news-events/cybersecurity-advisories/aa22-103a) | DOE, CISA, NSA, FBI | 2022-04-13 | V | Tooling targets Schneider Electric and OMRON PLCs and OPC UA servers over Modbus TCP/502, CODESYS UDP/1740 and FINS. Mitigations: isolate ICS from the internet, use MFA, replace default passwords, and require OPC UA application authentication. |
+| R2.6 | [FrostyGoop's Zoom-In](https://unit42.paloaltonetworks.com/frostygoop-malware-analysis/) | Palo Alto Networks Unit 42 | 2024-11-19 | V | ICS malware that sends Modbus TCP commands. An early-2024 incident in Ukraine left more than 600 apartment buildings without heating for two days in sub-zero temperatures. Researchers found internet-exposed controllers of the targeted type and about 1.09 million Modbus TCP endpoints exposed. |
+| R2.7 | [What's the Scoop on FrostyGoop](https://www.sans.org/blog/whats-the-scoop-on-frostygoop-the-latest-ics-malware-and-ics-controls-considerations/) | SANS Institute | 2024-08-09 | V | Entry came through an external-facing router, followed by weak segmentation. SANS recommends its five ICS critical controls: incident response, defensible architecture, network visibility, secure remote access and risk-based vulnerability management. |
+| R2.8 | [CISA and Partners Urge Hardening Automatic Tank Gauge Systems](https://www.ic3.gov/CSA/2026/260602.pdf) | CISA and partner agencies incl. USDA | 2026-06-02 | V | Attackers are compromising internet-exposed tank gauges. Possible effects: denial of view of tank levels and disabled alerts, which raise the risk of leaks and other environmental hazards. Mitigations: no exposure of TCP 8001, 9001 or 10001, change default codes, patch, and monitor alarm-threshold changes. |
+| R2.9 | [Critical Vulnerabilities Discovered in Automated Tank Gauge Systems](https://www.bitsight.com/blog/critical-vulnerabilities-discovered-automated-tank-gauge-systems) | Bitsight TRACE | 2024-09-24 | V | 10 new CVEs (CVSS 7.5–10) across six gauge systems from five vendors. 6,542 gauges were reachable without a security code. Altering tank geometry could hide leaks or allow overfills. Coordinated with CISA. |
+| R2.10 | [The Internet of Gas Station Tank Gauges](https://www.rapid7.com/blog/post/2015/01/22/the-internet-of-gas-station-tank-gauges/) | Rapid7 | 2015-01-22 | V | About 5,800 tank gauges were exposed on TCP/10001 with no password. The same problem has persisted for a decade. |
+| R2.11 | [TA17-163A: CrashOverride malware](https://www.cisa.gov/news-events/alerts/2017/06/12/crashoverride-malware) | US-CERT / CISA | 2017-06-12 | V | Grid-attack modules spoke IEC 101, IEC 104 and IEC 61850 and toggled breakers. |
+| R2.12 | [MAR-17-352-01 HatMan: Safety System Targeted Malware](https://www.cisa.gov/sites/default/files/documents/MAR-17-352-01%20HatMan%E2%80%94Safety%20System%20Targeted%20Malware_S508C.pdf) | CISA | 2017-12-18 | V | Malware that modified Triconex safety-controller firmware in memory. Safety systems are the last line of defence for human life. |
+| R2.13 | [2026 OT Cybersecurity Year in Review](https://www.dragos.com/ot-cybersecurity-year-in-review/) | Dragos | 2026 (covers 2025) | V | Dragos tracks 26 OT threat groups, three of them new in 2025. Ransomware keeps hitting industrial organisations. Visibility below the IT/OT boundary remains rare. |
+
+**Design decisions.**
+- `D2.1` A fingerprint's *exploitation evidence* is `active` only when a cited public advisory or report documents in-the-wild abuse of that exposure (R2.1, R2.2, R2.6, R2.8). Otherwise it is `public` (a well-known method) or `none`.
+- `D2.2` Tank gauges, water-sector PLCs and HMIs, and safety-related controllers start at the highest human-impact levels, because the documented consequences are physical and environmental (R2.6, R2.8, R2.9, R2.12).
+- `D2.3` Detection guidance covers what defenders can see in these attacks: inbound sessions to OT ports, Modbus writes, DNP3 control functions, alarm-threshold changes (R2.5, R2.6, R2.8).
+- `D2.4` R2.3 tells owners to use search engines to find their own exposure, while R2.4 shows attackers doing the same. Breakwater makes the owner's search safe, easy and actionable, and denies the attacker's use case (see section 5 and `impact.md`).
+
+---
+
+## 3. Measuring exposure at Internet scale, and the ethics of doing so
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R3.1 | Durumeric, Wustrow, Halderman, [*ZMap: Fast Internet-wide Scanning and Its Security Applications*](https://www.usenix.org/conference/usenixsecurity13/technical-sessions/paper/durumeric) | USENIX Security | 2013 | V | Seven good-citizenship practices: coordinate with local admins, avoid overwhelming networks, signal benign intent (web page, reverse DNS), explain purpose, offer a simple opt-out, scan no more than needed, and spread traffic. |
+| R3.2 | Antonakakis et al., [*Understanding the Mirai Botnet*](https://www.usenix.org/conference/usenixsecurity17/technical-sessions/presentation/antonakakis) | USENIX Security | 2017 | V | The botnet peaked at about 600,000 infections. It scanned for Telnet and SSH and logged in with a hardcoded dictionary of 62 default credential pairs. |
+| R3.3 | [The Menlo Report](https://www.dhs.gov/sites/default/files/publications/CSD-MenloPrinciplesCORE-20120803_1.pdf) | DHS S&T | 2012 | V | Four principles for ICT research: Respect for Persons, Beneficence, Justice, and Respect for Law and Public Interest. |
+| R3.4 | [Subscribe to Reports](https://www.shadowserver.org/what-we-do/network-reporting/get-reports/) | Shadowserver Foundation | 2026 | V | Free daily reports for network owners and national CSIRTs. Ownership is validated through WHOIS references. Delivered as CSV by email or API. |
+| R3.5 | [Accessible ICS Report](https://www.shadowserver.org/what-we-do/network-reporting/accessible-ics-report/) | Shadowserver Foundation | updated 2026-08-12 | V | Daily IPv4 scan of about 20 ICS protocols, including ATG, BACnet, CODESYS, DNP3, Modbus, S7 and EtherNet/IP. CSV columns: `timestamp, severity, ip, protocol, port, hostname, tag, asn, geo, region, city, naics, hostname_source, sector, device_vendor, device_type, device_model, device_version, device_id, response_size, raw_response`. Advises firewalling exposed services unless they are honeypots. |
+| R3.6 | [Dashboard](https://dashboard.shadowserver.org/) | Shadowserver Foundation | 2026 | V | Public aggregate statistics by country, including an ICS/OT category. |
+| R3.7 | [Shodan API reference](https://developer.shodan.io/api) | Shodan | 2026 | V | `GET /shodan/host/{ip}`, `GET /shodan/host/search` and the credit-free `GET /shodan/host/count`. Filtered searches consume query credits. The terms-of-service page could not be retrieved, so operators must follow the terms of their own plan. |
+
+**Design decisions.**
+- `D3.1` Breakwater **does not scan**. It consumes data that ethical, opt-out-respecting scanners already publish to network owners (R3.1, R3.4), plus the owner's own inventory. Its importers parse R3.5 natively.
+- `D3.2` The four Menlo principles are the ethics checklist in [`ETHICS.md`](../ETHICS.md) (R3.3).
+- `D3.3` Default and missing credentials are first-class findings, because they are the entry point in R2.1, R2.2 and R3.2.
+- `D3.4` Shodan is optional and only ever queried for verified scopes. Only the minimum fields are stored, never full banners or screenshots (R3.7).
+
+---
+
+## 4. Vulnerability prioritisation
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R4.1 | [Known Exploited Vulnerabilities Catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) and [JSON feed](https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json) | CISA | catalog 2026.11.27 | V | 1,808 entries, referenced by BOD 26-04 *Prioritizing Security Updates Based on Risk*. Feed keys: `title, catalogVersion, dateReleased, count, vulnerabilities`. Entry fields: `cveID, vendorProject, product, vulnerabilityName, dateAdded, shortDescription, requiredAction, dueDate, knownRansomwareCampaignUse, forensicTriage, notes, cwes`. |
+| R4.2 | [EPSS](https://www.first.org/epss/), [API](https://api.first.org/epss/) and [data](https://www.first.org/epss/data) | FIRST | model v5 (2026-06-15) | V | Probability that a CVE is exploited in the next 30 days. The API (`/data/v1/epss?cve=…`) returns `cve, epss, percentile, date` and is meant for small lookups. Bulk use should go to the daily CSV. |
+| R4.3 | [CVSS v4.0 Specification](https://www.first.org/cvss/v4.0/specification-document) | FIRST | doc v1.2 | V | Metric groups: Base, Threat, Environmental and Supplemental. Scores must be labelled CVSS-B, BT, BE or BTE. NVD usually publishes CVSS-B only. |
+| R4.4 | [SSVC deployer decision model](https://certcc.github.io/SSVC/howto/deployer_tree/) | CERT/CC | 2026 | V | Decision points: Exploitation (None, Public PoC, Active), System Exposure (Small, Controlled, Open), Automatable, and Human Impact (Low to Very High). Outcomes: Defer, Scheduled, Out-of-Cycle, Immediate. The reference also documents the remediation timelines of CISA's BOD 26-04 (3, 14 and 60 days, or fix on upgrade). The content is licensed **CC BY-NC 4.0**. |
+| R4.5 | [SSVC at CISA](https://www.cisa.gov/stakeholder-specific-vulnerability-categorization-ssvc) | CISA | 2026 | V | CISA's tree: Exploitation, Technical Impact, Automatable, Mission Prevalence, Public Well-being. Outcomes: Track, Track*, Attend, Act. |
+| R4.6 | [CISA CSAF advisories](https://github.com/cisagov/CSAF) | CISA | 2026 | V | CISA's IT and OT advisories in machine-readable CSAF 2.0. |
+| R4.7 | NVD API records for [CVE-2017-7921](https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2017-7921) and [CVE-2021-36260](https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2021-36260) | NIST NVD | 2026-11-27 | V | Two Hikvision camera flaws, both CVSS 3.1 9.8 (CVSS-B). Improper authentication was added to KEV on 2026-03-05; command injection was added on 2022-01-10. EPSS on 2026-11-27: 0.99998 and 0.99869. |
+
+**Design decisions.**
+- `D4.1` Breakwater uses its own transparent prioritisation model, informed by the SSVC decision points: exploitation evidence, exposure, automatability and human impact. Because SSVC's published tables are licensed for non-commercial use (R4.4), we did not copy them. The model and its rationale are documented in [ADR 0003](adr/0003-prioritization-model.md).
+- `D4.2` A CVE listed in KEV raises exploitation evidence to `active` (R4.1). EPSS is shown for context and used to order findings within the same priority, not to change the priority itself (R4.2).
+- `D4.3` CVSS scores are always labelled with their nomenclature, for example *CVSS-B 9.8* (R4.3).
+- `D4.4` KEV and EPSS are synchronised in bulk: the KEV JSON feed and the EPSS daily CSV, never per-finding API calls (R4.1, R4.2).
+
+---
+
+## 5. Coordinated disclosure, owner contacts and notifications
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R5.1 | [The CERT Guide to Coordinated Vulnerability Disclosure](https://certcc.github.io/CERT-Guide-to-CVD/) | CERT/CC | living edition | V | Principles: reduce harm, presume benevolence, avoid surprise, incentivise desired behaviour, ethical considerations, process improvement. Roles: finder, reporter, vendor, **deployer**, coordinator. |
+| R5.2 | [RFC 9116](https://www.rfc-editor.org/rfc/rfc9116) security.txt | IETF | 2022-04 | V | `Contact` and `Expires` are required. The file lives at `/.well-known/security.txt`, must be served over HTTPS as `text/plain`, and applies only to the exact host. |
+| R5.3 | [RFC 9083](https://www.rfc-editor.org/rfc/rfc9083) and the [RDAP JSON values registry](https://www.iana.org/assignments/rdap-json-values/rdap-json-values.xhtml) | IETF, IANA | 2021-06; registry 2025-06-04 | V | Entities carry `roles`. **`abuse`** is a registered role meaning the entity handles network abuse for the registrant. Emails are `email` properties inside the jCard `vcardArray`. |
+| R5.4 | [RFC 9224](https://www.rfc-editor.org/rfc/rfc9224) and [IANA IPv4 bootstrap file](https://data.iana.org/rdap/ipv4.json) | IETF, IANA | 2022-03 | V | Clients find the authoritative RDAP server by longest-prefix match on `services` entries, each a pair of a prefix list and a base-URL list. Clients should cache the file. |
+| R5.5 | [RFC 2142](https://www.rfc-editor.org/rfc/rfc2142) | IETF | 1997-05 | V | Defines the `ABUSE`, `NOC` and `SECURITY` role mailboxes. |
+| R5.6 | [Traffic Light Protocol 2.0](https://www.first.org/tlp/) | FIRST | 2022-08 | V | Labels: TLP:CLEAR, GREEN, AMBER (with the AMBER+STRICT variant) and RED, each with its sharing limits. |
+| R5.7 | [FIRST Teams directory](https://www.first.org/members/teams/) | FIRST | 2026 | V | Incident-response contacts with country codes. Use for incident response only; never for solicitation. |
+| R5.8 | [NIS2 Directive](https://digital-strategy.ec.europa.eu/en/policies/nis2-directive) | European Commission | updated 2026-11-23 | V2 | Transposition deadline 2024-10-17. Establishes the CSIRTs network. The official EUR-Lex text refused automated access. |
+| R5.9 | ISO/IEC 29147 (vulnerability disclosure) and ISO/IEC 30111 (vulnerability handling) | ISO/IEC | 2018 / 2019 | NV | Catalog pages returned HTTP 403. Referenced through R5.1. |
+
+**Design decisions.**
+- `D5.1` Contacts come only from authoritative channels: `security.txt` on the owner's own domain (R5.2), the RDAP `abuse` role for the IP block (R5.3, R5.4), the RFC 2142 mailboxes as a fallback (R5.5), or a CERT from the FIRST directory for incident response (R5.7). Contacts are never scraped from web pages.
+- `D5.2` Every notice carries a TLP label, TLP:AMBER+STRICT by default because it describes one organisation's exposure (R5.6).
+- `D5.3` The notice workflow reflects the CVD principles: *avoid surprise* (clear sender identity and purpose), *reduce harm* (no exploit details, only the fix), and *process improvement* (outcomes are measured) (R5.1).
+
+---
+
+## 6. Deception and honeypots
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R6.1 | [SP 800-160 Vol. 2 Rev. 1, *Developing Cyber-Resilient Systems*](https://csrc.nist.gov/pubs/sp/800/160/v2/r1/final) | NIST | 2021-12 | V | Lists *Deception* as a cyber-resiliency technique: mislead, confuse or hide critical assets from the adversary. Approaches: obfuscation, disinformation, misdirection and tainting. |
+| R6.2 | [Conpot](https://github.com/mushorg/conpot) | Honeynet community | v1.0.0; commit 2026-11-09 | V | Maintained ICS honeypot (GPL-2.0, Python ≥ 3.14). Templates include `plc_modbus`, `IEC104`, `dnp3`, `enip`, `opcua` and `guardian_ast`. Logs are JSON events. |
+| R6.3 | [GasPot](https://github.com/sjhilt/GasPot) | Wilhoit, Hilt | updated 2026 | V | Emulates Veeder-Root TLS-350/450 tank gauges on TCP 10001. Licence CC BY-NC-SA 4.0. |
+| R6.4 | Srinivasa, Pedersen, Vasilomanolakis, [*Gotta catch 'em all*](https://arxiv.org/abs/2109.10652) | arXiv preprint | 2021 | V | Identified 21,855 honeypot instances across 2.9 billion IPv4 addresses. |
+| R6.5 | Vetterl, Clayton, [*Bitter Harvest*](https://www.usenix.org/conference/woot18/presentation/vetterl) | USENIX WOOT | 2018 | V | Fingerprinted 7,605 low- and medium-interaction honeypots with a single packet. |
+| R6.6 | Maesschalck, Giotsas, Race, [*World Wide ICS Honeypots*](https://eprints.lancs.ac.uk/id/eprint/161485) | ICSS workshop | 2021 | V | Default Conpot deployments are easy to recognise. Small configuration changes increase realistic interaction. |
+
+**Design decisions.**
+- `D6.1` Decoys are recommended **inside** the owner's network as tripwires: any interaction is a high-signal alert. Internet-facing bait is not the goal (R6.1).
+- `D6.2` Decoy guidance insists on customisation, because default honeypots are trivially fingerprinted (R6.4–R6.6).
+- `D6.3` Assets marked as decoys are excluded from findings, notices and public metrics. Shadowserver flags honeypots as a source of false positives (R3.5).
+- `D6.4` GasPot's non-commercial licence is surfaced to users (R6.3).
+
+---
+
+## 7. Detection engineering and information sharing
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R7.1 | Suricata rule keywords: [Modbus](https://docs.suricata.io/en/latest/rules/modbus-keyword.html), [DNP3](https://docs.suricata.io/en/latest/rules/dnp3-keywords.html), [ENIP/CIP](https://docs.suricata.io/en/latest/rules/enip-keyword.html) | OISF | latest | V | `modbus: access write`, `modbus: function <n>, subfunction <n>`, `dnp3_func:<name>`, `enip_command:list_identity`. |
+| R7.2 | [ICSNPP](https://github.com/cisagov/ICSNPP) | CISA / INL | 2023– | V | Zeek parsers for BACnet, EtherNet/IP and CIP, OPC UA Binary, S7comm, HART-IP, Omron FINS and more, plus DNP3 and Modbus extensions. BSD-3-Clause. |
+| R7.3 | [Malcolm](https://github.com/cisagov/Malcolm) | CISA / INL | 2026 | V | Traffic-analysis suite that ingests PCAP, Zeek logs and Suricata alerts. Apache-2.0. |
+| R7.4 | [Sigma rules specification](https://github.com/SigmaHQ/sigma-specification) | SigmaHQ | v2.1.0 (2025-08-02) | V | Required fields are `title`, `logsource` and `detection` (with `condition`). `id`, `status`, `level` and `tags` are optional. |
+| R7.5 | [STIX 2.1 TLP marking definitions](https://raw.githubusercontent.com/oasis-open/cti-python-stix2/master/stix2/v21/common.py) | OASIS CTI TC | 2017 IDs | V | Fixed IDs for the TLP WHITE, GREEN, AMBER and RED markings. TLP 2.0 CLEAR maps to WHITE. |
+
+**Design decisions.**
+- `D7.1` Each fingerprint ships detection templates that use only documented keywords (R7.1). Templates are rendered for the owner's own address ranges.
+- `D7.2` Zeek/ICSNPP and Malcolm are recommended rather than re-implemented (R7.2, R7.3).
+- `D7.3` Generated Sigma rules always include the required fields and are validated by tests (R7.4).
+- `D7.4` STIX exports use the official TLP marking IDs (R7.5). Exports contain attacker indicators observed by the owner's decoys, **never** lists of exposed devices.
+
+---
+
+## 8. Application security and software supply chain
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R8.1 | [OWASP Top 10:2025](https://top10.owasp.org/2025/) | OWASP | 2025 | V | A01 Broken Access Control, A02 Security Misconfiguration, A03 Software Supply Chain Failures, A04 Cryptographic Failures, A05 Injection, A06 Insecure Design, A07 Authentication Failures, A08 Software or Data Integrity Failures, A09 Security Logging and Alerting Failures, A10 Mishandling of Exceptional Conditions. |
+| R8.2 | [ASVS](https://asvs.owasp.org/) | OWASP | 5.0.0 (2025-05-30) | V | Current verification standard. Requirement IDs are version-prefixed. |
+| R8.3 | [Django deployment checklist](https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/) and [supported versions](https://www.djangoproject.com/download/) | Django | 5.2 | V | Run `check --deploy`; never enable `DEBUG`; set an explicit `ALLOWED_HOSTS`; use secure cookies. 5.2 LTS (5.2.19) is supported until April 2028. Django 6.0 adds built-in CSP. |
+| R8.4 | [SSRF Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html) | OWASP | current | V | Use allowlists; disable redirects; validate every resolved address; connect to the validated IP while keeping the Host header and SNI, to defeat DNS rebinding. |
+| R8.5 | [SP 800-218 SSDF v1.1](https://csrc.nist.gov/pubs/sp/800/218/final) | NIST | 2022-02 | V | Practice groups: Prepare the Organization (PO), Protect the Software (PS), Produce Well-Secured Software (PW), Respond to Vulnerabilities (RV). |
+| R8.6 | [SLSA v1.2](https://slsa.dev/spec/v1.2/build-track-basics) | OpenSSF | 2026 | V | Build track L0–L3: provenance exists, hosted and signed, hardened. v1.2 adds a Source track. |
+| R8.7 | [OpenSSF Scorecard](https://github.com/ossf/scorecard) and [scorecard-action](https://github.com/ossf/scorecard-action) | OpenSSF | v5 / v2.6.0 | V | Checks include Pinned-Dependencies, Token-Permissions, Branch-Protection, Dangerous-Workflow, SAST and Security-Policy. The Action needs GitHub Advanced Security on private repositories. |
+| R8.8 | [CycloneDX](https://cyclonedx.org/specification/overview/) | OWASP / Ecma TC54 | 1.7 (2025-10-21) | V | SBOM standard, published as ECMA-424. |
+| R8.9 | [Celery security](https://docs.celeryq.dev/en/stable/userguide/security.html) | Celery | 5.7 | V | Pickle is inherently insecure. Restrict `accept_content` to JSON. The broker belongs behind a firewall. |
+| R8.10 | [Redis security](https://redis.io/docs/latest/operate/oss_and_stack/management/security/) | Redis | current | V | Protected mode, ACLs or `requirepass`, bind to private interfaces, optional TLS. |
+| R8.11 | [pip secure installs](https://pip.pypa.io/en/stable/topics/secure-installs/) | PyPA | pip 26 | V | Hash-checking mode: every requirement pinned with `==` and hashed. |
+
+**Design decisions.**
+- `D8.1` Tenant isolation is enforced in one place (`orgs.access`) and tested. Non-members get 404 (R8.1 A01).
+- `D8.2` Settings are secure by default: production refuses to start without a secret key or explicit hosts, refuses debug mode, and passes `check --deploy` in CI (R8.3, R8.1 A02).
+- `D8.3` Every outbound HTTP request to a user-supplied host goes through one SSRF-safe client: resolve, reject non-global addresses, pin the IP, verify TLS for the original host name, no redirects, size and time limits (R8.4).
+- `D8.4` Dependencies are pinned with hashes. GitHub Actions are pinned by commit SHA. CI produces a CycloneDX SBOM and runs `pip-audit`. Dependabot keeps pins fresh (R8.1 A03, R8.5, R8.7, R8.8, R8.11).
+- `D8.5` Celery accepts JSON only. Redis/Valkey requires a password and is never published on the host network (R8.9, R8.10).
+- `D8.6` A strict CSP, no inline scripts, and a test that fails if any template disables auto-escaping. Device banners are attacker-controlled input (R8.1 A05).
+- `D8.7` Django 5.2 LTS for the longest support window. The custom CSP middleware will be replaced by Django's built-in CSP after the move to 6.2 LTS (R8.3).
+
+---
+
+## 9. Law and ethics
+
+This section is research, not legal advice. Operators must check the law where they operate.
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R9.1 | [Ley 26.388](https://servicios.infoleg.gob.ar/infolegInternet/anexos/140000-144999/141790/norma.htm) (computer crime) | Congress of Argentina | 2008 | V | Art. 153 bis penalises knowingly accessing a restricted system without authorisation, more severely for public bodies and public-service providers. Arts. 183–184 cover damage to data and systems, aggravated for health, energy, transport and other public services. |
+| R9.2 | [Ley 25.326](https://servicios.infoleg.gob.ar/infolegInternet/anexos/60000-64999/64790/norma.htm) (personal data) | Congress of Argentina | 2000 | V | Personal data are information about identifiable persons. Principles: purpose limitation, accurate and non-excessive data, deletion when no longer needed, and security measures (art. 9). |
+| R9.3 | [Ley 27.411](https://www.argentina.gob.ar/normativa/nacional/ley-27411-304798/texto) (Budapest Convention) | Congress of Argentina | 2017 | V | Approves the Council of Europe Convention on Cybercrime with reservations, including on art. 6.1.b (devices and preparatory acts). |
+| R9.4 | GDPR arts. [5](https://gdpr-info.eu/art-5-gdpr/), [6](https://gdpr-info.eu/art-6-gdpr/), [25](https://gdpr-info.eu/art-25-gdpr/), [32](https://gdpr-info.eu/art-32-gdpr/) | EU (via gdpr-info.eu) | 2016 | V2 | Principles (minimisation, storage limitation, integrity and confidentiality); legitimate interests (6(1)(f)); data protection by design and by default; security of processing. EUR-Lex refused automated access. |
+| R9.5 | [CJEU press release 112/16, *Breyer* (C-582/14)](https://curia.europa.eu/jcms/upload/docs/application/pdf/2016-10/cp160112en.pdf) | Court of Justice of the EU | 2016-10-19 | V | A dynamic IP address can be personal data for a website operator. The operator may have a legitimate interest in storing such data to protect against cyberattacks. |
+| R9.6 | [Cyber Resilience Act](https://digital-strategy.ec.europa.eu/en/policies/cyber-resilience-act) | European Commission | updated 2026-11-23 | V2 | In force since 2024-12-10. Reporting obligations apply from 2026-09-11 and main obligations from 2027-12-11. Annex I covers product security properties and vulnerability handling. |
+| R9.7 | [ETSI EN 303 645 V3.1.3](https://www.etsi.org/deliver/etsi_en/303600_303699/303645/) | ETSI | 2024-09 | V | Provisions 5.1 *No universal default passwords*, 5.2 *Implement a means to manage reports of vulnerabilities*, 5.3 *Keep software updated*. |
+| R9.8 | [Justice Manual 9-48.000](https://www.justice.gov/jm/jm-9-48000-computer-fraud) | US DOJ | 2022-05 | V | Prosecutors should decline to charge good-faith security research. Research for extortion is excluded. |
+| R9.9 | [*Cybersecurity in Medical Devices* guidance](https://www.fda.gov/regulatory-information/search-fda-guidance-documents/cybersecurity-medical-devices-quality-management-system-considerations-and-content-premarket) | US FDA | 2026-02-03 | V | Expects threat modelling and an SBOM for medical devices. |
+| R9.10 | [Unprotected Medical Systems Expose Data on Millions of Patients](https://www.securityweek.com/unprotected-medical-systems-expose-data-millions-patients) (reporting on Greenbone research) | SecurityWeek | 2020-01-16 | V2 | Of 2,300 PACS imaging servers analysed in 2019, 590 were reachable from the internet with no protection. They held more than 24.5 million patient records from 52 countries, and more than 460 were still online in early 2020. |
+
+**Design decisions.**
+- `D9.1` No feature may access, change or query a third-party device. That keeps the platform far from the conduct penalised in R9.1 and R9.3, and from the grey zone R9.8 tries to handle.
+- `D9.2` IP addresses are treated as personal data (R9.5, R9.2). Detailed data are visible only to verified owners and expire with retention limits; public statistics are aggregated with a minimum group size (R9.4).
+- `D9.3` Medical-device findings never store or display images or patient metadata (R9.9, R9.10).
+- `D9.4` Aggregate, model-level insights can support vendors' CRA and ETSI obligations; this is on the roadmap (R9.6, R9.7).
+
+---
+
+## 10. Impact: do notifications and exposure management actually work?
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R10.1 | Li et al., [*You've Got Vulnerability: Exploring Effective Vulnerability Notifications*](https://www.usenix.org/conference/usenixsecurity16/technical-sessions/presentation/li) | USENIX Security | 2016 | V | Direct, detailed notifications to WHOIS abuse contacts worked best. For ICS, direct notices led 6.8% of contacts to patch, versus 1.7% through national CERTs and 1.0% through US-CERT. The best regimen reached about 18% remediation: significant, but modest. |
+| R10.2 | Stock et al., [*Hey, You Have a Problem*](https://www.usenix.org/conference/usenixsecurity16/technical-sessions/presentation/stock) | USENIX Security | 2016 | V | Only 5.8% of 35,832 reports were confirmed received, but about 40% of those that were read led to a fix. Reaching the owner is the bottleneck. |
+| R10.3 | Durumeric et al., [*The Matter of Heartbleed*](https://jhalderm.com/pub/papers/heartbleed-imc14.pdf) | ACM IMC | 2014 | V | A notification experiment covering about 150,000 hosts produced a 47% increase in patching by notified operators. |
+| R10.4 | Kührer et al., [*Exit from Hell?*](https://www.usenix.org/conference/usenixsecurity14/technical-sessions/presentation/kuhrer) | USENIX Security | 2014 | V | A coordinated notification campaign cut vulnerable NTP amplifiers by more than 92%. |
+| R10.5 | [Thousands of Exposed Fuel Gauges Just Left the Internet](https://www.bitsight.com/blog/thousands-exposed-fuel-gauges-just-left-internet) | Bitsight | 2026-08-06 | V | After the April 2026 advisories, US internet-exposed tank-gauge IPs fell 56% from the March peak (port 10001 −65%), while port 8001 barely moved (−4%). Exposure can be removed quickly, but it must be measured per service. |
+| R10.6 | [IntelMQ](https://github.com/certtools/intelmq) | CERT community (certtools) | 2026 | V | Open-source (AGPL-3.0) pipeline for CSIRTs to collect and process security feeds, including automated notifications. |
+| R10.7 | [CSET](https://github.com/cisagov/cset) | CISA / INL | 2026 | V | Free self-assessment tool for ICS/OT and IT against standards. It does not monitor exposure. |
+| R10.8 | [Cyber Hygiene Services](https://www.cisa.gov/cyber-hygiene-services) | CISA | 2026 | V | Free vulnerability scanning, but only for US-based governments and critical-infrastructure organisations. |
+| R10.9 | [Digital Public Goods Standard](https://digitalpublicgoods.net/standard/) | DPGA | 2026 | V | Indicators include open licensing, clear ownership, documentation, data extraction, privacy and applicable laws, standards and best practices, and do-no-harm. |
+| R10.10 | [Cybersecurity for the Water Sector](https://www.epa.gov/waterriskassessment/epa-cybersecurity-water-sector) | US EPA | updated 2026-09-22 | V | Attacks on public water systems are increasing. Basic cyber hygiene measurably helps. |
+
+**Design decisions.**
+- `D10.1` Notices are **direct, specific and actionable**: one asset, one problem, three steps, and a link to verify (R10.1). CERT-mediated delivery is supported but not assumed to be better.
+- `D10.2` Reaching the right person is the bottleneck (R10.2), so the platform invests in contact discovery (`security.txt`, RDAP `abuse`) and lets owners self-serve, which removes the notification hop entirely.
+- `D10.3` Success is measured as **time to remediation per exposed service**, not as the number of notices sent (R10.3–R10.5).
+- `D10.4` Breakwater complements IntelMQ, CSET, Cyber Hygiene and Shadowserver rather than duplicating them. It consumes Shadowserver data and leaves CERT feed plumbing to IntelMQ (R10.6–R10.8).
+- `D10.5` The project aims to meet the Digital Public Goods indicators: open licence, documentation, privacy by design, do-no-harm (R10.9).
+
+---
+
+## Glossary
+
+| Term | Meaning |
+|------|---------|
+| **OT / ICS / SCADA** | Operational technology, industrial control systems, supervisory control and data acquisition: computers that monitor and control physical processes. |
+| **PLC / HMI / RTU** | Programmable logic controller; human-machine interface (operator screen); remote terminal unit. |
+| **ATG** | Automatic tank gauge: measures fuel or liquid levels and detects leaks in storage tanks. |
+| **Purdue model** | Reference architecture that layers OT networks from field devices up to enterprise IT. |
+| **Zone / conduit** | A group of assets with common security requirements, and the controlled communication path between zones (IEC 62443). |
+| **KEV** | CISA's catalogue of vulnerabilities known to be exploited in the wild. |
+| **EPSS** | FIRST's estimated probability that a CVE will be exploited in the next 30 days. |
+| **CVSS** | Common Vulnerability Scoring System; v4.0 scores carry a nomenclature (CVSS-B, BT, BE, BTE). |
+| **SSVC** | Stakeholder-Specific Vulnerability Categorization: decision trees for prioritising vulnerabilities. |
+| **CVD** | Coordinated vulnerability disclosure. |
+| **RDAP** | Registration Data Access Protocol, the structured successor to WHOIS. |
+| **security.txt** | A file at `/.well-known/security.txt` that tells researchers how to report security issues. |
+| **TLP** | Traffic Light Protocol: labels that state how widely information may be shared. |
+| **STIX** | Structured Threat Information Expression, a JSON format for threat intelligence. |
+| **Honeypot / honeytoken** | A decoy system or piece of data whose only purpose is to be touched by an intruder. |
+| **SBOM** | Software bill of materials. |
+| **SSRF** | Server-side request forgery: tricking a server into making requests to internal resources. |

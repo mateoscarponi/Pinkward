@@ -1,0 +1,6 @@
+timestamp,severity,ip,protocol,port,hostname,tag,asn,geo,region,city,naics,hostname_source,sector,device_vendor,device_type,device_model,device_version,device_id,response_size,raw_response
+2026-11-15 06:10:00,high,192.0.2.20,tcp,10001,,ics;atg,64496,ZZ,,,,,,Veeder-Root,Tank gauge,TLS-350,,,512,
+2026-11-15 06:11:00,medium,192.0.2.30,udp,47808,,ics;bacnet,64496,ZZ,,,,,,,,,,,,
+2026-11-15 06:12:00,medium,192.0.2.50,tcp,554,cam1.plant.example,rtsp,64496,ZZ,,,,,,Hikvision,IP camera,DS-2CD2xx,,,,
+2026-11-15 06:13:00,medium,198.51.100.7,tcp,23,,telnet,64496,ZZ,,,,,,,,,,,,
+2026-11-15 06:14:00,high,192.0.2.60,tcp,102,,ics;s7,64496,ZZ,,,,,,Siemens,PLC,SIMATIC S7-1200,4.4,,,

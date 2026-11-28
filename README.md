@@ -43,7 +43,7 @@ search. No screenshots of remote systems. No public lists of exposed devices. Se
 
 ```mermaid
 flowchart LR
-  A["Verify scope<br/>(DNS / HTTPS / reverse DNS / attestation)"] --> B["Import data<br/>(Shadowserver CSV, inventory, Shodan for own scope)"]
+  A["Verify scope<br/>(DNS / HTTPS / reverse DNS / attestation)"] --> B["Import data<br/>(Shadowserver CSV, own inventory)"]
   B --> C["Scope lock<br/>drops anything outside verified scopes"]
   C --> D["Classify<br/>open knowledge base"]
   D --> E["Prioritise<br/>KEV, EPSS, exposure, human impact"]
@@ -63,7 +63,8 @@ flowchart LR
 | Passive analysis: scope-locked imports, 17-fingerprint knowledge base, KEV/EPSS, prioritisation, remediation plans | Done |
 | Notices (two-person approval, RDAP and security.txt contacts) and remediation metrics with k-anonymous public statistics | Done |
 | Detection rules (Suricata, Sigma), decoy guidance and STIX 2.1 export | Done |
-| Validation report and first tagged release | In progress |
+| Validation: adversarial review, security self-review, supply-chain checks | Done |
+| Search-engine connector for verified scopes, signed releases | Planned |
 
 ## Quick start
 
@@ -113,6 +114,7 @@ pytest --cov
 | [`docs/impact.md`](docs/impact.md) | Stakeholders, harms, theory of change, dual-use analysis, metrics |
 | [`docs/design.md`](docs/design.md) | Architecture, data model, verification, prioritisation, notices |
 | [`docs/threat-model.md`](docs/threat-model.md) | STRIDE, abuse cases and privacy review |
+| [`docs/validation.md`](docs/validation.md) | Adversarial review, security self-review, quality and impact checks |
 | [`docs/adr/`](docs/adr/) | Architecture decision records |
 | [`docs/guides/detection-and-deception.md`](docs/guides/detection-and-deception.md) | Using the detection bundle, placing decoys, sharing indicators |
 

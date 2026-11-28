@@ -50,6 +50,8 @@ All notable changes to this project are documented here. The format follows
 - The knowledge base is organized in packs (`web`, `email`, `remote-access`, `data-stores`,
   `cloud`, `industrial-and-building`, `medical`, `cameras`). The `category` key is now `pack`.
 - Suricata address groups renamed to `PROTECTED_ASSETS` and `ADMIN_NETWORKS`.
+- ADR 0006 explains what changes in the threat model, and the threat model gains boundary TB6 for
+  active test traffic. The README spells out every acronym at first use.
 
 ### Added (broader scope)
 

@@ -1,0 +1,85 @@
+"""Map findings, posture checks and drills to NIST CSF 2.0 and CIS Controls v8.
+
+CSF 2.0 identifiers and wording come from NIST CSWP 29 (February 26, 2024); CIS Controls titles
+from CIS Controls v8. The mapping is deliberately coarse: it says which outcome a piece of
+evidence supports, not that the outcome is fully achieved.
+"""
+
+from __future__ import annotations
+
+CSF_FUNCTIONS = {
+    "GV": "Govern",
+    "ID": "Identify",
+    "PR": "Protect",
+    "DE": "Detect",
+    "RS": "Respond",
+    "RC": "Recover",
+}
+
+CSF_SUBCATEGORIES = {
+    "GV.RR-02": "Roles, responsibilities, and authorities related to cybersecurity risk "
+    "management are established, communicated, understood, and enforced",
+    "ID.AM-01": "Inventories of hardware managed by the organization are maintained",
+    "ID.AM-02": "Inventories of software, services, and systems managed by the organization are "
+    "maintained",
+    "ID.RA-01": "Vulnerabilities in assets are identified, validated, and recorded",
+    "ID.RA-08": "Processes for receiving, analyzing, and responding to vulnerability disclosures "
+    "are established",
+    "PR.AA-05": "Access permissions, entitlements, and authorizations are defined in a policy, "
+    "managed, enforced, and reviewed",
+    "PR.DS-02": "The confidentiality, integrity, and availability of data-in-transit are protected",
+    "PR.PS-01": "Configuration management practices are established and applied",
+    "PR.PS-02": "Software is maintained, replaced, and removed commensurate with risk",
+    "PR.IR-01": "Networks and environments are protected from unauthorized logical access and "
+    "usage",
+    "DE.CM-01": "Networks and network services are monitored to find potentially adverse events",
+    "RS.MI-02": "Incidents are eradicated",
+}
+
+CIS_CONTROLS = {
+    1: "Inventory and Control of Enterprise Assets",
+    3: "Data Protection",
+    4: "Secure Configuration of Enterprise Assets and Software",
+    6: "Access Control Management",
+    7: "Continuous Vulnerability Management",
+    8: "Audit Log Management",
+    9: "Email and Web Browser Protections",
+    12: "Network Infrastructure Management",
+    13: "Network Monitoring and Defense",
+    16: "Application Software Security",
+    17: "Incident Response Management",
+    18: "Penetration Testing",
+}
+
+POSTURE_MAP = {
+    "spf": (["PR.PS-01"], [9]),
+    "dmarc": (["PR.PS-01"], [9]),
+    "dkim": (["PR.PS-01"], [9]),
+    "bimi": (["PR.PS-01"], [9]),
+    "mta_sts": (["PR.DS-02"], [3, 9]),
+    "dnssec": (["PR.PS-01"], [12]),
+    "tls": (["PR.DS-02"], [3]),
+    "headers": (["PR.PS-01"], [16]),
+    "security_txt": (["ID.RA-08"], [17]),
+    "dangling_cname": (["ID.AM-02"], [1]),
+}
+
+# Knowledge packs whose exposure is mostly about who can reach a service.
+ACCESS_PACKS = {"remote-access", "web", "cloud"}
+
+
+def finding_mapping(finding, fingerprint=None) -> tuple[list[str], list[int]]:
+    """CSF subcategories and CIS controls an exposure finding is evidence against."""
+    csf = ["ID.RA-01", "PR.IR-01"]
+    cis = [4, 12]
+    if finding.cves:
+        csf.append("PR.PS-02")
+        cis.append(7)
+    if fingerprint is not None and fingerprint.pack in ACCESS_PACKS:
+        csf.append("PR.AA-05")
+        cis.append(6)
+    return csf, sorted(set(cis))
+
+
+def function_of(subcategory: str) -> str:
+    return CSF_FUNCTIONS[subcategory.split(".")[0]]

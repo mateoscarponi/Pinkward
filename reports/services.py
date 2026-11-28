@@ -1,0 +1,218 @@
+"""Posture score, its history, the executive report and the framework view.
+
+Score (0 to 100), averaged over the parts that have data:
+
+* **exposure** (weight 50): 100 minus 25 per open Immediate finding, 10 per Urgent, 3 per
+  Planned and 1 per Monitor, never below 0;
+* **posture checks** (weight 30): the share of posture checks passed (a warning counts half);
+* **detection** (weight 20): the share of ATT&CK techniques with a detected drill.
+"""
+
+from __future__ import annotations
+
+from datetime import timedelta
+
+from django.utils import timezone
+
+from drills import services as drills
+from knowledge.registry import get_knowledge_base
+from metrics.compute import organization_summary
+from posture import services as posture
+from posture.models import CheckResult
+from remediation.models import Finding
+from validation.models import TestingPolicy
+
+from . import frameworks
+from .models import ScoreSnapshot
+
+PENALTY = {"immediate": 25, "urgent": 10, "planned": 3, "monitor": 1}
+WEIGHTS = {"exposure": 50, "posture": 30, "detection": 20}
+
+
+def _visible_findings(organization):
+    from remediation.views import visible_findings
+
+    return visible_findings(organization)
+
+
+def score(organization) -> dict:
+    open_findings = _visible_findings(organization).filter(status__in=Finding.ACTIVE_STATUSES)
+    counts = dict.fromkeys(PENALTY, 0)
+    for priority in open_findings.values_list("priority", flat=True):
+        counts[priority] = counts.get(priority, 0) + 1
+    exposure = max(0, 100 - sum(PENALTY[k] * v for k, v in counts.items()))
+    parts = {
+        "exposure": exposure,
+        "posture": posture.score(organization),
+        "detection": drills.summary(organization)["coverage_percent"],
+    }
+    available = {k: v for k, v in parts.items() if v is not None}
+    total_weight = sum(WEIGHTS[k] for k in available)
+    overall = round(sum(WEIGHTS[k] * v for k, v in available.items()) / total_weight)
+    return {"score": overall, "parts": parts, "open_findings": counts}
+
+
+def record_snapshot(organization, *, day=None) -> ScoreSnapshot:
+    current = score(organization)
+    snapshot, _ = ScoreSnapshot.objects.update_or_create(
+        organization=organization,
+        day=day or timezone.localdate(),
+        defaults={
+            "score": current["score"],
+            "exposure_score": current["parts"]["exposure"],
+            "posture_score": current["parts"]["posture"],
+            "detection_score": current["parts"]["detection"],
+            "open_findings": current["open_findings"],
+        },
+    )
+    return snapshot
+
+
+def history(organization, *, days: int = 180) -> list[ScoreSnapshot]:
+    since = timezone.localdate() - timedelta(days=days)
+    return list(ScoreSnapshot.objects.filter(organization=organization, day__gte=since))
+
+
+def sparkline(points: list[int], *, width: int = 320, height: int = 64) -> str:
+    """SVG polyline coordinates for scores from 0 to 100."""
+    if not points:
+        return ""
+    if len(points) == 1:
+        points = points * 2
+    step = width / (len(points) - 1)
+    return " ".join(
+        f"{round(i * step, 1)},{round(height - (value / 100) * height, 1)}"
+        for i, value in enumerate(points)
+    )
+
+
+def framework_view(organization) -> dict:
+    """Evidence for and against each CSF 2.0 subcategory and CIS control."""
+    knowledge = get_knowledge_base()
+    csf: dict[str, dict] = {
+        code: {
+            "code": code,
+            "text": text,
+            "function": frameworks.function_of(code),
+            "gaps": 0,
+            "met": 0,
+        }
+        for code, text in frameworks.CSF_SUBCATEGORIES.items()
+    }
+    cis: dict[int, dict] = {
+        number: {"number": number, "title": title, "gaps": 0, "met": 0}
+        for number, title in frameworks.CIS_CONTROLS.items()
+    }
+
+    def add(codes, controls, *, gap: bool):
+        key = "gaps" if gap else "met"
+        for code in codes:
+            csf[code][key] += 1
+        for number in controls:
+            cis[number][key] += 1
+
+    findings = _visible_findings(organization)
+    for finding in findings:
+        codes, controls = frameworks.finding_mapping(finding, knowledge.get(finding.fingerprint_id))
+        add(codes, controls, gap=finding.status in Finding.ACTIVE_STATUSES)
+        if finding.verified_fixed_at:
+            add(["RS.MI-02"], [], gap=False)
+    for result in CheckResult.objects.filter(organization=organization):
+        codes, controls = frameworks.POSTURE_MAP.get(result.check_id, ([], []))
+        if result.status in (CheckResult.Status.FAIL, CheckResult.Status.WARN):
+            add(codes, controls, gap=True)
+        elif result.status == CheckResult.Status.PASS:
+            add(codes, controls, gap=False)
+    for row in drills.coverage_by_technique(organization):
+        if row["status"] == "covered":
+            add(["DE.CM-01"], [8, 13], gap=False)
+        elif row["status"] == "missed":
+            add(["DE.CM-01"], [8, 13], gap=True)
+    signed = TestingPolicy.objects.filter(
+        scope__organization=organization, signed_at__isnull=False
+    ).count()
+    if signed:
+        add(["GV.RR-02"], [18], gap=False)
+    assets = organization.assets.filter(scope__verified_until__gt=timezone.now()).count()
+    if assets:
+        add(["ID.AM-01"], [1], gap=False)
+
+    functions = []
+    for prefix, name in frameworks.CSF_FUNCTIONS.items():
+        rows = [row for code, row in csf.items() if code.startswith(prefix + ".")]
+        functions.append(
+            {
+                "name": name,
+                "rows": rows,
+                "gaps": sum(r["gaps"] for r in rows),
+                "met": sum(r["met"] for r in rows),
+            }
+        )
+    return {"functions": functions, "cis": list(cis.values())}
+
+
+def executive_report(organization) -> dict:
+    current = score(organization)
+    record_snapshot(organization)
+    past = history(organization)
+    top = (
+        _visible_findings(organization)
+        .filter(status__in=Finding.ACTIVE_STATUSES)
+        .select_related("asset")
+        .order_by("-priority_rank", "-score", "first_seen")[:5]
+    )
+    return {
+        "generated_at": timezone.now(),
+        "score": current,
+        "history": past,
+        "sparkline": sparkline([s.score for s in past]),
+        "first_score": past[0].score if past else current["score"],
+        "metrics": organization_summary(organization),
+        "top_findings": list(top),
+        "frameworks": framework_view(organization),
+        "drills": drills.summary(organization),
+    }
+
+
+def findings_export(organization) -> list[dict]:
+    knowledge = get_knowledge_base()
+    rows = []
+    for finding in _visible_findings(organization).select_related("asset").order_by("pk"):
+        codes, controls = frameworks.finding_mapping(finding, knowledge.get(finding.fingerprint_id))
+        rows.append(
+            {
+                "id": finding.pk,
+                "title": finding.title,
+                "asset": finding.asset.endpoint,
+                "service": finding.fingerprint_id,
+                "priority": finding.priority,
+                "status": finding.status,
+                "first_seen": finding.first_seen.isoformat(),
+                "resolved_at": finding.resolved_at.isoformat() if finding.resolved_at else "",
+                "verified_fixed_at": finding.verified_fixed_at.isoformat()
+                if finding.verified_fixed_at
+                else "",
+                "cves": ";".join(c.get("id", "") for c in finding.cves),
+                "nist_csf": ";".join(codes),
+                "cis_controls": ";".join(str(c) for c in controls),
+            }
+        )
+    return rows
+
+
+def checks_export(organization) -> list[dict]:
+    rows = []
+    for result in CheckResult.objects.filter(organization=organization).select_related("asset"):
+        codes, controls = frameworks.POSTURE_MAP.get(result.check_id, ([], []))
+        rows.append(
+            {
+                "asset": result.asset.identifier,
+                "check": result.check_id,
+                "status": result.status,
+                "summary": result.summary,
+                "checked_at": result.checked_at.isoformat(),
+                "nist_csf": ";".join(codes),
+                "cis_controls": ";".join(str(c) for c in controls),
+            }
+        )
+    return rows

@@ -1,6 +1,6 @@
 id: opc-ua
 name: OPC UA server
-category: ics
+pack: industrial-and-building
 summary: >
   OPC UA servers expose process data and sometimes control functions to SCADA, MES and cloud systems.
   OPC UA supports encryption, signing and certificate-based authentication, but servers are often
@@ -40,7 +40,7 @@ detection:
   suricata:
     - sid: 1008001
       msg: "OT exposure: inbound OPC UA session from an external network"
-      rule: 'alert tcp $EXTERNAL_NET any -> $OT_ASSETS 4840 (msg:"OT exposure: inbound OPC UA session from an external network"; flow:to_server,established; classtype:policy-violation; sid:1008001; rev:1;)'
+      rule: 'alert tcp $EXTERNAL_NET any -> $PROTECTED_ASSETS 4840 (msg:"OT exposure: inbound OPC UA session from an external network"; flow:to_server,established; classtype:policy-violation; sid:1008001; rev:1;)'
 decoy:
   conpot_template: opcua
   notes: Populate a realistic address space; empty servers look artificial.

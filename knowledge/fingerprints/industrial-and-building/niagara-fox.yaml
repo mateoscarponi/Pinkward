@@ -1,6 +1,6 @@
 id: niagara-fox
 name: Niagara Fox building automation station
-category: building
+pack: industrial-and-building
 summary: >
   The Niagara framework connects building management workstations with field controllers through the
   Fox protocol. A station reachable from the internet discloses its identity and software details and
@@ -35,7 +35,7 @@ detection:
   suricata:
     - sid: 1010001
       msg: "OT exposure: inbound Niagara Fox session from an external network"
-      rule: 'alert tcp $EXTERNAL_NET any -> $OT_ASSETS 1911 (msg:"OT exposure: inbound Niagara Fox session from an external network"; flow:to_server,established; classtype:policy-violation; sid:1010001; rev:1;)'
+      rule: 'alert tcp $EXTERNAL_NET any -> $PROTECTED_ASSETS 1911 (msg:"OT exposure: inbound Niagara Fox session from an external network"; flow:to_server,established; classtype:policy-violation; sid:1010001; rev:1;)'
 references:
   - title: "Mirian et al.: An Internet-Wide View of ICS Devices (PST 2016)"
     url: https://jhalderm.com/pub/papers/ics-pst16.pdf

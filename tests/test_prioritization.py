@@ -73,24 +73,33 @@ def test_response_windows():
 def test_human_impact_rules():
     assert (
         human_impact_for(
-            baseline="medium", category="ics", life_safety_sector=True, criticality="unknown"
+            baseline="medium",
+            category="industrial-and-building",
+            life_safety_sector=True,
+            criticality="unknown",
         )[0]
         == "high"
     )
     assert (
         human_impact_for(
-            baseline="medium", category="iot", life_safety_sector=True, criticality="unknown"
+            baseline="medium", category="cameras", life_safety_sector=True, criticality="unknown"
         )[0]
         == "medium"
     )
     assert (
         human_impact_for(
-            baseline="very_high", category="ics", life_safety_sector=True, criticality="unknown"
+            baseline="very_high",
+            category="industrial-and-building",
+            life_safety_sector=True,
+            criticality="unknown",
         )[0]
         == "very_high"
     )
     level, reason = human_impact_for(
-        baseline="low", category="ics", life_safety_sector=False, criticality="safety"
+        baseline="low",
+        category="industrial-and-building",
+        life_safety_sector=False,
+        criticality="safety",
     )
     assert level == "very_high"
     assert "owner" in reason

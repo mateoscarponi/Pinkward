@@ -1,0 +1,35 @@
+id: plaintext-mail-login
+name: Mail access without encryption (POP3 or IMAP)
+pack: email
+summary: >
+  POP3 and IMAP on their classic ports send mailbox passwords and messages without encryption
+  unless the client upgrades the connection. Anyone on the path can read them, and the service
+  invites password guessing.
+match:
+  transports: [tcp]
+  ports: [110, 143]
+  iana_registered: true
+  protocols: [pop3, imap]
+authentication: required
+automatable: true
+exploitation:
+  level: none
+  evidence: []
+human_impact: low
+attack:
+  techniques: [T1040, T1110]
+  mitigations: [M1041, M1032, M1036]
+remediation:
+  - title: Stop exposing the unencrypted ports to the internet
+    detail: >
+      Close TCP 110 and 143 and offer only the TLS ports (995 for POP3, 993 for IMAP), as RFC 8314
+      recommends.
+  - title: Require modern authentication
+    detail: >
+      Turn off basic authentication where the mail platform supports OAuth, and enable MFA.
+  - title: Lock out repeated failures
+    detail: >
+      Rate-limit or temporarily block clients that fail to log in repeatedly.
+references:
+  - title: "RFC 8314: Cleartext Considered Obsolete: Use of TLS for Email Submission and Access"
+    url: https://www.rfc-editor.org/rfc/rfc8314

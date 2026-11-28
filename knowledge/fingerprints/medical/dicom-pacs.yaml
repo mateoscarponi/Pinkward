@@ -1,6 +1,6 @@
 id: dicom-pacs
 name: Medical imaging server (DICOM/PACS)
-category: medical
+pack: medical
 summary: >
   PACS servers store X-ray, CT and MRI images with patient names, dates of birth and examination
   details, and speak the DICOM protocol. Hundreds of PACS servers have been found online without
@@ -41,7 +41,7 @@ detection:
   suricata:
     - sid: 1015001
       msg: "Exposure: inbound DICOM association from an external network"
-      rule: 'alert tcp $EXTERNAL_NET any -> $OT_ASSETS [104,11112] (msg:"Exposure: inbound DICOM association from an external network"; flow:to_server,established; classtype:policy-violation; sid:1015001; rev:1;)'
+      rule: 'alert tcp $EXTERNAL_NET any -> $PROTECTED_ASSETS [104,11112] (msg:"Exposure: inbound DICOM association from an external network"; flow:to_server,established; classtype:policy-violation; sid:1015001; rev:1;)'
 references:
   - title: "SecurityWeek: Unprotected medical systems expose data on millions of patients (2020)"
     url: https://www.securityweek.com/unprotected-medical-systems-expose-data-millions-patients

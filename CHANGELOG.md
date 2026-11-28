@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added (detection drills)
+
+- Detection drills for every service a generated rule covers: one benign connection through the
+  egress guard, or a synthetic firewall log event with no traffic.
+- Manual confirmation and a signed webhook for SIEMs and log forwarders; drills expire as missed
+  after 24 hours.
+- Coverage by ATT&CK technique and median time to detect on the *Detection drills* page.
+
 ### Added (active validation)
 
 - Testing levels 0 to 3 per verified scope, with rules of engagement signed by an administrator,

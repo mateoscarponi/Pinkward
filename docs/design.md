@@ -72,6 +72,7 @@ front-end dependencies, so a strict Content-Security-Policy is possible.
 | `posture` | Mail, TLS, HTTP, security.txt, DNSSEC and dangling-alias checks | 8 |
 | `validation` | Testing policies, egress guard, levels 1–3, retest, emergency stop | 9 |
 | `drills` | Detection drills, alert confirmation webhook, coverage by technique | 10 |
+| `reports` | Posture score history, executive report, NIST CSF 2.0 and CIS v8 mapping, exports | 11 |
 | `detection` | Suricata and Sigma rule generation | 5 |
 | `intel` | Decoy event import and STIX 2.1 export | 5 |
 
@@ -168,7 +169,7 @@ and two well-known files.
 | DNSSEC | Domain | No DS record at the parent | RFC 4033 | Protect · 12 |
 | TLS | Host name | Untrusted or expiring certificate, TLS 1.0 or 1.1 still accepted | RFC 8996 | Protect · 3 |
 | HTTP headers | Host name | Missing HSTS (fail), CSP, nosniff, Referrer-Policy, frame protection, short HSTS | OWASP Secure Headers | Protect · 16 |
-| security.txt | Host name | Missing, no Contact, expired | RFC 9116 | Respond · 17 |
+| security.txt | Host name | Missing, no Contact, expired | RFC 9116 | Identify (ID.RA-08) · 17 |
 | Dangling alias | Host name | CNAME target no longer resolves (subdomain takeover) | Microsoft guidance | Identify · 1 |
 
 The TLS probe resolves the name, refuses non-public addresses and connects to the checked address,
@@ -230,6 +231,38 @@ HMAC-SHA256 signature of the body (`X-Signature-256`) under a per-organization s
 confirmed within 24 hours count as missed. Each drill stores the ATT&CK techniques of its service,
 so coverage per technique (covered, missed, untested over 90 days) and the median time to detect
 can be reported.
+
+## Reports (`reports`)
+
+**Posture score (0–100).** A weighted average of the parts that have data: exposure (50), posture
+checks (30) and detection coverage (20). Exposure starts at 100 and loses 25 points per open
+Immediate finding, 10 per Urgent, 3 per Planned and 1 per Monitor, never below 0. Posture is the
+share of checks passed (a warning counts half). Detection is the share of ATT&CK techniques with a
+detected drill in the last 90 days. A daily task stores one snapshot per organization, so the
+report can show the trend.
+
+**Executive report.** An HTML page designed to print to PDF: score and trend, key numbers (open,
+resolved, median time to fix, median time to detect), the five findings to fix first, and the
+framework view. Exports: findings and posture checks as CSV (cells that start like spreadsheet
+formulas are neutralised) and the whole report as JSON.
+
+**Framework mapping.** Each finding, posture check, retest, drill and signed testing policy is
+evidence for or against an outcome of **NIST CSF 2.0** (CSWP 29, February 2024) and a **CIS
+Controls v8** control:
+
+| Evidence | CSF 2.0 | CIS v8 |
+|----------|---------|--------|
+| Exposed service (finding) | ID.RA-01, PR.IR-01; PR.PS-02 with CVEs; PR.AA-05 for remote access, web and cloud | 4, 12; 7 with CVEs; 6 |
+| Verified fix (retest) | RS.MI-02 | — |
+| Mail authentication, DNSSEC, HTTP headers | PR.PS-01 | 9, 12, 16 |
+| TLS, MTA-STS | PR.DS-02 | 3 |
+| security.txt | ID.RA-08 | 17 |
+| Dangling alias; inventory | ID.AM-02; ID.AM-01 | 1 |
+| Detection drills | DE.CM-01 | 8, 13 |
+| Signed rules of engagement | GV.RR-02 | 18 |
+
+Recover has no automated evidence and the report says so. The mapping shows which outcome the
+evidence supports; it is not a full assessment.
 
 ## Knowledge base (`knowledge`)
 

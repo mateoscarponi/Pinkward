@@ -12,9 +12,10 @@ from orgs.models import Membership
 from remediation import services as remediation
 from remediation.models import Finding
 
+from . import discovery
 from .forms import AssetContextForm, ImportForm
 from .importers import PARSERS, ImportFormatError, decode_upload
-from .models import Asset
+from .models import Asset, DiscoveryRun
 from .services import run_import
 
 ANALYST = Membership.Role.ANALYST
@@ -24,6 +25,10 @@ ADMIN = Membership.Role.ADMIN
 def visible_assets(organization):
     """Assets are shown only while the scope that contains them is verified."""
     return Asset.objects.filter(organization=organization, scope__verified_until__gt=timezone.now())
+
+
+def visible_services(organization):
+    return visible_assets(organization).filter(kind=Asset.Kind.SERVICE)
 
 
 def _imports_context(request, form=None):
@@ -95,7 +100,7 @@ def batch_detail(request, batch_id):
 def asset_list(request):
     active = Q(findings__status__in=Finding.ACTIVE_STATUSES)
     assets = (
-        visible_assets(request.organization)
+        visible_services(request.organization)
         .annotate(top_rank=Max("findings__priority_rank", filter=active))
         .order_by("-top_rank", "ip", "port")
     )
@@ -144,3 +149,53 @@ def asset_update(request, asset_id):
     else:
         messages.error(request, "Could not update the asset.")
     return redirect("inventory:asset", request.organization.slug, asset.pk)
+
+
+@require_GET
+@org_member_required()
+def surface(request):
+    organization = request.organization
+    named = Asset.objects.filter(organization=organization).exclude(kind=Asset.Kind.SERVICE)
+    candidates = []
+    for asset in named.filter(status=Asset.Status.CANDIDATE).order_by("kind", "identifier"):
+        kind, value = discovery.suggested_scope(asset)
+        candidates.append({"asset": asset, "scope_kind": kind, "scope_value": value})
+    return render(
+        request,
+        "inventory/surface.html",
+        {
+            "organization": organization,
+            "confirmed": visible_assets(organization)
+            .exclude(kind=Asset.Kind.SERVICE)
+            .order_by("kind", "identifier"),
+            "candidates": candidates,
+            "domain_scopes": [
+                scope for scope in organization.scopes.active() if scope.kind == "domain"
+            ],
+            "runs": DiscoveryRun.objects.filter(organization=organization)[:10],
+            "can_run": request.membership.has_role(ANALYST),
+            "can_add_scope": request.membership.has_role(ADMIN),
+        },
+    )
+
+
+@require_POST
+@org_member_required(ANALYST)
+def discover(request):
+    organization = request.organization
+    try:
+        scope_id = int(request.POST.get("scope", ""))
+    except ValueError:
+        scope_id = 0
+    scope = get_object_or_404(organization.scopes.active(), pk=scope_id, kind="domain")
+    try:
+        run = discovery.run_discovery(scope, user=request.user, request=request)
+    except discovery.DiscoveryError as exc:
+        messages.error(request, str(exc))
+    else:
+        messages.success(
+            request,
+            f"Found {run.hostnames_found} host names and {run.addresses_found} addresses: "
+            f"{run.confirmed} confirmed, {run.candidates} to verify.",
+        )
+    return redirect("inventory:surface", organization.slug)

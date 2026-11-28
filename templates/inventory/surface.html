@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Attack surface · {{ organization.name }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'orgs:dashboard' organization.slug %}">← {{ organization.name }}</a></p>
+<h1>Attack surface</h1>
+<p class="lead">Domains, host names and addresses found from your verified domains, using public certificate
+  logs, DNS and registry (RDAP) records. Nothing here was scanned.</p>
+
+{% if can_run %}
+  {% if domain_scopes %}
+    <form method="post" action="{% url 'inventory:discover' organization.slug %}" class="narrow">
+      {% csrf_token %}
+      <label for="discover-scope">Start from a verified domain</label>
+      <select id="discover-scope" name="scope">
+        {% for scope in domain_scopes %}<option value="{{ scope.pk }}">{{ scope.value }}</option>{% endfor %}
+      </select>
+      <button type="submit">Discover</button>
+    </form>
+  {% else %}
+    <p>Add a domain and prove you control it with a DNS TXT record. Discovery then takes a few seconds.
+      <a href="{% url 'scopes:list' organization.slug %}">Manage scopes</a></p>
+  {% endif %}
+{% endif %}
+
+<h2>Confirmed ({{ confirmed|length }})</h2>
+<p class="help">Inside a verified scope. These can be checked and, at the level you allow, tested.</p>
+{% if confirmed %}
+  <table>
+    <thead><tr><th scope="col">Type</th><th scope="col">Name</th><th scope="col">Found through</th><th scope="col">Points to</th><th scope="col">Last seen</th></tr></thead>
+    <tbody>
+      {% for asset in confirmed %}
+        <tr>
+          <td>{{ asset.get_kind_display }}</td>
+          <td><code>{{ asset.identifier }}</code></td>
+          <td>{{ asset.discovered_via }}</td>
+          <td>{% if asset.details.cname %}alias of <code>{{ asset.details.cname|join:", " }}</code>{% elif asset.details.a %}<code>{{ asset.details.a|join:", " }}</code>{% elif asset.details.hostnames %}{{ asset.details.hostnames|join:", " }}{% else %}—{% endif %}</td>
+          <td>{{ asset.last_seen|date:"Y-m-d" }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p>Nothing confirmed yet.</p>
+{% endif %}
+
+<h2>To verify ({{ candidates|length }})</h2>
+<p class="help">Found from your domain but outside your verified scopes, for example addresses at a hosting provider or
+  mail servers run by a service. They are never tested until you prove they are yours.</p>
+{% if candidates %}
+  <table>
+    <thead><tr><th scope="col">Type</th><th scope="col">Name</th><th scope="col">Registered network</th><th scope="col">To promote it</th></tr></thead>
+    <tbody>
+      {% for item in candidates %}
+        <tr>
+          <td>{{ item.asset.get_kind_display }}</td>
+          <td><code>{{ item.asset.identifier }}</code></td>
+          <td>{% if item.asset.details.rdap %}{{ item.asset.details.rdap.network }} · {{ item.asset.details.rdap.name }}{% else %}—{% endif %}</td>
+          <td>
+            {% if can_add_scope %}
+              <form method="post" action="{% url 'scopes:create' organization.slug %}">
+                {% csrf_token %}
+                <input type="hidden" name="kind" value="{{ item.scope_kind }}">
+                <input type="hidden" name="value" value="{{ item.scope_value }}">
+                <input type="hidden" name="label" value="Found by discovery">
+                <button type="submit" class="secondary">Verify {{ item.scope_value }}</button>
+              </form>
+            {% else %}
+              Ask an administrator to verify <code>{{ item.scope_value }}</code>.
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p>Nothing to verify.</p>
+{% endif %}
+
+{% if runs %}
+  <h2>Recent discoveries</h2>
+  <table>
+    <thead><tr><th scope="col">When</th><th scope="col">Domain</th><th scope="col">Host names</th><th scope="col">Addresses</th><th scope="col">Notes</th></tr></thead>
+    <tbody>
+      {% for run in runs %}
+        <tr>
+          <td>{{ run.started_at|date:"Y-m-d H:i" }}</td>
+          <td><code>{{ run.scope.value }}</code></td>
+          <td>{{ run.hostnames_found }}</td>
+          <td>{{ run.addresses_found }}</td>
+          <td>{{ run.errors|join:" " }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endif %}
+{% endblock %}

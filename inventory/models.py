@@ -62,6 +62,10 @@ class Asset(models.Model):
         CLOUD_STORAGE = "cloud_storage", "Cloud storage"
         CODE_REPOSITORY = "code_repository", "Code repository"
 
+    class Status(models.TextChoices):
+        CONFIRMED = "confirmed", "Confirmed (inside a verified scope)"
+        CANDIDATE = "candidate", "Candidate (not verified yet)"
+
     class Transport(models.TextChoices):
         TCP = "tcp", "TCP"
         UDP = "udp", "UDP"
@@ -83,6 +87,13 @@ class Asset(models.Model):
         blank=True,
         help_text="Name of a non-service asset: a domain, host name, certificate fingerprint, "
         "bucket or repository URL.",
+    )
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.CONFIRMED)
+    discovered_via = models.CharField(
+        max_length=32, blank=True, help_text="How the asset was found, for example ct or dns_mx."
+    )
+    details = models.JSONField(
+        default=dict, blank=True, help_text="Public facts found during discovery (DNS, RDAP)."
     )
     ip = models.GenericIPAddressField(null=True, blank=True)
     port = models.PositiveIntegerField(null=True, blank=True)
@@ -164,3 +175,28 @@ class Observation(models.Model):
 
     def __str__(self) -> str:
         return f"{self.asset} at {self.observed_at:%Y-%m-%d}"
+
+
+class DiscoveryRun(models.Model):
+    """One discovery of the attack surface that starts from a verified domain."""
+
+    organization = models.ForeignKey(
+        Organization, on_delete=models.CASCADE, related_name="discovery_runs"
+    )
+    scope = models.ForeignKey(Scope, on_delete=models.CASCADE, related_name="discovery_runs")
+    started_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    started_at = models.DateTimeField(auto_now_add=True)
+    finished_at = models.DateTimeField(null=True, blank=True)
+    hostnames_found = models.PositiveIntegerField(default=0)
+    addresses_found = models.PositiveIntegerField(default=0)
+    confirmed = models.PositiveIntegerField(default=0)
+    candidates = models.PositiveIntegerField(default=0)
+    errors = models.JSONField(default=list, blank=True)
+
+    class Meta:
+        ordering = ["-started_at"]
+
+    def __str__(self) -> str:
+        return f"Discovery of {self.scope} at {self.started_at:%Y-%m-%d %H:%M}"

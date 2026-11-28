@@ -118,3 +118,5 @@ flowchart LR
 | Level 3 credential | **I**nformation disclosure of the owner's credential | Never stored, never logged; only its length is audited; one attempt | `tests/test_validation.py` |
 | Drill webhook | **S**poofing: forged confirmations inflate detection coverage | HMAC-SHA256 over the body with a per-organization secret, constant-time comparison, unknown organizations answer like bad signatures, 120 requests per minute, 64 KB body limit | `tests/test_drills.py` |
 | Network drills | **D**enial of service or confusion on fragile devices | Sent through the egress guard at level 1; protected equipment gets a bare connection only, inside a maintenance exception | `tests/test_drills.py` |
+| Exports | **T**ampering: CSV injection when a report is opened in a spreadsheet | Cells that start with `=`, `+`, `-`, `@`, tab or carriage return are prefixed with a quote | `tests/test_reports.py` |
+| Exports | **I**nformation disclosure: reports leave the platform | Members only, same tenant resolution as every page, every export audited | `tests/test_reports.py` |

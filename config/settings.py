@@ -59,6 +59,7 @@ INSTALLED_APPS = [
     "intel",
     "posture",
     "validation",
+    "drills",
 ]
 
 MIDDLEWARE = [

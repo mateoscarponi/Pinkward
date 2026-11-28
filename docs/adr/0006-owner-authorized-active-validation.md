@@ -63,6 +63,26 @@ configurable.
 - Storage of patient data or medical images.
 - Public lists of exposed systems.
 
+## What changes in the threat model
+
+Under ADR 0002 the worst outcome was a leak: exposure data reaching the wrong person. With active
+validation the platform can also *act*, so the threat model ([`threat-model.md`](../threat-model.md))
+changes in six ways.
+
+| Change | Before (ADR 0002) | After (this ADR) | Main control |
+|--------|-------------------|------------------|--------------|
+| New trust boundary | The platform only fetched public data and the owner's proof files | Test traffic leaves the platform towards the owner's systems (boundary TB6) | Egress guard on every connection |
+| New top abuse case | Someone uses the platform to *find* targets | Someone uses the platform to *attack* a target: the platform as an attack launcher | Verified scope, signed level and the egress guard, re-checked before every connection |
+| Ownership proofs | Protected privacy: who may see which data | Also protect third parties: a wrong proof or attestation would direct traffic at someone else | Two-person attestation, size limits, expiry, rules of engagement per scope |
+| DNS rebinding | A concern for proof fetches only | Also for tests: a name could resolve to a third party between the check and the connection | Re-resolve before each connection and connect to the address that was checked |
+| Shared infrastructure | Not applicable | One verified host name on a CDN or hosting address must not open that address to port tests | Host-name scopes get HTTP checks on ports 80 and 443 only; port tests need the address block verified |
+| Harm to the tested system | Not possible: no traffic | Active traffic can disrupt fragile devices such as controllers and medical equipment | Protected packs stay passive without a maintenance exception; rate limits; emergency stop |
+
+New assets to protect: the testing policies and their signatures, the probe log (the record of
+every connection, including refusals), and the credential an owner supplies for a level 3
+simulation, which is used once and never stored. New insider risk: an administrator raising the
+level alone, which the signature, the second-person approval for level 3 and the audit log address.
+
 ## Consequences
 
 - The threat model gains a new top risk: **the platform as an attack launcher**. The egress guard

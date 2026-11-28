@@ -14,7 +14,10 @@ from __future__ import annotations
 
 import ipaddress
 import socket
-from dataclasses import dataclass
+import ssl
+import warnings
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
 
 import certifi
 import urllib3
@@ -37,6 +40,7 @@ class FetchResult:
     body: bytes
     truncated: bool
     address: str
+    headers: dict[str, str] = field(default_factory=dict)
 
 
 def is_public_address(address: IPAddress) -> bool:
@@ -113,4 +117,63 @@ def https_get(
         body=body[:max_bytes],
         truncated=len(body) > max_bytes,
         address=str(address),
+        headers={
+            key.lower(): value for key, value in (getattr(response, "headers", None) or {}).items()
+        },
+    )
+
+
+@dataclass(frozen=True)
+class TlsInfo:
+    trusted: bool
+    error: str = ""
+    version: str = ""
+    cipher: str = ""
+    not_after: datetime | None = None
+    legacy_versions: tuple[str, ...] = ()
+
+
+def _handshake(address: str, hostname: str, context: ssl.SSLContext, timeout: float):
+    with socket.create_connection((address, 443), timeout=timeout) as sock:  # noqa: SIM117
+        with context.wrap_socket(sock, server_hostname=hostname) as tls:
+            return tls.version(), (tls.cipher() or ("",))[0], tls.getpeercert()
+
+
+def tls_probe(hostname: str, *, timeout: float = 5.0) -> TlsInfo:
+    """Read what a visitor's browser sees of the TLS service on port 443 of *hostname*.
+
+    One normal handshake, plus one handshake each limited to TLS 1.0 and TLS 1.1 to learn whether
+    the server still accepts them. Nothing is sent after the handshake.
+    """
+    address = str(resolve_public_addresses(hostname)[0])
+    context = ssl.create_default_context(cafile=certifi.where())
+    try:
+        version, cipher, cert = _handshake(address, hostname, context, timeout)
+    except ssl.SSLCertVerificationError as exc:
+        return TlsInfo(trusted=False, error=exc.verify_message or "certificate not trusted")
+    except (ssl.SSLError, OSError) as exc:
+        raise FetchError(f"TLS connection to {hostname} failed: {exc.__class__.__name__}.") from exc
+    not_after = None
+    if cert and cert.get("notAfter"):
+        not_after = datetime.fromtimestamp(ssl.cert_time_to_seconds(cert["notAfter"]), tz=UTC)
+    legacy = []
+    for name, protocol in (("TLSv1", ssl.TLSVersion.TLSv1), ("TLSv1.1", ssl.TLSVersion.TLSv1_1)):
+        old = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+        old.check_hostname = False
+        old.verify_mode = ssl.CERT_NONE
+        try:
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", DeprecationWarning)
+                old.minimum_version = old.maximum_version = protocol
+            old.set_ciphers("ALL:@SECLEVEL=0")
+            _handshake(address, hostname, old, timeout)
+        except (ssl.SSLError, OSError, ValueError):
+            continue
+        legacy.append(name)
+    return TlsInfo(
+        trusted=True,
+        version=version or "",
+        cipher=cipher or "",
+        not_after=not_after,
+        legacy_versions=tuple(legacy),
     )

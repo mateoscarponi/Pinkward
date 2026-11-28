@@ -146,3 +146,51 @@ def test_transport_errors_become_fetch_errors(fake_pool):
 def test_unsafe_paths_are_rejected(path):
     with pytest.raises(ValueError, match="path"):
         netsafe.https_get("example.org", path)
+
+
+def test_tls_probe_reads_the_handshake_and_legacy_versions(monkeypatch):
+    import ssl
+
+    monkeypatch.setattr(
+        netsafe, "resolve_public_addresses", lambda host: [ipaddress.ip_address("93.184.215.14")]
+    )
+    calls = []
+
+    def handshake(address, hostname, context, timeout):
+        calls.append(context.maximum_version)
+        if context.maximum_version == ssl.TLSVersion.TLSv1_1:
+            raise ssl.SSLError("refused")
+        return "TLSv1.3", "TLS_AES_128_GCM_SHA256", {"notAfter": "Jun  1 00:00:00 2027 GMT"}
+
+    monkeypatch.setattr(netsafe, "_handshake", handshake)
+    info = netsafe.tls_probe("www.example.com")
+    assert info.trusted
+    assert info.version == "TLSv1.3"
+    assert info.not_after.year == 2027
+    assert info.legacy_versions == ("TLSv1",)
+    assert len(calls) == 3
+
+
+def test_tls_probe_reports_untrusted_certificates_and_failures(monkeypatch):
+    import ssl
+
+    monkeypatch.setattr(
+        netsafe, "resolve_public_addresses", lambda host: [ipaddress.ip_address("93.184.215.14")]
+    )
+
+    def untrusted(*args):
+        error = ssl.SSLCertVerificationError("bad")
+        error.verify_message = "certificate has expired"
+        raise error
+
+    monkeypatch.setattr(netsafe, "_handshake", untrusted)
+    info = netsafe.tls_probe("www.example.com")
+    assert not info.trusted
+    assert info.error == "certificate has expired"
+
+    def refused(*args):
+        raise ConnectionRefusedError
+
+    monkeypatch.setattr(netsafe, "_handshake", refused)
+    with pytest.raises(netsafe.FetchError):
+        netsafe.tls_probe("www.example.com")

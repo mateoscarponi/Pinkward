@@ -27,6 +27,9 @@ closed.
 - **Maps your surface in minutes.** Type your domain, publish one DNS TXT record, and Breakwater
   lists your host names, mail servers and addresses from certificate logs, DNS and registry
   records. Anything outside your verified scopes waits as a candidate until you prove it is yours.
+- **Checks the basics every company needs.** Mail authentication (SPF, DKIM, DMARC, MTA-STS),
+  TLS, web security headers, `security.txt`, DNSSEC and aliases that point nowhere, each with a
+  plain-language result and the first fix.
 - **Covers the whole surface, in packs.** Knowledge packs for web, email, remote access, data
   stores, cloud, cameras, building and factory systems, and medical equipment. Each entry explains
   what the service is, why its exposure matters and how to fix it.
@@ -77,8 +80,8 @@ flowchart LR
 | Validation: adversarial review, security self-review, supply-chain checks | Done |
 | Broader scope: knowledge packs for any organization, generalized assets, ADR 0006 | Done |
 | Surface discovery from a verified domain (certificate transparency, DNS, RDAP) | Done |
-| Posture checks: email authentication, TLS, HTTP headers, DNSSEC, dangling DNS records | In progress |
-| Active validation with testing levels, egress guard and retest | Planned |
+| Posture checks: email authentication, TLS, HTTP headers, DNSSEC, dangling DNS records | Done |
+| Active validation with testing levels, egress guard and retest | In progress |
 | Detection drills and detection coverage by ATT&CK technique | Planned |
 | Executive reports mapped to NIST CSF 2.0 and CIS Controls v8 | Planned |
 | Search-engine connector for verified scopes, signed releases | Planned |

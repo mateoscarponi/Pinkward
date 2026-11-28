@@ -6,6 +6,24 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed (broader scope)
+
+- Breakwater now covers any organization: attack-surface management and owner-authorized security
+  testing. ADR 0006 supersedes ADR 0002 and defines testing levels 0 to 3 and their guardrails.
+- `ETHICS.md` hard limits rewritten around verified scopes and safe testing.
+- The knowledge base is organized in packs (`web`, `email`, `remote-access`, `data-stores`,
+  `cloud`, `industrial-and-building`, `medical`, `cameras`). The `category` key is now `pack`.
+- Suricata address groups renamed to `PROTECTED_ASSETS` and `ADMIN_NETWORKS`.
+
+### Added (broader scope)
+
+- Assets of every kind: `domain`, `hostname`, `ip`, `service`, `certificate`, `email_domain`,
+  `cloud_storage` and `code_repository`, with a reversible migration.
+- Nine fingerprints: MongoDB, Elasticsearch, Redis, SMB, VPN gateways with known-exploited flaws,
+  web administration panels, open directory listings, cleartext mail access and the Docker Engine
+  API. Remote Desktop now lists CVE-2019-0708.
+- `match.port_only` so shared web ports never classify a service on their own.
+
 ### Added
 
 - Research foundation, impact analysis, design, threat model and architecture decision records.

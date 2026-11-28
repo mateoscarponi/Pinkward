@@ -251,6 +251,24 @@ This section is research, not legal advice. Operators must check the law where t
 
 ---
 
+## 11. Exposure beyond industrial systems
+
+Checked on 2026-11-28 against the KEV JSON feed (catalog 2026.11.27) and the publishers' pages.
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R11.1 | [Known Exploited Vulnerabilities Catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) entries CVE-2024-21762, CVE-2024-3400, CVE-2023-4966, CVE-2025-0282 and CVE-2019-0708 | CISA | added 2021-11-03 to 2025-01-08 | V | Fortinet FortiOS, Palo Alto Networks PAN-OS, Citrix NetScaler ADC and Gateway, Ivanti Connect Secure, and Microsoft Remote Desktop Services. All five are marked `knownRansomwareCampaignUse: Known`. Internet-facing remote-access gateways are a recurring entry point. |
+| R11.2 | [BOD 23-02: Mitigating the Risk from Internet-Exposed Management Interfaces](https://www.cisa.gov/news-events/directives/binding-operational-directive-23-02) | CISA | 2023-06-13 | V | Within 14 days of discovering a networked management interface on the internet, US federal agencies must remove it from the internet or put it behind a zero-trust access control. |
+| R11.3 | Vendor hardening guides: [MongoDB security checklist](https://www.mongodb.com/docs/manual/administration/security-checklist/), [Elasticsearch minimal security](https://www.elastic.co/guide/en/elasticsearch/reference/current/security-minimal-setup.html), [Redis security](https://redis.io/docs/latest/operate/oss_and_stack/management/security/), [Docker daemon socket protection](https://docs.docker.com/engine/security/protect-access/), [SMB secure traffic](https://learn.microsoft.com/en-us/windows-server/storage/file-server/smb-secure-traffic) | MongoDB, Elastic, Redis, Docker, Microsoft | current | V | Bind data stores to private interfaces, enable authentication and TLS, protect the Docker API with SSH or mutual TLS, block SMB at the perimeter and disable SMBv1. |
+| R11.4 | [RFC 8314](https://www.rfc-editor.org/rfc/rfc8314) | IETF | 2018-01 | V | Cleartext mail access is obsolete; clients and servers should use implicit TLS (993 for IMAP, 995 for POP3). |
+
+**Design decisions.**
+- `D11.1` Remote-access gateways, management interfaces, data stores and container APIs get their own knowledge packs (R11.1–R11.3).
+- `D11.2` Shared web ports never classify a service on their own: a product or protocol must identify it (`port_only: false`), because port 443 is every web site.
+- `D11.3` Known-exploited gateway flaws are vendor-scoped and labelled "possible" until the version is confirmed, as for cameras (R4.7).
+
+---
+
 ## Glossary
 
 | Term | Meaning |
@@ -271,4 +289,7 @@ This section is research, not legal advice. Operators must check the law where t
 | **STIX** | Structured Threat Information Expression, a JSON format for threat intelligence. |
 | **Honeypot / honeytoken** | A decoy system or piece of data whose only purpose is to be touched by an intruder. |
 | **SBOM** | Software bill of materials. |
+| **IoT** | "Internet of things": cameras, sensors, smart building devices and other embedded devices connected to a network. |
+| **Attack surface** | Everything an organization exposes that an attacker could reach: domains, servers, services, mail, cloud storage, code repositories. |
+| **Egress guard** | The check that every outbound test connection goes only to an address inside a verified scope. |
 | **SSRF** | Server-side request forgery: tricking a server into making requests to internal resources. |

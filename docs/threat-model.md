@@ -1,5 +1,9 @@
 # Threat model
 
+> **Update 2026-11-28 (ADR 0006).** The platform may now send active test traffic to verified
+> assets. The new top risk is the platform being used as an attack launcher; see
+> "Active validation" below. Earlier sections still apply.
+
 Scope: the Breakwater application, its background workers and its data. Method: STRIDE per
 component, plus abuse cases (how the tool itself could be misused) and a LINDDUN-style privacy
 review. Controls reference [`design.md`](design.md) and the tests that enforce them.
@@ -95,3 +99,14 @@ flowchart LR
 - DNS answers are as trustworthy as the configured resolver. Operators should use a validating
   resolver.
 - A passive view cannot see firmware versions. CVE matches stay "possible" until the owner confirms them.
+
+## Active validation (ADR 0006)
+
+| Component | Threat | Control | Verified by |
+|-----------|--------|---------|-------------|
+| Test engine | **E**levation: the platform used to attack a third party | Egress guard re-resolves every destination and refuses anything outside the organization's active verified scopes; no target accepted from free text | Tests of the egress guard (iteration 9) |
+| Test engine | **T**ampering via DNS rebinding between check and connect | Connect to the address that was checked; re-check before each connection | Tests of the egress guard (iteration 9) |
+| Shared infrastructure | **E**levation: port tests against a CDN or hosting provider because one host name was verified | Port tests need the address block itself verified; host-name scopes get HTTP checks only | Tests of the testing levels (iteration 9) |
+| Fragile devices | **D**enial of service against controllers or medical devices | Protected packs stay at level 0; rate limits; maintenance windows; emergency stop | Tests of the testing levels (iteration 9) |
+| Level 3 simulation | **R**epudiation; misuse as a password guesser | One attempt per account, vendor defaults only, second-person approval, every probe audited | Tests of the testing levels (iteration 9) |
+| Ownership attestation | **S**poofing now authorizes traffic, not only visibility | Second-person attestation, size limits, expiry, audit; rules of engagement signed per scope | `tests/test_scopes_verification.py` |

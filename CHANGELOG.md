@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added (surface discovery)
+
+- Attack-surface discovery from a verified domain through certificate transparency, DNS (MX, NS,
+  TXT, CNAME, A, AAAA) and RDAP. Results are confirmed when inside a verified scope and candidates
+  otherwise, with a one-click scope to verify them.
+- *Attack surface* page and dashboard card; candidates are re-evaluated whenever scopes change.
+
 ### Changed (broader scope)
 
 - Breakwater now covers any organization: attack-surface management and owner-authorized security

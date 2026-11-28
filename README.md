@@ -24,6 +24,9 @@ closed.
 - **Proves ownership before anything else.** Detailed data and every test are limited to networks
   and domains your organization has proven it controls: a DNS TXT record, an HTTPS file, a
   reverse-DNS record, or an attestation by your CERT. Everyone else sees aggregates.
+- **Maps your surface in minutes.** Type your domain, publish one DNS TXT record, and Breakwater
+  lists your host names, mail servers and addresses from certificate logs, DNS and registry
+  records. Anything outside your verified scopes waits as a candidate until you prove it is yours.
 - **Covers the whole surface, in packs.** Knowledge packs for web, email, remote access, data
   stores, cloud, cameras, building and factory systems, and medical equipment. Each entry explains
   what the service is, why its exposure matters and how to fix it.
@@ -73,8 +76,8 @@ flowchart LR
 | Detection rules (Suricata, Sigma), decoy guidance and STIX 2.1 export | Done |
 | Validation: adversarial review, security self-review, supply-chain checks | Done |
 | Broader scope: knowledge packs for any organization, generalized assets, ADR 0006 | Done |
-| Surface discovery from a verified domain (certificate transparency, DNS, RDAP) | In progress |
-| Posture checks: email authentication, TLS, HTTP headers, DNSSEC, dangling DNS records | Planned |
+| Surface discovery from a verified domain (certificate transparency, DNS, RDAP) | Done |
+| Posture checks: email authentication, TLS, HTTP headers, DNSSEC, dangling DNS records | In progress |
 | Active validation with testing levels, egress guard and retest | Planned |
 | Detection drills and detection coverage by ATT&CK technique | Planned |
 | Executive reports mapped to NIST CSF 2.0 and CIS Controls v8 | Planned |

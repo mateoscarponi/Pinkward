@@ -1,0 +1,187 @@
+"""The egress guard: the only way test code may open a network connection (ADR 0006).
+
+Before *every* connection the guard checks, in this order, and refuses on the first failure:
+
+1. testing is enabled for the instance and the organization has not pressed the emergency stop;
+2. the destination address is public (documentation ranges only where training data are allowed);
+3. if a host name is given, it is resolved again now and the address must be one of its answers;
+4. the address lies inside an active CIDR scope of the organization whose signed policy allows
+   the requested level, **or** the host name lies inside an active domain scope with such a
+   policy and the connection is an HTTP check on port 80 or 443 (shared infrastructure rule);
+5. the policy's daily window is open, and protected packs have a current maintenance exception;
+6. the organization is within its probe rate.
+
+Every decision is written to the probe log, including refusals, before anything is sent.
+"""
+
+from __future__ import annotations
+
+import ipaddress
+import socket
+from dataclasses import dataclass
+
+from django.conf import settings
+from django.utils import timezone
+
+from core import ratelimit
+from scopes.models import Scope
+
+from .models import Probe, TestingControl, TestingPolicy, TestRun
+
+HTTP_PORTS = frozenset({80, 443})
+
+
+class EgressDenied(Exception):
+    """The guard refused a connection. Nothing was sent."""
+
+
+class TestingStopped(EgressDenied):
+    """The emergency stop or the instance switch is on; the whole run must end."""
+
+    __test__ = False  # not a pytest test class
+
+
+@dataclass(frozen=True)
+class Grant:
+    ip: str
+    port: int
+    hostname: str
+    scope: Scope
+    policy: TestingPolicy
+
+
+def _reportable(address) -> bool:
+    from scopes.validators import _is_documentation
+
+    if isinstance(address, ipaddress.IPv6Address) and address.ipv4_mapped is not None:
+        address = address.ipv4_mapped
+    if address.is_global and not address.is_multicast:
+        return True
+    return settings.ALLOW_DOCUMENTATION_RANGES and _is_documentation(ipaddress.ip_network(address))
+
+
+def resolve(hostname: str) -> list[str]:
+    try:
+        infos = socket.getaddrinfo(hostname, None, type=socket.SOCK_STREAM)
+    except (socket.gaierror, UnicodeError):
+        return []
+    return list(dict.fromkeys(str(ipaddress.ip_address(info[4][0])) for info in infos))
+
+
+class EgressGuard:
+    def __init__(self, run: TestRun, *, resolver=resolve, now=None):
+        self.run = run
+        self.organization = run.organization
+        self.resolver = resolver
+        self.now = now
+        self._scopes = None
+
+    # -- helpers ----------------------------------------------------------------------------
+
+    def _active_scopes(self) -> list[Scope]:
+        if self._scopes is None:
+            self._scopes = list(self.organization.scopes.active().select_related("testing_policy"))
+        return self._scopes
+
+    @staticmethod
+    def _policy(scope: Scope) -> TestingPolicy | None:
+        try:
+            return scope.testing_policy
+        except TestingPolicy.DoesNotExist:
+            return None
+
+    def _log(self, outcome: str, *, ip="", port=None, hostname="", action="", level=0, detail=""):
+        Probe.objects.create(
+            run=self.run,
+            ip=ip or None,
+            port=port,
+            hostname=hostname[:253],
+            action=action[:40],
+            level=level,
+            outcome=outcome,
+            detail=detail[:255],
+        )
+        field = "probes_denied" if outcome == Probe.Outcome.DENIED else "probes_sent"
+        setattr(self.run, field, getattr(self.run, field) + 1)
+
+    def deny(self, reason: str, **probe) -> None:
+        self._log(Probe.Outcome.DENIED, detail=reason, **probe)
+        raise EgressDenied(reason)
+
+    def stopped(self) -> bool:
+        if not settings.ACTIVE_TESTING_ENABLED:
+            return True
+        control = TestingControl.objects.filter(organization=self.organization).first()
+        return bool(control and control.stopped)
+
+    # -- the decision -----------------------------------------------------------------------
+
+    def authorize(
+        self, ip: str, port: int, *, level: int, action: str, hostname: str = "", protected=False
+    ) -> Grant:
+        probe = {"ip": ip, "port": port, "hostname": hostname, "action": action, "level": level}
+        if self.stopped():
+            self._log(Probe.Outcome.DENIED, detail="testing stopped", **probe)
+            raise TestingStopped("Testing is stopped for this organization.")
+        try:
+            address = ipaddress.ip_address(ip)
+        except ValueError:
+            self.deny("not an IP address", **probe)
+        if not _reportable(address):
+            self.deny("non-public address", **probe)
+        if hostname and str(address) not in self.resolver(hostname):
+            self.deny("host name no longer resolves to this address", **probe)
+
+        grant = None
+        for scope in self._active_scopes():
+            policy = self._policy(scope)
+            if policy is None or policy.effective_level() < level:
+                continue
+            if scope.contains_ip(str(address)):
+                grant = Grant(str(address), port, hostname, scope, policy)
+                break
+            if (
+                hostname
+                and scope.contains_hostname(hostname)
+                and port in HTTP_PORTS
+                and action.startswith("http")
+            ):
+                grant = Grant(str(address), port, hostname, scope, policy)
+                break
+        if grant is None:
+            self.deny("outside the verified scopes allowed at this level", **probe)
+
+        now = self.now or timezone.now()
+        if not grant.policy.in_window(now):
+            self.deny("outside the testing window", **probe)
+        if protected and not grant.policy.protected_allowed(now):
+            self.deny("protected equipment without a maintenance exception", **probe)
+        rate = min(
+            grant.policy.max_probes_per_minute, settings.ACTIVE_TESTING_MAX_PROBES_PER_MINUTE
+        )
+        if not ratelimit.hit(f"probes:{self.organization.pk}", limit=rate, window_seconds=60):
+            self.deny("probe rate limit reached", **probe)
+        return grant
+
+    def record(self, grant: Grant, outcome: str, *, action: str, level: int, detail: str = ""):
+        self._log(
+            outcome,
+            ip=grant.ip,
+            port=grant.port,
+            hostname=grant.hostname,
+            action=action,
+            level=level,
+            detail=detail,
+        )
+
+    def connect(self, grant: Grant) -> socket.socket:
+        """Open the TCP connection for a grant, to the address that was checked."""
+        family = socket.AF_INET6 if ":" in grant.ip else socket.AF_INET
+        sock = socket.socket(family, socket.SOCK_STREAM)
+        sock.settimeout(settings.ACTIVE_TESTING_CONNECT_TIMEOUT)
+        try:
+            sock.connect((grant.ip, grant.port))
+        except BaseException:
+            sock.close()
+            raise
+        return sock

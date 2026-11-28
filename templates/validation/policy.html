@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Rules of engagement · {{ scope.value }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'validation:overview' organization.slug %}">← Active testing</a></p>
+<h1>Rules of engagement for <code>{{ scope.value }}</code></h1>
+<p class="lead">Allowed now: <strong>level {{ effective }}</strong>.
+  {% if policy.is_signed %}Signed by {{ policy.signed_by }} on {{ policy.signed_at|date:"Y-m-d H:i" }} UTC.{% else %}Not signed yet.{% endif %}
+  {% if policy.level == 3 %}{% if policy.level3_approved %}Level 3 approved by {{ policy.level3_approved_by }}.{% else %}Level 3 is waiting for a second administrator.{% endif %}{% endif %}</p>
+
+{% if effective >= 1 %}
+  <form method="post" action="{% url 'validation:start' organization.slug scope.pk %}">
+    {% csrf_token %}
+    <button type="submit">Run a test at level {{ effective }}</button>
+  </form>
+{% endif %}
+
+{% if can_approve %}
+  <form method="post" action="{% url 'validation:approve' organization.slug scope.pk %}">
+    {% csrf_token %}
+    <button type="submit">Approve level 3 as the second administrator</button>
+  </form>
+{% endif %}
+
+{% if form %}
+  <h2>Sign the rules</h2>
+  <p class="help">Changing anything signs the rules again in your name and clears any level 3 approval.</p>
+  <form method="post" class="narrow">
+    {% csrf_token %}
+    {{ form.as_div }}
+    <button type="submit">Sign</button>
+  </form>
+{% else %}
+  <h2>Current rules</h2>
+  <p>{{ policy.rules_of_engagement|linebreaksbr|default:"None." }}</p>
+{% endif %}
+
+{% if simulation_form %}
+  <h2>Controlled simulation</h2>
+  <p class="help">One HTTP Basic login attempt with a credential you supply, for example a vendor default you want to rule out.
+    It is used once and never stored. No list is ever tried, so no account can be locked.</p>
+  <form method="post" action="{% url 'validation:simulate' organization.slug scope.pk %}" class="narrow" autocomplete="off">
+    {% csrf_token %}
+    {{ simulation_form.as_div }}
+    <button type="submit">Try once</button>
+  </form>
+{% endif %}
+{% endblock %}

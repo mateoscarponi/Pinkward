@@ -57,6 +57,21 @@
   <p><a class="button secondary" href="{% url 'notices:contacts' organization.slug finding.pk %}">Find the owner's contact and prepare a notice</a></p>
 {% endif %}
 
+{% if finding.verified_fixed_at %}
+  <p><span class="badge badge-monitor">Verified fixed</span> by a retest on {{ finding.verified_fixed_at|date:"Y-m-d H:i" }} UTC
+    (level {{ finding.verification.level }}, port {{ finding.verification.port }}).</p>
+{% elif finding.verification %}
+  <p><span class="badge badge-urgent">Still present</span> at the last retest ({{ finding.verification.at|slice:":16" }}).</p>
+{% endif %}
+
+{% if can_edit and finding.asset.kind == "service" and finding.status != "resolved" %}
+  <form method="post" action="{% url 'validation:retest' organization.slug finding.pk %}">
+    {% csrf_token %}
+    <button type="submit" class="button">Retest this finding</button>
+    <span class="help">Tests only this service, at the level your rules of engagement allow.</span>
+  </form>
+{% endif %}
+
 {% if can_edit %}
   <h2>Update status</h2>
   <form method="post" action="{% url 'remediation:action' organization.slug finding.pk %}" class="narrow">

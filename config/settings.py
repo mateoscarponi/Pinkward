@@ -58,6 +58,7 @@ INSTALLED_APPS = [
     "detection",
     "intel",
     "posture",
+    "validation",
 ]
 
 MIDDLEWARE = [
@@ -216,6 +217,8 @@ CELERY_TASK_IGNORE_RESULT = True
 CELERY_TASK_TIME_LIMIT = 300
 CELERY_TASK_SOFT_TIME_LIMIT = 240
 CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
+# Without a broker (local development), tasks run in the web process.
+CELERY_TASK_ALWAYS_EAGER = env_bool("CELERY_TASK_ALWAYS_EAGER", not REDIS_URL and not IS_PRODUCTION)
 
 # --- Email -----------------------------------------------------------------------------------
 EMAIL_BACKEND = env_str(
@@ -250,6 +253,19 @@ OWNERSHIP_CHECKS_PER_HOUR = env_int("OWNERSHIP_CHECKS_PER_HOUR", 20)
 ALLOW_DOCUMENTATION_RANGES = env_bool("ALLOW_DOCUMENTATION_RANGES", not IS_PRODUCTION)
 # Optional resolver list; a validating resolver is recommended.
 DNS_RESOLVERS = env_list("DNS_RESOLVERS")
+
+# --- Active validation (ADR 0006) -----------------------------------------------------------
+# Instance-wide switch: false refuses every active test, whatever the organizations configure.
+ACTIVE_TESTING_ENABLED = env_bool("ACTIVE_TESTING_ENABLED", True)
+# Ceiling for any organization's probe rate. Organizations can only choose a lower value.
+ACTIVE_TESTING_MAX_PROBES_PER_MINUTE = min(
+    env_int("ACTIVE_TESTING_MAX_PROBES_PER_MINUTE", 300), 600
+)
+ACTIVE_TESTING_MAX_TARGETS = min(env_int("ACTIVE_TESTING_MAX_TARGETS", 32), 256)
+ACTIVE_TESTING_CONNECT_TIMEOUT = 2.0
+# Optional external engine for level 2. Runs only when both values are set and the hash matches.
+NUCLEI_BINARY = env_str("NUCLEI_BINARY", "")
+NUCLEI_SHA256 = env_str("NUCLEI_SHA256", "")
 
 # --- Imports and vulnerability context ------------------------------------------------------
 IMPORT_MAX_BYTES = env_int("IMPORT_MAX_BYTES", 10 * 1024 * 1024)

@@ -138,8 +138,9 @@ pytest --cov
 ## Landing page
 
 A static page in [`site/`](site/) shows how the system works with synthetic data: a fictional
-company on documentation addresses. It has no build step, no third-party scripts, fonts or
-trackers, and a strict Content-Security-Policy. Preview it locally:
+company on documentation addresses. It has no build step, no trackers and no third-party code:
+its fonts are self-hosted and pinned by hash, and a strict Content-Security-Policy blocks anything
+else. Preview it locally:
 
 ```bash
 python -m http.server 8766 --bind 127.0.0.1 --directory site

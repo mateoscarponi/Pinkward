@@ -25,7 +25,7 @@ flowchart LR
   subgraph Sources["Data the owner already has or is entitled to"]
     SS["Shadowserver report CSV"]
     INV["Own inventory CSV"]
-    SH["Shodan API (optional, verified scopes only)"]
+    SH["Search-engine API for verified scopes (planned)"]
   end
   subgraph Platform
     SC["Scope lock: drop anything outside verified scopes"]
@@ -112,7 +112,7 @@ mixed or malicious file therefore cannot be used to store other people's data.
 |--------|--------|-------|
 | Shadowserver reports (R3.4, R3.5) | CSV | Native parser for the Accessible ICS report and other scan reports that share its core columns |
 | Owner inventory | CSV with documented columns | For operators who know their public addresses |
-| Shodan (R3.7) | API, optional | Queries are built only from verified scopes (`net:` / `hostname:`), never from user text |
+| Shodan (R3.7) | API, optional, **planned** | Queries will be built only from verified scopes, never from user text, and pass the same scope lock |
 
 **Minimisation.** Stored per observation: IP, port, transport, protocol, vendor, product,
 version, host name, country, time, source, and a banner excerpt cut to 256 printable characters

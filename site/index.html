@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Breakwater: see what attackers see, test it safely, fix it and prove it's fixed. Open-source attack-surface management and owner-authorized security testing for any organization.">
+  <title>Breakwater · See what attackers see. Test it safely. Prove it's fixed.</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/site.css">
+  <script src="js/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="#top" aria-label="Breakwater home">
+    <svg viewBox="0 0 32 32" aria-hidden="true" class="brand-mark"><path d="M3 22c4 0 5-4 9-4s5 4 9 4 5-4 8-4" class="mark-wave"/><rect x="4" y="9" width="24" height="6" rx="1.5" class="mark-wall"/></svg>
+    <span>Breakwater</span>
+  </a>
+  <nav aria-label="Sections">
+    <a href="#how">How it works</a>
+    <a href="#demo">Demo</a>
+    <a href="#safe">Safe by design</a>
+    <a href="#start">Get started</a>
+  </nav>
+</header>
+
+<main id="main">
+  <!-- 1. Hero -->
+  <section class="hero" id="top" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <p class="eyebrow">Open-source · self-hosted · for any organization</p>
+      <h1 id="hero-title">See what attackers see.<br>Test it safely.<br><span class="accent">Prove it's fixed.</span></h1>
+      <p class="lead">Breakwater maps everything your organization exposes to the internet, from web sites and mail to cameras,
+        building systems, factory and medical equipment. It tests only what you have proven you own, tells you what to fix first
+        in plain language, and shows the fix is real.</p>
+      <p class="actions">
+        <a class="button primary" href="#demo">See it work</a>
+        <a class="button" href="#start" id="github-link">View on GitHub</a>
+      </p>
+    </div>
+    <figure class="hero-map" aria-labelledby="map-caption">
+      <svg viewBox="0 0 520 380" role="img" aria-labelledby="map-title map-desc" id="surface-map">
+        <title id="map-title">Attack surface of a fictional company</title>
+        <desc id="map-desc">Waves stand for attacks reaching the company's internet-facing systems: web site, mail, VPN, cloud storage, a camera and a factory controller. Systems flash amber when a wave reaches them and turn green once they are closed.</desc>
+        <g class="waves" aria-hidden="true">
+          <path class="wave w1" d="M-20 110 q40 -24 80 0 t80 0"/>
+          <path class="wave w2" d="M-20 200 q40 -24 80 0 t80 0"/>
+          <path class="wave w3" d="M-20 290 q40 -24 80 0 t80 0"/>
+        </g>
+        <rect class="wall" x="168" y="40" width="10" height="300" rx="3"/>
+        <g class="links" aria-hidden="true">
+          <line x1="340" y1="190" x2="250" y2="90"/><line x1="340" y1="190" x2="250" y2="190"/>
+          <line x1="340" y1="190" x2="250" y2="290"/><line x1="340" y1="190" x2="440" y2="80"/>
+          <line x1="340" y1="190" x2="460" y2="200"/><line x1="340" y1="190" x2="430" y2="310"/>
+        </g>
+        <g class="nodes">
+          <g class="node" data-node="web"><circle cx="250" cy="90" r="20"/><text x="250" y="130">www</text></g>
+          <g class="node" data-node="mail"><circle cx="250" cy="190" r="20"/><text x="250" y="230">mail</text></g>
+          <g class="node" data-node="vpn"><circle cx="250" cy="290" r="20"/><text x="250" y="330">vpn</text></g>
+          <g class="node" data-node="cloud"><circle cx="440" cy="80" r="20"/><text x="440" y="120">storage</text></g>
+          <g class="node" data-node="camera"><circle cx="460" cy="200" r="20"/><text x="460" y="240">camera</text></g>
+          <g class="node" data-node="plc"><circle cx="430" cy="310" r="20"/><text x="430" y="350">plc</text></g>
+          <g class="node core"><circle cx="340" cy="190" r="26"/><text x="340" y="195">HQ</text></g>
+        </g>
+      </svg>
+      <figcaption id="map-caption">Saltmarsh Logistics, a fictional company, on documentation addresses (192.0.2.0/24) and <code>example.com</code>.</figcaption>
+    </figure>
+  </section>
+
+  <!-- 2. Why it matters -->
+  <section class="band" aria-labelledby="why-title">
+    <h2 id="why-title">Why it matters</h2>
+    <ul class="stats">
+      <li>
+        <p class="stat">600+</p>
+        <p>apartment buildings in Ukraine lost heating for two days in sub-zero temperatures in early 2024, after malware sent commands to their heating controllers.</p>
+        <p class="source">Source: <a href="https://unit42.paloaltonetworks.com/frostygoop-malware-analysis/" rel="noopener noreferrer">Palo Alto Networks Unit 42</a></p>
+      </li>
+      <li>
+        <p class="stat">5 of 5</p>
+        <p>known-exploited flaws in Breakwater's remote-access pack (VPN gateways and Remote Desktop) are marked by CISA as used in ransomware campaigns.</p>
+        <p class="source">Source: <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" rel="noopener noreferrer">CISA KEV</a></p>
+      </li>
+      <li>
+        <p class="stat">−56%</p>
+        <p>internet-exposed tank gauges in the US after the April 2026 advisories, compared with the March peak. Exposure can be removed quickly once it is measured.</p>
+        <p class="source">Source: <a href="https://www.bitsight.com/blog/thousands-exposed-fuel-gauges-just-left-internet" rel="noopener noreferrer">Bitsight</a></p>
+      </li>
+    </ul>
+  </section>
+
+  <!-- 3. How it works -->
+  <section id="how" aria-labelledby="how-title">
+    <h2 id="how-title">How it works</h2>
+    <p class="lead">Six steps, each mapped to a function of the NIST Cybersecurity Framework 2.0. Pick a step to follow one
+      system, the company VPN, through it.</p>
+    <div class="pipeline">
+      <ol class="stages" role="tablist" aria-label="Pipeline steps">
+        <li><button role="tab" id="tab-verify" aria-controls="stage-panel" aria-selected="true" data-stage="0"><span class="n">1</span> Verify ownership<span class="csf">Govern · Identify</span></button></li>
+        <li><button role="tab" id="tab-discover" aria-controls="stage-panel" aria-selected="false" tabindex="-1" data-stage="1"><span class="n">2</span> Discover<span class="csf">Identify</span></button></li>
+        <li><button role="tab" id="tab-test" aria-controls="stage-panel" aria-selected="false" tabindex="-1" data-stage="2"><span class="n">3</span> Test safely<span class="csf">Identify</span></button></li>
+        <li><button role="tab" id="tab-prioritise" aria-controls="stage-panel" aria-selected="false" tabindex="-1" data-stage="3"><span class="n">4</span> Prioritise<span class="csf">Identify</span></button></li>
+        <li><button role="tab" id="tab-fix" aria-controls="stage-panel" aria-selected="false" tabindex="-1" data-stage="4"><span class="n">5</span> Fix<span class="csf">Protect</span></button></li>
+        <li><button role="tab" id="tab-prove" aria-controls="stage-panel" aria-selected="false" tabindex="-1" data-stage="5"><span class="n">6</span> Prove &amp; detect<span class="csf">Detect · Respond</span></button></li>
+      </ol>
+      <svg class="track" viewBox="0 0 600 24" aria-hidden="true" preserveAspectRatio="none">
+        <line x1="10" y1="12" x2="590" y2="12"/>
+        <circle id="token" cx="10" cy="12" r="8"/>
+      </svg>
+      <div class="stage-panel" id="stage-panel" role="tabpanel" aria-labelledby="tab-verify" aria-live="polite">
+        <h3 id="stage-title">Verify ownership</h3>
+        <p id="stage-text">Before anything is shown or tested, Saltmarsh proves it controls <code>example.com</code> by publishing one DNS TXT record, and its address block through reverse DNS.</p>
+        <pre id="stage-output"><code>_exposure-ownership.example.com  TXT  "exposure-ownership=8Jf…Q2"
+Scope example.com ........ verified until 2027-02-26
+Scope 192.0.2.0/24 ...... verified until 2027-02-26</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Demo -->
+  <section id="demo" class="band" aria-labelledby="demo-title">
+    <h2 id="demo-title">The platform, simulated</h2>
+    <p class="lead">Real interface, synthetic data. Press <strong>Retest</strong> to see a fix confirmed.</p>
+    <div class="demo">
+      <div class="demo-head">
+        <div class="score-box">
+          <p class="label">Posture score</p>
+          <p class="score"><span id="score-value">61</span><span class="of">/100</span></p>
+        </div>
+        <ul class="counts">
+          <li><span class="badge immediate">Immediate</span> <span id="count-immediate">1</span></li>
+          <li><span class="badge urgent">Urgent</span> <span id="count-urgent">2</span></li>
+          <li><span class="badge planned">Planned</span> <span>3</span></li>
+        </ul>
+      </div>
+      <div class="table-wrap">
+        <table class="findings">
+          <caption class="sr-only">Open findings, highest priority first</caption>
+          <thead><tr><th scope="col">Priority</th><th scope="col">Finding</th><th scope="col">Where</th><th scope="col">Status</th></tr></thead>
+          <tbody>
+            <tr id="vpn-row" class="selected">
+              <td><span class="badge immediate" id="vpn-badge">Immediate</span></td>
+              <td>VPN gateway with a known-exploited flaw (CVE-2024-21762)</td>
+              <td><code>192.0.2.10:443</code></td>
+              <td id="vpn-status">Open</td>
+            </tr>
+            <tr><td><span class="badge urgent">Urgent</span></td><td>Redis answers without a password</td><td><code>192.0.2.21:6379</code></td><td>Open</td></tr>
+            <tr><td><span class="badge urgent">Urgent</span></td><td>No DMARC policy: forged mail is delivered</td><td><code>example.com</code></td><td>Open</td></tr>
+            <tr><td><span class="badge planned">Planned</span></td><td>TLS 1.0 still accepted</td><td><code>shop.example.com</code></td><td>Open</td></tr>
+            <tr><td><span class="badge planned">Planned</span></td><td>Dangling alias to a deleted cloud bucket</td><td><code>old.example.com</code></td><td>Open</td></tr>
+            <tr><td><span class="badge planned">Planned</span></td><td>No security.txt</td><td><code>www.example.com</code></td><td>Open</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="finding-detail">
+        <h3>VPN gateway with a known-exploited flaw</h3>
+        <p class="why">Remote-access gateways are the first thing attackers try. This firmware has a flaw that CISA lists as exploited by ransomware groups.</p>
+        <ol class="plan">
+          <li>Stop exposing the management interface to the internet.</li>
+          <li>Patch to a fixed release now.</li>
+          <li>Look for signs of compromise and rotate credentials.</li>
+          <li>Require phishing-resistant MFA.</li>
+        </ol>
+        <p><button class="button primary" id="retest" type="button">Retest this finding</button></p>
+        <ol class="probe-log" id="probe-log" aria-live="polite"></ol>
+      </div>
+      <div class="charts">
+        <figure>
+          <figcaption>Median days to fix, by priority</figcaption>
+          <svg viewBox="0 0 300 140" role="img" aria-label="Median days to fix: Immediate 2, Urgent 9, Planned 34, Monitor 71" class="bars">
+            <g><rect x="20" y="118" width="50" height="4" class="bar immediate"/><text x="45" y="112">2</text><text x="45" y="136" class="axis">Immediate</text></g>
+            <g><rect x="90" y="104" width="50" height="18" class="bar urgent"/><text x="115" y="98">9</text><text x="115" y="136" class="axis">Urgent</text></g>
+            <g><rect x="160" y="54" width="50" height="68" class="bar planned"/><text x="185" y="48">34</text><text x="185" y="136" class="axis">Planned</text></g>
+            <g><rect x="230" y="10" width="50" height="112" class="bar monitor"/><text x="255" y="24" class="inbar">71</text><text x="255" y="136" class="axis">Monitor</text></g>
+          </svg>
+        </figure>
+        <figure>
+          <figcaption>Posture score, last 12 weeks</figcaption>
+          <svg viewBox="0 0 300 140" role="img" aria-label="Posture score rising from 38 to 61 over twelve weeks" class="line-chart" id="score-chart">
+            <line x1="0" y1="130" x2="300" y2="130" class="axis-line"/>
+            <polyline id="score-line" points="0,83 27,80 54,78 81,74 109,70 136,66 163,64 190,60 218,58 245,55 272,52 300,49"/>
+            <circle id="score-dot" cx="300" cy="49" r="4"/>
+          </svg>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Safe by design -->
+  <section id="safe" aria-labelledby="safe-title">
+    <h2 id="safe-title">Safe by design</h2>
+    <p class="lead">You decide how hard Breakwater tests, one scope at a time. Every step up needs more proof and more people.</p>
+    <ol class="ladder">
+      <li class="rung r0"><p class="level">Level 0 · Passive</p><p>Public records, imports and posture checks. Nothing a normal visitor would not send.</p><p class="needs">Needs: a verified scope</p></li>
+      <li class="rung r1"><p class="level">Level 1 · Safe active</p><p>Connects to known service ports, reads banners and TLS, sends one HTTP request.</p><p class="needs">Needs: rules of engagement signed by an administrator</p></li>
+      <li class="rung r2"><p class="level">Level 2 · Non-intrusive checks</p><p>Read-only requests that confirm a weakness without changing anything: open databases, published <code>.git</code>, directory listings.</p><p class="needs">Needs: signed rules</p></li>
+      <li class="rung r3"><p class="level">Level 3 · Controlled simulation</p><p>One login attempt with a credential you supply for your own system. Used once, never stored.</p><p class="needs">Needs: signed rules and a second administrator</p></li>
+    </ol>
+    <ul class="guardrails">
+      <li><strong>Proof of ownership.</strong> DNS, HTTPS, reverse DNS or a CERT attestation, before anything else.</li>
+      <li><strong>Egress guard.</strong> Every connection is re-checked against your verified scopes. Anything else is refused and logged.</li>
+      <li><strong>Two people.</strong> Level 3 and notices to third parties need a second administrator.</li>
+      <li><strong>Maintenance windows.</strong> Tests run only in the hours you set, at the rate you set.</li>
+      <li><strong>Emergency stop.</strong> One button stops every test in your organization.</li>
+      <li><strong>Protected mode.</strong> Factory, building and medical equipment stays passive unless you schedule an exception.</li>
+    </ul>
+  </section>
+
+  <!-- 6. Detection drills -->
+  <section class="band" id="drills" aria-labelledby="drills-title">
+    <h2 id="drills-title">Do your alarms ring?</h2>
+    <p class="lead">A detection drill sends one harmless connection that your own rules should catch, then measures how long the alert takes.</p>
+    <ol class="timeline" id="timeline">
+      <li data-step="0"><span class="t">00:00</span> Drill <code>a41c…</code> launched against <code>192.0.2.21:6379</code></li>
+      <li data-step="1"><span class="t">00:01</span> One benign connection passes the egress guard</li>
+      <li data-step="2"><span class="t">00:38</span> Suricata rule 1018003 raises an alert in the SIEM</li>
+      <li data-step="3"><span class="t">00:39</span> The SIEM confirms it through the signed webhook: <strong>detected in 38 s</strong></li>
+    </ol>
+    <table class="coverage">
+      <caption>Detection coverage by ATT&amp;CK technique, last 90 days</caption>
+      <thead><tr><th scope="col">Technique</th><th scope="col">Status</th><th scope="col">Time to detect</th></tr></thead>
+      <tbody>
+        <tr><td><code>T1190</code> Exploit public-facing application</td><td><span class="badge ok">Covered</span></td><td>38 s</td></tr>
+        <tr><td><code>T1133</code> External remote services</td><td><span class="badge ok">Covered</span></td><td>2 min</td></tr>
+        <tr><td><code>T1021.002</code> SMB/Windows admin shares</td><td><span class="badge immediate">Missed</span></td><td>—</td></tr>
+        <tr><td><code>T0883</code> Internet accessible device</td><td><span class="badge neutral">Untested</span></td><td>—</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 7. Who it is for -->
+  <section aria-labelledby="who-title">
+    <h2 id="who-title">Who it is for</h2>
+    <ul class="cards">
+      <li><h3>Small businesses</h3><p>Your web site and your mail: is anyone able to send mail as you, is your shop's certificate about to expire, is an old page still online?</p></li>
+      <li><h3>IT teams in growing companies</h3><p>Every server, gateway and database the internet can reach, in one list, ordered by what to fix first, with proof when it is done.</p></li>
+      <li><h3>Factories, hospitals and buildings</h3><p>A protected pack for controllers, building systems and medical equipment, which stays passive unless you schedule a maintenance window.</p></li>
+      <li><h3>CERTs and security providers</h3><p>Verified scopes per client, two-person approval for notices, and reports that show time to fix and time to detect.</p></li>
+    </ul>
+  </section>
+
+  <!-- 8. Architecture -->
+  <section class="band" aria-labelledby="arch-title">
+    <h2 id="arch-title">Architecture</h2>
+    <figure class="arch">
+      <svg viewBox="0 0 760 330" role="img" aria-labelledby="arch-t arch-d">
+        <title id="arch-t">Breakwater architecture</title>
+        <desc id="arch-d">Public data sources (KEV, EPSS, certificate transparency, RDAP, DNS) feed a Django web application and Celery workers backed by PostgreSQL and Redis or Valkey. All test traffic leaves through the egress guard to verified assets only. Outputs are Suricata and Sigma rules, STIX bundles and reports.</desc>
+        <g class="col">
+          <text x="80" y="24" class="h">Sources</text>
+          <rect x="10" y="40" width="140" height="34" rx="6"/><text x="80" y="62">CISA KEV · EPSS</text>
+          <rect x="10" y="86" width="140" height="34" rx="6"/><text x="80" y="108">Cert. transparency</text>
+          <rect x="10" y="132" width="140" height="34" rx="6"/><text x="80" y="154">RDAP · DNS</text>
+          <rect x="10" y="178" width="140" height="34" rx="6"/><text x="80" y="200">Reports you import</text>
+        </g>
+        <g class="core-box">
+          <rect x="210" y="40" width="300" height="172" rx="10"/>
+          <text x="360" y="64" class="h">Breakwater</text>
+          <rect x="230" y="80" width="120" height="36" rx="6" class="inner"/><text x="290" y="103">Django web</text>
+          <rect x="370" y="80" width="120" height="36" rx="6" class="inner"/><text x="430" y="103">Celery workers</text>
+          <rect x="230" y="132" width="120" height="36" rx="6" class="inner"/><text x="290" y="155">PostgreSQL</text>
+          <rect x="370" y="132" width="120" height="36" rx="6" class="inner"/><text x="430" y="155">Redis / Valkey</text>
+          <text x="360" y="196" class="small">scope lock · knowledge packs · prioritisation</text>
+        </g>
+        <g class="guard">
+          <rect x="300" y="246" width="120" height="40" rx="6"/><text x="360" y="271">Egress guard</text>
+          <text x="560" y="271" class="small left">verified assets only</text>
+        </g>
+        <g class="col">
+          <text x="680" y="24" class="h">Outputs</text>
+          <rect x="610" y="40" width="140" height="34" rx="6"/><text x="680" y="62">Suricata · Sigma</text>
+          <rect x="610" y="86" width="140" height="34" rx="6"/><text x="680" y="108">STIX 2.1</text>
+          <rect x="610" y="132" width="140" height="34" rx="6"/><text x="680" y="154">Executive report</text>
+          <rect x="610" y="178" width="140" height="34" rx="6"/><text x="680" y="200">CSV · JSON</text>
+        </g>
+        <g class="arrows" aria-hidden="true">
+          <line x1="150" y1="126" x2="206" y2="126"/><line x1="510" y1="126" x2="606" y2="126"/>
+          <line x1="430" y1="212" x2="400" y2="244"/><line x1="420" y1="266" x2="550" y2="266"/>
+        </g>
+      </svg>
+    </figure>
+  </section>
+
+  <!-- 9. Get started -->
+  <section id="start" aria-labelledby="start-title">
+    <h2 id="start-title">Get started</h2>
+    <p class="lead">Run it on your own server with Docker. Then add your domain, publish one DNS record and press <em>Discover</em>.</p>
+    <pre class="cmd"><code>git clone &lt;this repository&gt; breakwater &amp;&amp; cd breakwater
+cp .env.example .env    # set every value marked change-me
+docker compose up --build</code></pre>
+    <ul class="links-list">
+      <li><a href="#" id="docs-link">Documentation</a> · design, threat model and decision records</li>
+      <li>Apache License 2.0 · free to use and self-host</li>
+      <li>No trackers, no third-party scripts or fonts on this page</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="bottom">
+  <p>Breakwater. Safe by design: tests run only on systems their owners have proven they control.</p>
+  <p>All data on this page is synthetic: a fictional company on documentation addresses.</p>
+</footer>
+</body>
+</html>

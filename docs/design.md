@@ -367,6 +367,17 @@ Every finding stores its inputs and the rule that fired, so the priority can alw
 - Decoy logs (Conpot JSON lines, or a generic JSON-lines schema) become indicator objects in a STIX
   2.1 bundle with official TLP markings. **Exposure data are never exported.**
 
+## Landing page (`site/`)
+
+A single static page with its own CSS and about 9 KB of JavaScript, no framework and no build
+step. A strict CSP in a meta tag (`default-src 'none'`, scripts, styles, images and fonts from the
+same origin only, no inline code) and no third-party requests. All data are synthetic. A test
+checks the CSP, the absence of inline code and third-party resources, that every local link and
+anchor resolves, that external links are HTTPS with `noopener noreferrer`, that only documentation
+addresses appear, the 200 KB script budget, and WCAG AA contrast for both colour schemes. The page
+follows `prefers-color-scheme` and `prefers-reduced-motion`. A GitHub Pages workflow with
+SHA-pinned actions deploys it when `PAGES_ENABLED` is set.
+
 ## Security controls
 
 | Risk (OWASP Top 10:2025) | Control |

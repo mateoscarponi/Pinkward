@@ -92,6 +92,7 @@ flowchart LR
 | Active validation with testing levels, egress guard and retest | Done |
 | Detection drills and detection coverage by ATT&CK technique | Done |
 | Executive reports mapped to NIST CSF 2.0 and CIS Controls v8 | Done |
+| Landing page (`site/`) with an interactive, synthetic demo | Done |
 | Search-engine connector for verified scopes, signed releases | Planned |
 
 ## Quick start
@@ -133,6 +134,19 @@ Run the checks:
 ruff check . && ruff format --check .
 pytest --cov
 ```
+
+## Landing page
+
+A static page in [`site/`](site/) shows how the system works with synthetic data: a fictional
+company on documentation addresses. It has no build step, no third-party scripts, fonts or
+trackers, and a strict Content-Security-Policy. Preview it locally:
+
+```bash
+python -m http.server 8766 --bind 127.0.0.1 --directory site
+```
+
+The `Landing page` workflow publishes it to GitHub Pages once the repository variable
+`PAGES_ENABLED` is `true`.
 
 ## Documentation
 

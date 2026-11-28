@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added (landing page)
+
+- Static landing page in `site/` with an animated attack-surface map, an interactive pipeline,
+  a simulated platform with a working Retest, the testing levels, a detection-drill timeline and
+  the architecture. Synthetic data only; strict CSP; no third-party resources.
+- Test of the page's CSP, links, script budget, addresses and colour contrast, and a GitHub Pages
+  workflow behind the `PAGES_ENABLED` variable.
+
 ### Added (reporting)
 
 - Posture score (exposure, posture checks and detection coverage) with daily snapshots and a

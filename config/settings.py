@@ -297,5 +297,5 @@ PLATFORM_URL = env_str("PLATFORM_URL", "")
 PLATFORM_NAME = env_str("PLATFORM_NAME", "Breakwater")
 # Sent with every outbound request so operators can identify the traffic. No personal data.
 OUTBOUND_USER_AGENT = env_str(
-    "OUTBOUND_USER_AGENT", "exposure-management-platform/0.1 (passive; no scanning)"
+    "OUTBOUND_USER_AGENT", "exposure-management-platform/0.2 (owner-authorized testing only)"
 )

@@ -23,6 +23,11 @@
     <p><a href="{% url 'scopes:list' organization.slug %}">Manage scopes</a></p>
   </li>
   <li class="card">
+    <p class="stat">{{ surface_count }}</p>
+    <p>domains, hosts and addresses in your attack surface{% if candidate_count %} · {{ candidate_count }} to verify{% endif %}</p>
+    <p><a href="{% url 'inventory:surface' organization.slug %}">See attack surface</a></p>
+  </li>
+  <li class="card">
     <p class="stat">{{ asset_count }}</p>
     <p>exposed services in verified scopes</p>
     <p><a href="{% url 'inventory:assets' organization.slug %}">See services</a></p>

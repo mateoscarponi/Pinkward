@@ -7,7 +7,8 @@ misuse is in [`impact.md`](impact.md); the security analysis is in
 
 ## Goals
 
-1. Show each owner what the internet can see of **their own** systems, and how to fix it.
+1. Show any organization what the internet can see of **its own** systems, test them safely, and
+   explain how to fix them.
 2. Make every finding actionable: a priority, plain-language steps, detection rules, and a way to
    confirm the fix.
 3. Help CERTs turn exposure data into deliverable notices and measure the outcome.
@@ -15,8 +16,10 @@ misuse is in [`impact.md`](impact.md); the security analysis is in
 
 ## Non-goals
 
-Scanning, probing, exploitation, credential testing, Internet-wide search, screenshots of remote
-systems, and public lists of exposed devices. See [ADR 0002](adr/0002-passive-only-collection.md).
+Any traffic outside a verified scope, Internet-wide search, denial of service, brute force,
+exploitation, changes to tested systems, screenshots of remote systems, and public lists of exposed
+devices. Active tests on verified assets follow
+[ADR 0006](adr/0006-owner-authorized-active-validation.md), which supersedes ADR 0002.
 
 ## Architecture
 
@@ -60,8 +63,8 @@ front-end dependencies, so a strict Content-Security-Policy is possible.
 | `core` | Security headers, rate limiting, audit log, SSRF-safe HTTP client, shared utilities | 1–2 |
 | `orgs` | Organizations (tenants), memberships, roles, tenant isolation | 1 |
 | `scopes` | Networks and domains an organization claims, and proofs of control | 2 |
-| `knowledge` | Fingerprint knowledge base loader and validator | 3 |
-| `inventory` | Assets, observations, importers, scope lock | 3 |
+| `knowledge` | Fingerprint knowledge base, organized in packs, loader and validator | 3, 6 |
+| `inventory` | Assets of every kind, observations, importers, scope lock | 3, 6 |
 | `vulns` | KEV and EPSS synchronisation | 3 |
 | `remediation` | Findings, prioritisation, remediation steps | 3 |
 | `notices` | Contact discovery and the notice workflow | 4 |
@@ -114,6 +117,11 @@ mixed or malicious file therefore cannot be used to store other people's data.
 | Owner inventory | CSV with documented columns | For operators who know their public addresses |
 | Shodan (R3.7) | API, optional, **planned** | Queries will be built only from verified scopes, never from user text, and pass the same scope lock |
 
+**Asset kinds.** An asset is a network service (address, port, transport) or a named item of the
+attack surface: `domain`, `hostname`, `ip`, `certificate`, `email_domain`, `cloud_storage` or
+`code_repository`. Services are unique per organization by address, port and transport; named
+assets by kind and identifier. A database constraint makes each kind carry its identity.
+
 **Minimisation.** Stored per observation: IP, port, transport, protocol, vendor, product,
 version, host name, country, time, source, and a banner excerpt cut to 256 printable characters
 and always rendered escaped. Never stored: full banners, raw responses, screenshots, credentials,
@@ -124,19 +132,23 @@ medical content.
 
 ## Knowledge base (`knowledge`)
 
-One YAML file per fingerprint in `knowledge/fingerprints/`. Each file is validated against a
+One YAML file per fingerprint in `knowledge/fingerprints/<pack>/`. The packs are `web`, `email`,
+`remote-access`, `data-stores`, `cloud`, `industrial-and-building`, `medical` and `cameras`. The
+folder must match the `pack` key. Assets in the `industrial-and-building` and `medical` packs are
+*protected*: they stay at testing level 0 unless an exception is recorded (ADR 0006). Each file is validated against a
 strict schema at load time and in CI.
 
 ```yaml
 id: modbus-tcp
 name: Modbus/TCP
-category: ics            # ics | building | fuel | iot | remote-access | medical
+pack: industrial-and-building   # web | email | remote-access | data-stores | cloud | ...
 summary: Plain-language description of what it is and why exposure matters.
 match:                   # how to classify an observation already in scope
   transports: [tcp]
   ports: [502]
   protocols: [modbus]    # protocol names or tags reported by sources
   products: [modbus]     # case-insensitive substrings of vendor/product
+  port_only: true        # false: the port alone never classifies (shared web ports)
 authentication: none     # none | optional | required
 automatable: true
 exploitation: {level: active, evidence: R2.6}
@@ -213,7 +225,7 @@ Every finding stores its inputs and the rule that fired, so the priority can alw
 ## Detection, decoys and sharing (`detection`, `intel`)
 
 - Suricata rules come from fingerprint templates using only documented keywords (R7.1). An
-  address-groups snippet (`OT_ASSETS`, `OT_MANAGEMENT`) is generated from the owner's verified
+  address-groups snippet (`PROTECTED_ASSETS`, `ADMIN_NETWORKS`) is generated from the owner's verified
   scopes.
 - Sigma rules for firewall logs, one per fingerprint present, validated for the required fields
   (R7.4).
@@ -230,7 +242,7 @@ Every finding stores its inputs and the rule that fired, so the priority can alw
 | A03 Software supply chain | Hash-pinned dependencies, SHA-pinned Actions, Dependabot, `pip-audit`, CycloneDX SBOM, CodeQL, Scorecard |
 | A04 Cryptographic failures | TLS verification always on; HSTS; secure cookies; tokens from `secrets` |
 | A05 Injection | ORM only; auto-escaping everywhere (enforced by a test); strict CSP; banner sanitisation; YAML loaded with `safe_load` |
-| A06 Insecure design | Threat model and abuse cases; scope lock; passive-only architecture |
+| A06 Insecure design | Threat model and abuse cases; scope lock; egress guard and testing levels (ADR 0006) |
 | A07 Authentication failures | Rate-limited login; strong password validators; short sessions; MFA via an SSO/reverse proxy recommended |
 | A08 Software or data integrity | Celery JSON only; signed releases on the roadmap |
 | A09 Logging and alerting | Append-only audit log for authentication, proofs, imports, notice transitions and sensitive views |
@@ -247,7 +259,8 @@ Valkey requires a password. Containers run as a non-root user.
 | ADR | Title |
 |-----|-------|
 | [0001](adr/0001-owner-verified-access.md) | Owner-verified access to exposure data |
-| [0002](adr/0002-passive-only-collection.md) | Passive-only data collection |
+| [0002](adr/0002-passive-only-collection.md) | Passive-only data collection (superseded by 0006) |
 | [0003](adr/0003-prioritization-model.md) | Transparent prioritisation model |
 | [0004](adr/0004-knowledge-base-format.md) | YAML knowledge base with strict validation |
 | [0005](adr/0005-supply-chain.md) | Supply-chain controls |
+| [0006](adr/0006-owner-authorized-active-validation.md) | Owner-authorized active validation |

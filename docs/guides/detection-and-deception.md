@@ -12,12 +12,12 @@ in its verified scopes:
 | File | Use |
 |------|-----|
 | `suricata/exposure.rules` | Rules from the knowledge base for the services you expose. Add the file to `rule-files` in `suricata.yaml`. |
-| `suricata/address-groups.yaml` | `OT_ASSETS` (your exposed assets) and `OT_MANAGEMENT`. Merge it into `vars.address-groups`. |
+| `suricata/address-groups.yaml` | `PROTECTED_ASSETS` (your exposed assets) and `ADMIN_NETWORKS`. Merge it into `vars.address-groups`. |
 | `sigma/*.yml` | Firewall-log rules for organizations without a network sensor. Convert them for your SIEM with a Sigma converter. |
 
 Notes:
 
-- **Replace `OT_MANAGEMENT`** with the engineering workstations, HMIs and historians that are
+- **Replace `ADMIN_NETWORKS`** with the engineering workstations, HMIs and historians that are
   allowed to talk to the assets. Until you do, every write from any host alerts. That is on purpose:
   it fails safe.
 - Rules that start with `alert modbus`, `alert dnp3` or `alert enip` use Suricata's

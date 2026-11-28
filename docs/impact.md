@@ -1,5 +1,10 @@
 # Impact analysis: how this tool should make the ecosystem safer
 
+> **Update 2026-11-28.** The project now serves any organization and adds owner-authorized active
+> testing ([ADR 0006](adr/0006-owner-authorized-active-validation.md)). Section 12 extends this
+> analysis to those changes; the original sections below still apply to industrial, building and
+> medical systems, which remain the highest-harm part of the surface.
+
 "Defensive" is not enough. A tool that shows exposed industrial devices can help an attacker as
 easily as a defender. This document reasons through who is affected, which harms matter, how the
 tool is supposed to reduce them, and how each feature avoids becoming an attacker's shortcut.
@@ -19,6 +24,8 @@ References such as `R2.1` point to [`research.md`](research.md).
 | Vendors and integrators | Reputation and, from 2027, regulatory liability under the CRA (R9.6) | Evidence of how their products are deployed insecurely in the field | Running their own Internet-wide measurement |
 | Researchers, students and educators | Access to realistic data and to a safe place to practise | Open, privacy-preserving aggregates and a lab that touches no real device | Legal risk from experimenting on real systems (R9.1) |
 | The open-source security community | Fragmented, duplicated knowledge about OT protocols | A reusable, reviewable knowledge base | Maintaining yet another closed dataset |
+| Small and medium companies without a security team | Ransomware and data breaches that start at an exposed gateway, database or administration page (R11.1, R11.2) | To see their whole internet-facing surface from their domain in minutes, and to know it is fixed | Commercial attack-surface platforms and penetration tests every quarter |
+| Managed security providers (MSSPs) and IT providers | Time spent on manual checks for every client | Repeatable, evidenced tests limited to what each client has proven it owns | Legal risk of testing a system the client does not own |
 | **Attackers** | Nothing today: search engines and default passwords already give them targets (R2.4, R3.2) | Lists of exposed, weak devices, and working exploits | — |
 
 The last row is the design constraint. Everything the tool does must help the rows above it
@@ -173,9 +180,36 @@ metrics → validation.
 
 ## 11. What this project deliberately does not do
 
-- No Internet-wide or third-party scanning, banner grabbing or active probing.
-- No exploits, proof-of-concept code, credential testing or default-password lists.
+- No traffic of any kind to systems outside a verified scope; no Internet-wide search.
+- No exploits, proof-of-concept code, brute force or credential lists. Level 3 simulations are
+  limited to one attempt per account with a vendor default, never a list.
 - No screenshots of remote desktops or HMIs.
 - No storage of medical images or patient data.
 - No public lists of exposed devices, IP addresses or organisation names.
 - No self-service sign-up: instance operators provision accounts.
+
+## 12. Broader scope and active validation (2026-11-28)
+
+**Why broaden.** The original design served only organizations that already receive exposure
+reports. Most companies have none, so they got no value in their first session. The same exposure
+patterns, a gateway with a known-exploited flaw (R11.1) or a management interface on the internet
+(R11.2), affect every sector. Industrial, building, camera and medical systems become knowledge
+packs among others, with the strongest protections.
+
+**Chain E: test yourself safely.** If an owner can run graded tests against assets it has proven
+it owns, *then* it can confirm a fix the same day and check that its detection rules fire, *which*
+turns "we think it is closed" into evidence and shortens the time an exposure stays open.
+- *Weak link:* active traffic can disrupt fragile devices. **Response:** protected packs stay
+  passive by default, rate limits and maintenance windows apply, and an emergency stop halts all
+  tests.
+- *Weak link:* a wrong ownership proof now directs traffic at someone else. **Response:** the
+  egress guard re-checks every destination, shared infrastructure gets host-name checks only, and
+  level 3 needs a second person.
+
+**Dual-use test for the new capabilities.**
+
+| Capability | How an attacker would try to use it | Design response | Residual risk |
+|------------|-------------------------------------|-----------------|---------------|
+| Active tests | Point the platform at a victim | No test runs without a verified scope, and the egress guard re-resolves and re-checks each destination before every connection | A forked copy without the guard offers nothing that free scanners do not |
+| Controlled simulation (level 3) | Turn it into a password guesser | One attempt per account, vendor defaults only, never a list, second-person approval, audited | None beyond public vendor documentation |
+| Surface discovery | Map a victim's subdomains | Discovery starts only from a verified domain, and candidates stay hidden from other organizations | Certificate transparency is public anyway |

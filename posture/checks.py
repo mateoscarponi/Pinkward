@@ -76,7 +76,7 @@ CHECKS = {
             "security_txt",
             "security.txt: how to report a problem",
             "hostname",
-            "Respond",
+            "Identify",
             17,
             "security_txt",
         ),

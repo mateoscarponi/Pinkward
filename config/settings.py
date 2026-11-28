@@ -60,6 +60,7 @@ INSTALLED_APPS = [
     "posture",
     "validation",
     "drills",
+    "reports",
 ]
 
 MIDDLEWARE = [
@@ -294,6 +295,10 @@ CELERY_BEAT_SCHEDULE = {
     },
     "purge-old-decoy-events": {
         "task": "intel.purge_old_decoy_events",
+        "schedule": 24 * 60 * 60,
+    },
+    "record-posture-scores": {
+        "task": "reports.record_scores",
         "schedule": 24 * 60 * 60,
     },
 }

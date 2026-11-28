@@ -1,6 +1,6 @@
 id: ip-camera
 name: IP camera or video recorder
-category: iot
+pack: cameras
 summary: >
   Network cameras and video recorders often sit on the same networks as industrial systems. Exposed
   devices are frequently hijacked with default passwords or known flaws and used to watch sites or to
@@ -40,7 +40,7 @@ detection:
   suricata:
     - sid: 1016001
       msg: "Exposure: inbound RTSP video session from an external network"
-      rule: 'alert tcp $EXTERNAL_NET any -> $OT_ASSETS 554 (msg:"Exposure: inbound RTSP video session from an external network"; flow:to_server,established; classtype:policy-violation; sid:1016001; rev:1;)'
+      rule: 'alert tcp $EXTERNAL_NET any -> $PROTECTED_ASSETS 554 (msg:"Exposure: inbound RTSP video session from an external network"; flow:to_server,established; classtype:policy-violation; sid:1016001; rev:1;)'
 cves:
   - id: CVE-2017-7921
     vendors: [hikvision]

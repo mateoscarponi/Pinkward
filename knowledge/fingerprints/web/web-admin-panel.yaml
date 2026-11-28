@@ -1,0 +1,38 @@
+id: web-admin-panel
+name: Web administration panel
+pack: web
+summary: >
+  Administration pages for databases, build servers and hosting (for example phpMyAdmin, Jenkins
+  or Webmin) give control over the system behind them. Reachable from the internet, a single weak
+  password or unpatched flaw becomes full control.
+match:
+  transports: [tcp]
+  ports: [80, 443, 8080, 8443, 10000]
+  iana_registered: false
+  port_only: false
+  protocols: [admin-panel]
+  products: [phpmyadmin, jenkins, webmin, adminer, cpanel, plesk]
+authentication: required
+automatable: true
+exploitation:
+  level: none
+  evidence: []
+human_impact: medium
+attack:
+  techniques: [T1190, T1078]
+  mitigations: [M1035, M1032, M1051, M1042]
+remediation:
+  - title: Stop exposing the panel to the internet
+    detail: >
+      Make it reachable only from an internal network, a VPN or an identity-aware proxy, as
+      CISA requires of US federal agencies for networked management interfaces.
+  - title: Require MFA and remove shared accounts
+    detail: >
+      Use single sign-on with MFA where the product supports it, and give each administrator a
+      named account.
+  - title: Patch and remove unused panels
+    detail: >
+      Update the product, and uninstall panels nobody uses.
+references:
+  - title: "CISA: BOD 23-02 Mitigating the Risk from Internet-Exposed Management Interfaces"
+    url: https://www.cisa.gov/news-events/directives/binding-operational-directive-23-02

@@ -1,6 +1,6 @@
 id: vnc-remote-screen
 name: Remote screen access (VNC)
-category: remote-access
+pack: remote-access
 summary: >
   VNC shares a computer's screen and keyboard over the network and is one way operator screens (HMIs)
   end up on the internet. Anyone who reaches an exposed HMI with a weak or missing password can operate
@@ -44,7 +44,7 @@ detection:
   suricata:
     - sid: 1013001
       msg: "OT exposure: inbound VNC session from an external network"
-      rule: 'alert tcp $EXTERNAL_NET any -> $OT_ASSETS 5900 (msg:"OT exposure: inbound VNC session from an external network"; flow:to_server,established; classtype:policy-violation; sid:1013001; rev:1;)'
+      rule: 'alert tcp $EXTERNAL_NET any -> $PROTECTED_ASSETS 5900 (msg:"OT exposure: inbound VNC session from an external network"; flow:to_server,established; classtype:policy-violation; sid:1013001; rev:1;)'
 references:
   - title: "EPA/CISA: Internet-exposed HMIs pose cybersecurity risks to water and wastewater systems (2024)"
     url: https://www.epa.gov/system/files/documents/2024-12/joint-factsheet-epa-cisa-internet-exposed-human-machine-interfaces-508c.pdf

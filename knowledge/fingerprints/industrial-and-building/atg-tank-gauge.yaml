@@ -1,6 +1,6 @@
 id: atg-tank-gauge
 name: Automatic tank gauge (ATG)
-category: fuel
+pack: industrial-and-building
 summary: >
   Automatic tank gauges monitor fuel and chemical storage tanks and detect leaks at fuel stations,
   airports, utilities and factories. Thousands are reachable from the internet without a security code.
@@ -45,7 +45,7 @@ detection:
   suricata:
     - sid: 1011001
       msg: "OT exposure: inbound tank gauge session from an external network"
-      rule: 'alert tcp $EXTERNAL_NET any -> $OT_ASSETS [8001,9001,10001] (msg:"OT exposure: inbound tank gauge session from an external network"; flow:to_server,established; classtype:policy-violation; sid:1011001; rev:1;)'
+      rule: 'alert tcp $EXTERNAL_NET any -> $PROTECTED_ASSETS [8001,9001,10001] (msg:"OT exposure: inbound tank gauge session from an external network"; flow:to_server,established; classtype:policy-violation; sid:1011001; rev:1;)'
 decoy:
   conpot_template: guardian_ast
   notes: >

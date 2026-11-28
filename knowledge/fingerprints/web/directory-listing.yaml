@@ -1,0 +1,35 @@
+id: directory-listing
+name: Open directory listing
+pack: web
+summary: >
+  A web server that lists the files in a folder lets anyone browse and download them: backups,
+  configuration files with passwords, exports of customer data.
+match:
+  transports: [tcp]
+  ports: [80, 443, 8000, 8080, 8443]
+  iana_registered: false
+  port_only: false
+  protocols: [directory-listing, open-directory]
+authentication: none
+automatable: true
+exploitation:
+  level: none
+  evidence: []
+human_impact: medium
+attack:
+  techniques: [T1083, T1213]
+  mitigations: [M1042, M1022]
+remediation:
+  - title: Disable directory listing
+    detail: >
+      Turn off automatic indexes in the web server (for example "Options -Indexes" in Apache or
+      "autoindex off" in nginx).
+  - title: Remove files that do not belong on the web
+    detail: >
+      Move backups, exports and configuration files out of the web root.
+  - title: Rotate any secrets that were exposed
+    detail: >
+      Change passwords and keys found in the listed files, and check access logs for downloads.
+references:
+  - title: "RFC 9110: HTTP Semantics, section 17 (security considerations)"
+    url: https://www.rfc-editor.org/rfc/rfc9110#section-17

@@ -1,0 +1,43 @@
+id: elasticsearch
+name: Elasticsearch or OpenSearch cluster
+pack: data-stores
+summary: >
+  Elasticsearch and OpenSearch store and search large amounts of data, often logs or customer
+  records. An internet-reachable cluster without security features lets anyone read or delete
+  the indices through its HTTP API.
+match:
+  transports: [tcp]
+  ports: [9200]
+  iana_registered: false
+  protocols: [elasticsearch, opensearch]
+  products: [elasticsearch, opensearch]
+authentication: optional
+automatable: true
+exploitation:
+  level: none
+  evidence: []
+human_impact: medium
+attack:
+  techniques: [T1190, T1213, T1485]
+  mitigations: [M1035, M1037, M1018, M1041]
+remediation:
+  - title: Stop exposing the cluster to the internet
+    detail: >
+      Bind the HTTP and transport interfaces to private addresses and close TCP 9200 and 9300 at
+      the firewall.
+  - title: Turn on the security features
+    detail: >
+      Enable authentication and TLS, and give each application a role with only the indices it
+      needs.
+  - title: Check what may already have leaked
+    detail: >
+      Review access logs and index contents for personal data, and follow your incident and
+      breach-notification process if records were exposed.
+detection:
+  suricata:
+    - sid: 1018002
+      msg: "Exposure: inbound Elasticsearch HTTP API request from an external network"
+      rule: 'alert tcp $EXTERNAL_NET any -> $PROTECTED_ASSETS 9200 (msg:"Exposure: inbound Elasticsearch HTTP API request from an external network"; flow:to_server,established; classtype:policy-violation; sid:1018002; rev:1;)'
+references:
+  - title: "Elastic: Set up minimal security for Elasticsearch"
+    url: https://www.elastic.co/guide/en/elasticsearch/reference/current/security-minimal-setup.html

@@ -18,7 +18,7 @@ PRIORITY_RANK = {"immediate": 4, "urgent": 3, "planned": 2, "monitor": 1}
 RESPONSE_DAYS = {"immediate": 3, "urgent": 14, "planned": 60, "monitor": None}
 
 # Categories whose consequences grow in sectors where people or the environment can be harmed.
-SECTOR_SENSITIVE_CATEGORIES = frozenset({"ics", "building", "fuel", "medical", "remote-access"})
+SECTOR_SENSITIVE_CATEGORIES = frozenset({"industrial-and-building", "medical", "remote-access"})
 CRITICALITY_IMPACT = {"low": "low", "medium": "medium", "high": "high", "safety": "very_high"}
 
 EXPLOITATION_REASON = {

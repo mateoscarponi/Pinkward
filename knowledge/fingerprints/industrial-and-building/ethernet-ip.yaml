@@ -1,6 +1,6 @@
 id: ethernet-ip
 name: EtherNet/IP (CIP) controller
-category: ics
+pack: industrial-and-building
 summary: >
   EtherNet/IP carries the Common Industrial Protocol (CIP) used by many PLCs, drives and I/O modules.
   Without CIP Security, a reachable device can be identified, read and often written by anyone.
@@ -43,10 +43,10 @@ detection:
   suricata:
     - sid: 1003001
       msg: "OT exposure: inbound EtherNet/IP session from an external network"
-      rule: 'alert tcp $EXTERNAL_NET any -> $OT_ASSETS 44818 (msg:"OT exposure: inbound EtherNet/IP session from an external network"; flow:to_server,established; classtype:policy-violation; sid:1003001; rev:1;)'
+      rule: 'alert tcp $EXTERNAL_NET any -> $PROTECTED_ASSETS 44818 (msg:"OT exposure: inbound EtherNet/IP session from an external network"; flow:to_server,established; classtype:policy-violation; sid:1003001; rev:1;)'
     - sid: 1003002
-      msg: "OT: EtherNet/IP ListIdentity enumeration from a host outside OT_MANAGEMENT"
-      rule: 'alert enip !$OT_MANAGEMENT any -> $OT_ASSETS any (msg:"OT: EtherNet/IP ListIdentity enumeration from a host outside OT_MANAGEMENT"; enip_command:list_identity; classtype:attempted-recon; sid:1003002; rev:1;)'
+      msg: "OT: EtherNet/IP ListIdentity enumeration from a host outside ADMIN_NETWORKS"
+      rule: 'alert enip !$ADMIN_NETWORKS any -> $PROTECTED_ASSETS any (msg:"OT: EtherNet/IP ListIdentity enumeration from a host outside ADMIN_NETWORKS"; enip_command:list_identity; classtype:attempted-recon; sid:1003002; rev:1;)'
 decoy:
   conpot_template: enip
   notes: Customise the device identity (vendor, product code, serial) before deployment.

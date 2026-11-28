@@ -15,15 +15,16 @@ administration page, a controller on a public address. Recent incidents started 
 
 The research behind these examples is in [`docs/research.md`](docs/research.md).
 
-Breakwater helps an organization, and the CERTs and security providers that support it, find that
-exposure, test it without risk, understand it in plain language, close it and prove that it stays
-closed.
+Breakwater helps an organization, and the CERTs (computer emergency response teams) and security
+providers that support it, find that exposure, test it without risk, understand it in plain
+language, close it and prove that it stays closed.
 
 ## What it does
 
 - **Proves ownership before anything else.** Detailed data and every test are limited to networks
-  and domains your organization has proven it controls: a DNS TXT record, an HTTPS file, a
-  reverse-DNS record, or an attestation by your CERT. Everyone else sees aggregates.
+  and domains your organization has proven it controls: a text record in its DNS (the internet's
+  name system), a file on its HTTPS web site, a reverse-DNS record, or an attestation by your CERT.
+  Everyone else sees aggregates.
 - **Maps your surface in minutes.** Type your domain, publish one DNS TXT record, and Breakwater
   lists your host names, mail servers and addresses from certificate logs, DNS and registry
   records. Anything outside your verified scopes waits as a candidate until you prove it is yours.
@@ -32,9 +33,12 @@ closed.
   what the service is, why its exposure matters and how to fix it.
 - **Turns exposure data into a plan.** It imports the reports that ethical scanning projects
   already send to network owners (for example Shadowserver), or your own inventory. Findings are
-  matched against the CISA Known Exploited Vulnerabilities catalog and FIRST EPSS, and prioritised
-  with a transparent model. You get ordered, plain-language remediation steps.
-- **Coordinates notices.** CERTs can find the authoritative contact (`security.txt`, RDAP `abuse`),
+  matched against the Known Exploited Vulnerabilities catalog of CISA (the US Cybersecurity and
+  Infrastructure Security Agency) and the Exploit Prediction Scoring System (EPSS) published by
+  FIRST, the global forum of incident response teams, and prioritised with a transparent model. You
+  get ordered, plain-language remediation steps.
+- **Coordinates notices.** CERTs can find the authoritative contact (the `security.txt` file of a
+  web site, or the `abuse` contact in RDAP, the public registry of who holds each address block),
   draft a short notice, have a second person approve it, and track the outcome.
 - **Measures what matters.** Time to remediation per finding, plus opt-in public statistics that
   suppress any group smaller than ten.
@@ -48,7 +52,8 @@ safe active, non-intrusive checks and controlled simulation. An egress guard re-
 destination before each connection, level 3 needs a second person, and factory, building and
 medical equipment stays passive unless you schedule a maintenance window. Denial of service, brute
 force, exploits and any test outside a verified scope are not possible, by design. See
-[`ETHICS.md`](ETHICS.md) and [ADR 0006](docs/adr/0006-owner-authorized-active-validation.md).
+[`ETHICS.md`](ETHICS.md) and the architecture decision record
+[ADR 0006](docs/adr/0006-owner-authorized-active-validation.md).
 
 ## How it works
 

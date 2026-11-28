@@ -20,6 +20,7 @@ flowchart LR
   K -- "TB3" --> OWN["Owner HTTPS origins (ownership proofs, security.txt)"]
   K -- "TB4" --> SMTP["SMTP relay"]
   F["Uploaded CSV / JSON files"] -- "TB5" --> W
+  K -- "TB6 (ADR 0006)" --> G["Egress guard"] --> T["Owner's verified assets (active tests)"]
 ```
 
 | Boundary | What crosses it | Main concern |
@@ -29,6 +30,7 @@ flowchart LR
 | TB3 | Requests to host names supplied by users | SSRF and DNS rebinding |
 | TB4 | Outbound notices | Spoofing and abuse of the platform as a mailer |
 | TB5 | Files supplied by users | Parser abuse, injection, out-of-scope data smuggling |
+| TB6 | Active test traffic to the owner's verified assets (ADR 0006) | The platform used against a third party; disruption of fragile devices |
 
 ## Assets
 

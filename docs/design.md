@@ -369,13 +369,22 @@ Every finding stores its inputs and the rule that fired, so the priority can alw
 
 ## Landing page (`site/`)
 
-A single static page with its own CSS and about 9 KB of JavaScript, no framework and no build
-step. A strict CSP in a meta tag (`default-src 'none'`, scripts, styles, images and fonts from the
-same origin only, no inline code) and no third-party requests. All data are synthetic. A test
-checks the CSP, the absence of inline code and third-party resources, that every local link and
-anchor resolves, that external links are HTTPS with `noopener noreferrer`, that only documentation
-addresses appear, the 200 KB script budget, and WCAG AA contrast for both colour schemes. The page
-follows `prefers-color-scheme` and `prefers-reduced-motion`. A GitHub Pages workflow with
+A single static page with its own CSS and about 25 KB of JavaScript, no framework and no build
+step. The hero draws an ocean of dots on a canvas: waves roll in from the open internet and break
+on the breakwater, while the company's systems light up amber when a wave reaches them and turn
+green once fixed. The rest of the page is HTML and SVG: a scroll-driven walk through the six steps,
+the platform rebuilt with a working Retest, an interactive level picker, an animated egress guard
+(SVG animation, no script), a detection-drill timeline and the architecture with moving beams.
+
+Inter and IBM Plex Mono are self-hosted (SIL Open Font License 1.1, licence texts in
+`site/fonts/`), latin and latin-extended subsets, pinned by SHA-256 in `site/fonts/SHA256SUMS`.
+A strict CSP in a meta tag (`default-src 'none'`, scripts, styles, images and fonts from the same
+origin only, no inline code) and no third-party requests. All data are synthetic. The page is dark
+by design (`color-scheme: dark`), and `prefers-reduced-motion` stops every animation and shows the
+final states. A test checks the CSP, the absence of inline code and third-party resources, the font
+hashes and licences, that every local link, anchor and ARIA reference resolves, that external links
+are HTTPS with `noopener noreferrer`, that only documentation addresses appear, the 200 KB script
+budget, and WCAG AA contrast for every text colour on every surface. A GitHub Pages workflow with
 SHA-pinned actions deploys it when `PAGES_ENABLED` is set.
 
 ## Security controls

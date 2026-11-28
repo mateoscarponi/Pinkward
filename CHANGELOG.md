@@ -13,6 +13,11 @@ All notable changes to this project are documented here. The format follows
   the architecture. Synthetic data only; strict CSP; no third-party resources.
 - Test of the page's CSP, links, script budget, addresses and colour contrast, and a GitHub Pages
   workflow behind the `PAGES_ENABLED` variable.
+- Redesigned landing page: an ocean of waves breaking on the breakwater behind a live
+  attack-surface map, scroll-driven steps, a full product window with a working Retest, an
+  interactive level picker, an animated egress guard and architecture beams.
+- Inter and IBM Plex Mono self-hosted under the SIL Open Font License, pinned by SHA-256 and
+  checked by a test.
 
 ### Added (reporting)
 

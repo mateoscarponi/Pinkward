@@ -119,7 +119,7 @@ def test_only_documentation_addresses_appear():
 
 
 def _variables(css: str, block: str) -> dict[str, str]:
-    return dict(re.findall(r"--([a-z-]+):\s*(#[0-9a-fA-F]{6})", block))
+    return dict(re.findall(r"--([a-z0-9-]+):\s*(#[0-9a-fA-F]{6})", block))
 
 
 def _luminance(hex_color: str) -> float:
@@ -133,27 +133,37 @@ def _contrast(a: str, b: str) -> float:
     return (high + 0.05) / (low + 0.05)
 
 
-@pytest.mark.parametrize("theme", ["dark", "light"])
-def test_text_colours_meet_wcag_aa(theme):
+def test_text_colours_meet_wcag_aa():
+    """The page is dark by design: check every text colour against every surface it sits on."""
     css = (SITE / "css" / "site.css").read_text(encoding="utf-8")
-    dark = re.search(r":root\s*\{(.*?)\}", css, re.S).group(1)
-    light = re.search(r"prefers-color-scheme: light\)\s*\{\s*:root\s*\{(.*?)\}", css, re.S).group(1)
-    colours = _variables(css, dark)
-    if theme == "light":
-        colours.update(_variables(css, light))
-    pairs = [
-        ("text", "bg"),
-        ("text", "surface"),
-        ("text", "band"),
-        ("muted", "bg"),
-        ("muted", "surface"),
-        ("muted", "band"),
-        ("accent", "bg"),
-        ("accent", "surface"),
-        ("accent-ink", "accent"),
-        ("red", "surface"),
-        ("amber", "surface"),
-        ("green", "surface"),
-    ]
-    for fg, bg in pairs:
-        assert _contrast(colours[fg], colours[bg]) >= 4.5, (theme, fg, bg)
+    root = re.search(r":root\s*\{(.*?)\}", css, re.S).group(1)
+    colours = _variables(css, root)
+    assert "color-scheme: dark" in root
+    surfaces = ("bg", "bg-alt", "panel", "panel-2", "well")
+    for fg in ("text", "text-2", "text-3", "accent", "accent-2", "amber", "red", "green"):
+        for bg in surfaces:
+            assert _contrast(colours[fg], colours[bg]) >= 4.5, (fg, bg)
+    assert _contrast(colours["on-accent"], colours["accent"]) >= 4.5
+
+
+def test_fonts_are_self_hosted_pinned_and_licensed():
+    import hashlib
+
+    fonts = SITE / "fonts"
+    pinned = {}
+    for line in (fonts / "SHA256SUMS").read_text(encoding="utf-8").splitlines():
+        digest, name = line.split()
+        pinned[name] = digest
+    assert pinned
+    for name, digest in pinned.items():
+        assert hashlib.sha256((fonts / name).read_bytes()).hexdigest() == digest, name
+    assert {p.name for p in fonts.glob("*.woff2")} == set(pinned)
+    for licence in ("OFL-Inter.txt", "OFL-IBMPlexMono.txt"):
+        assert "SIL OPEN FONT LICENSE" in (fonts / licence).read_text(encoding="utf-8")
+    css = (SITE / "css" / "site.css").read_text(encoding="utf-8")
+    sources = re.findall(r"url\(\"?([^\")]+)\"?\)", css)
+    assert sources
+    for source in sources:
+        assert not re.match(r"^(https?:)?//|^data:", source), source
+        if source.startswith("../"):
+            assert (SITE / "css" / source).resolve().is_file(), source

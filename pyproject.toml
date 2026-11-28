@@ -35,7 +35,7 @@ filterwarnings = ["error::DeprecationWarning:django.*"]
 branch = true
 source = [
   "config", "core", "orgs", "scopes", "knowledge", "vulns", "inventory", "remediation",
-  "notices", "metrics", "detection", "intel",
+  "notices", "metrics", "detection", "intel", "posture", "validation",
 ]
 omit = ["*/migrations/*", "config/wsgi.py", "config/asgi.py"]
 

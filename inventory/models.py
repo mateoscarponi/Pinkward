@@ -12,6 +12,7 @@ class ImportBatch(models.Model):
         SHADOWSERVER = "shadowserver", "Shadowserver report (CSV)"
         INVENTORY = "inventory", "Own inventory (CSV)"
         SHODAN = "shodan", "Shodan (verified scopes only)"
+        ACTIVE = "active", "Owner-authorized active test"
 
     organization = models.ForeignKey(
         Organization, on_delete=models.CASCADE, related_name="import_batches"

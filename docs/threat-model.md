@@ -104,13 +104,15 @@ flowchart LR
 
 | Component | Threat | Control | Verified by |
 |-----------|--------|---------|-------------|
-| Test engine | **E**levation: the platform used to attack a third party | Egress guard re-resolves every destination and refuses anything outside the organization's active verified scopes; no target accepted from free text | Tests of the egress guard (iteration 9) |
-| Test engine | **T**ampering via DNS rebinding between check and connect | Connect to the address that was checked; re-check before each connection | Tests of the egress guard (iteration 9) |
-| Shared infrastructure | **E**levation: port tests against a CDN or hosting provider because one host name was verified | Port tests need the address block itself verified; host-name scopes get HTTP checks only | Tests of the testing levels (iteration 9) |
-| Fragile devices | **D**enial of service against controllers or medical devices | Protected packs stay at level 0; rate limits; maintenance windows; emergency stop | Tests of the testing levels (iteration 9) |
-| Level 3 simulation | **R**epudiation; misuse as a password guesser | One attempt per account, vendor defaults only, second-person approval, every probe audited | Tests of the testing levels (iteration 9) |
+| Test engine | **E**levation: the platform used to attack a third party | Egress guard re-resolves every destination and refuses anything outside the organization's active verified scopes; no target accepted from free text | `tests/test_validation.py` |
+| Test engine | **T**ampering via DNS rebinding between check and connect | Connect to the address that was checked; re-check before each connection | `tests/test_validation.py` |
+| Shared infrastructure | **E**levation: port tests against a CDN or hosting provider because one host name was verified | Port tests need the address block itself verified; host-name scopes get HTTP checks only | `tests/test_validation.py` |
+| Fragile devices | **D**enial of service against controllers or medical devices | Protected packs stay at level 0; rate limits; maintenance windows; emergency stop | `tests/test_validation.py` |
+| Level 3 simulation | **R**epudiation; misuse as a password guesser | One attempt per account, vendor defaults only, second-person approval, every probe audited | `tests/test_validation.py` |
 | Ownership attestation | **S**poofing now authorizes traffic, not only visibility | Second-person attestation, size limits, expiry, audit; rules of engagement signed per scope | `tests/test_scopes_verification.py` |
 | Surface discovery | **I**nformation disclosure: mapping someone else's domain | Seed is always a verified domain scope; results stay inside the organization; candidates are never tested | `tests/test_discovery.py` |
 | Surface discovery | **D**enial of service through huge certificate-transparency answers | 30 s timeout, 8 MB cap, 500 names, 200 resolutions, 25 RDAP lookups per run | `tests/test_discovery.py` |
 | Posture checks | **E**levation: checks aimed at a third party | Run only on confirmed assets inside verified scopes; the TLS probe and HTTPS client refuse non-public addresses and connect to the checked address | `tests/test_posture.py`, `tests/test_netsafe.py` |
 | Posture checks | **T**ampering: hostile servers return huge or malicious responses | 4 KB body limit, no redirects, short timeouts; summaries are fixed text and evidence is rendered escaped | `tests/test_posture.py` |
+| External engine | **T**ampering: a swapped binary runs with the platform's privileges | Off unless configured; SHA-256 pinned and checked before every run; no shell; fixed arguments; intrusive tags excluded. Residual risk: the engine resolves host names itself, so the guard authorizes each target immediately before the run | `tests/test_validation.py` |
+| Level 3 credential | **I**nformation disclosure of the owner's credential | Never stored, never logged; only its length is audited; one attempt | `tests/test_validation.py` |

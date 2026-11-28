@@ -110,3 +110,5 @@ flowchart LR
 | Fragile devices | **D**enial of service against controllers or medical devices | Protected packs stay at level 0; rate limits; maintenance windows; emergency stop | Tests of the testing levels (iteration 9) |
 | Level 3 simulation | **R**epudiation; misuse as a password guesser | One attempt per account, vendor defaults only, second-person approval, every probe audited | Tests of the testing levels (iteration 9) |
 | Ownership attestation | **S**poofing now authorizes traffic, not only visibility | Second-person attestation, size limits, expiry, audit; rules of engagement signed per scope | `tests/test_scopes_verification.py` |
+| Surface discovery | **I**nformation disclosure: mapping someone else's domain | Seed is always a verified domain scope; results stay inside the organization; candidates are never tested | `tests/test_discovery.py` |
+| Surface discovery | **D**enial of service through huge certificate-transparency answers | 30 s timeout, 8 MB cap, 500 names, 200 resolutions, 25 RDAP lookups per run | `tests/test_discovery.py` |

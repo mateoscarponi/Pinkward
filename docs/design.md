@@ -64,7 +64,7 @@ front-end dependencies, so a strict Content-Security-Policy is possible.
 | `orgs` | Organizations (tenants), memberships, roles, tenant isolation | 1 |
 | `scopes` | Networks and domains an organization claims, and proofs of control | 2 |
 | `knowledge` | Fingerprint knowledge base, organized in packs, loader and validator | 3, 6 |
-| `inventory` | Assets of every kind, observations, importers, scope lock | 3, 6 |
+| `inventory` | Assets of every kind, observations, importers, scope lock, surface discovery | 3, 6, 7 |
 | `vulns` | KEV and EPSS synchronisation | 3 |
 | `remediation` | Findings, prioritisation, remediation steps | 3 |
 | `notices` | Contact discovery and the notice workflow | 4 |
@@ -129,6 +129,25 @@ medical content.
 
 **Decoys.** Owners can mark an asset as a decoy. Decoys produce no findings, notices or metrics
 (`D6.3`).
+
+## Surface discovery (`inventory.discovery`)
+
+Discovery starts **only** from a verified domain scope, never from free text. It uses public
+records and sends no traffic to the organization's systems:
+
+| Source | What it gives | Limits |
+|--------|---------------|--------|
+| Certificate transparency (crt.sh JSON) | Host names under the domain that appeared in unexpired certificates | 30 s, 8 MB, 500 names; wildcards and names outside the domain dropped |
+| DNS | MX, NS and TXT of the domain; CNAME, A and AAAA of each host name | 200 host names resolved; non-public addresses dropped |
+| RDAP | Network block, name and handle for each address | 25 lookups per run, through the IANA bootstrap |
+
+Each result becomes an asset (`domain`, `hostname`, `email_domain` or `ip`). It is **confirmed**
+when it lies inside an active scope of the organization, and a **candidate** otherwise, for
+example a mail provider or a hosting address. Candidates are never tested, appear only on the
+organization's own *Attack surface* page, and come with the scope that would promote them: the
+RDAP block when it is within proof size limits, the single address otherwise, or the registrable
+domain. A signal re-evaluates every named asset whenever a scope is verified, expires or is
+deleted. CNAME targets are kept for the dangling-record check of the posture checks.
 
 ## Knowledge base (`knowledge`)
 

@@ -69,6 +69,7 @@ front-end dependencies, so a strict Content-Security-Policy is possible.
 | `remediation` | Findings, prioritisation, remediation steps | 3 |
 | `notices` | Contact discovery and the notice workflow | 4 |
 | `metrics` | Remediation tracking and public aggregate statistics | 4 |
+| `posture` | Mail, TLS, HTTP, security.txt, DNSSEC and dangling-alias checks | 8 |
 | `detection` | Suricata and Sigma rule generation | 5 |
 | `intel` | Decoy event import and STIX 2.1 export | 5 |
 
@@ -148,6 +149,30 @@ organization's own *Attack surface* page, and come with the scope that would pro
 RDAP block when it is within proof size limits, the single address otherwise, or the registrable
 domain. A signal re-evaluates every named asset whenever a scope is verified, expires or is
 deleted. CNAME targets are kept for the dangling-record check of the posture checks.
+
+## Posture checks (`posture`)
+
+Checks every organization needs, run on confirmed domains and host names. They read only what the
+domain publishes: DNS records, the TLS handshake a browser performs, the headers of the home page
+and two well-known files.
+
+| Check | Applies to | Fails or warns when | Source | CSF 2.0 · CIS v8 |
+|-------|-----------|---------------------|--------|------------------|
+| SPF | Domain | No record, several records, `+all`, no `-all`/`~all` | RFC 7208 | Protect · 9 |
+| DMARC | Domain | No policy, `p=none`, partial quarantine | RFC 7489 | Protect · 9 |
+| DKIM | Domain | Informational: keys can only be guessed by selector | RFC 6376 | Protect · 9 |
+| MTA-STS | Domain | No record, unreadable policy, not in `enforce` mode | RFC 8461 | Protect · 3 |
+| BIMI | Domain | Informational | BIMI Group | Protect · 9 |
+| DNSSEC | Domain | No DS record at the parent | RFC 4033 | Protect · 12 |
+| TLS | Host name | Untrusted or expiring certificate, TLS 1.0 or 1.1 still accepted | RFC 8996 | Protect · 3 |
+| HTTP headers | Host name | Missing HSTS (fail), CSP, nosniff, Referrer-Policy, frame protection, short HSTS | OWASP Secure Headers | Protect · 16 |
+| security.txt | Host name | Missing, no Contact, expired | RFC 9116 | Respond · 17 |
+| Dangling alias | Host name | CNAME target no longer resolves (subdomain takeover) | Microsoft guidance | Identify · 1 |
+
+The TLS probe resolves the name, refuses non-public addresses and connects to the checked address,
+like the HTTPS client. Each result keeps the date it first failed, so time to fix can be measured.
+The posture score is the share of checks passed (a warning counts half; information and errors are
+not counted).
 
 ## Knowledge base (`knowledge`)
 

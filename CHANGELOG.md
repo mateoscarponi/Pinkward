@@ -6,6 +6,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added (posture checks)
+
+- Posture checks on confirmed domains and host names: SPF, DMARC, DKIM, MTA-STS, BIMI, DNSSEC,
+  TLS (trust, expiry, TLS 1.0 and 1.1), HTTP security headers, security.txt and dangling aliases.
+  Each result has a plain-language summary, a first fix, its source and its NIST CSF 2.0 function
+  and CIS Controls v8 control.
+- Posture score and *Security posture* page. SSRF-safe TLS probe in `core.netsafe`; the HTTPS
+  client now returns response headers.
+
 ### Added (surface discovery)
 
 - Attack-surface discovery from a verified domain through certificate transparency, DNS (MX, NS,

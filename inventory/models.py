@@ -45,7 +45,22 @@ class ImportBatch(models.Model):
 
 
 class Asset(models.Model):
-    """An exposed service (address, port, transport) inside a verified scope."""
+    """Something an organization exposes to the internet, inside a verified scope.
+
+    Most assets are network services (address, port, transport). Other kinds describe the rest of
+    an organization's attack surface: its domains and host names, addresses, certificates, mail
+    domains, cloud storage and code repositories. Those use ``identifier`` instead of an address.
+    """
+
+    class Kind(models.TextChoices):
+        SERVICE = "service", "Network service"
+        DOMAIN = "domain", "Domain"
+        HOSTNAME = "hostname", "Host name"
+        IP = "ip", "IP address"
+        CERTIFICATE = "certificate", "TLS certificate"
+        EMAIL_DOMAIN = "email_domain", "Mail domain"
+        CLOUD_STORAGE = "cloud_storage", "Cloud storage"
+        CODE_REPOSITORY = "code_repository", "Code repository"
 
     class Transport(models.TextChoices):
         TCP = "tcp", "TCP"
@@ -62,8 +77,15 @@ class Asset(models.Model):
     scope = models.ForeignKey(
         Scope, null=True, blank=True, on_delete=models.SET_NULL, related_name="assets"
     )
-    ip = models.GenericIPAddressField()
-    port = models.PositiveIntegerField()
+    kind = models.CharField(max_length=16, choices=Kind.choices, default=Kind.SERVICE)
+    identifier = models.CharField(
+        max_length=512,
+        blank=True,
+        help_text="Name of a non-service asset: a domain, host name, certificate fingerprint, "
+        "bucket or repository URL.",
+    )
+    ip = models.GenericIPAddressField(null=True, blank=True)
+    port = models.PositiveIntegerField(null=True, blank=True)
     transport = models.CharField(max_length=3, choices=Transport.choices, default=Transport.TCP)
     hostname = models.CharField(max_length=253, blank=True)
     country = models.CharField(max_length=2, blank=True)
@@ -87,18 +109,38 @@ class Asset(models.Model):
     )
 
     class Meta:
-        ordering = ["ip", "port"]
+        ordering = ["kind", "ip", "port", "identifier"]
         constraints = [
             models.UniqueConstraint(
-                fields=["organization", "ip", "port", "transport"], name="unique_asset_per_org"
-            )
+                fields=["organization", "ip", "port", "transport"],
+                condition=models.Q(kind="service"),
+                name="unique_asset_per_org",
+            ),
+            models.UniqueConstraint(
+                fields=["organization", "kind", "identifier"],
+                condition=~models.Q(kind="service"),
+                name="unique_named_asset_per_org",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(kind="service", ip__isnull=False, port__isnull=False)
+                    | (~models.Q(kind="service") & ~models.Q(identifier=""))
+                ),
+                name="asset_kind_has_its_identity",
+            ),
         ]
 
     def __str__(self) -> str:
-        return f"{self.ip}:{self.port}/{self.transport}"
+        return self.endpoint
+
+    @property
+    def is_service(self) -> bool:
+        return self.kind == self.Kind.SERVICE
 
     @property
     def endpoint(self) -> str:
+        if not self.is_service:
+            return self.identifier
         host = f"[{self.ip}]" if ":" in self.ip else self.ip
         return f"{host}:{self.port}/{self.transport}"
 

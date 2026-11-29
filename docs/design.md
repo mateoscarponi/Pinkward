@@ -177,10 +177,17 @@ and two well-known files.
 | MTA-STS | Domain | No record, unreadable policy, not in `enforce` mode | RFC 8461 | Protect · 3 |
 | BIMI | Domain | Informational | BIMI Group | Protect · 9 |
 | DNSSEC | Domain | No DS record at the parent | RFC 4033 | Protect · 12 |
-| TLS | Host name | Untrusted or expiring certificate, TLS 1.0 or 1.1 still accepted | RFC 8996 | Protect · 3 |
+| TLS | Host name | Untrusted or expiring certificate; TLS 1.0 or 1.1 still accepted; broken cipher suites accepted (NULL, export, anonymous, RC4: fail); weak suites accepted (3DES, static RSA) or no forward secrecy (warn) | RFC 9325 (BCP 195) | Protect · 3 |
 | HTTP headers | Host name | Missing HSTS (fail), CSP, nosniff, Referrer-Policy, frame protection, short HSTS | OWASP Secure Headers | Protect · 16 |
 | security.txt | Host name | Missing, no Contact, expired | RFC 9116 | Respond · 17 |
 | Dangling alias | Host name | CNAME target no longer resolves (subdomain takeover) | Microsoft guidance | Identify · 1 |
+
+To learn which cipher suites a server still accepts, the probe sends one TLS 1.2 ClientHello per
+weak family, listing that family's IANA codes, and reads only the suite the server picks in its
+ServerHello before closing the connection. The result does not depend on which suites the local
+crypto library still implements. A server that offers only weak suites fails instead of being
+reported as unreachable. Every check that does not pass, including one that could not run, gives
+a first fix.
 
 The TLS probe resolves the name, refuses non-public addresses and connects to the checked address,
 like the HTTPS client. Each result keeps the date it first failed, so time to fix can be measured.

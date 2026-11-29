@@ -41,6 +41,12 @@ All notable changes to this project are documented here. The format follows
   TXT, CNAME, A, AAAA) and RDAP. Results are confirmed when inside a verified scope and candidates
   otherwise, with a one-click scope to verify them.
 - *Attack surface* page and dashboard card; candidates are re-evaluated whenever scopes change.
+- The SPF policy (TXT) and CNAME aliases are discovery sources too: SPF host names and ranges,
+  alias targets as candidates, and the mail providers the domain relies on.
+- Address blocks from RDAP and SPF, grouped with the addresses inside them and a button to verify
+  each block.
+- Discovery starts by itself the first time a domain is verified and re-runs weekly; the dashboard
+  guides the three steps from domain to surface.
 
 ### Changed (broader scope)
 

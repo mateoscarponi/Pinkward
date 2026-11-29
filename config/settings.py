@@ -260,6 +260,10 @@ EPSS_CSV_URL = env_str(
 )
 
 CELERY_BEAT_SCHEDULE = {
+    "purge-expired-audit-events": {
+        "task": "core.purge_audit_events",
+        "schedule": 24 * 60 * 60,
+    },
     "refresh-ownership-proofs": {
         "task": "scopes.refresh_ownership_proofs",
         "schedule": 6 * 60 * 60,

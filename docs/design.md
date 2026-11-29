@@ -292,6 +292,15 @@ Controls v8** control:
 Recover has no automated evidence and the report says so. The mapping shows which outcome the
 evidence supports; it is not a full assessment.
 
+The mapping is also visible item by item:
+- each finding's page lists its CSF subcategories and CIS controls by name;
+- the posture page shows the subcategory and control of every check;
+- the report's top risks carry their codes;
+- the CSV and JSON exports include them for every finding and check.
+
+The report also lists the latest daily snapshots with each part of the score (exposure, posture
+checks, detection and open Immediate and Urgent findings), and the JSON history includes those parts.
+
 ## Knowledge base (`knowledge`)
 
 One YAML file per fingerprint in `knowledge/fingerprints/<pack>/`. The packs are `web`, `email`,

@@ -72,6 +72,13 @@
   </form>
 {% endif %}
 
+<h2>Frameworks</h2>
+<p class="help">What this finding is evidence against.</p>
+<ul>
+  {% for item in frameworks.csf %}<li><b>NIST CSF 2.0 {{ item.code }}</b> ({{ item.function }}): {{ item.text }}</li>{% endfor %}
+  {% for item in frameworks.cis %}<li><b>CIS Controls v8, control {{ item.number }}</b>: {{ item.title }}</li>{% endfor %}
+</ul>
+
 {% if can_edit %}
   <h2>Update status</h2>
   <form method="post" action="{% url 'remediation:action' organization.slug finding.pk %}" class="narrow">

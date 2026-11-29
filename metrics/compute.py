@@ -3,7 +3,8 @@
 Success is measured as time to remediation per exposed service, not as notices sent.
 Public statistics are opt-in per organization and suppress any cell with fewer than
 ``PUBLIC_STATS_MIN_GROUP_SIZE`` findings or fewer than ``PUBLIC_STATS_MIN_ORGANIZATIONS``
-organizations, so no single organization can be singled out. Decoys never count.
+organizations, so no single organization can be singled out. Decoys never count. They are
+published as a monthly snapshot that covers the previous month and stays frozen until the next.
 """
 
 from __future__ import annotations
@@ -13,6 +14,7 @@ from datetime import timedelta
 from statistics import median
 
 from django.conf import settings
+from django.db import IntegrityError, transaction
 from django.utils import timezone
 
 from knowledge.registry import get_knowledge_base
@@ -80,7 +82,8 @@ def organization_summary(organization) -> dict:
     }
 
 
-def public_statistics() -> dict:
+def public_statistics(as_of=None) -> dict:
+    """Aggregate figures; with *as_of*, the state of every finding at that moment."""
     min_findings = settings.PUBLIC_STATS_MIN_GROUP_SIZE
     min_orgs = settings.PUBLIC_STATS_MIN_ORGANIZATIONS
     categories = {fp.id: fp.category for fp in get_knowledge_base().all()}
@@ -90,15 +93,23 @@ def public_statistics() -> dict:
     findings = Finding.objects.filter(
         organization__contribute_to_public_statistics=True, asset__is_decoy=False
     ).select_related("organization")
+    if as_of is not None:
+        findings = findings.filter(first_seen__lt=as_of)
     for finding in findings:
         org = finding.organization
         key = (org.country or "--", org.sector, categories.get(finding.fingerprint_id, "other"))
+        resolved = finding.status == Finding.Status.RESOLVED and finding.resolved_at is not None
+        resolved_later = resolved and as_of is not None and finding.resolved_at >= as_of
+        if finding.status in Finding.ACTIVE_STATUSES or resolved_later:
+            state = "open"
+        elif resolved:
+            state = "resolved"
+        else:
+            continue  # accepted risks are not counted
         cell = cells[key]
         cell["orgs"].add(org.pk)
-        if finding.status in Finding.ACTIVE_STATUSES:
-            cell["open"] += 1
-        elif finding.status == Finding.Status.RESOLVED and finding.resolved_at:
-            cell["resolved"] += 1
+        cell[state] += 1
+        if state == "resolved":
             cell["ttr"].append(_days(finding.resolved_at - finding.first_seen))
 
     rows, suppressed = [], 0
@@ -117,8 +128,9 @@ def public_statistics() -> dict:
             }
         )
     contributors = len({pk for cell in cells.values() for pk in cell["orgs"]})
+    period = (as_of - timedelta(days=1)) if as_of is not None else timezone.now()
     return {
-        "period": timezone.now().strftime("%Y-%m"),
+        "period": period.strftime("%Y-%m"),
         "min_findings_per_cell": min_findings,
         "min_organizations_per_cell": min_orgs,
         "contributing_organizations": contributors if contributors >= min_orgs else None,
@@ -126,3 +138,25 @@ def public_statistics() -> dict:
         "suppressed_cells": suppressed,
         "license": "CC BY 4.0",
     }
+
+
+def published_statistics() -> dict:
+    """The current monthly snapshot: last month's figures, frozen until next month.
+
+    Created at the first request of a month. The figures describe each finding as it stood when
+    the month began, so they do not depend on when that first request arrives.
+    """
+    from .models import PublicSnapshot
+
+    now = timezone.now()
+    month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    period = (month_start - timedelta(days=1)).strftime("%Y-%m")
+    snapshot = PublicSnapshot.objects.filter(period=period).first()
+    if snapshot is None:
+        data = public_statistics(as_of=month_start)
+        try:
+            with transaction.atomic():
+                snapshot = PublicSnapshot.objects.create(period=period, data=data)
+        except IntegrityError:  # another request published it first
+            snapshot = PublicSnapshot.objects.get(period=period)
+    return {**snapshot.data, "published_at": snapshot.created_at.strftime("%Y-%m-%d")}

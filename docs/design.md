@@ -214,6 +214,10 @@ Every finding stores its inputs and the rule that fired, so the priority can alw
 - **Public statistics:** organizations opt in (off by default). Aggregates by country, sector and
   category; any cell with fewer than 10 findings is suppressed; monthly granularity; no IPs, names
   or vendors below the minimum group size.
+  Monthly granularity is enforced, not just labelled: the first request of a month computes the
+  previous month's figures, with every finding as it stood when the month began, and stores them
+  (`PublicSnapshot`). They stay frozen until the next month, so two requests can never be compared
+  to spot one organization's change, and anonymous visitors never trigger a recomputation.
 
 ## Detection, decoys and sharing (`detection`, `intel`)
 

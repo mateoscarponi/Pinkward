@@ -84,7 +84,7 @@ flowchart LR
 | Linkability | Combining aggregates over time | Monthly granularity; suppression below k = 10 |
 | Disclosure | Medical servers could leak patient data | No images or patient metadata are ever stored or displayed |
 | Unawareness | Organizations unaware their data feed statistics | Public statistics are opt-in per organization |
-| Non-compliance | Retention without purpose | Retention settings and purge commands; data minimisation in importers |
+| Non-compliance | Retention without purpose | Retention settings applied by a daily purge job (0 keeps everything, never deletes all); data minimisation in importers |
 
 ## Assumptions and residual risks
 

@@ -80,7 +80,7 @@ flowchart LR
 | A5 | Plant JavaScript in a device banner to attack the analyst | Escaping, CSP and sanitisation (see STRIDE) | — |
 | A6 | Re-identify an organisation from public statistics | Opt-in, minimum group size, coarse dimensions, monthly granularity enforced by a snapshot frozen for the month (no live figures to difference) | Small countries with one large utility: suppressed by k |
 | A7 | Make the platform request internal addresses (SSRF) | SSRF-safe client | — |
-| A8 | Remove the safeguards in a fork | Open-source code cannot prevent this. The tool contains no capability beyond public search engines: no scanning, exploits, credential lists or global search. | Accepted |
+| A8 | Remove the safeguards in a fork | Open-source code cannot prevent this. Since ADR 0006 the platform sends test traffic, but deliberately less than common open-source scanners: a connection and banner, one TLS handshake and web request, read-only checks and one login with a credential the owner supplies. There are no exploits, credential lists, brute force or internet-wide search to unlock. | Accepted: a fork gains less than freely available tools already offer |
 
 ## Privacy review (LINDDUN-style)
 

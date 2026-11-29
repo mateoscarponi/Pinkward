@@ -1,4 +1,4 @@
-from datetime import UTC, datetime
+from datetime import UTC, datetime, time
 
 import pytest
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -177,12 +177,13 @@ def test_logistics_training_matches_the_landing_demo(make_user, django_capture_o
     assert vpn.fingerprint_id == "ssl-vpn-gateway"
     assert any(c["id"] == "CVE-2024-21762" for c in vpn.cves)
     assert Asset.objects.filter(organization=org, kind=Asset.Kind.HOSTNAME).count() == 5
-    assert (
-        TestingPolicy.objects.get(
-            scope__organization=org, scope__value="192.0.2.0/24"
-        ).effective_level()
-        == 2
-    )
+    policy = TestingPolicy.objects.get(scope__organization=org, scope__value="192.0.2.0/24")
+    assert policy.effective_level() == 2
+    # The rules promise only what the policy enforces, and the landing's 14:02 UTC retest fits.
+    assert (policy.window_start, policy.window_end) == (time(8, 0), time(18, 0))
+    assert policy.in_window(datetime(2026, 11, 28, 14, 2, tzinfo=UTC))
+    assert not policy.in_window(datetime(2026, 11, 28, 23, 0, tzinfo=UTC))
+    assert "08:00 to 18:00 UTC" in policy.rules_of_engagement
     assert org.discovery_runs.count() == 1  # the recorded run: no discovery reached the internet
     call_command("load_training_data", username="trainer")  # running it again is harmless
     assert org.findings.count() == 6

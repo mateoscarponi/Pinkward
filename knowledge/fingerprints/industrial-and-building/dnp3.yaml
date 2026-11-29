@@ -1,6 +1,6 @@
 id: dnp3
 name: DNP3 outstation
-category: ics
+pack: industrial-and-building
 summary: >
   DNP3 is used by electric, water and other utilities to poll and control remote outstations. Unless
   DNP3 Secure Authentication is in use, a reachable outstation accepts read, write and control requests
@@ -39,13 +39,13 @@ detection:
   suricata:
     - sid: 1007001
       msg: "OT exposure: inbound DNP3 session from an external network"
-      rule: 'alert tcp $EXTERNAL_NET any -> $OT_ASSETS 20000 (msg:"OT exposure: inbound DNP3 session from an external network"; flow:to_server,established; classtype:policy-violation; sid:1007001; rev:1;)'
+      rule: 'alert tcp $EXTERNAL_NET any -> $PROTECTED_ASSETS 20000 (msg:"OT exposure: inbound DNP3 session from an external network"; flow:to_server,established; classtype:policy-violation; sid:1007001; rev:1;)'
     - sid: 1007002
-      msg: "OT: DNP3 write request from a host outside OT_MANAGEMENT"
-      rule: 'alert dnp3 !$OT_MANAGEMENT any -> $OT_ASSETS any (msg:"OT: DNP3 write request from a host outside OT_MANAGEMENT"; dnp3_func:write; classtype:attempted-admin; sid:1007002; rev:1;)'
+      msg: "OT: DNP3 write request from a host outside ADMIN_NETWORKS"
+      rule: 'alert dnp3 !$ADMIN_NETWORKS any -> $PROTECTED_ASSETS any (msg:"OT: DNP3 write request from a host outside ADMIN_NETWORKS"; dnp3_func:write; classtype:attempted-admin; sid:1007002; rev:1;)'
     - sid: 1007003
-      msg: "OT: DNP3 cold restart request from a host outside OT_MANAGEMENT"
-      rule: 'alert dnp3 !$OT_MANAGEMENT any -> $OT_ASSETS any (msg:"OT: DNP3 cold restart request from a host outside OT_MANAGEMENT"; dnp3_func:cold_restart; classtype:attempted-dos; sid:1007003; rev:1;)'
+      msg: "OT: DNP3 cold restart request from a host outside ADMIN_NETWORKS"
+      rule: 'alert dnp3 !$ADMIN_NETWORKS any -> $PROTECTED_ASSETS any (msg:"OT: DNP3 cold restart request from a host outside ADMIN_NETWORKS"; dnp3_func:cold_restart; classtype:attempted-dos; sid:1007003; rev:1;)'
 decoy:
   conpot_template: dnp3
   notes: Configure realistic point lists and outstation addresses.

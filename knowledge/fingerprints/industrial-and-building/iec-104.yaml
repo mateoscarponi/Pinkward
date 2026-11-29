@@ -1,6 +1,6 @@
 id: iec-104
 name: IEC 60870-5-104 telecontrol
-category: ics
+pack: industrial-and-building
 summary: >
   IEC 60870-5-104 links control centres to substations and RTUs in power and other utilities. It has
   no built-in authentication, so a reachable endpoint can be sent control commands. Malware that
@@ -41,7 +41,7 @@ detection:
   suricata:
     - sid: 1006001
       msg: "OT exposure: inbound IEC 60870-5-104 session from an external network"
-      rule: 'alert tcp $EXTERNAL_NET any -> $OT_ASSETS 2404 (msg:"OT exposure: inbound IEC 60870-5-104 session from an external network"; flow:to_server,established; classtype:policy-violation; sid:1006001; rev:1;)'
+      rule: 'alert tcp $EXTERNAL_NET any -> $PROTECTED_ASSETS 2404 (msg:"OT exposure: inbound IEC 60870-5-104 session from an external network"; flow:to_server,established; classtype:policy-violation; sid:1006001; rev:1;)'
 decoy:
   conpot_template: IEC104
   notes: Change station addresses and information object values to match a plausible site.

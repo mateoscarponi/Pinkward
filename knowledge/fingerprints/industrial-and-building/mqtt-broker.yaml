@@ -1,6 +1,6 @@
 id: mqtt-broker
 name: MQTT broker (unencrypted)
-category: iot
+pack: industrial-and-building
 summary: >
   MQTT brokers relay telemetry and sometimes commands between sensors, gateways and applications. A
   broker on the plain-text port that allows anonymous clients lets anyone read every topic and, if
@@ -39,7 +39,7 @@ detection:
   suricata:
     - sid: 1012001
       msg: "OT exposure: inbound MQTT session from an external network"
-      rule: 'alert tcp $EXTERNAL_NET any -> $OT_ASSETS 1883 (msg:"OT exposure: inbound MQTT session from an external network"; flow:to_server,established; classtype:policy-violation; sid:1012001; rev:1;)'
+      rule: 'alert tcp $EXTERNAL_NET any -> $PROTECTED_ASSETS 1883 (msg:"OT exposure: inbound MQTT session from an external network"; flow:to_server,established; classtype:policy-violation; sid:1012001; rev:1;)'
 references:
   - title: "IANA service name and port registry (mqtt, secure-mqtt)"
     url: https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml

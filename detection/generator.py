@@ -59,13 +59,13 @@ def address_groups(items: list[Coverage]) -> str:
     data = {
         "vars": {
             "address-groups": {
-                "OT_ASSETS": "[" + ",".join(assets) + "]" if assets else "[]",
-                "OT_MANAGEMENT": f"[{MANAGEMENT_PLACEHOLDER}]",
+                "PROTECTED_ASSETS": "[" + ",".join(assets) + "]" if assets else "[]",
+                "ADMIN_NETWORKS": f"[{MANAGEMENT_PLACEHOLDER}]",
             }
         }
     }
     header = (
-        "# Merge into suricata.yaml. Replace OT_MANAGEMENT with the engineering workstations,\n"
+        "# Merge into suricata.yaml. Replace ADMIN_NETWORKS with the engineering workstations,\n"
         "# HMIs and historians that are allowed to talk to these assets. Until you do, every\n"
         "# write from any host will alert (fail-safe).\n"
     )
@@ -76,7 +76,8 @@ def suricata_rules(organization, items: list[Coverage]) -> str:
     lines = [
         f"# Exposure-specific Suricata rules for {organization.name}",
         f"# Generated {timezone.now():%Y-%m-%d %H:%M} UTC from the open knowledge base.",
-        "# Requires the OT_ASSETS and OT_MANAGEMENT address groups (see address-groups.yaml).",
+        "# Requires the PROTECTED_ASSETS and ADMIN_NETWORKS address groups"
+        " (see address-groups.yaml).",
         "# Rules using 'alert modbus', 'alert dnp3' or 'alert enip' need the matching",
         "# application-layer parser enabled in suricata.yaml.",
         "",
@@ -132,7 +133,7 @@ def sigma_rules(items: list[Coverage]) -> list[tuple[str, str]]:
 README = """Detection bundle
 
 suricata/exposure.rules        Rules for the services you expose (include from suricata.yaml).
-suricata/address-groups.yaml   OT_ASSETS and OT_MANAGEMENT address groups to merge.
+suricata/address-groups.yaml   PROTECTED_ASSETS and ADMIN_NETWORKS address groups to merge.
 sigma/*.yml                    Sigma rules for firewall logs; convert them for your SIEM.
 
 These rules detect use of exposures that still exist. The real fix is in each finding's

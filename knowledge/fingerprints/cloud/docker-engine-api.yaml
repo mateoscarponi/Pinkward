@@ -1,0 +1,42 @@
+id: docker-engine-api
+name: Docker Engine API
+pack: cloud
+summary: >
+  The Docker Engine API controls every container on a host. Exposed without TLS client
+  authentication, it lets anyone start containers with full access to the host, and exposed
+  daemons are commonly abused to mine cryptocurrency.
+match:
+  transports: [tcp]
+  ports: [2375, 2376]
+  iana_registered: true
+  protocols: [docker]
+  products: [docker]
+authentication: optional
+automatable: true
+exploitation:
+  level: none
+  evidence: []
+human_impact: high
+attack:
+  techniques: [T1190, T1610, T1496]
+  mitigations: [M1035, M1042, M1026]
+remediation:
+  - title: Stop exposing the Docker API to the internet
+    detail: >
+      Remove the TCP listener and use the local socket, or close TCP 2375 and 2376 at the
+      firewall.
+  - title: Use SSH or mutual TLS for remote control
+    detail: >
+      If remote management is needed, use the SSH transport or TLS with client certificates.
+  - title: Check the host for unknown containers
+    detail: >
+      List running containers and images, remove anything you did not deploy and rotate secrets
+      the host could reach.
+detection:
+  suricata:
+    - sid: 1019001
+      msg: "Exposure: inbound Docker Engine API request from an external network"
+      rule: 'alert tcp $EXTERNAL_NET any -> $PROTECTED_ASSETS 2375 (msg:"Exposure: inbound Docker Engine API request from an external network"; flow:to_server,established; classtype:policy-violation; sid:1019001; rev:1;)'
+references:
+  - title: "Docker: Protect the Docker daemon socket"
+    url: https://docs.docker.com/engine/security/protect-access/

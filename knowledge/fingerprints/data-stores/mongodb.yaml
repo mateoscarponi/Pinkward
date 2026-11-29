@@ -1,0 +1,46 @@
+id: mongodb
+name: MongoDB database
+pack: data-stores
+summary: >
+  MongoDB is a document database. When it is reachable from the internet without access control,
+  anyone can read, change or delete every record, and exposed databases are routinely wiped and
+  held for ransom.
+match:
+  transports: [tcp]
+  ports: [27017]
+  iana_registered: true
+  protocols: [mongodb]
+  products: [mongodb]
+authentication: optional
+automatable: true
+exploitation:
+  level: none
+  evidence: []
+human_impact: medium
+attack:
+  techniques: [T1190, T1213, T1485]
+  mitigations: [M1035, M1037, M1018, M1053]
+remediation:
+  - title: Stop exposing the database to the internet
+    detail: >
+      Bind MongoDB to private interfaces only (net.bindIp) and close TCP 27017 at the firewall.
+      Applications should reach it over a private network.
+  - title: Enable access control
+    detail: >
+      Turn on authorization, create one least-privilege user per application and remove any
+      unauthenticated access.
+  - title: Encrypt connections
+    detail: >
+      Require TLS for clients and between replica-set members.
+  - title: Keep tested, offline backups
+    detail: >
+      Make sure you can restore the data if it was already copied or deleted, and review the audit
+      log for unknown clients.
+detection:
+  suricata:
+    - sid: 1018001
+      msg: "Exposure: inbound MongoDB connection from an external network"
+      rule: 'alert tcp $EXTERNAL_NET any -> $PROTECTED_ASSETS 27017 (msg:"Exposure: inbound MongoDB connection from an external network"; flow:to_server,established; classtype:policy-violation; sid:1018001; rev:1;)'
+references:
+  - title: "MongoDB: Security Checklist"
+    url: https://www.mongodb.com/docs/manual/administration/security-checklist/

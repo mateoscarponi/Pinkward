@@ -12,7 +12,18 @@ from dataclasses import dataclass, field
 from enum import IntEnum
 from typing import Any
 
-CATEGORIES = ("ics", "building", "fuel", "iot", "remote-access", "medical")
+PACKS = (
+    "web",
+    "email",
+    "remote-access",
+    "data-stores",
+    "cloud",
+    "industrial-and-building",
+    "medical",
+    "cameras",
+)
+# Packs whose devices can be damaged by active traffic; they default to passive-only testing.
+PROTECTED_PACKS = frozenset({"industrial-and-building", "medical"})
 AUTHENTICATION = ("none", "optional", "required")
 EXPLOITATION = ("none", "public", "active")
 IMPACT = ("low", "medium", "high", "very_high")
@@ -30,7 +41,7 @@ LOCAL_SID_RANGE = range(1_000_000, 2_000_000)
 _TOP_LEVEL = {
     "id",
     "name",
-    "category",
+    "pack",
     "summary",
     "match",
     "authentication",
@@ -96,7 +107,7 @@ class CveRef:
 class Fingerprint:
     id: str
     name: str
-    category: str
+    pack: str
     summary: str
     transports: tuple[str, ...]
     ports: tuple[int, ...]
@@ -111,11 +122,21 @@ class Fingerprint:
     techniques: tuple[str, ...]
     mitigations: tuple[str, ...]
     remediation: tuple[Step, ...]
+    port_only: bool = True
     suricata: tuple[SuricataRule, ...] = ()
     decoy_template: str = ""
     decoy_notes: str = ""
     cves: tuple[CveRef, ...] = ()
     references: tuple[Reference, ...] = field(default_factory=tuple)
+
+    @property
+    def category(self) -> str:
+        """Former name of :attr:`pack`, kept for metrics and templates."""
+        return self.pack
+
+    @property
+    def protected(self) -> bool:
+        return self.pack in PROTECTED_PACKS
 
     def match_confidence(
         self, *, port: int, transport: str, protocol: str = "", vendor: str = "", product: str = ""
@@ -126,7 +147,7 @@ class Fingerprint:
         haystack = f"{vendor} {product}".lower()
         if self.products and any(needle in haystack for needle in self.products):
             return Confidence.HIGH
-        if port in self.ports and transport.lower() in self.transports:
+        if self.port_only and port in self.ports and transport.lower() in self.transports:
             return Confidence.MEDIUM if self.iana_registered else Confidence.LOW
         return Confidence.NONE
 
@@ -159,7 +180,7 @@ def _parse(data: Any) -> Fingerprint:
 
     fp_id = data["id"]
     _require(isinstance(fp_id, str) and FINGERPRINT_ID.match(fp_id), "id must be kebab-case")
-    _require(data["category"] in CATEGORIES, f"category must be one of {CATEGORIES}")
+    _require(data["pack"] in PACKS, f"pack must be one of {PACKS}")
     _require(data["authentication"] in AUTHENTICATION, f"authentication in {AUTHENTICATION}")
     _require(isinstance(data["automatable"], bool), "automatable must be true or false")
     _require(data["human_impact"] in IMPACT, f"human_impact must be one of {IMPACT}")
@@ -169,7 +190,8 @@ def _parse(data: Any) -> Fingerprint:
     match = data["match"]
     _require(isinstance(match, dict), "match must be a mapping")
     _require(
-        set(match) <= {"transports", "ports", "iana_registered", "protocols", "products"},
+        set(match)
+        <= {"transports", "ports", "iana_registered", "protocols", "products", "port_only"},
         "unknown keys in match",
     )
     transports = _str_list(match.get("transports", []), "match.transports")
@@ -184,6 +206,9 @@ def _parse(data: Any) -> Fingerprint:
     _require(isinstance(match.get("iana_registered"), bool), "match.iana_registered is required")
     protocols = tuple(p.lower() for p in _str_list(match.get("protocols", []), "match.protocols"))
     products = tuple(p.lower() for p in _str_list(match.get("products", []), "match.products"))
+    port_only = match.get("port_only", True)
+    _require(isinstance(port_only, bool), "match.port_only must be true or false")
+    _require(port_only or protocols or products, "port_only: false needs protocols or products")
 
     exploitation = data["exploitation"]
     _require(isinstance(exploitation, dict), "exploitation must be a mapping")
@@ -251,11 +276,12 @@ def _parse(data: Any) -> Fingerprint:
     return Fingerprint(
         id=fp_id,
         name=data["name"].strip(),
-        category=data["category"],
+        pack=data["pack"],
         summary=" ".join(data["summary"].split()),
         transports=transports,
         ports=tuple(ports),
         iana_registered=match["iana_registered"],
+        port_only=port_only,
         protocols=protocols,
         products=products,
         authentication=data["authentication"],

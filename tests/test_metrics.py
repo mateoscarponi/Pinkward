@@ -58,7 +58,11 @@ def test_public_statistics_require_opt_in_and_minimum_groups(make_org):
     stats = public_statistics()
     assert len(stats["rows"]) == 1
     row = stats["rows"][0]
-    assert (row["country"], row["sector"], row["category"]) == ("AR", "water", "ics")
+    assert (row["country"], row["sector"], row["category"]) == (
+        "AR",
+        "water",
+        "industrial-and-building",
+    )
     assert row["open"] == 18  # the non-contributing utility is excluded
     assert row["median_days_to_remediate"] == 10.0
     assert stats["contributing_organizations"] == 3

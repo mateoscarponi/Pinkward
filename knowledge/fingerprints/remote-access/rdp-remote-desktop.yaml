@@ -1,6 +1,6 @@
 id: rdp-remote-desktop
 name: Remote Desktop (RDP)
-category: remote-access
+pack: remote-access
 summary: >
   Remote Desktop gives full interactive control of a Windows machine. In OT environments it often
   leads to engineering workstations or HMI servers. Exposed to the internet, it invites password
@@ -39,7 +39,9 @@ detection:
   suricata:
     - sid: 1014001
       msg: "OT exposure: inbound RDP session from an external network"
-      rule: 'alert tcp $EXTERNAL_NET any -> $OT_ASSETS 3389 (msg:"OT exposure: inbound RDP session from an external network"; flow:to_server,established; classtype:policy-violation; sid:1014001; rev:1;)'
+      rule: 'alert tcp $EXTERNAL_NET any -> $PROTECTED_ASSETS 3389 (msg:"OT exposure: inbound RDP session from an external network"; flow:to_server,established; classtype:policy-violation; sid:1014001; rev:1;)'
+cves:
+  - {id: CVE-2019-0708, vendors: [microsoft, windows, remote desktop]}
 references:
   - title: "MITRE ATT&CK for ICS: T0822 External Remote Services"
     url: https://attack.mitre.org/techniques/T0822/

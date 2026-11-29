@@ -1,6 +1,6 @@
 id: modbus-tcp
 name: Modbus/TCP controller
-category: ics
+pack: industrial-and-building
 summary: >
   Modbus/TCP is a widely used industrial protocol for reading and writing values in PLCs, meters and
   gateways. It has no authentication: anyone who can reach the port can read the process and write
@@ -50,13 +50,13 @@ detection:
   suricata:
     - sid: 1001001
       msg: "OT exposure: inbound Modbus/TCP session from an external network"
-      rule: 'alert tcp $EXTERNAL_NET any -> $OT_ASSETS 502 (msg:"OT exposure: inbound Modbus/TCP session from an external network"; flow:to_server,established; classtype:policy-violation; sid:1001001; rev:1;)'
+      rule: 'alert tcp $EXTERNAL_NET any -> $PROTECTED_ASSETS 502 (msg:"OT exposure: inbound Modbus/TCP session from an external network"; flow:to_server,established; classtype:policy-violation; sid:1001001; rev:1;)'
     - sid: 1001002
-      msg: "OT: Modbus write request from a host outside OT_MANAGEMENT"
-      rule: 'alert modbus !$OT_MANAGEMENT any -> $OT_ASSETS 502 (msg:"OT: Modbus write request from a host outside OT_MANAGEMENT"; modbus: access write; classtype:attempted-admin; sid:1001002; rev:1;)'
+      msg: "OT: Modbus write request from a host outside ADMIN_NETWORKS"
+      rule: 'alert modbus !$ADMIN_NETWORKS any -> $PROTECTED_ASSETS 502 (msg:"OT: Modbus write request from a host outside ADMIN_NETWORKS"; modbus: access write; classtype:attempted-admin; sid:1001002; rev:1;)'
     - sid: 1001003
       msg: "OT: Modbus device identification request (reconnaissance)"
-      rule: 'alert modbus !$OT_MANAGEMENT any -> $OT_ASSETS 502 (msg:"OT: Modbus device identification request (reconnaissance)"; modbus: function 43, subfunction 14; classtype:attempted-recon; sid:1001003; rev:1;)'
+      rule: 'alert modbus !$ADMIN_NETWORKS any -> $PROTECTED_ASSETS 502 (msg:"OT: Modbus device identification request (reconnaissance)"; modbus: function 43, subfunction 14; classtype:attempted-recon; sid:1001003; rev:1;)'
 decoy:
   conpot_template: plc_modbus
   notes: >

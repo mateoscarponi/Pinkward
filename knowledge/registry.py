@@ -35,6 +35,12 @@ class KnowledgeBase:
     def all(self) -> list[Fingerprint]:
         return list(self._by_id.values())
 
+    def packs(self) -> dict[str, list[Fingerprint]]:
+        grouped: dict[str, list[Fingerprint]] = {}
+        for fp in self._by_id.values():
+            grouped.setdefault(fp.pack, []).append(fp)
+        return grouped
+
     def get(self, fingerprint_id: str) -> Fingerprint | None:
         return self._by_id.get(fingerprint_id)
 
@@ -57,12 +63,14 @@ class KnowledgeBase:
 
 def load_directory(directory: Path = FINGERPRINT_DIR) -> KnowledgeBase:
     fingerprints = []
-    for path in sorted(directory.glob("*.yaml")):
+    for path in sorted(directory.rglob("*.yaml")):
         with path.open(encoding="utf-8") as handle:
             data = yaml.safe_load(handle)
         fingerprint = parse_fingerprint(data, source=path.name)
         if fingerprint.id != path.stem:
             raise SchemaError(f"{path.name}: id must match the file name")
+        if path.parent != directory and fingerprint.pack != path.parent.name:
+            raise SchemaError(f"{path.name}: pack must match the folder {path.parent.name}")
         fingerprints.append(fingerprint)
     return KnowledgeBase(fingerprints)
 

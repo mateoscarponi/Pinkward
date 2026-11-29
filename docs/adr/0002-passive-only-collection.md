@@ -1,6 +1,6 @@
 # ADR 0002: Passive-only data collection
 
-- **Status:** accepted
+- **Status:** superseded by [0006](0006-owner-authorized-active-validation.md)
 - **Date:** 2026-11-27
 
 ## Context

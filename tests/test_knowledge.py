@@ -10,7 +10,9 @@ from knowledge.registry import FINGERPRINT_DIR, KnowledgeBase, load_directory
 from knowledge.schema import Confidence, SchemaError, parse_fingerprint
 
 KB = load_directory()
-SAMPLE = yaml.safe_load((FINGERPRINT_DIR / "modbus-tcp.yaml").read_text(encoding="utf-8"))
+SAMPLE = yaml.safe_load(
+    (FINGERPRINT_DIR / "industrial-and-building" / "modbus-tcp.yaml").read_text(encoding="utf-8")
+)
 
 
 def test_every_fingerprint_is_valid_and_complete():
@@ -50,7 +52,7 @@ def test_knowledge_base_contains_no_targeting_content():
         r"|default password is|admin:admin|exploit code)",
         re.IGNORECASE,
     )
-    for path in FINGERPRINT_DIR.glob("*.yaml"):
+    for path in FINGERPRINT_DIR.rglob("*.yaml"):
         assert not forbidden.search(path.read_text(encoding="utf-8")), path.name
 
 
@@ -65,7 +67,7 @@ def test_knowledge_base_contains_no_targeting_content():
         (lambda d: d["exploitation"].update(evidence=[]), "must cite evidence"),
         (lambda d: d["references"].append({"title": "x", "url": "http://insecure"}), "https"),
         (lambda d: d["detection"]["suricata"][0].update(sid=99), "sid range"),
-        (lambda d: d.update(category="weapons"), "category"),
+        (lambda d: d.update(pack="weapons"), "pack must be one of"),
         (lambda d: d["match"].update(ports=[]), "port numbers"),
     ],
 )

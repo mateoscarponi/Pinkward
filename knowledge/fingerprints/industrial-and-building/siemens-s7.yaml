@@ -1,6 +1,6 @@
 id: siemens-s7
 name: Siemens S7 PLC (S7comm)
-category: ics
+pack: industrial-and-building
 summary: >
   S7comm is the engineering and data protocol of Siemens S7 PLCs. Reaching it from the internet lets
   anyone read the controller's identity and state and, unless protection levels are configured,
@@ -46,7 +46,7 @@ detection:
   suricata:
     - sid: 1002001
       msg: "OT exposure: inbound ISO-TSAP/S7 session from an external network"
-      rule: 'alert tcp $EXTERNAL_NET any -> $OT_ASSETS 102 (msg:"OT exposure: inbound ISO-TSAP/S7 session from an external network"; flow:to_server,established; classtype:policy-violation; sid:1002001; rev:1;)'
+      rule: 'alert tcp $EXTERNAL_NET any -> $PROTECTED_ASSETS 102 (msg:"OT exposure: inbound ISO-TSAP/S7 session from an external network"; flow:to_server,established; classtype:policy-violation; sid:1002001; rev:1;)'
 decoy:
   conpot_template: default
   notes: >

@@ -46,5 +46,25 @@ def dashboard(request):
         ],
         "open_count": sum(by_priority.values()),
         "last_import": organization.import_batches.first(),
+        "onboarding": _onboarding(organization, scopes),
     }
     return render(request, "orgs/dashboard.html", context)
+
+
+def _onboarding(organization, scopes):
+    """The three steps to a first view of the attack surface, or None once they are done."""
+    from inventory.models import DiscoveryRun
+    from scopes.models import Scope
+
+    domains = scopes.filter(kind=Scope.Kind.DOMAIN)
+    verified = domains.active()
+    discovered = DiscoveryRun.objects.filter(organization=organization, finished_at__isnull=False)
+    steps = {
+        "added": domains.exists(),
+        "verified": verified.exists(),
+        "discovered": discovered.exists(),
+    }
+    if all(steps.values()):
+        return None
+    pending = domains.exclude(pk__in=verified.values("pk")).first()
+    return {**steps, "pending_scope": pending}

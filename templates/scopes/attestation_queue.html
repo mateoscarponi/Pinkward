@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Attestation requests · {{ platform_name }}{% endblock %}
+{% block content %}
+<h1>Attestation requests</h1>
+<p class="lead">Approve a request only after confirming, outside this platform, that the organization controls
+  the scope (for example with the ISP or the national registry). Your decision and justification are audited.
+  You cannot decide on requests you made yourself.</p>
+{% for proof in pending %}
+  <section class="card">
+    <h2><code>{{ proof.scope.value }}</code></h2>
+    <p>{{ proof.scope.organization.name }} · requested {{ proof.created_at|date:"Y-m-d" }} by {{ proof.requested_by|default:"unknown" }}</p>
+    {% if proof.request_note %}<p class="muted">Note: {{ proof.request_note }}</p>{% endif %}
+    <form method="post" action="{% url 'staff:attestation_decide' proof.pk %}">
+      {% csrf_token %}
+      <label for="decision-{{ proof.pk }}">Decision</label>
+      <select name="decision" id="decision-{{ proof.pk }}">
+        <option value="approve">Approve</option>
+        <option value="reject">Reject</option>
+      </select>
+      <label for="justification-{{ proof.pk }}">Justification</label>
+      <textarea name="justification" id="justification-{{ proof.pk }}" rows="3" maxlength="2000" required></textarea>
+      <button type="submit" class="button">Record decision</button>
+    </form>
+  </section>
+{% empty %}
+  <p>No pending requests.</p>
+{% endfor %}
+{% endblock %}

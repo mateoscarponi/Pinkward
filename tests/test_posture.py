@@ -256,3 +256,50 @@ def test_run_view_requires_analyst_and_membership(client, member, monkeypatch):
     client.force_login(outsider)
     assert client.get(reverse("posture:overview", args=[org.slug])).status_code == 404
     assert services.score(org) is None
+
+
+def test_tls_ciphers_follow_rfc_9325():
+    broken = checks.check_tls("h", tls(weak_ciphers=("RC4",)), NOW)
+    assert broken.status == checks.FAIL
+    assert "RC4" in broken.summary
+    assert "Disable NULL, export, anonymous and RC4" in broken.fix
+    weak = checks.check_tls("h", tls(weak_ciphers=("3DES", "static RSA")), NOW)
+    assert weak.status == checks.WARN
+    assert "3DES, static RSA" in weak.summary
+    no_fs = checks.check_tls(
+        "h", tls(version="TLSv1.2", cipher="AES256-SHA", forward_secrecy=False), NOW
+    )
+    assert no_fs.status == checks.WARN
+    assert "forward secrecy" in no_fs.summary
+    several = checks.check_tls(
+        "h",
+        tls(weak_ciphers=("RC4",), legacy_versions=("TLSv1",), not_after=NOW + timedelta(days=20)),
+        NOW,
+    )
+    assert several.status == checks.FAIL
+    for part in ("RC4", "TLSv1", "30 days"):
+        assert part in several.summary
+    assert checks.CHECKS["tls"].source == "tls"
+    assert checks.SOURCES["tls"].endswith("rfc9325")
+    assert checks.check_tls("h", tls(), NOW).evidence["weak_ciphers"] == []
+
+
+def test_every_non_passing_result_has_a_fix(monkeypatch):
+    def unreachable(*args):
+        raise netsafe.FetchError("down")
+
+    results = [
+        checks.check_tls("h", unreachable, NOW),
+        checks.check_headers("h", unreachable),
+        checks.check_security_txt("h", unreachable, NOW),
+        checks.check_mta_sts(
+            "example.com",
+            lookup_from({("_mta-sts.example.com", "TXT"): ["v=STSv1; id=1"]}),
+            unreachable,
+        ),
+    ]
+    results += checks.run_domain_checks("example.com", lookup=lookup_from({}), fetch=unreachable)
+    for result in results:
+        if result.status != checks.PASS:
+            assert result.fix, (result.check.id, result.status)
+        assert checks.SOURCES[result.check.source].startswith("https://")

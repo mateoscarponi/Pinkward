@@ -60,6 +60,10 @@ All notable changes to this project are documented here. The format follows
   and CIS Controls v8 control.
 - Posture score and *Security posture* page. SSRF-safe TLS probe in `core.netsafe`; the HTTPS
   client now returns response headers.
+- The TLS check evaluates cipher suites following RFC 9325: a hand-built ClientHello per weak
+  family (NULL, export, anonymous, RC4, 3DES, static RSA) and forward secrecy of the negotiated
+  suite. A server that offers only weak suites now fails instead of looking unreachable.
+- Every posture result that does not pass, including one that could not run, carries a first fix.
 
 ### Added (surface discovery)
 

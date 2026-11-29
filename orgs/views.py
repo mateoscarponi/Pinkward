@@ -47,6 +47,12 @@ def dashboard(request):
         "open_count": sum(by_priority.values()),
         "last_import": organization.import_batches.first(),
         "onboarding": _onboarding(organization, scopes),
+        # A lapse hides a scope's data and stops collection and tests: say so where people look.
+        "scope_alerts": [
+            (scope, alert)
+            for scope in scopes.prefetch_related("proofs")
+            if (alert := scope.verification_alert())
+        ],
     }
     return render(request, "orgs/dashboard.html", context)
 

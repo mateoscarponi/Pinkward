@@ -57,9 +57,9 @@ def test_suricata_bundle_contents(two_orgs):
     assert "dnp3_func:cold_restart" in rules
     assert "telnet" not in rules.lower()  # the other organization's service
     groups = yaml.safe_load(generator.address_groups(items))["vars"]["address-groups"]
-    assert groups["OT_ASSETS"] == "[192.0.2.10/32,192.0.2.11/32,192.0.2.20/32]"
-    assert "198.51.100.5" not in groups["OT_ASSETS"]
-    assert "192.0.2.99" not in groups["OT_ASSETS"]  # decoys are not production assets
+    assert groups["PROTECTED_ASSETS"] == "[192.0.2.10/32,192.0.2.11/32,192.0.2.20/32]"
+    assert "198.51.100.5" not in groups["PROTECTED_ASSETS"]
+    assert "192.0.2.99" not in groups["PROTECTED_ASSETS"]  # decoys are not production assets
 
 
 def test_sigma_rules_are_valid(two_orgs):

@@ -1,0 +1,41 @@
+id: smb-file-sharing
+name: Windows file sharing (SMB)
+pack: data-stores
+summary: >
+  SMB is the Windows file-sharing protocol. It was never meant for the public internet: exposed
+  shares leak files and credentials, and SMB flaws have spread ransomware worms between networks.
+match:
+  transports: [tcp]
+  ports: [445]
+  iana_registered: true
+  protocols: [smb, microsoft-ds, cifs]
+  products: [samba]
+authentication: required
+automatable: true
+exploitation:
+  level: none
+  evidence: []
+human_impact: medium
+attack:
+  techniques: [T1021.002, T1039, T1210]
+  mitigations: [M1037, M1035, M1051, M1042]
+remediation:
+  - title: Block SMB from the internet
+    detail: >
+      Close TCP 445 (and 139) at the perimeter firewall. Remote users should reach file shares
+      through a VPN or a file-sync service.
+  - title: Disable SMBv1 and require signing
+    detail: >
+      Remove the SMBv1 feature and require SMB signing and encryption on servers.
+  - title: Patch and review share permissions
+    detail: >
+      Keep Windows and Samba updated, remove guest access and give each share the least
+      permissions needed.
+detection:
+  suricata:
+    - sid: 1018004
+      msg: "Exposure: inbound SMB session from an external network"
+      rule: 'alert tcp $EXTERNAL_NET any -> $PROTECTED_ASSETS 445 (msg:"Exposure: inbound SMB session from an external network"; flow:to_server,established; classtype:policy-violation; sid:1018004; rev:1;)'
+references:
+  - title: "Microsoft: Secure SMB traffic in Windows Server"
+    url: https://learn.microsoft.com/en-us/windows-server/storage/file-server/smb-secure-traffic

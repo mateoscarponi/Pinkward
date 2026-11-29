@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 {% block content %}
 <section class="hero">
-  <h1>See what attackers can see. Fix it. Prove it is fixed.</h1>
+  <h1>See what attackers see. Test it safely. Prove it's fixed.</h1>
   <p class="lead">
-    {{ platform_name }} helps owners of industrial, building, IoT and medical devices find out which of
-    their own systems are reachable from the internet, understand the risk in plain language, and close the
-    exposure. CERTs can use it to coordinate notifications and measure how quickly exposure goes away.
+    {{ platform_name }} helps any organization find out which of its own systems are reachable from the
+    internet, from web sites and mail to cameras, building systems, factory and medical equipment, test them
+    safely, understand the risk in plain language, and close the exposure. CERTs can use it to coordinate notifications and measure how quickly exposure goes away.
   </p>
   {% if not user.is_authenticated %}
     <p><a class="button" href="{% url 'login' %}">Sign in</a></p>
@@ -23,9 +23,10 @@
         reverse DNS or an attestation by your CERT. Everyone else sees aggregate statistics only.</p>
     </li>
     <li class="card">
-      <h3>Passive by design</h3>
-      <p>Findings come from data you import, such as the reports ethical scanning projects send to network owners. The platform never
-        connects to, scans or exploits the devices it reports on.</p>
+      <h3>Safe by design</h3>
+      <p>Tests run only on assets you have proven you own, at the level you choose: passive, safe active,
+        non-intrusive checks or controlled simulation. Every connection is re-checked against your verified scopes,
+        and factory, building and medical equipment stays passive unless you schedule a maintenance window.</p>
     </li>
     <li class="card">
       <h3>Remediation, not target lists</h3>

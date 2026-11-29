@@ -1,0 +1,57 @@
+id: ssl-vpn-gateway
+name: VPN or remote-access gateway
+pack: remote-access
+summary: >
+  VPN and remote-access gateways are meant to face the internet, which makes them the first thing
+  attackers try. Several widely used gateways have critical flaws in the CISA Known Exploited
+  Vulnerabilities catalog that ransomware groups have used to enter networks.
+match:
+  transports: [tcp]
+  ports: [443, 4443, 10443]
+  iana_registered: false
+  port_only: false
+  protocols: [ssl-vpn, globalprotect]
+  products:
+    - fortigate
+    - fortios
+    - globalprotect
+    - pan-os
+    - netscaler
+    - citrix gateway
+    - ivanti connect secure
+    - pulse secure
+authentication: required
+automatable: true
+exploitation:
+  level: none
+  evidence: []
+human_impact: high
+attack:
+  techniques: [T1133, T1190]
+  mitigations: [M1051, M1032, M1042, M1030]
+remediation:
+  - title: Stop exposing the management interface to the internet
+    detail: >
+      Keep only the user-facing VPN service public. Administration pages must be reachable only
+      from an internal management network.
+  - title: Patch to a fixed release now
+    detail: >
+      Compare the firmware with the vendor advisories for every listed CVE. A gateway with a
+      known-exploited flaw should be patched within days, or taken offline until it is.
+  - title: Look for signs of compromise
+    detail: >
+      Run the vendor integrity checker, rotate credentials and session secrets, and review logs
+      for unknown accounts or configuration changes since the flaw was published.
+  - title: Require phishing-resistant MFA
+    detail: >
+      Enforce MFA for every VPN user and administrator.
+cves:
+  - {id: CVE-2024-21762, vendors: [fortinet, fortigate, fortios]}
+  - {id: CVE-2024-3400, vendors: [palo alto, pan-os, globalprotect]}
+  - {id: CVE-2023-4966, vendors: [citrix, netscaler]}
+  - {id: CVE-2025-0282, vendors: [ivanti, pulse secure]}
+references:
+  - title: "CISA: Known Exploited Vulnerabilities Catalog"
+    url: https://www.cisa.gov/known-exploited-vulnerabilities-catalog
+  - title: "CISA: BOD 23-02 Mitigating the Risk from Internet-Exposed Management Interfaces"
+    url: https://www.cisa.gov/news-events/directives/binding-operational-directive-23-02

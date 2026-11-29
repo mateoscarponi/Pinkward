@@ -1,6 +1,6 @@
 id: telnet
 name: Telnet management interface
-category: remote-access
+pack: remote-access
 summary: >
   Telnet is an unencrypted remote login protocol still found on routers, gateways, serial servers and
   embedded industrial devices. Credentials travel in clear text, and botnets such as Mirai spread by
@@ -37,7 +37,7 @@ detection:
   suricata:
     - sid: 1017001
       msg: "Exposure: inbound Telnet session from an external network"
-      rule: 'alert tcp $EXTERNAL_NET any -> $OT_ASSETS 23 (msg:"Exposure: inbound Telnet session from an external network"; flow:to_server,established; classtype:policy-violation; sid:1017001; rev:1;)'
+      rule: 'alert tcp $EXTERNAL_NET any -> $PROTECTED_ASSETS 23 (msg:"Exposure: inbound Telnet session from an external network"; flow:to_server,established; classtype:policy-violation; sid:1017001; rev:1;)'
 references:
   - title: "Antonakakis et al.: Understanding the Mirai Botnet (USENIX Security 2017)"
     url: https://www.usenix.org/conference/usenixsecurity17/technical-sessions/presentation/antonakakis

@@ -1,0 +1,41 @@
+id: redis
+name: Redis or Valkey key-value store
+pack: data-stores
+summary: >
+  Redis and Valkey are in-memory data stores used for caches, sessions and queues. They trust
+  every client by default, so an exposed instance lets anyone read sessions, change data or abuse
+  administrative commands.
+match:
+  transports: [tcp]
+  ports: [6379]
+  iana_registered: true
+  protocols: [redis, valkey]
+  products: [redis, valkey]
+authentication: optional
+automatable: true
+exploitation:
+  level: none
+  evidence: []
+human_impact: medium
+attack:
+  techniques: [T1190, T1213]
+  mitigations: [M1035, M1037, M1042]
+remediation:
+  - title: Stop exposing the store to the internet
+    detail: >
+      Bind to private interfaces, keep protected mode on and close TCP 6379 at the firewall.
+  - title: Require authentication
+    detail: >
+      Configure ACL users with strong passwords and only the commands each client needs.
+  - title: Disable dangerous commands and add TLS
+    detail: >
+      Rename or disable administrative commands such as CONFIG and enable TLS where clients
+      support it.
+detection:
+  suricata:
+    - sid: 1018003
+      msg: "Exposure: inbound Redis connection from an external network"
+      rule: 'alert tcp $EXTERNAL_NET any -> $PROTECTED_ASSETS 6379 (msg:"Exposure: inbound Redis connection from an external network"; flow:to_server,established; classtype:policy-violation; sid:1018003; rev:1;)'
+references:
+  - title: "Redis: Security"
+    url: https://redis.io/docs/latest/operate/oss_and_stack/management/security/

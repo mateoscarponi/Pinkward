@@ -1,6 +1,6 @@
 id: unitronics-pcom
 name: Unitronics PLC/HMI (PCOM)
-category: ics
+pack: industrial-and-building
 summary: >
   Unitronics Vision and similar PLC/HMI units are common in water and wastewater plants. In 2023,
   attackers logged in to internet-exposed units on the default PCOM port using the default or a missing
@@ -44,7 +44,7 @@ detection:
   suricata:
     - sid: 1005001
       msg: "OT exposure: inbound Unitronics PCOM session from an external network"
-      rule: 'alert tcp $EXTERNAL_NET any -> $OT_ASSETS 20256 (msg:"OT exposure: inbound Unitronics PCOM session from an external network"; flow:to_server,established; classtype:policy-violation; sid:1005001; rev:1;)'
+      rule: 'alert tcp $EXTERNAL_NET any -> $PROTECTED_ASSETS 20256 (msg:"OT exposure: inbound Unitronics PCOM session from an external network"; flow:to_server,established; classtype:policy-violation; sid:1005001; rev:1;)'
 references:
   - title: "CISA AA23-335A: IRGC-affiliated actors exploit PLCs in multiple sectors"
     url: https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-335a

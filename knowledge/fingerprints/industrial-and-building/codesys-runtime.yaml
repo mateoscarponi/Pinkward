@@ -1,6 +1,6 @@
 id: codesys-runtime
 name: CODESYS runtime
-category: ics
+pack: industrial-and-building
 summary: >
   CODESYS is a runtime used by PLCs from many manufacturers. Its network services let engineering tools
   log in, download programs and change the controller. Government advisories describe attacker tooling
@@ -39,7 +39,7 @@ detection:
   suricata:
     - sid: 1004001
       msg: "OT exposure: inbound CODESYS traffic from an external network"
-      rule: 'alert udp $EXTERNAL_NET any -> $OT_ASSETS 1740 (msg:"OT exposure: inbound CODESYS traffic from an external network"; flow:to_server; classtype:policy-violation; sid:1004001; rev:1;)'
+      rule: 'alert udp $EXTERNAL_NET any -> $PROTECTED_ASSETS 1740 (msg:"OT exposure: inbound CODESYS traffic from an external network"; flow:to_server; classtype:policy-violation; sid:1004001; rev:1;)'
 references:
   - title: "CISA AA22-103A: APT cyber tools targeting ICS/SCADA devices"
     url: https://www.cisa.gov/news-events/cybersecurity-advisories/aa22-103a

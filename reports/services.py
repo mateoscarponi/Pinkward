@@ -155,12 +155,14 @@ def executive_report(organization) -> dict:
     current = score(organization)
     record_snapshot(organization)
     past = history(organization)
-    top = (
+    top = list(
         _visible_findings(organization)
         .filter(status__in=Finding.ACTIVE_STATUSES)
         .select_related("asset")
         .order_by("-priority_rank", "-score", "first_seen")[:5]
     )
+    for finding in top:
+        finding.frameworks = frameworks.for_finding(finding)
     return {
         "generated_at": timezone.now(),
         "score": current,
@@ -168,7 +170,8 @@ def executive_report(organization) -> dict:
         "sparkline": sparkline([s.score for s in past]),
         "first_score": past[0].score if past else current["score"],
         "metrics": organization_summary(organization),
-        "top_findings": list(top),
+        "top_findings": top,
+        "recent": list(reversed(past[-8:])),
         "frameworks": framework_view(organization),
         "drills": drills.summary(organization),
     }

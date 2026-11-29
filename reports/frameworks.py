@@ -83,3 +83,24 @@ def finding_mapping(finding, fingerprint=None) -> tuple[list[str], list[int]]:
 
 def function_of(subcategory: str) -> str:
     return CSF_FUNCTIONS[subcategory.split(".")[0]]
+
+
+def describe(codes, controls) -> dict:
+    """CSF subcategories and CIS controls with their names, for showing one item's mapping."""
+    return {
+        "csf": [
+            {"code": code, "function": function_of(code), "text": CSF_SUBCATEGORIES.get(code, "")}
+            for code in codes
+        ],
+        "cis": [{"number": n, "title": CIS_CONTROLS.get(n, "")} for n in controls],
+    }
+
+
+def for_finding(finding) -> dict:
+    from knowledge.registry import get_knowledge_base
+
+    return describe(*finding_mapping(finding, get_knowledge_base().get(finding.fingerprint_id)))
+
+
+def for_check(check_id: str) -> dict:
+    return describe(*POSTURE_MAP.get(check_id, ([], [])))

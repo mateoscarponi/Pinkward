@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}Executive report · {{ organization.name }}{% endblock %}
+{% block content %}
+<p class="no-print"><a href="{% url 'orgs:dashboard' organization.slug %}">← {{ organization.name }}</a></p>
+<h1>Security posture report: {{ organization.name }}</h1>
+<p class="muted">Generated {{ report.generated_at|date:"Y-m-d H:i" }} UTC. Covers only systems the organization has proven it controls.</p>
+<p class="toolbar no-print">
+  <a href="{% url 'reports:findings_csv' organization.slug %}">Findings (CSV)</a>
+  <a href="{% url 'reports:checks_csv' organization.slug %}">Posture checks (CSV)</a>
+  <a href="{% url 'reports:json' organization.slug %}">Full report (JSON)</a>
+  <span class="help">Use your browser's print dialog to save this page as PDF.</span>
+</p>
+
+<section aria-labelledby="score-title">
+  <h2 id="score-title">Posture score</h2>
+  <div class="report-score">
+    <p class="stat">{{ report.score.score }}<span class="muted"> / 100</span></p>
+    {% if report.sparkline %}
+      <svg class="sparkline" viewBox="0 0 320 64" role="img" aria-label="Posture score over the last {{ report.history|length }} recorded days, from {{ report.first_score }} to {{ report.score.score }}">
+        <line x1="0" y1="64" x2="320" y2="64"></line>
+        <polyline points="{{ report.sparkline }}"></polyline>
+      </svg>
+    {% endif %}
+  </div>
+  <ul class="cards">
+    <li class="card"><p class="stat">{{ report.score.parts.exposure }}</p><p>Exposure (weight 50)</p></li>
+    <li class="card"><p class="stat">{% if report.score.parts.posture is not None %}{{ report.score.parts.posture }}{% else %}—{% endif %}</p><p>Posture checks (weight 30)</p></li>
+    <li class="card"><p class="stat">{% if report.score.parts.detection is not None %}{{ report.score.parts.detection }}{% else %}—{% endif %}</p><p>Detection coverage (weight 20)</p></li>
+  </ul>
+  <p class="help">Exposure starts at 100 and loses 25 points per open Immediate finding, 10 per Urgent, 3 per Planned and 1 per Monitor.
+    Parts without data are left out of the average.</p>
+</section>
+
+{% if report.recent %}
+<section aria-labelledby="trend-title">
+  <h2 id="trend-title">How the score moved</h2>
+  <table>
+    <thead><tr><th scope="col">Day</th><th scope="col">Score</th><th scope="col">Exposure</th><th scope="col">Posture checks</th><th scope="col">Detection</th><th scope="col">Open Immediate · Urgent</th></tr></thead>
+    <tbody>
+      {% for snap in report.recent %}
+        <tr>
+          <td>{{ snap.day|date:"Y-m-d" }}</td>
+          <td><b>{{ snap.score }}</b></td>
+          <td>{{ snap.exposure_score }}</td>
+          <td>{% if snap.posture_score is not None %}{{ snap.posture_score }}{% else %}—{% endif %}</td>
+          <td>{% if snap.detection_score is not None %}{{ snap.detection_score }}{% else %}—{% endif %}</td>
+          <td>{{ snap.open_findings.immediate|default:0 }} · {{ snap.open_findings.urgent|default:0 }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+
+<section aria-labelledby="numbers-title">
+  <h2 id="numbers-title">Key numbers</h2>
+  <ul class="cards">
+    <li class="card"><p class="stat">{{ report.metrics.open }}</p><p>open findings</p></li>
+    <li class="card"><p class="stat">{{ report.metrics.resolved }}</p><p>resolved</p></li>
+    <li class="card"><p class="stat">{% if report.metrics.median_days_to_remediate is not None %}{{ report.metrics.median_days_to_remediate }} d{% else %}—{% endif %}</p><p>median time to fix</p></li>
+    <li class="card"><p class="stat">{% if report.drills.median_seconds_to_detect is not None %}{{ report.drills.median_seconds_to_detect }} s{% else %}—{% endif %}</p><p>median time to detect</p></li>
+  </ul>
+</section>
+
+<section aria-labelledby="top-title">
+  <h2 id="top-title">Top risks to fix first</h2>
+  {% if report.top_findings %}
+    <table>
+      <thead><tr><th scope="col">Priority</th><th scope="col">Finding</th><th scope="col">Where</th><th scope="col">Open since</th><th scope="col">NIST CSF 2.0 · CIS v8</th></tr></thead>
+      <tbody>
+        {% for finding in report.top_findings %}
+          <tr>
+            <td><span class="badge badge-{{ finding.priority }}">{{ finding.get_priority_display }}</span></td>
+            <td>{{ finding.title }}</td>
+            <td><code>{{ finding.asset.endpoint }}</code></td>
+            <td>{{ finding.first_seen|date:"Y-m-d" }}</td>
+            <td>{% for item in finding.frameworks.csf %}<abbr title="{{ item.function }}: {{ item.text }}">{{ item.code }}</abbr>{% if not forloop.last %}, {% endif %}{% endfor %}
+              · {% for item in finding.frameworks.cis %}<abbr title="{{ item.title }}">CIS {{ item.number }}</abbr>{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>No open findings.</p>
+  {% endif %}
+</section>
+
+<section aria-labelledby="csf-title">
+  <h2 id="csf-title">NIST Cybersecurity Framework 2.0</h2>
+  <p class="help">Evidence the platform holds for each outcome: <span class="gap">gaps</span> are open findings, failed checks or missed drills;
+    <span class="met">met</span> are passed checks, fixed findings and detected drills. It supports, but does not replace, a full assessment.</p>
+  <table>
+    <thead><tr><th scope="col">Function</th><th scope="col">Outcome</th><th scope="col">Gaps</th><th scope="col">Met</th></tr></thead>
+    <tbody>
+      {% for function in report.frameworks.functions %}
+        {% for row in function.rows %}
+          <tr>
+            {% if forloop.first %}<th scope="rowgroup" rowspan="{{ function.rows|length }}">{{ function.name }}</th>{% endif %}
+            <td><code>{{ row.code }}</code> {{ row.text }}</td>
+            <td>{% if row.gaps %}<span class="gap">{{ row.gaps }}</span>{% else %}0{% endif %}</td>
+            <td>{% if row.met %}<span class="met">{{ row.met }}</span>{% else %}0{% endif %}</td>
+          </tr>
+        {% empty %}
+          <tr><th scope="row">{{ function.name }}</th><td colspan="3" class="muted">No automated evidence. Plan and exercise recovery separately.</td></tr>
+        {% endfor %}
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section aria-labelledby="cis-title">
+  <h2 id="cis-title">CIS Controls v8</h2>
+  <table>
+    <thead><tr><th scope="col">Control</th><th scope="col">Gaps</th><th scope="col">Met</th></tr></thead>
+    <tbody>
+      {% for control in report.frameworks.cis %}
+        <tr>
+          <td>{{ control.number }}. {{ control.title }}</td>
+          <td>{% if control.gaps %}<span class="gap">{{ control.gaps }}</span>{% else %}0{% endif %}</td>
+          <td>{% if control.met %}<span class="met">{{ control.met }}</span>{% else %}0{% endif %}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

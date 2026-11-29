@@ -9,6 +9,7 @@ from core.audit import record
 from knowledge.registry import get_knowledge_base
 from orgs.access import org_member_required
 from orgs.models import Membership
+from reports import frameworks
 from vulns import freshness
 
 from . import services
@@ -64,6 +65,7 @@ def finding_detail(request, finding_id):
             "organization": request.organization,
             "finding": finding,
             "fingerprint": get_knowledge_base().get(finding.fingerprint_id),
+            "frameworks": frameworks.for_finding(finding),
             "steps": finding.steps.all(),
             "can_edit": request.membership.has_role(ANALYST),
             "can_admin": request.membership.has_role(ADMIN),

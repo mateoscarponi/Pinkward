@@ -31,7 +31,8 @@
           <td><span class="badge badge-{% if result.status == 'fail' %}immediate{% elif result.status == 'warn' %}urgent{% elif result.status == 'pass' %}monitor{% else %}planned{% endif %}">{{ result.get_status_display }}</span></td>
           <td>{{ result.summary }}{% if result.source_url %} <a href="{{ result.source_url }}" rel="noopener noreferrer">Source</a>{% endif %}</td>
           <td>{{ result.fix|default:"—" }}</td>
-          <td>CSF {{ result.definition.csf_function }} · CIS {{ result.definition.cis_control }}</td>
+          <td>{% for item in result.frameworks.csf %}<abbr title="NIST CSF 2.0, {{ item.function }}: {{ item.text }}">CSF {{ item.code }}</abbr>{% if not forloop.last %}, {% endif %}{% endfor %}
+            {% for item in result.frameworks.cis %}<br><abbr title="CIS Controls v8: {{ item.title }}">CIS {{ item.number }}</abbr> {{ item.title }}{% endfor %}</td>
         </tr>
       {% endfor %}
     </tbody>

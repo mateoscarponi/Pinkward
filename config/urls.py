@@ -25,6 +25,7 @@ urlpatterns = [
     path("orgs/<slug:org_slug>/posture/", include("posture.urls")),
     path("orgs/<slug:org_slug>/testing/", include("validation.urls")),
     path("orgs/<slug:org_slug>/drills/", include("drills.urls")),
+    path("orgs/<slug:org_slug>/reports/", include("reports.urls")),
     path("hooks/drills/<slug:org_slug>", drill_views.webhook, name="drill_webhook"),
     path("staff/", include("scopes.staff_urls")),
     path(settings.ADMIN_URL, admin.site.urls),

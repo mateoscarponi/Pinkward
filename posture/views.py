@@ -6,6 +6,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from orgs.access import org_member_required
 from orgs.models import Membership
+from reports import frameworks
 
 from . import services
 
@@ -18,6 +19,8 @@ def overview(request):
     organization = request.organization
     results = list(services.visible_results(organization).select_related("asset"))
     results.sort(key=lambda r: (r.asset.identifier, ORDER[r.status], r.check_id))
+    for result in results:
+        result.frameworks = frameworks.for_check(result.check_id)
     groups = [(asset, list(items)) for asset, items in groupby(results, key=lambda r: r.asset)]
     counts = {status: sum(r.status == status for r in results) for status in ORDER}
     return render(

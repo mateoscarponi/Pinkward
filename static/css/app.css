@@ -110,3 +110,8 @@ pre { background: var(--surface); border: 1px solid var(--border); border-radius
 .steps { padding-left: 1.25rem; }
 .steps li { margin-bottom: .75rem; }
 .toolbar { display: flex; gap: .75rem; flex-wrap: wrap; align-items: center; margin: 1rem 0; }
+
+/* Onboarding checklist */
+.checklist { margin: 0.5rem 0 0; padding-left: 1.4rem; display: grid; gap: 0.6rem; }
+.checklist li.done { color: var(--muted); }
+.checklist li.done b { text-decoration: line-through; }

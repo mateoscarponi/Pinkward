@@ -1,21 +1,24 @@
 # Validation report
 
-Date: 2026-11-27. Scope: the `main` line of development including ownership verification, passive
-analysis, notices, metrics, detection and decoys. Everything was run locally on Python 3.13 with
-SQLite; CI repeats the test suite on PostgreSQL with Python 3.12 and 3.13.
+Date: 2026-11-29. Scope: the whole platform on `main`, after the twelve feature pull requests were
+merged one by one and reviewed together: ownership verification, passive analysis, notices,
+metrics, detection and decoys, surface discovery, posture checks, active validation, detection
+drills and reporting. Everything was run locally on Python 3.13 with SQLite; CI runs the same suite
+on PostgreSQL 17 with Python 3.12 and 3.13.
 
 ## 1. Summary
 
 | Check | Result |
 |-------|--------|
-| Automated tests | 213 passed |
-| Line and branch coverage | 93.9% (CI minimum: 80%) |
+| Automated tests | 383 passed locally; green on PostgreSQL in CI |
+| Line and branch coverage | 94% (CI minimum: 80%) |
 | `manage.py check --deploy` with production settings | No issues (one documented, silenced warning: HSTS preload is an operator decision) |
 | Pending migrations | None |
 | `pip-audit` on hash-pinned runtime dependencies | No known vulnerabilities |
 | CycloneDX SBOM (runtime) | Generated, 32 components |
-| Knowledge-base schema and system check | 17 fingerprints, 22 Suricata rules, all valid |
-| Browser walk-through of the running application | All pages rendered; no Content-Security-Policy violations, including the admin site |
+| Knowledge base | 26 fingerprints in 8 packs and 27 Suricata rules, all valid; the 35 cited sources were checked and are reachable |
+| CI workflows | Parsed strictly by a test (`tests/test_workflows.py`); every action pinned to a commit |
+| Browser walk-through of the running application | Both training scenarios loaded; 113 pages reached from the two dashboards, all rendered with HTTP 200, none with an inline script, style or event handler under the strict CSP, and no console errors on the pages inspected |
 
 ## 2. Adversarial review
 
@@ -38,6 +41,36 @@ proves it. Abuse cases refer to [`threat-model.md`](threat-model.md).
 | 12 | Get your own decoy reported as an exposure | Decoys produce no findings and are excluded from rules and metrics | `test_decoys_produce_no_findings`, `test_coverage_lists_only_own_non_decoy_assets` |
 | 13 | Brute-force a login | Rate limited per address and per username; failures audited without storing the typed username | `test_login_is_rate_limited`, `test_failed_login_stores_only_a_username_hash` |
 | 14 | Remove the safeguards in a fork (A8) | Not preventable for open source. Accepted, because the active tests (ADR 0006) are narrower than common open-source scanners and the code contains no exploits, credential lists, brute force or global search. | Code review; `test_knowledge_base_contains_no_targeting_content` |
+| 15 | Use the platform as an attack launcher against an address outside your verified scopes (ADR 0006, TB6) | Refused before any packet is sent, and the refusal is logged; only the egress guard opens sockets | `test_guard_allows_only_verified_addresses_at_the_signed_level`, `test_only_the_egress_guard_opens_sockets_in_test_code`, `test_refusing_a_value_that_is_not_an_address_is_logged_and_raised` |
+| 16 | Reach a shared hosting or CDN address through one verified host name | HTTP checks on that host name only, on ports 80 and 443; port tests need the address block verified | `test_shared_infrastructure_gets_http_on_the_verified_host_name_only`, `test_domain_scope_runs_http_only` |
+| 17 | Swap the address between the check and the connection (DNS rebinding) | The host name is resolved again before each connection, and the socket goes to the checked address | `test_real_connect_goes_to_the_checked_address` |
+| 18 | Raise testing to level 3 alone | A second administrator must approve; any change of the rules clears the approval | `test_effective_level_needs_signature_and_second_approval` |
+| 19 | Disrupt fragile industrial or medical equipment | Protected packs stay passive without a maintenance exception, and protected ports get no HTTP | `test_level2_run_confirms_issues_and_skips_protected_ports`, `test_protected_ports_get_no_http_even_with_an_exception` |
+| 20 | Keep testing after something goes wrong | The emergency stop ends every run; windows and rates apply per scope | `test_run_needs_signed_rules_and_stops_on_emergency_stop`, `test_guard_enforces_window_protection_rate_and_stop` |
+| 21 | Guess passwords through level 3 | One credential the owner supplies, used once and never stored; no lists | `test_simulation_needs_level3_and_never_stores_the_password` |
+| 22 | Run intrusive templates through the optional engine | Binary pinned by SHA-256 and version; intrusive, denial-of-service, fuzzing, brute-force and remote-code-execution templates excluded | `test_external_engine_is_pinned_and_excludes_intrusive_templates` |
+| 23 | Forge a drill confirmation, or count a late one | HMAC-signed webhook; syslog from allowed sources only; one confirmation per drill; nothing counts after 24 hours, by any channel | `test_webhook_confirms_with_a_valid_signature_only`, `test_messages_confirm_launched_drills_once`, `test_an_alert_after_the_deadline_is_kept_but_never_counts` |
+| 24 | Use discovery to map someone else's infrastructure | Starts only from a verified domain; anything outside verified scopes stays a candidate and is never tested | `test_discovery_needs_a_verified_domain`, `test_discovery_confirms_in_scope_assets_and_keeps_the_rest_as_candidates` |
+| 25 | Spot one organization's change by comparing public statistics over time (A6) | A monthly snapshot, frozen until the next one | `test_published_figures_stay_frozen_for_the_month` |
+| 26 | Keep seeing or scoring a scope after its proof lapsed | Hidden everywhere, posture and the score included; the lapse is audited and flagged on the dashboard | `test_every_lapse_is_audited_and_flagged`, `test_a_lapsed_scope_stops_showing_and_scoring_its_results`, `test_the_dashboard_lists_scopes_that_lapse_or_lapsed` |
+
+### Found by the integration review
+
+Merging the pull requests one by one, with CI running on PostgreSQL for the first time, found
+problems that no single pull request showed. Each was fixed with a test:
+
+- The CI workflow had never run: an unquoted `sqlite:///:memory:` made the YAML invalid.
+- On PostgreSQL, the egress guard crashed while logging the refusal of a value that is not an
+  address, and the syslog receiver closed its caller's connection inside a transaction. In-memory
+  SQLite hid both.
+- Posture results of a lapsed scope still counted in the score, and posture checks never ran on a
+  schedule. Drills past their 24-hour deadline could still be confirmed, and expired only when
+  someone opened their page.
+- Monthly granularity of public statistics was documented but not implemented.
+- Discovery resolved its first 200 names alphabetically. KEV and EPSS freshness, audit retention
+  and lapsing proofs were invisible or depended on manual steps.
+- Statements written for the passive platform (level 3 with vendor defaults, "no scanning") and a
+  "MITRE ATT&CK for ICS" label on IT services no longer matched the code.
 
 ## 3. Application security self-review
 
@@ -47,12 +80,12 @@ This is a self-review against the areas covered by OWASP ASVS 5.0, not a formal 
 |------|--------|
 | Authentication | Django password hashing and validators (minimum 12 characters); rate-limited login; no self-service sign-up. **Gap:** MFA is delegated to a reverse proxy or identity provider. |
 | Sessions | HttpOnly, SameSite=Lax and Secure (production) cookies; 8-hour lifetime; logout by POST only. |
-| Access control | One tenant-resolution path; role checks for viewer, analyst and administrator; two-person rule for notices and attestations. |
+| Access control | One tenant-resolution path; role checks for viewer, analyst and administrator; two-person rule for notices, attestations and level 3 testing. |
 | Input handling and output encoding | ORM only; CSV and JSON parsed with strict validation and length limits; YAML through `safe_load`; auto-escaping enforced by test. |
 | Configuration | Production refuses debug mode, missing secrets and wildcard hosts; HSTS and HTTPS redirect; strict CSP, Permissions-Policy, COOP and CORP. |
-| Outbound requests | One SSRF-safe client for user-supplied hosts; TLS verification everywhere; timeouts and size limits on every download. |
-| Data protection | Minimised storage (banner excerpts of 256 characters, no payloads, no medical content); retention purges for audit and decoy data. |
-| Logging | Append-only audit log for authentication, proofs, imports, sensitive views, notices and exports. |
+| Outbound requests | One SSRF-safe client for user-supplied hosts, and one egress guard for all test traffic; TLS verification everywhere; timeouts and size limits on every download. |
+| Data protection | Minimised storage (banner excerpts of 256 characters, no payloads, no medical content, level 3 credentials never stored); daily retention purges for audit and decoy data, where 0 keeps everything instead of deleting it. |
+| Logging | Append-only audit log for authentication, proofs and their lapses, imports, sensitive views, notices, exports, drill confirmations and late alerts; a probe log of every test connection, refusals included. |
 | Supply chain | Hash-pinned dependencies, SHA-pinned Actions, `pip-audit`, SBOM, Dependabot, CodeQL and Scorecard workflows. |
 
 ## 4. Quality
@@ -90,6 +123,9 @@ deployments to be validated.
 - Signed releases and SLSA build provenance are planned for the first tagged release.
 - Classification accuracy and detection false-positive rates need a labelled real-world dataset,
   ideally from a CERT pilot.
+- Active tests and drills have been exercised against synthetic data and local fakes only; they
+  need a pilot on networks the organization owns, starting with a maintenance window for any
+  protected equipment.
 - Roadmap items from the impact analysis: aggregate, model-level vendor feedback (CRA and ETSI
   EN 303 645), and a check of whether an organization's own addresses appear on public
   malicious-infrastructure lists.

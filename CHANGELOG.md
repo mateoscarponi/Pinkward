@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed (integration review)
+
+- The validation report covers the whole platform: current figures, twelve new adversarial
+  review rows for active testing, drills, discovery and public statistics, and the problems the
+  integration review found and fixed.
+- Finding pages name MITRE ATT&CK without assuming the ICS matrix, and link every technique and
+  mitigation to its page.
+- The training scenario's rules of engagement carry a real 08:00-18:00 UTC window, the one the
+  landing page's retest runs in, and promise nothing the policy does not enforce.
+
 ### Added (landing page)
 
 - Static landing page in `site/` with an animated attack-surface map, an interactive pipeline,

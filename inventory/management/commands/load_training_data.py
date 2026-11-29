@@ -6,7 +6,7 @@
 * ``water``: Riverside Water Utility, two Shadowserver-style snapshots of industrial devices.
 """
 
-from datetime import date, timedelta
+from datetime import date, time, timedelta
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
@@ -67,9 +67,12 @@ LOGISTICS_SERVICES = (
         banner="Index of /",
     ),
 )
+# The landing page's demo runs its tests at 14:02 UTC with the window open: the signed window
+# below contains that time, and the text says only what the policy enforces.
+WINDOW = (time(8, 0), time(18, 0))
 RULES = (
-    "Weekday tests of the office network from 22:00 to 06:00 UTC at level 2. The IT lead is on "
-    "call and can press the emergency stop. Training scenario on documentation addresses."
+    "Tests of the office network at level 2, every day from 08:00 to 18:00 UTC, while the IT lead "
+    "is on call and can press the emergency stop. Training scenario on documentation addresses."
 )
 
 
@@ -228,6 +231,8 @@ class Command(BaseCommand):
                 defaults={
                     "level": Level.NON_INTRUSIVE,
                     "rules_of_engagement": RULES,
+                    "window_start": WINDOW[0],
+                    "window_end": WINDOW[1],
                     "contact": "it-lead@example.com",
                     "signed_by": user,
                     "signed_at": now,

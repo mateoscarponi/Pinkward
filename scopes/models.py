@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import ipaddress
 import secrets
+from datetime import timedelta
 
 from django.conf import settings
 from django.db import models
@@ -69,6 +70,46 @@ class Scope(models.Model):
             return False
         host = hostname.strip().lower().rstrip(".")
         return host == self.value or host.endswith("." + self.value)
+
+    def verification_alert(self) -> dict | None:
+        """What needs the owner's attention about this scope's verification, if anything.
+
+        ``lapsing``: the proof that keeps the scope verified ends soon and needs someone, either
+        an attestation inside its warning window or an automated proof whose re-check failed.
+        ``lapsed``: the scope was verified and no longer is, so nothing new is collected or
+        tested for it. Uses prefetched proofs when the caller loaded them.
+        """
+        now = timezone.now()
+        proofs = list(self.proofs.all())
+        verified = OwnershipProof.Status.VERIFIED
+        if self.is_active:
+            valid = [
+                p for p in proofs if p.status == verified and p.valid_until and p.valid_until > now
+            ]
+            current = max(valid, key=lambda p: p.valid_until, default=None)
+            if current is None:
+                return None
+            left = current.valid_until - now
+            if current.is_automated:
+                window = timedelta(days=settings.OWNERSHIP_RECHECK_DAYS_BEFORE_EXPIRY)
+                needs_someone = bool(current.last_error) and left <= window
+            else:
+                needs_someone = left <= timedelta(days=settings.OWNERSHIP_ATTESTATION_WARN_DAYS)
+            if not needs_someone:
+                return None
+            return {"state": "lapsing", "until": current.valid_until, "proof": current}
+        ended = [
+            p
+            for p in proofs
+            if p.verified_at
+            and p.valid_until
+            and p.valid_until <= now
+            and p.status in {OwnershipProof.Status.EXPIRED, verified}
+        ]
+        if not ended:
+            return None
+        last = max(ended, key=lambda p: p.valid_until)
+        return {"state": "lapsed", "until": last.valid_until, "proof": last}
 
     def refresh_verification(self, save: bool = True) -> None:
         """Recompute ``verified_until`` from the proofs that are currently valid."""

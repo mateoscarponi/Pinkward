@@ -136,6 +136,11 @@ Try it with synthetic data (documentation address ranges only, see [`examples/`]
 python manage.py load_training_data --username <your-user>
 ```
 
+The default scenario is Saltmarsh Logistics, the fictional company of the landing page: the same
+verified scopes, discovered names, six exposed services and priorities as its demo, with rules of
+engagement signed at level 2. `--scenario water` loads a water utility's industrial devices from two
+report snapshots instead.
+
 Run the checks:
 
 ```bash
@@ -148,7 +153,9 @@ pytest --cov
 A static page in [`site/`](site/) shows how the system works with synthetic data: a fictional
 company on documentation addresses. It has no build step, no trackers and no third-party code:
 its fonts are self-hosted and pinned by hash, and a strict Content-Security-Policy blocks anything
-else. Preview it locally:
+else. Every acronym is explained where it appears. The demo shows the same company, services and
+priorities that `load_training_data` creates, so what you see on the page is what you get locally.
+Preview it locally:
 
 ```bash
 python -m http.server 8766 --bind 127.0.0.1 --directory site

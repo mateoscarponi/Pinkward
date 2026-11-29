@@ -11,11 +11,19 @@ domain. None of it describes a real system.
 | `training/day-1-shadowserver.csv` | First snapshot of a fictional water utility, in the Shadowserver report format. It includes one row outside the utility's scopes and one invalid row, to show the scope lock at work. |
 | `training/day-2-shadowserver.csv` | Two weeks later: some services were fixed, one new exposure appeared |
 
-Load the training scenario into a development instance:
+Load a training scenario into a development instance:
 
 ```bash
-python manage.py load_training_data --username <your-user>
+python manage.py load_training_data --username <your-user>                    # Saltmarsh Logistics
+python manage.py load_training_data --username <your-user> --scenario water   # water utility
 ```
+
+* `logistics` (the default) is the fictional company of the landing page, built into the command:
+  verified scopes `192.0.2.0/24`, `198.51.100.0/24` and `example.com`, five discovered host names, six
+  exposed services (an SSL VPN with a flaw in CISA's Known Exploited Vulnerabilities catalog, Redis,
+  Remote Desktop, a published `.git` folder, POP3 and a directory listing) and rules of engagement
+  signed at level 2. A recorded discovery run means the training domain never queries the internet.
+* `water` imports the two snapshots above, one after the other.
 
 The command refuses to run unless documentation ranges are allowed, which is never the case in
 production.

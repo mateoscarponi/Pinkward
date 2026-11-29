@@ -19,6 +19,8 @@ urlpatterns = [
     path("orgs/<slug:org_slug>/findings/", include("remediation.urls")),
     path("orgs/<slug:org_slug>/notices/", include("notices.urls")),
     path("orgs/<slug:org_slug>/metrics/", include("metrics.urls")),
+    path("orgs/<slug:org_slug>/detection/", include("detection.urls")),
+    path("orgs/<slug:org_slug>/decoys/", include("intel.urls")),
     path("staff/", include("scopes.staff_urls")),
     path(settings.ADMIN_URL, admin.site.urls),
 ]

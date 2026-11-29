@@ -8,6 +8,7 @@ urlpatterns = [
     path("", views.overview, name="overview"),
     path("stop", views.emergency_stop, name="stop"),
     path("scopes/<int:scope_id>/", views.policy, name="policy"),
+    path("scopes/<int:scope_id>/rules", views.rules_document, name="rules"),
     path("scopes/<int:scope_id>/approve", views.approve_level3, name="approve"),
     path("scopes/<int:scope_id>/start", views.start, name="start"),
     path("scopes/<int:scope_id>/simulate", views.simulate, name="simulate"),

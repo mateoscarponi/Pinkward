@@ -9,6 +9,8 @@ supplies for its own system; nothing is stored and no list is ever tried.
 from __future__ import annotations
 
 import base64
+import hashlib
+import re
 import ssl
 from dataclasses import dataclass, field
 
@@ -27,6 +29,14 @@ class HttpResponse:
     status: int
     headers: dict[str, str]
     body: bytes
+    tls_version: str = ""
+    tls_cipher: str = ""
+    cert_sha256: str = ""
+
+    @property
+    def title(self) -> str:
+        match = re.search(rb"<title[^>]*>(.*?)</title>", self.body, re.I | re.S)
+        return clean_text(match.group(1).decode("utf-8", errors="replace"), 80) if match else ""
 
 
 @dataclass
@@ -91,7 +101,7 @@ def http_request(
     grant = guard.authorize(
         ip, port, level=level, action=action, hostname=hostname, protected=protected
     )
-    use_tls = tls if tls is not None else port in (443, 8443, 9443)
+    use_tls = tls if tls is not None else port in HTTPS_PORTS
     host = hostname or (f"[{ip}]" if ":" in ip else ip)
     lines = [
         f"GET {path} HTTP/1.1",
@@ -107,9 +117,13 @@ def http_request(
     except OSError as exc:
         guard.record(grant, Probe.Outcome.CLOSED, action=action, level=level, detail=str(exc)[:80])
         raise
+    tls_version = tls_cipher = cert_sha256 = ""
     try:
         if use_tls:
             sock = _tls_context().wrap_socket(sock, server_hostname=hostname or None)
+            tls_version = sock.version() or ""
+            tls_cipher = (sock.cipher() or ("",))[0]
+            cert_sha256 = hashlib.sha256(sock.getpeercert(binary_form=True) or b"").hexdigest()
         sock.settimeout(4)
         sock.sendall(request)
         data = b""
@@ -131,8 +145,33 @@ def http_request(
         name, sep, value = line.partition(":")
         if sep:
             parsed[name.strip().lower()] = value.strip()
-    guard.record(grant, Probe.Outcome.OPEN, action=action, level=level, detail=f"HTTP {status}")
-    return HttpResponse(status, parsed, body)
+    detail = f"HTTP {status}" + (f" over {tls_version} {tls_cipher}" if tls_version else "")
+    guard.record(grant, Probe.Outcome.OPEN, action=action, level=level, detail=detail)
+    return HttpResponse(status, parsed, body, tls_version, tls_cipher, cert_sha256)
+
+
+HTTP_PORTS = (80, 8000, 8080, 8081, 8888)
+HTTPS_PORTS = (443, 4443, 8443, 9443, 10000, 10443)
+
+
+def identify(guard, ip: str, port: int):
+    """Level 1 on an open web port: one HTTP request, over TLS where the port expects it.
+
+    Returns (product, banner) for the classifier: the Server header and page title, and a short
+    summary of the protocol, status and TLS handshake. Nothing else is requested.
+    """
+    if port not in HTTP_PORTS and port not in HTTPS_PORTS:
+        return None
+    try:
+        response = http_request(guard, ip, port, tls=port in HTTPS_PORTS, action="http-identify")
+    except (OSError, ssl.SSLError):
+        return None
+    product = clean_text(f"{response.headers.get('server', '')} {response.title}", 120)
+    banner = f"HTTP {response.status}"
+    if response.tls_version:
+        banner += f"; {response.tls_version} {response.tls_cipher}"
+        banner += f"; cert sha256 {response.cert_sha256[:16]}"
+    return product, clean_text(banner, 256)
 
 
 # --- Level 2: read-only checks -----------------------------------------------------------------
@@ -221,6 +260,46 @@ def check_redis_open(guard, ip, port, hostname=""):
     if issue:
         return Outcome(True, "Redis answers commands without a password.", protocol="redis")
     return Outcome(False, "Redis requires authentication.")
+
+
+# --- Level 3: is an administration panel reachable? -----------------------------------------
+
+# Well-known locations of the panels in the web-admin-panel fingerprint, with the text their login
+# page shows. One GET each; nothing is submitted, so no account can be locked.
+ADMIN_PANELS = (
+    ("/phpmyadmin/", b"phpmyadmin"),
+    ("/manager/html", b"tomcat"),
+    ("/login", b"jenkins"),
+    ("/adminer.php", b"adminer"),
+    ("/wp-login.php", b"wordpress"),
+)
+
+
+def check_admin_panels(guard, ip, port, hostname=""):
+    found = []
+    for path, marker in ADMIN_PANELS:
+        try:
+            response = http_request(
+                guard,
+                ip,
+                port,
+                hostname=hostname,
+                path=path,
+                level=Level.SIMULATION,
+                action="http-admin-panel",
+            )
+        except (OSError, ssl.SSLError):
+            continue
+        if response.status in (200, 401) and marker in response.body.lower():
+            found.append(path)
+    if found:
+        return Outcome(
+            True,
+            f"An administration panel is reachable from the internet: {', '.join(found)}.",
+            protocol="admin-panel",
+            evidence={"paths": found},
+        )
+    return Outcome(False, "No administration panel answered at the usual locations.")
 
 
 # Checks keyed by fingerprint: each runs only against services classified (or listening) there.

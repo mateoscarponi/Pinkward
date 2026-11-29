@@ -10,7 +10,7 @@ from django.core.exceptions import ValidationError
 from django.utils import timezone
 
 from core.audit import record
-from inventory.importers import Row
+from inventory.importers import Row, clean_text
 from inventory.models import Asset, ImportBatch
 from inventory.services import run_import
 from knowledge.registry import get_knowledge_base
@@ -75,13 +75,14 @@ def targets(scope: Scope) -> tuple[list[str], list[tuple[str, str]]]:
     return addresses[:limit], web[:limit]
 
 
-def _row(ip, port, *, hostname="", protocol="", banner="") -> Row:
+def _row(ip, port, *, hostname="", protocol="", banner="", product="") -> Row:
     return Row(
         ip=ip,
         port=port,
         hostname=hostname,
         protocol=protocol,
         banner=banner,
+        product=product,
         observed_at=timezone.now(),
     )
 
@@ -115,12 +116,20 @@ def _execute(run: TestRun, guard: EgressGuard, sleep) -> list[Row]:
             if not result or result[0] != Probe.Outcome.OPEN:
                 continue
             run.open_services += 1
-            rows.append(_row(ip, port, banner=result[1]))
+            product, banner = "", result[1]
+            if not protected:
+                seen = step(probes.identify, guard, ip, port)
+                if seen:
+                    product = seen[0]
+                    banner = clean_text(f"{seen[1]} {banner}", 256)
+            rows.append(_row(ip, port, banner=banner, product=product))
             if level >= Level.NON_INTRUSIVE and not protected:
                 match = get_knowledge_base().classify(port=port, transport="tcp")
                 checks = probes.CHECKS_BY_FINGERPRINT.get(match.fingerprint.id, ()) if match else ()
                 if port in WEB_PORTS:
                     checks = tuple(dict.fromkeys((*checks, *probes.WEB_CHECKS)))
+                if level >= Level.SIMULATION and port in WEB_PORTS:
+                    checks = (*checks, probes.check_admin_panels)
                 for check in checks:
                     outcome = step(check, guard, ip, port)
                     if outcome and outcome.issue:
@@ -128,8 +137,11 @@ def _execute(run: TestRun, guard: EgressGuard, sleep) -> list[Row]:
                         rows.append(_row(ip, port, protocol=outcome.protocol))
 
     if level >= Level.NON_INTRUSIVE:
+        web_checks = probes.WEB_CHECKS
+        if level >= Level.SIMULATION:
+            web_checks = (*web_checks, probes.check_admin_panels)
         for hostname, ip in web:
-            for check in probes.WEB_CHECKS:
+            for check in web_checks:
                 outcome = step(check, guard, ip, 443, hostname)
                 if outcome and outcome.issue:
                     run.issues_found += 1

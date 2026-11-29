@@ -195,3 +195,35 @@ def test_empty_exports(client, member):
     client.force_login(user)
     response = client.get(reverse("reports:findings_csv", args=[organization.slug]))
     assert response.content == b""
+
+
+def test_mapping_is_shown_for_each_finding_and_check(client, org):
+    admin, organization = org
+    client.force_login(admin)
+    finding = Finding.objects.get(fingerprint_id="ssl-vpn-gateway")
+    page = client.get(
+        reverse("remediation:detail", args=[organization.slug, finding.pk])
+    ).content.decode()
+    assert "NIST CSF 2.0 ID.RA-01" in page
+    assert "Vulnerabilities in assets are identified" in page
+    assert "CIS Controls v8, control 7" in page
+    assert "Continuous Vulnerability Management" in page
+    posture_page = client.get(
+        reverse("posture:overview", args=[organization.slug])
+    ).content.decode()
+    assert "CSF PR.DS-02" in posture_page  # the TLS check
+    report = client.get(reverse("reports:executive", args=[organization.slug])).content.decode()
+    assert "PR.PS-02" in report  # top finding with a CVE
+    assert frameworks.for_check("unknown") == {"csf": [], "cis": []}
+
+
+def test_history_shows_each_part(client, org):
+    admin, organization = org
+    services.record_snapshot(organization, day=timezone.localdate() - timedelta(days=1))
+    client.force_login(admin)
+    report = client.get(reverse("reports:executive", args=[organization.slug])).content.decode()
+    assert "How the score moved" in report
+    data = client.get(reverse("reports:json", args=[organization.slug])).json()
+    assert {"day", "score", "exposure", "posture", "detection", "open_findings"} <= set(
+        data["history"][0]
+    )

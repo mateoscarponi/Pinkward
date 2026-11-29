@@ -65,7 +65,17 @@ def export_json(request):
         "organization": organization.name,
         "generated_at": report["generated_at"].isoformat(),
         "score": report["score"],
-        "history": [{"day": s.day.isoformat(), "score": s.score} for s in report["history"]],
+        "history": [
+            {
+                "day": s.day.isoformat(),
+                "score": s.score,
+                "exposure": s.exposure_score,
+                "posture": s.posture_score,
+                "detection": s.detection_score,
+                "open_findings": s.open_findings,
+            }
+            for s in report["history"]
+        ],
         "metrics": {k: v for k, v in report["metrics"].items() if k != "open_by_priority"},
         "drills": report["drills"],
         "nist_csf": [

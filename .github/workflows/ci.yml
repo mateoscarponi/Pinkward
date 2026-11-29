@@ -91,7 +91,7 @@ jobs:
           DJANGO_ENV: production
           DJANGO_SECRET_KEY: ci-only-deploy-check-key-not-used-anywhere-0123456789abcdefABCDEF
           DJANGO_ALLOWED_HOSTS: exposure.example.org
-          DATABASE_URL: sqlite:///:memory:
+          DATABASE_URL: "sqlite:///:memory:"
 
   supply-chain:
     name: Dependency audit and SBOM

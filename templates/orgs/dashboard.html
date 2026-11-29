@@ -4,6 +4,20 @@
 <h1>{{ organization.name }}</h1>
 <p class="muted">{{ organization.get_kind_display }} · {{ organization.get_sector_display }} · your role: {{ membership.get_role_display }}</p>
 
+{% if scope_alerts %}
+  <section class="message message-warning" role="status" aria-labelledby="scope-alerts-title">
+    <h2 id="scope-alerts-title">Proof of ownership needs attention</h2>
+    <ul>
+      {% for scope, alert in scope_alerts %}
+        <li><a href="{% url 'scopes:detail' organization.slug scope.pk %}"><code>{{ scope.value }}</code></a>:
+          {% if alert.state == "lapsed" %}lapsed on {{ alert.until|date:"Y-m-d" }}. Its data are hidden and nothing new is
+            collected or tested until it is verified again.
+          {% else %}ends on {{ alert.until|date:"Y-m-d" }} unless it is renewed.{% endif %}</li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endif %}
+
 {% if onboarding %}
   <section class="card" aria-labelledby="start-title">
     <h2 id="start-title">See your attack surface in three steps</h2>

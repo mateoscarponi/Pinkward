@@ -53,11 +53,11 @@ flowchart LR
 |-----------|--------|---------|-------------|
 | Login | **S**poofing: credential stuffing, brute force | Rate limit per IP and per username; strong password validators; audited failures with hashed usernames | `tests/test_auth.py` |
 | Org-scoped views | **I**nformation disclosure across tenants | Single resolution path (`org_member_required`); 404 for non-members | `tests/test_orgs.py` and per-app tests |
-| Ownership proofs | **S**poofing: claiming someone else's scope | Random expiring tokens; DNS, reverse DNS and HTTPS checks; attestation by a different staff member; size limits | `tests/test_scopes_*.py` |
+| Ownership proofs | **S**poofing: claiming someone else's scope | Random expiring tokens; DNS, reverse DNS and HTTPS checks; attestation by a different staff member; size limits | `tests/test_scopes_verification.py`, `tests/test_scopes_views.py` |
 | HTTPS proof and security.txt fetcher | **E**levation via SSRF; **T**ampering via DNS rebinding | Resolve and reject non-global IPs; connect to the pinned IP with SNI and Host of the original name; no redirects; size and time limits | `tests/test_netsafe.py` |
-| Importers | **T**ampering: smuggling out-of-scope rows; parser abuse | Scope lock before storage; strict column handling; row and size limits; nothing evaluated | `tests/test_inventory_*.py` |
+| Importers | **T**ampering: smuggling out-of-scope rows; parser abuse | Scope lock before storage; strict column handling; row and size limits; nothing evaluated | `tests/test_inventory_import.py`, `tests/test_importers.py` |
 | Banner rendering | **T**ampering/**E**levation via stored XSS from device responses | Auto-escaping everywhere (a test fails if any template disables it); strict CSP with no inline script; banners truncated and stripped of control characters | `tests/test_security_headers.py` |
-| Notices | **S**poofing: fake notices; **R**epudiation | Two-person approval; fixed templates; recipients only from authoritative sources; audit trail of every transition | `tests/test_notices_*.py` |
+| Notices | **S**poofing: fake notices; **R**epudiation | Two-person approval; fixed templates; recipients only from authoritative sources; audit trail of every transition | `tests/test_notices.py`, `tests/test_contacts.py` |
 | Celery and Valkey | **T**ampering via deserialisation | JSON-only serialisation; Valkey password; never published on the host network | settings, `docker-compose.yml` |
 | External data (KEV, EPSS, RDAP) | **T**ampering in transit | TLS verification always on; no `verify=False` anywhere | code review + CodeQL |
 | Whole app | **D**enial of service | Upload size limits, request timeouts, bounded Celery task time | settings |

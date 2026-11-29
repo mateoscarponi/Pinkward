@@ -36,6 +36,8 @@
 <p class="toolbar">
   <a href="{% url 'notices:list' organization.slug %}">Notices</a>
   <a href="{% url 'metrics:organization' organization.slug %}">Remediation metrics</a>
+  <a href="{% url 'detection:overview' organization.slug %}">Detection rules</a>
+  <a href="{% url 'intel:overview' organization.slug %}">Decoys and indicators</a>
 </p>
 
 {% if not active_scope_count %}

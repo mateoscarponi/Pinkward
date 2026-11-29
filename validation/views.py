@@ -43,6 +43,41 @@ def overview(request):
     )
 
 
+LEVEL_SCOPE = {
+    Level.PASSIVE: "Public records, imports and posture checks only. No test traffic.",
+    Level.SAFE_ACTIVE: "TCP connections to the service ports in the knowledge packs, banner reads, "
+    "one TLS handshake and one HTTP request per web service.",
+    Level.NON_INTRUSIVE: "Level 1, plus read-only checks that confirm a weakness without changing "
+    "the tested system, and an optional external engine pinned by version and hash with intrusive, "
+    "denial-of-service, fuzzing, brute-force and remote-code-execution templates excluded.",
+    Level.SIMULATION: "Level 2, plus controlled simulations: one login attempt with a credential "
+    "supplied by the owner, and a check of the usual administration-panel locations.",
+}
+
+
+@require_GET
+@org_member_required()
+def rules_document(request, scope_id):
+    """The signed rules of engagement for one scope, laid out to print or save as PDF."""
+    scope = get_object_or_404(request.organization.scopes.all(), pk=scope_id)
+    current = engine.policy_for(scope)
+    record(
+        "testing.rules_viewed", request=request, organization=request.organization, target=current
+    )
+    return render(
+        request,
+        "validation/rules.html",
+        {
+            "organization": request.organization,
+            "scope": scope,
+            "policy": current,
+            "effective": current.effective_level(),
+            "allowed": LEVEL_SCOPE[current.effective_level()],
+            "requested": LEVEL_SCOPE[current.level],
+        },
+    )
+
+
 @require_http_methods(["GET", "POST"])
 @org_member_required()
 def policy(request, scope_id):

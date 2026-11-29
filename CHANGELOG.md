@@ -51,6 +51,11 @@ All notable changes to this project are documented here. The format follows
   hash-pinned external engine.
 - Retest of a single finding with "Verified fixed" evidence, an emergency stop, and the
   *Active testing* pages with a full probe log.
+- Level 1 reads every open web port over HTTP or TLS (TLS version, cipher, certificate
+  fingerprint, `Server` header and page title), so active tests classify what they find.
+- Level 3 checks whether usual administration panels are reachable, with one GET each.
+- The external engine must also report its pinned version (`NUCLEI_VERSION`).
+- A printable rules-of-engagement document per scope, with both signatures.
 
 ### Added (posture checks)
 

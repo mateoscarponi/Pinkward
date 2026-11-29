@@ -137,7 +137,7 @@ def test_compensating_control_lowers_exposure(client, setup):
 
 def test_training_data_command(make_user):
     make_user(username="trainer")
-    call_command("load_training_data", username="trainer")
+    call_command("load_training_data", username="trainer", scenario="water")
     org = Organization.objects.get(slug="riverside-water-utility-training")
     assert org.findings.filter(status=Finding.Status.RESOLVED).count() == 4
     assert org.findings.filter(status=Finding.Status.OPEN).count() == 5
@@ -151,3 +151,38 @@ def test_training_data_refused_when_documentation_ranges_are_off(make_user, sett
     settings.ALLOW_DOCUMENTATION_RANGES = False
     with pytest.raises(CommandError):
         call_command("load_training_data", username="trainer")
+
+
+def test_logistics_training_matches_the_landing_demo(make_user, django_capture_on_commit_callbacks):
+    from validation.models import TestingPolicy
+
+    make_user(username="trainer")
+    with django_capture_on_commit_callbacks(execute=True):
+        call_command("load_training_data", username="trainer")
+    org = Organization.objects.get(slug="saltmarsh-logistics-training")
+    assert org.sector == Organization.Sector.TRANSPORTATION
+    open_findings = {
+        f.asset.ip + ":" + str(f.asset.port): f.priority
+        for f in org.findings.filter(status=Finding.Status.OPEN).select_related("asset")
+    }
+    assert open_findings == {
+        "192.0.2.10:443": "immediate",
+        "192.0.2.21:6379": "urgent",
+        "192.0.2.30:3389": "urgent",
+        "198.51.100.7:443": "planned",
+        "192.0.2.25:110": "planned",
+        "198.51.100.8:443": "planned",
+    }
+    vpn = org.findings.get(asset__ip="192.0.2.10")
+    assert vpn.fingerprint_id == "ssl-vpn-gateway"
+    assert any(c["id"] == "CVE-2024-21762" for c in vpn.cves)
+    assert Asset.objects.filter(organization=org, kind=Asset.Kind.HOSTNAME).count() == 5
+    assert (
+        TestingPolicy.objects.get(
+            scope__organization=org, scope__value="192.0.2.0/24"
+        ).effective_level()
+        == 2
+    )
+    assert org.discovery_runs.count() == 1  # the recorded run: no discovery reached the internet
+    call_command("load_training_data", username="trainer")  # running it again is harmless
+    assert org.findings.count() == 6

@@ -6,6 +6,34 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added (landing page)
+
+- Static landing page in `site/` with an animated attack-surface map, an interactive pipeline,
+  a simulated platform with a working Retest, the testing levels, a detection-drill timeline and
+  the architecture. Synthetic data only; strict CSP; no third-party resources.
+- Test of the page's CSP, links, script budget, addresses and colour contrast, and a GitHub Pages
+  workflow behind the `PAGES_ENABLED` variable.
+- Redesigned landing page: an ocean of waves breaking on the breakwater behind a live
+  attack-surface map, scroll-driven steps, a full product window with a working Retest, an
+  interactive level picker, an animated egress guard and architecture beams.
+- Inter and IBM Plex Mono self-hosted under the SIL Open Font License, pinned by SHA-256 and
+  checked by a test.
+- Every acronym on the page is explained where it appears, and a test fails on one that is not.
+  The architecture has a legend.
+- The demo's "Open risk" chart falls week by week, and the Retest takes it from 54 to 29 points.
+- A `logistics` training scenario, now the default of `load_training_data`, loads the landing
+  page's company: the same scopes, names, six services, priorities and level 2 rules of
+  engagement. The water-utility scenario stays available with `--scenario water`.
+
+### Changed (landing page)
+
+- The level picker says what each level sends since active validation: level 1 identifies
+  services with one TLS handshake and one web request, level 2's optional engine is pinned by
+  version and hash with intrusive templates excluded, and level 3 sends one login attempt with a
+  credential you supply and one request to each usual administration-panel location.
+- Discovery that starts when a domain is first verified skips a scope that already has a
+  discovery run.
+
 ### Added (reporting)
 
 - The organization dashboard warns when a proof of ownership lapsed or is about to, with what

@@ -1,18 +1,76 @@
-from datetime import timedelta
+"""Training scenarios on documentation address ranges (RFC 5737) and example.com only.
+
+* ``logistics`` (default): Saltmarsh Logistics, the fictional company of the landing page. Its
+  verified scopes, discovered names and six exposed services match the landing's demo, so what a
+  developer sees locally is what the page shows.
+* ``water``: Riverside Water Utility, two Shadowserver-style snapshots of industrial devices.
+"""
+
+from datetime import date, timedelta
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand, CommandError
+from django.db import transaction
 from django.utils import timezone
 from django.utils.text import slugify
 
-from inventory.importers import parse_shadowserver
+from inventory.importers import Row, parse_shadowserver
+from inventory.models import Asset, DiscoveryRun
 from inventory.services import run_import
 from orgs.models import Membership, Organization
+from remediation import services as remediation
 from scopes.models import OwnershipProof, Scope
+from vulns.models import KevEntry
 
 TRAINING_NETWORKS = ("192.0.2.0/24", "198.51.100.0/24")
 SNAPSHOTS = ("day-1-shadowserver.csv", "day-2-shadowserver.csv")
+DEFAULT_NAMES = {
+    "logistics": "Saltmarsh Logistics (training)",
+    "water": "Riverside Water Utility (training)",
+}
+
+# The landing page's demo: same addresses, names and services.
+LOGISTICS_NAMES = (
+    (Asset.Kind.DOMAIN, "example.com", "seed", {"mx": ["mx.example.com"]}),
+    (Asset.Kind.EMAIL_DOMAIN, "example.com", "dns_mx", {"mx": ["mx.example.com"]}),
+    (Asset.Kind.HOSTNAME, "www.example.com", "ct", {"a": ["198.51.100.7"]}),
+    (Asset.Kind.HOSTNAME, "vpn.example.com", "ct", {"a": ["192.0.2.10"]}),
+    (Asset.Kind.HOSTNAME, "mx.example.com", "dns_mx", {"a": ["192.0.2.25"]}),
+    (Asset.Kind.HOSTNAME, "shop.example.com", "ct", {"a": ["198.51.100.7"]}),
+    (Asset.Kind.HOSTNAME, "files.example.com", "ct", {"a": ["198.51.100.8"]}),
+)
+LOGISTICS_SERVICES = (
+    Row(
+        ip="192.0.2.10",
+        port=443,
+        protocol="ssl-vpn",
+        vendor="Fortinet",
+        product="FortiGate SSL VPN",
+        hostname="vpn.example.com",
+    ),
+    Row(ip="192.0.2.21", port=6379, protocol="redis", product="Redis"),
+    Row(ip="192.0.2.30", port=3389, protocol="rdp", product="Remote Desktop"),
+    Row(
+        ip="198.51.100.7",
+        port=443,
+        protocol="directory-listing",
+        hostname="shop.example.com",
+        banner="Published .git folder",
+    ),
+    Row(ip="192.0.2.25", port=110, protocol="pop3", hostname="mx.example.com"),
+    Row(
+        ip="198.51.100.8",
+        port=443,
+        protocol="directory-listing",
+        hostname="files.example.com",
+        banner="Index of /",
+    ),
+)
+RULES = (
+    "Weekday tests of the office network from 22:00 to 06:00 UTC at level 2. The IT lead is on "
+    "call and can press the emergency stop. Training scenario on documentation addresses."
+)
 
 
 class Command(BaseCommand):
@@ -22,7 +80,8 @@ class Command(BaseCommand):
         parser.add_argument(
             "--username", required=True, help="Existing user to make administrator."
         )
-        parser.add_argument("--name", default="Riverside Water Utility (training)")
+        parser.add_argument("--scenario", choices=sorted(DEFAULT_NAMES), default="logistics")
+        parser.add_argument("--name", default="")
 
     def handle(self, *args, **options):
         if not settings.ALLOW_DOCUMENTATION_RANGES:
@@ -32,41 +91,55 @@ class Command(BaseCommand):
         user = get_user_model().objects.filter(username=options["username"]).first()
         if user is None:
             raise CommandError(f"User {options['username']!r} does not exist.")
-
+        scenario = options["scenario"]
+        name = options["name"] or DEFAULT_NAMES[scenario]
+        sector = (
+            Organization.Sector.TRANSPORTATION
+            if scenario == "logistics"
+            else Organization.Sector.WATER
+        )
         organization, _ = Organization.objects.get_or_create(
-            slug=slugify(options["name"])[:80],
-            defaults={
-                "name": options["name"],
-                "kind": Organization.Kind.OPERATOR,
-                "sector": Organization.Sector.WATER,
-            },
+            slug=slugify(name)[:80],
+            defaults={"name": name, "kind": Organization.Kind.OPERATOR, "sector": sector},
         )
         Membership.objects.get_or_create(
             user=user, organization=organization, defaults={"role": Membership.Role.ADMIN}
         )
-        now = timezone.now()
-        for network in TRAINING_NETWORKS:
-            scope, _ = Scope.objects.get_or_create(
-                organization=organization,
-                kind=Scope.Kind.CIDR,
-                value=network,
-                defaults={"label": "Training network (documentation range)", "created_by": user},
-            )
-            if not scope.is_active:
-                OwnershipProof.objects.create(
-                    scope=scope,
-                    method=OwnershipProof.Method.ATTESTATION,
-                    status=OwnershipProof.Status.VERIFIED,
-                    requested_by=user,
-                    justification=(
-                        "Training data: RFC 5737 documentation range, not a real network."
-                    ),
-                    challenge_expires_at=now,
-                    verified_at=now,
-                    valid_until=now + timedelta(days=365),
-                )
-                scope.refresh_verification()
+        if scenario == "logistics":
+            self._logistics(organization, user)
+        else:
+            self._water(organization, user)
+        self.stdout.write(
+            self.style.SUCCESS(f"Training organization ready: /orgs/{organization.slug}/")
+        )
 
+    # --- helpers -------------------------------------------------------------------------------
+
+    def _verified(self, organization, user, kind, value) -> Scope:
+        now = timezone.now()
+        scope, _ = Scope.objects.get_or_create(
+            organization=organization,
+            kind=kind,
+            value=value,
+            defaults={"label": "Training scope (documentation range)", "created_by": user},
+        )
+        if not scope.is_active:
+            OwnershipProof.objects.create(
+                scope=scope,
+                method=OwnershipProof.Method.ATTESTATION,
+                status=OwnershipProof.Status.VERIFIED,
+                requested_by=user,
+                justification="Training data: documentation range or example domain, not real.",
+                challenge_expires_at=now,
+                verified_at=now,
+                valid_until=now + timedelta(days=365),
+            )
+            scope.refresh_verification()
+        return scope
+
+    def _water(self, organization, user):
+        for network in TRAINING_NETWORKS:
+            self._verified(organization, user, Scope.Kind.CIDR, network)
         for filename in SNAPSHOTS:
             path = settings.BASE_DIR / "examples" / "training" / filename
             with path.open(encoding="utf-8", newline="") as handle:
@@ -83,6 +156,85 @@ class Command(BaseCommand):
                 f"outside scope, {batch.rows_invalid} invalid; opened {batch.findings_opened}, "
                 f"resolved {batch.findings_resolved}."
             )
+
+    def _logistics(self, organization, user):
+        from validation.models import Level, TestingPolicy
+
+        now = timezone.now()
+        with transaction.atomic():
+            # The real catalog entry for the demo's VPN flaw (CISA KEV), in case the daily sync has
+            # not run yet on this instance. The sync overwrites it with the same facts.
+            KevEntry.objects.get_or_create(
+                cve_id="CVE-2024-21762",
+                defaults={
+                    "vendor_project": "Fortinet",
+                    "product": "FortiOS",
+                    "vulnerability_name": "Fortinet FortiOS Out-of-Bound Write Vulnerability",
+                    "date_added": date(2024, 2, 9),
+                    "due_date": date(2024, 2, 16),
+                    "known_ransomware_use": "Known",
+                },
+            )
+            office = self._verified(organization, user, Scope.Kind.CIDR, "192.0.2.0/24")
+            self._verified(organization, user, Scope.Kind.CIDR, "198.51.100.0/24")
+            domain = self._verified(organization, user, Scope.Kind.DOMAIN, "example.com")
+            # A recorded discovery, so verifying the training domain never queries the internet.
+            run, _ = DiscoveryRun.objects.get_or_create(
+                organization=organization,
+                scope=domain,
+                defaults={"started_by": user, "finished_at": now},
+            )
+            for kind, identifier, source, details in LOGISTICS_NAMES:
+                Asset.objects.update_or_create(
+                    organization=organization,
+                    kind=kind,
+                    identifier=identifier,
+                    defaults={
+                        "scope": domain,
+                        "status": Asset.Status.CONFIRMED,
+                        "discovered_via": source,
+                        "details": {"sources": [source], **details},
+                        "first_seen": now,
+                        "last_seen": now,
+                    },
+                )
+            run.hostnames_found = sum(
+                1 for kind, *_ in LOGISTICS_NAMES if kind == Asset.Kind.HOSTNAME
+            )
+            run.confirmed = len(LOGISTICS_NAMES)
+            run.save()
+            rows = [
+                Row(**{**row.__dict__, "observed_at": now - timedelta(days=3)})
+                for row in LOGISTICS_SERVICES
+            ]
+            batch = run_import(
+                organization,
+                rows,
+                source="inventory",
+                uploaded_by=user,
+                filename="saltmarsh-logistics.csv",
+            )
+            # Owner context from the demo: Redis holds customer sessions.
+            redis = Asset.objects.get(organization=organization, ip="192.0.2.21", port=6379)
+            remediation.update_asset_context(
+                redis,
+                criticality=Asset.Criticality.HIGH,
+                exposure_control="",
+                is_decoy=False,
+                user=user,
+            )
+            TestingPolicy.objects.update_or_create(
+                scope=office,
+                defaults={
+                    "level": Level.NON_INTRUSIVE,
+                    "rules_of_engagement": RULES,
+                    "contact": "it-lead@example.com",
+                    "signed_by": user,
+                    "signed_at": now,
+                },
+            )
         self.stdout.write(
-            self.style.SUCCESS(f"Training organization ready: /orgs/{organization.slug}/")
+            f"Saltmarsh Logistics: {batch.rows_accepted} services, "
+            f"{batch.findings_opened} findings, {len(LOGISTICS_NAMES)} discovered names; "
+            "rules of engagement signed at level 2."
         )

@@ -37,7 +37,7 @@ proves it. Abuse cases refer to [`threat-model.md`](threat-model.md).
 | 11 | Leak exposure data or internal addresses through STIX sharing | Only globally routable decoy sources are exported, with TLP markings | `test_stix_bundle_exports_only_public_sources` |
 | 12 | Get your own decoy reported as an exposure | Decoys produce no findings and are excluded from rules and metrics | `test_decoys_produce_no_findings`, `test_coverage_lists_only_own_non_decoy_assets` |
 | 13 | Brute-force a login | Rate limited per address and per username; failures audited without storing the typed username | `test_login_is_rate_limited`, `test_failed_login_stores_only_a_username_hash` |
-| 14 | Remove the safeguards in a fork (A8) | Not preventable for open source. Accepted, because the code contains no scanning, exploits, credential lists or global search. | Code review; `test_knowledge_base_contains_no_targeting_content` |
+| 14 | Remove the safeguards in a fork (A8) | Not preventable for open source. Accepted, because the active tests (ADR 0006) are narrower than common open-source scanners and the code contains no exploits, credential lists, brute force or global search. | Code review; `test_knowledge_base_contains_no_targeting_content` |
 
 ## 3. Application security self-review
 

@@ -8,6 +8,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Added (active validation)
 
+- Test probes and every other outbound request identify themselves as `<PLATFORM_NAME>/0.2`
+  (Breakwater by default), so owners recognise their own tests in their logs.
+- ADR 0006 describes level 3 as implemented: one login attempt with a credential the owner
+  supplies, never a list of vendor defaults, which ETHICS.md rules out. The threat model and the
+  validation report no longer claim that the platform sends no test traffic.
 - Testing levels 0 to 3 per verified scope, with rules of engagement signed by an administrator,
   a daily window, a probe rate and approval of level 3 by a second administrator.
 - Egress guard: every connection is re-checked against verified scopes, the emergency stop, the

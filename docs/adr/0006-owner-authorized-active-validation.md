@@ -36,7 +36,7 @@ configurable.
 | 0 · Passive | Imports, public records, DNS and certificate transparency. No traffic to the asset beyond what any visitor of a public web site sends. | Default for every scope |
 | 1 · Safe active | TCP connection to the ports listed in the knowledge base, banner read, TLS handshake, one HTTP request per path. | Administrator, after signing the rules of engagement |
 | 2 · Non-intrusive checks | Checks that read state without changing it (version and configuration checks). Optional external engines are pinned by version and hash and run without intrusive, denial-of-service, fuzzing, brute-force or remote-code-execution templates. | Administrator, after signing the rules of engagement |
-| 3 · Controlled simulation | Narrow checks such as one login attempt per account with a vendor default password, with no account lockout. | Administrator, **and** approval by a second administrator |
+| 3 · Controlled simulation | Narrow checks such as one login attempt with a credential the owner supplies, never a list, so no account can be locked out; and one request to each usual administration-panel location. | Administrator, **and** approval by a second administrator |
 
 ### Guardrails that are not configurable
 
@@ -95,3 +95,12 @@ level alone, which the signature, the second-person approval for level 3 and the
 - Contributions that add scanners or checks must declare their level and pass the same review as
   knowledge-base entries. The `ETHICS.md` hard limits still reject exploits, credential lists and
   anything that changes the tested system.
+
+## Amendment (2026-11-29)
+
+The first version of the levels table described level 3 as "one login attempt per account with a
+vendor default password". Trying vendor defaults needs a list of default credentials, which
+[`ETHICS.md`](../../ETHICS.md) rules out, and it is the one check here that a fork could turn into
+password guessing. The implementation therefore sends a single credential that the owner supplies
+for their own system, uses it once and never stores it, as the rest of this record already said
+("the credential an owner supplies for a level 3 simulation"). The table now says the same.

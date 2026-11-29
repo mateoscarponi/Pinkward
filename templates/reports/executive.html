@@ -31,6 +31,27 @@
     Parts without data are left out of the average.</p>
 </section>
 
+{% if report.recent %}
+<section aria-labelledby="trend-title">
+  <h2 id="trend-title">How the score moved</h2>
+  <table>
+    <thead><tr><th scope="col">Day</th><th scope="col">Score</th><th scope="col">Exposure</th><th scope="col">Posture checks</th><th scope="col">Detection</th><th scope="col">Open Immediate · Urgent</th></tr></thead>
+    <tbody>
+      {% for snap in report.recent %}
+        <tr>
+          <td>{{ snap.day|date:"Y-m-d" }}</td>
+          <td><b>{{ snap.score }}</b></td>
+          <td>{{ snap.exposure_score }}</td>
+          <td>{% if snap.posture_score is not None %}{{ snap.posture_score }}{% else %}—{% endif %}</td>
+          <td>{% if snap.detection_score is not None %}{{ snap.detection_score }}{% else %}—{% endif %}</td>
+          <td>{{ snap.open_findings.immediate|default:0 }} · {{ snap.open_findings.urgent|default:0 }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+
 <section aria-labelledby="numbers-title">
   <h2 id="numbers-title">Key numbers</h2>
   <ul class="cards">
@@ -45,7 +66,7 @@
   <h2 id="top-title">Top risks to fix first</h2>
   {% if report.top_findings %}
     <table>
-      <thead><tr><th scope="col">Priority</th><th scope="col">Finding</th><th scope="col">Where</th><th scope="col">Open since</th></tr></thead>
+      <thead><tr><th scope="col">Priority</th><th scope="col">Finding</th><th scope="col">Where</th><th scope="col">Open since</th><th scope="col">NIST CSF 2.0 · CIS v8</th></tr></thead>
       <tbody>
         {% for finding in report.top_findings %}
           <tr>
@@ -53,6 +74,8 @@
             <td>{{ finding.title }}</td>
             <td><code>{{ finding.asset.endpoint }}</code></td>
             <td>{{ finding.first_seen|date:"Y-m-d" }}</td>
+            <td>{% for item in finding.frameworks.csf %}<abbr title="{{ item.function }}: {{ item.text }}">{{ item.code }}</abbr>{% if not forloop.last %}, {% endif %}{% endfor %}
+              · {% for item in finding.frameworks.cis %}<abbr title="{{ item.title }}">CIS {{ item.number }}</abbr>{% if not forloop.last %}, {% endif %}{% endfor %}</td>
           </tr>
         {% endfor %}
       </tbody>

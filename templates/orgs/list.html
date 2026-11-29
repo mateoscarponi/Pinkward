@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}My organizations · {{ platform_name }}{% endblock %}
+{% block content %}
+<h1>My organizations</h1>
+{% if memberships %}
+  <table>
+    <caption class="visually-hidden">Organizations you belong to</caption>
+    <thead><tr><th scope="col">Organization</th><th scope="col">Type</th><th scope="col">Sector</th><th scope="col">Your role</th></tr></thead>
+    <tbody>
+      {% for membership in memberships %}
+        <tr>
+          <td><a href="{% url 'orgs:dashboard' membership.organization.slug %}">{{ membership.organization.name }}</a></td>
+          <td>{{ membership.organization.get_kind_display }}</td>
+          <td>{{ membership.organization.get_sector_display }}</td>
+          <td>{{ membership.get_role_display }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p>You are not a member of any organization yet. Ask an administrator of this instance to add you.</p>
+{% endif %}
+{% endblock %}

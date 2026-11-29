@@ -1,0 +1,38 @@
+name: Knowledge-base entry
+description: Propose a new fingerprint or improve an existing one.
+labels: [knowledge-base]
+body:
+  - type: input
+    id: protocol
+    attributes:
+      label: Protocol, product family or service
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why exposure matters
+      description: In plain language, what can go wrong if this service is reachable from the internet?
+    validations:
+      required: true
+  - type: textarea
+    id: remediation
+    attributes:
+      label: Remediation steps
+      description: Ordered steps, starting with removing internet exposure.
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: Public references
+      description: Advisories, vendor guidance or peer-reviewed research. Every claim needs a source.
+    validations:
+      required: true
+  - type: checkboxes
+    id: limits
+    attributes:
+      label: Content rules
+      options:
+        - label: The entry contains no search queries, exploit steps or credential lists.
+          required: true

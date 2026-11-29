@@ -91,9 +91,16 @@ class EgressGuard:
             return None
 
     def _log(self, outcome: str, *, ip="", port=None, hostname="", action="", level=0, detail=""):
+        # The ip column only accepts addresses (PostgreSQL's inet type enforces it), but a refusal
+        # of something that is not an address must still be logged: keep the value in the detail.
+        try:
+            address = str(ipaddress.ip_address(ip)) if ip else None
+        except ValueError:
+            address = None
+            detail = f"{detail}: {str(ip)[:80]!r}"
         Probe.objects.create(
             run=self.run,
-            ip=ip or None,
+            ip=address,
             port=port,
             hostname=hostname[:253],
             action=action[:40],

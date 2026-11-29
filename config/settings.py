@@ -265,9 +265,11 @@ ACTIVE_TESTING_MAX_PROBES_PER_MINUTE = min(
 )
 ACTIVE_TESTING_MAX_TARGETS = min(env_int("ACTIVE_TESTING_MAX_TARGETS", 32), 256)
 ACTIVE_TESTING_CONNECT_TIMEOUT = 2.0
-# Optional external engine for level 2. Runs only when both values are set and the hash matches.
+# Optional external engine for level 2. Runs only when all three values are set, the hash matches
+# and the binary reports the pinned version.
 NUCLEI_BINARY = env_str("NUCLEI_BINARY", "")
 NUCLEI_SHA256 = env_str("NUCLEI_SHA256", "")
+NUCLEI_VERSION = env_str("NUCLEI_VERSION", "")
 
 # --- Imports and vulnerability context ------------------------------------------------------
 IMPORT_MAX_BYTES = env_int("IMPORT_MAX_BYTES", 10 * 1024 * 1024)

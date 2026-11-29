@@ -30,7 +30,8 @@
 <h2>Public statistics</h2>
 <p>When enabled, this organization's findings are included in the public aggregate statistics. Only counts by country,
   sector and category are published; cells with fewer than 10 findings or fewer than 3 organizations are suppressed.
-  No addresses, names or vendors are ever published.</p>
+  No addresses, names or vendors are ever published. Figures are published once a month and then frozen, so a
+  change here takes effect at the next monthly publication.</p>
 <p>Currently: <strong>{% if organization.contribute_to_public_statistics %}contributing{% else %}not contributing{% endif %}</strong>.</p>
 {% if is_admin %}
   <form method="post" action="{% url 'metrics:toggle_public' organization.slug %}">

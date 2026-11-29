@@ -40,4 +40,4 @@ All notable changes to this project are documented here. The format follows
   when the findings are remediated, or expire.
 - Remediation metrics per organization (median time to remediation, 30- and 90-day rates, notice
   outcomes by channel) and opt-in public statistics that suppress cells with fewer than 10 findings or
-  3 organizations.
+  3 organizations, published as a monthly snapshot that stays frozen until the next one.

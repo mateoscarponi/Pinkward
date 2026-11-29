@@ -60,8 +60,8 @@ flowchart LR
 | Research, impact analysis, design and threat model | Done |
 | Secure foundation: settings, tenancy, audit log, CI | Done |
 | Ownership verification: DNS, HTTPS, reverse DNS, staff attestation | Done |
-| Passive analysis, prioritisation and remediation | In progress |
-| Notices and remediation metrics | Planned |
+| Passive analysis: scope-locked imports, 17-fingerprint knowledge base, KEV/EPSS, prioritisation, remediation plans | Done |
+| Notices and remediation metrics | In progress |
 | Detection rules, decoy guidance and STIX export | Planned |
 
 ## Quick start
@@ -89,6 +89,12 @@ cp .env.example .env               # set DJANGO_ENV=development and a DJANGO_SEC
 python manage.py migrate
 python manage.py createsuperuser
 python manage.py runserver
+```
+
+Try it with synthetic data (documentation address ranges only, see [`examples/`](examples/)):
+
+```bash
+python manage.py load_training_data --username <your-user>
 ```
 
 Run the checks:

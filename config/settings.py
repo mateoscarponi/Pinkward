@@ -49,6 +49,10 @@ INSTALLED_APPS = [
     "core",
     "orgs",
     "scopes",
+    "knowledge",
+    "vulns",
+    "inventory",
+    "remediation",
 ]
 
 MIDDLEWARE = [
@@ -244,10 +248,25 @@ ALLOW_DOCUMENTATION_RANGES = env_bool("ALLOW_DOCUMENTATION_RANGES", not IS_PRODU
 # Optional resolver list; a validating resolver is recommended.
 DNS_RESOLVERS = env_list("DNS_RESOLVERS")
 
+# --- Imports and vulnerability context ------------------------------------------------------
+IMPORT_MAX_BYTES = env_int("IMPORT_MAX_BYTES", 10 * 1024 * 1024)
+IMPORT_MAX_ROWS = env_int("IMPORT_MAX_ROWS", 50_000)
+KEV_FEED_URL = env_str(
+    "KEV_FEED_URL",
+    "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json",
+)
+EPSS_CSV_URL = env_str(
+    "EPSS_CSV_URL", "https://epss.empiricalsecurity.com/epss_scores-current.csv.gz"
+)
+
 CELERY_BEAT_SCHEDULE = {
     "refresh-ownership-proofs": {
         "task": "scopes.refresh_ownership_proofs",
         "schedule": 6 * 60 * 60,
+    },
+    "sync-vulnerability-context": {
+        "task": "vulns.sync_vulnerability_context",
+        "schedule": 24 * 60 * 60,
     },
 }
 

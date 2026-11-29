@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ asset.endpoint }} · {{ organization.name }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'inventory:assets' organization.slug %}">← Exposed services</a></p>
+<h1><code>{{ asset.endpoint }}</code></h1>
+<p class="muted">{{ asset.vendor }} {{ asset.product }} {{ asset.version }}{% if asset.hostname %} · {{ asset.hostname }}{% endif %} · first seen {{ asset.first_seen|date:"Y-m-d" }}, last seen {{ asset.last_seen|date:"Y-m-d" }}</p>
+
+<h2>Findings</h2>
+{% for finding in findings %}
+  <p><span class="badge badge-{{ finding.priority }}">{{ finding.get_priority_display }}</span>
+    <a href="{% url 'remediation:detail' organization.slug finding.pk %}">{{ finding.title }}</a> — {{ finding.get_status_display }}</p>
+{% empty %}
+  <p>No findings. {% if not asset.fingerprint_id %}The service was not matched to a known fingerprint.{% endif %}</p>
+{% endfor %}
+
+<h2>What the internet saw</h2>
+<table>
+  <thead><tr><th scope="col">When</th><th scope="col">Source</th><th scope="col">Reported</th><th scope="col">Banner (excerpt)</th></tr></thead>
+  <tbody>
+    {% for observation in observations %}
+      <tr>
+        <td>{{ observation.observed_at|date:"Y-m-d H:i" }}</td>
+        <td>{{ observation.source }}</td>
+        <td>{{ observation.protocol }} {{ observation.vendor }} {{ observation.product }} {{ observation.version }}</td>
+        <td><code>{{ observation.banner_excerpt|default:"—" }}</code></td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+{% if form %}
+  <h2>Context</h2>
+  <p class="help">Criticality and compensating controls change the priority. Decoys are excluded from findings, notices and metrics.</p>
+  <form method="post" action="{% url 'inventory:asset_update' organization.slug asset.pk %}" class="narrow">
+    {% csrf_token %}
+    {{ form.as_div }}
+    <button type="submit" class="button">Save context</button>
+  </form>
+{% endif %}
+{% endblock %}

@@ -4,13 +4,33 @@
 <h1>{{ organization.name }}</h1>
 <p class="muted">{{ organization.get_kind_display }} · {{ organization.get_sector_display }} · your role: {{ membership.get_role_display }}</p>
 
+<h2>Open findings</h2>
+<ul class="cards">
+  {% for value, label, count in priorities %}
+    <li class="card">
+      <p class="stat">{{ count }}</p>
+      <p><span class="badge badge-{{ value }}">{{ label }}</span></p>
+    </li>
+  {% endfor %}
+</ul>
+<p><a href="{% url 'remediation:list' organization.slug %}">See all {{ open_count }} open finding{{ open_count|pluralize }}</a></p>
+
+<h2>Your exposure data</h2>
 <ul class="cards">
   <li class="card">
-    <h2 class="visually-hidden">Scopes</h2>
     <p class="stat">{{ active_scope_count }} / {{ scope_count }}</p>
-    <p>verified scopes</p>
-    {% if pending_proof_count %}<p class="muted">{{ pending_proof_count }} proof{{ pending_proof_count|pluralize }} pending</p>{% endif %}
+    <p>verified scopes{% if pending_proof_count %} · {{ pending_proof_count }} proof{{ pending_proof_count|pluralize }} pending{% endif %}</p>
     <p><a href="{% url 'scopes:list' organization.slug %}">Manage scopes</a></p>
+  </li>
+  <li class="card">
+    <p class="stat">{{ asset_count }}</p>
+    <p>exposed services in verified scopes</p>
+    <p><a href="{% url 'inventory:assets' organization.slug %}">See services</a></p>
+  </li>
+  <li class="card">
+    <p class="stat">{% if last_import %}{{ last_import.created_at|date:"Y-m-d" }}{% else %}—{% endif %}</p>
+    <p>last import</p>
+    <p><a href="{% url 'inventory:imports' organization.slug %}">Import data</a></p>
   </li>
 </ul>
 

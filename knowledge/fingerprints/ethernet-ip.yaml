@@ -1,0 +1,59 @@
+id: ethernet-ip
+name: EtherNet/IP (CIP) controller
+category: ics
+summary: >
+  EtherNet/IP carries the Common Industrial Protocol (CIP) used by many PLCs, drives and I/O modules.
+  Without CIP Security, a reachable device can be identified, read and often written by anyone.
+  Internet-accessible PLCs without authentication have been modified by attackers.
+match:
+  transports: [tcp, udp]
+  ports: [44818]
+  iana_registered: true
+  protocols: [enip, ethernet-ip, ethernetip, cip]
+  products: [rockwell, allen-bradley, "ethernet/ip"]
+authentication: optional
+automatable: true
+exploitation:
+  level: active
+  evidence: [R2.3]
+human_impact: medium
+attack:
+  techniques: [T0883, T0846, T0888, T0843, T0858, T1692.001]
+  mitigations: [M0930, M0937, M0807, M0800, M0951]
+remediation:
+  - title: Remove the device from the public internet
+    detail: >
+      Close the firewall rules or port forwards for TCP/UDP 44818 and UDP 2222.
+  - title: Use a VPN with MFA for any remote engineering
+    detail: >
+      Route remote programming and diagnostics through a VPN or jump host with phishing-resistant MFA.
+  - title: Lock the controller
+    detail: >
+      Put the controller key switch or mode in RUN, and enable the vendor's source protection and
+      controller passwords so that logic cannot be changed without authorisation.
+  - title: Plan for CIP Security and firmware updates
+    detail: >
+      Check vendor and CISA ICS advisories for your devices, apply updates, and adopt CIP Security
+      where supported.
+  - title: Alert on enumeration and changes
+    detail: >
+      Use the detection rules for this asset to flag identity enumeration and sessions from hosts
+      outside the approved management list.
+detection:
+  suricata:
+    - sid: 1003001
+      msg: "OT exposure: inbound EtherNet/IP session from an external network"
+      rule: 'alert tcp $EXTERNAL_NET any -> $OT_ASSETS 44818 (msg:"OT exposure: inbound EtherNet/IP session from an external network"; flow:to_server,established; classtype:policy-violation; sid:1003001; rev:1;)'
+    - sid: 1003002
+      msg: "OT: EtherNet/IP ListIdentity enumeration from a host outside OT_MANAGEMENT"
+      rule: 'alert enip !$OT_MANAGEMENT any -> $OT_ASSETS any (msg:"OT: EtherNet/IP ListIdentity enumeration from a host outside OT_MANAGEMENT"; enip_command:list_identity; classtype:attempted-recon; sid:1003002; rev:1;)'
+decoy:
+  conpot_template: enip
+  notes: Customise the device identity (vendor, product code, serial) before deployment.
+references:
+  - title: "NSA/CISA AA20-205A: Reduce exposure across operational technologies"
+    url: https://www.cisa.gov/news-events/cybersecurity-advisories/aa20-205a
+  - title: "Suricata ENIP/CIP keywords"
+    url: https://docs.suricata.io/en/latest/rules/enip-keyword.html
+  - title: "CISA ICSNPP: Zeek parsers including EtherNet/IP and CIP"
+    url: https://github.com/cisagov/ICSNPP

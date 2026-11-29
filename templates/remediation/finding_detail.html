@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}{{ finding.title }} · {{ organization.name }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'remediation:list' organization.slug %}">← Findings</a></p>
+<h1>{{ finding.title }}</h1>
+<p><span class="badge badge-{{ finding.priority }}">{{ finding.get_priority_display }}</span>
+  · <code>{{ finding.asset.endpoint }}</code> · {{ finding.get_status_display }}
+  {% if finding.decision.response_days %} · act within {{ finding.decision.response_days }} days{% endif %}</p>
+
+{% if fingerprint %}<p class="lead">{{ fingerprint.summary }}</p>{% endif %}
+
+<h2>Plan</h2>
+<ol class="steps">
+  {% for step in steps %}
+    <li>
+      <strong>{{ step.title }}</strong>{% if step.done %} <span class="badge badge-ok">Done</span>{% endif %}
+      <p>{{ step.detail }}</p>
+      {% if can_edit %}
+        <form method="post" action="{% url 'remediation:step_toggle' organization.slug finding.pk step.pk %}">
+          {% csrf_token %}<button type="submit" class="button secondary">{% if step.done %}Mark as not done{% else %}Mark as done{% endif %}</button>
+        </form>
+      {% endif %}
+    </li>
+  {% endfor %}
+</ol>
+
+<h2>Why this priority</h2>
+<p>{{ finding.decision.rule }}</p>
+<ul>{% for reason in finding.decision.reasons %}<li>{{ reason }}</li>{% endfor %}</ul>
+
+{% if finding.cves %}
+  <h2>Possibly related vulnerabilities</h2>
+  <p class="help">A passive view cannot see firmware versions. Confirm with the vendor whether your version is affected.</p>
+  <table>
+    <thead><tr><th scope="col">CVE</th><th scope="col">CISA KEV</th><th scope="col">EPSS (30-day probability)</th></tr></thead>
+    <tbody>
+      {% for cve in finding.cves %}
+        <tr>
+          <td>{{ cve.id }}{% if cve.reported %} <span class="muted">(reported by the source)</span>{% endif %}</td>
+          <td>{% if cve.kev %}Listed{% if cve.kev_due %}, due {{ cve.kev_due }}{% endif %}{% else %}Not listed{% endif %}</td>
+          <td>{% if cve.epss is not None %}{{ cve.epss|floatformat:4 }}{% else %}—{% endif %}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endif %}
+
+{% if fingerprint %}
+  <h2>What an attacker could do (MITRE ATT&amp;CK for ICS)</h2>
+  <p>Techniques: {% for t in fingerprint.techniques %}<code>{{ t }}</code>{% if not forloop.last %}, {% endif %}{% endfor %}<br>
+     Mitigations: {% for m in fingerprint.mitigations %}<code>{{ m }}</code>{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+  <h2>References</h2>
+  <ul>{% for ref in fingerprint.references %}<li><a href="{{ ref.url }}" rel="noopener noreferrer">{{ ref.title }}</a></li>{% endfor %}</ul>
+{% endif %}
+
+{% if can_edit %}
+  <h2>Update status</h2>
+  <form method="post" action="{% url 'remediation:action' organization.slug finding.pk %}" class="narrow">
+    {% csrf_token %}
+    <label for="id_action">Action</label>
+    <select name="action" id="id_action">
+      <option value="report_fixed">Report as fixed</option>
+      {% if can_admin %}<option value="accept_risk">Accept the risk (explain why)</option><option value="reopen">Reopen</option>{% endif %}
+    </select>
+    <label for="id_note">Note</label>
+    <textarea name="note" id="id_note" rows="2" maxlength="2000"></textarea>
+    <button type="submit" class="button">Save</button>
+  </form>
+{% endif %}
+{% endblock %}

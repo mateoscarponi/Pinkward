@@ -242,12 +242,20 @@ that a generated Suricata or Sigma rule covers.
 | Mode | What happens | Needs |
 |------|--------------|-------|
 | Benign connection | One connection through the egress guard, sending a single line `BREAKWATER-DRILL <token>`; for protected equipment the connection is opened and closed without sending anything | Level 1 rules of engagement; administrator |
-| Synthetic log event | No traffic. A firewall log line in the fields the Sigma rule reads (`dst_ip`, `dst_port`, `action`), with the token in the message, for the owner to inject into its pipeline | Analyst |
+| Synthetic log event | No traffic. A firewall log line in the fields the Sigma rule reads (`dst_ip`, `dst_port`, `action`), with the token in the message, for the owner to inject into its pipeline | Level 1 rules of engagement; analyst |
 
 The alert is confirmed by a person, or automatically: a SIEM posts `{"token": ...}` as JSON, or a
 log forwarder posts raw lines containing the token, to `/hooks/drills/<organization>` with an
 HMAC-SHA256 signature of the body (`X-Signature-256`) under a per-organization secret. Drills not
-confirmed within 24 hours count as missed. Each drill stores the ATT&CK techniques of its service,
+confirmed within 24 hours count as missed. Both modes need the scope's rules of engagement
+signed at level 1 or higher, so drills run only where the organization opted into testing.
+
+**Inbound syslog.** `manage.py drill_syslog` (the optional `drills` profile in Compose) receives
+plain syslog over UDP and TCP (RFC 5424 or RFC 3164; RFC 6587 octet counting or one message
+per line), so a SIEM or sensor can confirm drills without HTTP. Syslog has no authentication,
+so only sources in `DRILL_SYSLOG_SOURCES` (loopback by default) are read, messages are capped
+at 8 KB and rate-limited per source, and a message can only confirm a drill still waiting for
+its alert, by its unguessable token. Each drill stores the ATT&CK techniques of its service,
 so coverage per technique (covered, missed, untested over 90 days) and the median time to detect
 can be reported.
 

@@ -4,6 +4,7 @@ from django.contrib.auth import views as auth_views
 from django.urls import include, path
 
 from core import views as core_views
+from drills import views as drill_views
 from metrics import views as metrics_views
 
 urlpatterns = [
@@ -23,6 +24,8 @@ urlpatterns = [
     path("orgs/<slug:org_slug>/decoys/", include("intel.urls")),
     path("orgs/<slug:org_slug>/posture/", include("posture.urls")),
     path("orgs/<slug:org_slug>/testing/", include("validation.urls")),
+    path("orgs/<slug:org_slug>/drills/", include("drills.urls")),
+    path("hooks/drills/<slug:org_slug>", drill_views.webhook, name="drill_webhook"),
     path("staff/", include("scopes.staff_urls")),
     path(settings.ADMIN_URL, admin.site.urls),
 ]

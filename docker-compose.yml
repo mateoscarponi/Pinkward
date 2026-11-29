@@ -56,6 +56,22 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  drill-syslog:
+    # Optional: receives SIEM or sensor alerts over syslog to confirm detection drills.
+    # Start it with `docker compose --profile drills up`; set DRILL_SYSLOG_SOURCES to the
+    # addresses of your log forwarders.
+    profiles: ["drills"]
+    build: .
+    env_file: .env
+    command: ["python", "manage.py", "drill_syslog", "--host", "0.0.0.0"]
+    ports:
+      - "127.0.0.1:5514:5514/udp"
+      - "127.0.0.1:5514:5514/tcp"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
   beat:
     build: .
     env_file: .env

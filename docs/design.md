@@ -71,6 +71,7 @@ front-end dependencies, so a strict Content-Security-Policy is possible.
 | `metrics` | Remediation tracking and public aggregate statistics | 4 |
 | `posture` | Mail, TLS, HTTP, security.txt, DNSSEC and dangling-alias checks | 8 |
 | `validation` | Testing policies, egress guard, levels 1–3, retest, emergency stop | 9 |
+| `drills` | Detection drills, alert confirmation webhook, coverage by technique | 10 |
 | `detection` | Suricata and Sigma rule generation | 5 |
 | `intel` | Decoy event import and STIX 2.1 export | 5 |
 
@@ -241,6 +242,31 @@ source `active`, so they pass the same scope lock, classification and prioritisa
 one service and, at level 2, repeats the check that confirmed the issue. If the issue is gone the
 finding becomes *resolved* with `verified_fixed_at` and its evidence; if not, a finding reported as
 fixed goes back to *open*.
+
+## Detection drills (`drills`)
+
+A drill checks that a generated rule actually raises an alert. It targets one exposed service
+that a generated Suricata or Sigma rule covers.
+
+| Mode | What happens | Needs |
+|------|--------------|-------|
+| Benign connection | One connection through the egress guard, sending a single line `BREAKWATER-DRILL <token>`; for protected equipment the connection is opened and closed without sending anything | Level 1 rules of engagement; administrator |
+| Synthetic log event | No traffic. A firewall log line in the fields the Sigma rule reads (`dst_ip`, `dst_port`, `action`), with the token in the message, for the owner to inject into its pipeline | Level 1 rules of engagement; analyst |
+
+The alert is confirmed by a person, or automatically: a SIEM posts `{"token": ...}` as JSON, or a
+log forwarder posts raw lines containing the token, to `/hooks/drills/<organization>` with an
+HMAC-SHA256 signature of the body (`X-Signature-256`) under a per-organization secret. Drills not
+confirmed within 24 hours count as missed. Both modes need the scope's rules of engagement
+signed at level 1 or higher, so drills run only where the organization opted into testing.
+
+**Inbound syslog.** `manage.py drill_syslog` (the optional `drills` profile in Compose) receives
+plain syslog over UDP and TCP (RFC 5424 or RFC 3164; RFC 6587 octet counting or one message
+per line), so a SIEM or sensor can confirm drills without HTTP. Syslog has no authentication,
+so only sources in `DRILL_SYSLOG_SOURCES` (loopback by default) are read, messages are capped
+at 8 KB and rate-limited per source, and a message can only confirm a drill still waiting for
+its alert, by its unguessable token. Each drill stores the ATT&CK techniques of its service,
+so coverage per technique (covered, missed, untested over 90 days) and the median time to detect
+can be reported.
 
 ## Knowledge base (`knowledge`)
 

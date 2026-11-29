@@ -59,8 +59,8 @@ flowchart LR
 |------|--------|
 | Research, impact analysis, design and threat model | Done |
 | Secure foundation: settings, tenancy, audit log, CI | Done |
-| Ownership verification | In progress |
-| Passive analysis, prioritisation and remediation | Planned |
+| Ownership verification: DNS, HTTPS, reverse DNS, staff attestation | Done |
+| Passive analysis, prioritisation and remediation | In progress |
 | Notices and remediation metrics | Planned |
 | Detection rules, decoy guidance and STIX export | Planned |
 

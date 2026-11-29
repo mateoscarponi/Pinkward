@@ -159,16 +159,35 @@ def surface(request):
     candidates = []
     for asset in named.filter(status=Asset.Status.CANDIDATE).order_by("kind", "identifier"):
         kind, value = discovery.suggested_scope(asset)
-        candidates.append({"asset": asset, "scope_kind": kind, "scope_value": value})
+        candidates.append(
+            {
+                "asset": asset,
+                "role": discovery.role(asset),
+                "scope_kind": kind,
+                "scope_value": value,
+            }
+        )
+    confirmed = list(
+        visible_assets(organization).exclude(kind=Asset.Kind.SERVICE).order_by("kind", "identifier")
+    )
+    for asset in confirmed:
+        asset.role = discovery.role(asset)
+    providers = sorted(
+        {
+            provider
+            for asset in named.filter(kind=Asset.Kind.EMAIL_DOMAIN)
+            for provider in asset.details.get("mail_providers", [])
+        }
+    )
     return render(
         request,
         "inventory/surface.html",
         {
             "organization": organization,
-            "confirmed": visible_assets(organization)
-            .exclude(kind=Asset.Kind.SERVICE)
-            .order_by("kind", "identifier"),
+            "confirmed": confirmed,
             "candidates": candidates,
+            "blocks": discovery.address_blocks(organization),
+            "mail_providers": providers,
             "domain_scopes": [
                 scope for scope in organization.scopes.active() if scope.kind == "domain"
             ],

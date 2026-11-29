@@ -8,6 +8,10 @@
   {% if scope.is_active %}<span class="badge badge-ok">Verified until {{ scope.verified_until|date:"Y-m-d" }}</span>
   {% else %}<span class="badge badge-monitor">Not verified</span>{% endif %}
 </p>
+{% if scope.is_active and scope.kind == "domain" %}
+  <p><a class="button" href="{% url 'inventory:surface' organization.slug %}">See the attack surface of {{ scope.value }}</a>
+    <span class="help">Discovery runs by itself the first time a domain is verified.</span></p>
+{% endif %}
 
 <h2>Proofs of control</h2>
 {% for item in proofs %}

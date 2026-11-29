@@ -278,6 +278,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "intel.purge_old_decoy_events",
         "schedule": 24 * 60 * 60,
     },
+    "refresh-attack-surface": {
+        "task": "inventory.refresh_attack_surface",
+        "schedule": 7 * 24 * 60 * 60,
+    },
 }
 
 DECOY_EVENT_RETENTION_DAYS = env_int("DECOY_EVENT_RETENTION_DAYS", 180)

@@ -1,0 +1,11 @@
+timestamp,severity,ip,protocol,port,hostname,tag,asn,geo,region,city,naics,hostname_source,sector,device_vendor,device_type,device_model,device_version,device_id,response_size,raw_response
+2026-11-01 06:12:44,high,192.0.2.10,tcp,502,,ics;modbus,64496,ZZ,,,,,,Schneider Electric,PLC,BMX P34 2020,2.70,,64,
+2026-11-01 06:13:02,high,192.0.2.11,tcp,20256,,ics;pcom,64496,ZZ,,,,,,Unitronics,PLC/HMI,Vision 130,,,48,
+2026-11-01 06:15:10,high,192.0.2.20,tcp,10001,,ics;atg,64496,ZZ,,,,,,Veeder-Root,Tank gauge,TLS-350,,,512,
+2026-11-01 06:16:33,medium,192.0.2.30,udp,47808,,ics;bacnet,64496,ZZ,,,,,,,,,,,,
+2026-11-01 06:17:51,high,192.0.2.40,tcp,5900,,vnc,64496,ZZ,,,,,,,,,,,,
+2026-11-01 06:18:05,medium,192.0.2.50,tcp,554,cam1.plant.example,rtsp,64496,ZZ,,,,,,Hikvision,IP camera,DS-2CD2xx,,,,
+2026-11-01 06:19:40,medium,198.51.100.5,tcp,4840,,ics;opcua,64496,ZZ,,,,,,,,,,,,
+2026-11-01 06:20:12,medium,198.51.100.7,tcp,23,,telnet,64496,ZZ,,,,,,,,,,,,
+2026-11-01 06:21:00,high,203.0.113.9,tcp,502,,ics;modbus,64496,ZZ,,,,,,,,,,,,
+2026-11-01 06:22:00,high,not-an-ip,tcp,502,,ics;modbus,64496,ZZ,,,,,,,,,,,,

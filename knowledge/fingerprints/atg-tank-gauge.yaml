@@ -1,0 +1,60 @@
+id: atg-tank-gauge
+name: Automatic tank gauge (ATG)
+category: fuel
+summary: >
+  Automatic tank gauges monitor fuel and chemical storage tanks and detect leaks at fuel stations,
+  airports, utilities and factories. Thousands are reachable from the internet without a security code.
+  Attackers in 2026 compromised exposed gauges; changing tank settings or disabling alarms can hide
+  leaks or allow overfills, which are environmental and safety hazards.
+match:
+  transports: [tcp]
+  ports: [10001, 8001, 9001]
+  iana_registered: false
+  protocols: [atg, tls-350, tls-450]
+  products: [veeder-root, "tls-350", "tls-450", guardian ast]
+authentication: optional
+automatable: true
+exploitation:
+  level: active
+  evidence: [R2.8, R2.9]
+human_impact: high
+attack:
+  techniques: [T0883, T1694.001, T0815, T0836, T0879, T0880]
+  mitigations: [M0930, M0927, M0951, M0801]
+remediation:
+  - title: Eliminate public internet exposure
+    detail: >
+      Do not expose the gauge's serial-over-IP port (commonly TCP 10001, 8001 or 9001) or its web
+      interface. If remote monitoring is needed, restrict it with a firewall, access list or VPN.
+  - title: Set strong security codes and credentials
+    detail: >
+      Change any default codes immediately and set unique credentials for every interface, including
+      the serial port. Your ATG service provider can help.
+  - title: Apply the manufacturer's patches
+    detail: >
+      Work with a certified service provider to update the software and apply the latest security
+      patches.
+  - title: Monitor alarms and configuration changes
+    detail: >
+      Log and review alarm-threshold changes, tank label changes and unexpected connections; report
+      suspected incidents to your national CERT.
+  - title: Ask your service provider to follow the OT primary mitigations
+    detail: >
+      Make removing exposure and changing default passwords part of the maintenance contract.
+detection:
+  suricata:
+    - sid: 1011001
+      msg: "OT exposure: inbound tank gauge session from an external network"
+      rule: 'alert tcp $EXTERNAL_NET any -> $OT_ASSETS [8001,9001,10001] (msg:"OT exposure: inbound tank gauge session from an external network"; flow:to_server,established; classtype:policy-violation; sid:1011001; rev:1;)'
+decoy:
+  conpot_template: guardian_ast
+  notes: >
+    GasPot is an alternative tank-gauge decoy, but its licence (CC BY-NC-SA 4.0) does not allow
+    commercial use.
+references:
+  - title: "CISA and partners: Urge hardening automatic tank gauge systems (2026)"
+    url: https://www.ic3.gov/CSA/2026/260602.pdf
+  - title: "Bitsight TRACE: Critical vulnerabilities discovered in automated tank gauge systems (2024)"
+    url: https://www.bitsight.com/blog/critical-vulnerabilities-discovered-automated-tank-gauge-systems
+  - title: "Rapid7: The Internet of Gas Station Tank Gauges (2015)"
+    url: https://www.rapid7.com/blog/post/2015/01/22/the-internet-of-gas-station-tank-gauges/

@@ -1,0 +1,61 @@
+id: siemens-s7
+name: Siemens S7 PLC (S7comm)
+category: ics
+summary: >
+  S7comm is the engineering and data protocol of Siemens S7 PLCs. Reaching it from the internet lets
+  anyone read the controller's identity and state and, unless protection levels are configured,
+  upload or download control logic or stop the CPU. NSA and CISA have reported attackers connecting
+  to internet-accessible PLCs that required no authentication and modifying their logic.
+match:
+  transports: [tcp]
+  ports: [102]
+  iana_registered: false
+  protocols: [s7, s7comm, s7comm-plus, siemens-s7]
+  products: [simatic, "s7-1200", "s7-1500", "s7-300", "s7-400"]
+authentication: optional
+automatable: true
+exploitation:
+  level: active
+  evidence: [R2.3]
+human_impact: medium
+attack:
+  techniques: [T0883, T0843, T0845, T0858, T0816, T1692.001]
+  mitigations: [M0930, M0937, M0807, M0800, M0801, M0951]
+remediation:
+  - title: Remove the PLC from the public internet
+    detail: >
+      Close the firewall rule or port forward that exposes TCP 102. Port 102 (ISO-TSAP) is also used by
+      other control-centre protocols, so confirm with your integrator which device answers.
+  - title: Use a VPN with MFA for engineering access
+    detail: >
+      Remote programming must go through a VPN or jump host with phishing-resistant MFA, limited to
+      named engineers and known source addresses.
+  - title: Enable the CPU's access protection
+    detail: >
+      Configure the controller's protection level and password so that reading and writing logic, or
+      changing the operating mode, requires authentication. Keep the key switch in RUN where available.
+  - title: Apply firmware updates from the vendor's advisories
+    detail: >
+      Check the vendor's product security advisories and CISA ICS advisories for your model and
+      firmware, and plan updates during a maintenance window.
+  - title: Segment and monitor
+    detail: >
+      Allow S7 traffic only from engineering workstations and HMIs, and alert on logic downloads or
+      CPU stop commands from anywhere else.
+detection:
+  suricata:
+    - sid: 1002001
+      msg: "OT exposure: inbound ISO-TSAP/S7 session from an external network"
+      rule: 'alert tcp $EXTERNAL_NET any -> $OT_ASSETS 102 (msg:"OT exposure: inbound ISO-TSAP/S7 session from an external network"; flow:to_server,established; classtype:policy-violation; sid:1002001; rev:1;)'
+decoy:
+  conpot_template: default
+  notes: >
+    Check which protocols the template enables in your Conpot version, and change the module
+    identity and serial numbers before deployment.
+references:
+  - title: "NSA/CISA AA20-205A: Reduce exposure across operational technologies"
+    url: https://www.cisa.gov/news-events/cybersecurity-advisories/aa20-205a
+  - title: "Mirian et al.: An Internet-Wide View of ICS Devices (PST 2016)"
+    url: https://jhalderm.com/pub/papers/ics-pst16.pdf
+  - title: "CISA ICSNPP: Zeek parsers including S7comm"
+    url: https://github.com/cisagov/ICSNPP

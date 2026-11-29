@@ -1,0 +1,21 @@
+# Examples
+
+Everything here is **synthetic**. Addresses come from the documentation ranges reserved by
+RFC 5737 (`192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24`), the AS number from the
+documentation range of RFC 5398 (`64496`), and host names use the reserved `.example` top-level
+domain. None of it describes a real system.
+
+| File | Purpose |
+|------|---------|
+| `inventory-template.csv` | Column layout for importing your own inventory |
+| `training/day-1-shadowserver.csv` | First snapshot of a fictional water utility, in the Shadowserver report format. It includes one row outside the utility's scopes and one invalid row, to show the scope lock at work. |
+| `training/day-2-shadowserver.csv` | Two weeks later: some services were fixed, one new exposure appeared |
+
+Load the training scenario into a development instance:
+
+```bash
+python manage.py load_training_data --username <your-user>
+```
+
+The command refuses to run unless documentation ranges are allowed, which is never the case in
+production.

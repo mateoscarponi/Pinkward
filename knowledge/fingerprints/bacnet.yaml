@@ -1,0 +1,53 @@
+id: bacnet
+name: BACnet building controller
+category: building
+summary: >
+  BACnet controls heating, ventilation, lighting, access control and fire systems in buildings,
+  including hospitals and water plants. Classic BACnet/IP has no authentication, so a reachable
+  controller can be enumerated and its set points changed. Research has found tens of thousands of
+  building controllers reachable from the internet.
+match:
+  transports: [udp]
+  ports: [47808]
+  iana_registered: true
+  protocols: [bacnet]
+  products: [bacnet]
+authentication: none
+automatable: true
+exploitation:
+  level: none
+  evidence: []
+human_impact: medium
+attack:
+  techniques: [T0883, T0846, T0888, T0836, T0831]
+  mitigations: [M0930, M0937, M0807]
+remediation:
+  - title: Remove the controller from the public internet
+    detail: >
+      Close the firewall rule or port forward for UDP 47808. Building management traffic should stay
+      on the building network.
+  - title: Give remote service providers a VPN with MFA
+    detail: >
+      Maintenance contractors should connect through a VPN or remote-access gateway with MFA, not
+      through an open port.
+  - title: Separate building systems from the corporate and guest networks
+    detail: >
+      Put building controllers in their own zone and allow BACnet only between the controllers and
+      the building management server.
+  - title: Plan for BACnet Secure Connect
+    detail: >
+      Ask your integrator about BACnet/SC, which adds TLS and certificates, for future upgrades.
+detection:
+  suricata:
+    - sid: 1009001
+      msg: "OT exposure: inbound BACnet/IP traffic from an external network"
+      rule: 'alert udp $EXTERNAL_NET any -> $OT_ASSETS 47808 (msg:"OT exposure: inbound BACnet/IP traffic from an external network"; flow:to_server; classtype:policy-violation; sid:1009001; rev:1;)'
+decoy:
+  notes: >
+    Conpot implements BACnet; start from the default template and give the device a plausible vendor
+    name, object list and location.
+references:
+  - title: "Mirian et al.: An Internet-Wide View of ICS Devices (PST 2016)"
+    url: https://jhalderm.com/pub/papers/ics-pst16.pdf
+  - title: "CISA ICSNPP: Zeek parsers including BACnet"
+    url: https://github.com/cisagov/ICSNPP

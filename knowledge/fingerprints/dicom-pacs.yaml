@@ -1,0 +1,49 @@
+id: dicom-pacs
+name: Medical imaging server (DICOM/PACS)
+category: medical
+summary: >
+  PACS servers store X-ray, CT and MRI images with patient names, dates of birth and examination
+  details, and speak the DICOM protocol. Hundreds of PACS servers have been found online without
+  protection, exposing millions of patient records. Breakwater never retrieves or stores any medical
+  content; it only reports that the service is reachable.
+match:
+  transports: [tcp]
+  ports: [104, 11112]
+  iana_registered: true
+  protocols: [dicom, acr-nema]
+  products: [dicom, pacs, orthanc, dcm4chee]
+authentication: optional
+automatable: true
+exploitation:
+  level: public
+  evidence: [R9.10]
+human_impact: high
+attack:
+  techniques: [T0883, T0882]
+  mitigations: [M0930, M0801, M0808, M0937]
+remediation:
+  - title: Remove the imaging server from the public internet
+    detail: >
+      Close the firewall rules for TCP 104 and 11112. Imaging traffic between sites should run over a
+      VPN or dedicated link.
+  - title: Restrict which systems may connect
+    detail: >
+      Configure the PACS to accept associations only from known modalities and viewers, and enforce
+      access control for every query and retrieval.
+  - title: Encrypt imaging traffic
+    detail: >
+      Use DICOM over TLS where your systems support it.
+  - title: Review access and notify as required
+    detail: >
+      Check access logs for unknown clients. If patient data may have been accessed, follow your
+      data-protection and breach-notification obligations.
+detection:
+  suricata:
+    - sid: 1015001
+      msg: "Exposure: inbound DICOM association from an external network"
+      rule: 'alert tcp $EXTERNAL_NET any -> $OT_ASSETS [104,11112] (msg:"Exposure: inbound DICOM association from an external network"; flow:to_server,established; classtype:policy-violation; sid:1015001; rev:1;)'
+references:
+  - title: "SecurityWeek: Unprotected medical systems expose data on millions of patients (2020)"
+    url: https://www.securityweek.com/unprotected-medical-systems-expose-data-millions-patients
+  - title: "FDA: Cybersecurity in medical devices guidance (2026)"
+    url: https://www.fda.gov/regulatory-information/search-fda-guidance-documents/cybersecurity-medical-devices-quality-management-system-considerations-and-content-premarket

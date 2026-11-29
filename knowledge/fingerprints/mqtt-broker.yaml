@@ -1,0 +1,45 @@
+id: mqtt-broker
+name: MQTT broker (unencrypted)
+category: iot
+summary: >
+  MQTT brokers relay telemetry and sometimes commands between sensors, gateways and applications. A
+  broker on the plain-text port that allows anonymous clients lets anyone read every topic and, if
+  publishing is allowed, send commands to devices.
+match:
+  transports: [tcp]
+  ports: [1883]
+  iana_registered: true
+  protocols: [mqtt]
+  products: [mosquitto, mqtt]
+authentication: optional
+automatable: true
+exploitation:
+  level: none
+  evidence: []
+human_impact: medium
+attack:
+  techniques: [T0883, T0861, T1692.001]
+  mitigations: [M0930, M0802, M0808, M0801]
+remediation:
+  - title: Stop exposing the plain-text port
+    detail: >
+      Close TCP 1883 on the internet-facing firewall. If remote clients must connect, use MQTT over TLS
+      (port 8883) and restrict source addresses.
+  - title: Disable anonymous access
+    detail: >
+      Require client authentication (unique credentials or client certificates) for every connection.
+  - title: Apply per-topic access control
+    detail: >
+      Give each client the minimum read and publish rights it needs, and never allow anonymous publish
+      on command topics.
+  - title: Keep the broker updated
+    detail: >
+      Apply security updates for the broker software.
+detection:
+  suricata:
+    - sid: 1012001
+      msg: "OT exposure: inbound MQTT session from an external network"
+      rule: 'alert tcp $EXTERNAL_NET any -> $OT_ASSETS 1883 (msg:"OT exposure: inbound MQTT session from an external network"; flow:to_server,established; classtype:policy-violation; sid:1012001; rev:1;)'
+references:
+  - title: "IANA service name and port registry (mqtt, secure-mqtt)"
+    url: https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml

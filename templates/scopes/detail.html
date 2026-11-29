@@ -17,12 +17,12 @@
       {% else %}
         This attestation ends on {{ alert.until|date:"Y-m-d" }}. Ask for a new one before then:
       {% endif %}
-      after that date nothing new is collected or tested for this scope.
+      after that date this scope's data are hidden and nothing new is collected or tested for it.
     </p>
   {% elif alert.state == "lapsed" %}
     <p class="message message-error" role="status">
-      Verification lapsed on {{ alert.until|date:"Y-m-d" }}. Nothing new is collected or tested
-      for this scope until a new proof is verified.{% if can_manage %} Start one below.{% endif %}
+      Verification lapsed on {{ alert.until|date:"Y-m-d" }}. This scope's data are hidden and nothing
+      new is collected or tested for it until a new proof is verified.{% if can_manage %} Start one below.{% endif %}
     </p>
   {% endif %}
 {% endwith %}

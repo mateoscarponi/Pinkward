@@ -100,4 +100,4 @@ def test_the_detail_page_says_what_to_do_before_the_lapse(client, member):
     assert "Renewal needed" in listing
     detail = client.get(reverse("scopes:detail", args=[org.slug, scope.pk])).content.decode()
     assert "automatic re-check of the DNS TXT record failed" in detail
-    assert "nothing new is collected or tested for this scope" in detail
+    assert "data are hidden and nothing new is collected or tested" in detail

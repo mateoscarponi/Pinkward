@@ -8,6 +8,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Added (active validation)
 
+- The egress guard logs a refusal of a value that is not an address with the value in the
+  detail. On PostgreSQL, writing it to the address column crashed, so the refusal was neither
+  logged nor raised as a denial.
 - Test probes and every other outbound request identify themselves as `<PLATFORM_NAME>/0.2`
   (Breakwater by default), so owners recognise their own tests in their logs.
 - ADR 0006 describes level 3 as implemented: one login attempt with a credential the owner

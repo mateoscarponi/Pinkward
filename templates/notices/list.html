@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Notices · {{ organization.name }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'orgs:dashboard' organization.slug %}">← {{ organization.name }}</a></p>
+<h1>Notices</h1>
+<p class="lead">Short, specific messages to the people responsible for exposed systems. A second administrator must
+  approve every notice before it is sent.</p>
+<p><a class="button" href="{% url 'notices:new' organization.slug %}">New notice</a></p>
+{% if notices %}
+  <table>
+    <thead><tr><th scope="col">Reference</th><th scope="col">Recipient</th><th scope="col">Status</th><th scope="col">Outcome</th><th scope="col">Sent</th></tr></thead>
+    <tbody>
+      {% for notice in notices %}
+        <tr>
+          <td><a href="{% url 'notices:detail' organization.slug notice.pk %}">{{ notice.reference }}</a></td>
+          <td>{{ notice.recipient_email }}</td>
+          <td>{{ notice.get_status_display }}</td>
+          <td>{{ notice.get_outcome_display }}</td>
+          <td>{{ notice.sent_at|date:"Y-m-d"|default:"—" }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p>No notices yet.</p>
+{% endif %}
+{% endblock %}

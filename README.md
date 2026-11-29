@@ -61,8 +61,8 @@ flowchart LR
 | Secure foundation: settings, tenancy, audit log, CI | Done |
 | Ownership verification: DNS, HTTPS, reverse DNS, staff attestation | Done |
 | Passive analysis: scope-locked imports, 17-fingerprint knowledge base, KEV/EPSS, prioritisation, remediation plans | Done |
-| Notices and remediation metrics | In progress |
-| Detection rules, decoy guidance and STIX export | Planned |
+| Notices (two-person approval, RDAP and security.txt contacts) and remediation metrics with k-anonymous public statistics | Done |
+| Detection rules, decoy guidance and STIX export | In progress |
 
 ## Quick start
 

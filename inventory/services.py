@@ -124,6 +124,9 @@ def run_import(
             organization, index.scopes, seen_assets, source=source, as_of=latest_observed or now
         )
     batch.save()
+    from notices.workflow import refresh_outcomes
+
+    refresh_outcomes(organization)
     record(
         "inventory.imported",
         request=request,

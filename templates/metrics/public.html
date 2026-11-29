@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Public statistics · {{ platform_name }}{% endblock %}
+{% block content %}
+<h1>Public statistics</h1>
+<p class="lead">Aggregate exposure and remediation figures from organizations that chose to contribute. Period: {{ stats.period }}.</p>
+<p class="help">Method: counts per country, sector and category. Cells with fewer than {{ stats.min_findings_per_cell }} findings or fewer than
+  {{ stats.min_organizations_per_cell }} organizations are suppressed ({{ stats.suppressed_cells }} suppressed). No addresses, organization names or
+  vendors are published. Data licence: {{ stats.license }}. <a href="{% url 'public_stats_json' %}">JSON</a></p>
+{% if stats.rows %}
+  <table>
+    <thead><tr><th scope="col">Country</th><th scope="col">Sector</th><th scope="col">Category</th><th scope="col">Open</th><th scope="col">Resolved</th><th scope="col">Median days to remediation</th></tr></thead>
+    <tbody>
+      {% for row in stats.rows %}
+        <tr><td>{{ row.country }}</td><td>{{ row.sector }}</td><td>{{ row.category }}</td><td>{{ row.open }}</td><td>{{ row.resolved }}</td><td>{{ row.median_days_to_remediate|default:"—" }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p>Not enough contributed data to publish any figures yet.</p>
+{% endif %}
+{% endblock %}

@@ -4,8 +4,10 @@ Discovery uses public records only, and it never starts from free text: the seed
 domain scope with a valid ownership proof.
 
 * **Certificate transparency** (crt.sh) lists host names that appeared in public certificates.
-* **DNS** gives the mail servers (MX), name servers (NS), aliases (CNAME), mail-policy records
-  (TXT) and the addresses (A, AAAA) of every host name.
+* **DNS** gives the mail servers (MX), name servers (NS), aliases (CNAME) and the addresses
+  (A, AAAA) of every host name. The SPF policy in the domain's TXT records names the host names
+  and address ranges allowed to send its mail. Alias targets and SPF hosts become discovered
+  names too.
 * **RDAP** names the network block that holds each address and who registered it.
 
 Everything found becomes an asset. It is *confirmed* when it falls inside an active scope of the
@@ -54,6 +56,9 @@ class Found:
     addresses: dict[str, set[str]] = field(default_factory=dict)  # ip -> host names
     records: dict[str, dict[str, list[str]]] = field(default_factory=dict)  # name -> type -> data
     networks: dict[str, dict[str, str]] = field(default_factory=dict)  # ip -> RDAP facts
+    aliases: dict[str, set[str]] = field(default_factory=dict)  # CNAME target -> alias names
+    mail_providers: set[str] = field(default_factory=set)  # SPF includes outside the domain
+    spf_networks: set[str] = field(default_factory=set)  # SPF ip4/ip6 ranges
     errors: list[str] = field(default_factory=list)
 
     def add_hostname(self, name: str, source: str) -> None:
@@ -128,6 +133,52 @@ def dns_lookup(name: str, rdtype: str) -> list[str]:
     return values
 
 
+SPF_HOST_MECHANISMS = ("include:", "a:", "mx:", "exists:", "redirect=")
+MAX_SPF_TERMS = 40
+
+
+def parse_spf(records: Iterable[str], domain: str) -> dict[str, set[str]]:
+    """Host names and address ranges named by the domain's SPF policy (RFC 7208).
+
+    Hosts under the domain belong to the organization; hosts elsewhere are mail providers.
+    Macros (``%{...}``) are skipped: they only make sense at delivery time.
+    """
+    result: dict[str, set[str]] = {
+        "hosts": set(),
+        "providers": set(),
+        "addresses": set(),
+        "networks": set(),
+    }
+    for txt in records:
+        if not txt.lower().startswith("v=spf1"):
+            continue
+        for term in txt.split()[1:MAX_SPF_TERMS]:
+            term = term.lstrip("+-~?")
+            low = term.lower()
+            if "%" in term:
+                continue
+            if low.startswith(("ip4:", "ip6:")):
+                value = term[4:]
+                try:
+                    network = ipaddress.ip_network(value, strict=False)
+                except ValueError:
+                    continue
+                if network.num_addresses == 1:
+                    result["addresses"].add(str(network.network_address))
+                else:
+                    result["networks"].add(str(network))
+                continue
+            for prefix in SPF_HOST_MECHANISMS:
+                if low.startswith(prefix):
+                    name = normalise_hostname(term[len(prefix) :].split("/")[0])
+                    if not name:
+                        break
+                    inside = name == domain or name.endswith("." + domain)
+                    result["hosts" if inside else "providers"].add(name)
+                    break
+    return result
+
+
 def rdap_network(ip: str, *, fetch=None) -> dict[str, str]:
     """The network block that holds *ip*, from the authoritative RDAP server."""
     from notices import contacts
@@ -196,12 +247,25 @@ def collect(
         found.add_hostname(mx, "dns_mx")
     for ns in zone["NS"]:
         found.add_hostname(ns, "dns_ns")
+    spf = parse_spf(zone["TXT"], domain)
+    for host in sorted(spf["hosts"]):
+        found.add_hostname(host, "dns_txt")
+    found.mail_providers = spf["providers"]
+    found.spf_networks = spf["networks"]
+    for value in sorted(spf["addresses"]):
+        if is_reportable_address(ipaddress.ip_address(value)):
+            found.addresses.setdefault(value, set())
 
     for name in sorted(found.hostnames)[:MAX_RESOLVED]:
         entry = found.records.setdefault(name, {})
         cname = lookup(name, "CNAME")
         if cname:
             entry["CNAME"] = cname
+            for target in cname:
+                target = normalise_hostname(target)
+                if target and target != name:
+                    found.aliases.setdefault(target, set()).add(name)
+                    found.add_hostname(target, "dns_cname")
         for rdtype in ("A", "AAAA"):
             for value in lookup(name, rdtype):
                 try:
@@ -262,14 +326,19 @@ def store(organization, run: DiscoveryRun, found: Found) -> None:
             candidates += 1
 
     zone = found.records.get(seed, {})
-    if zone.get("MX"):
+    if zone.get("MX") or found.mail_providers or found.spf_networks:
         asset, _ = _upsert(
             organization,
             kind=Asset.Kind.EMAIL_DOMAIN,
             identifier=seed,
             scope=run.scope,
-            source="dns_mx",
-            details={"mx": zone["MX"], "txt": zone.get("TXT", [])[:20]},
+            source="dns_mx" if zone.get("MX") else "dns_txt",
+            details={
+                "mx": zone.get("MX", []),
+                "txt": zone.get("TXT", [])[:20],
+                "mail_providers": sorted(found.mail_providers)[:20],
+                "spf_networks": sorted(found.spf_networks)[:20],
+            },
             now=now,
         )
         count(asset)
@@ -279,6 +348,8 @@ def store(organization, run: DiscoveryRun, found: Found) -> None:
         records = found.records.get(name, {})
         details = {"sources": sorted(sources)}
         details.update({rdtype.lower(): values for rdtype, values in records.items()})
+        if name in found.aliases:
+            details["alias_of"] = sorted(found.aliases[name])[:20]
         asset, _ = _upsert(
             organization,
             kind=kind,
@@ -292,6 +363,8 @@ def store(organization, run: DiscoveryRun, found: Found) -> None:
 
     for ip, names in sorted(found.addresses.items()):
         details = {"hostnames": sorted(names)[:20]}
+        if not names:
+            details["spf"] = True
         if ip in found.networks:
             details["rdap"] = found.networks[ip]
         asset, _ = _upsert(
@@ -299,7 +372,7 @@ def store(organization, run: DiscoveryRun, found: Found) -> None:
             kind=Asset.Kind.IP,
             identifier=ip,
             scope=_in_scope(scopes, ip=ip),
-            source="dns",
+            source="dns" if names else "dns_txt",
             details=details,
             now=now,
         )
@@ -333,11 +406,14 @@ def run_discovery(scope: Scope, *, user=None, request=None, **sources) -> Discov
     return run
 
 
+DISCOVERED_KINDS = (Asset.Kind.DOMAIN, Asset.Kind.HOSTNAME, Asset.Kind.EMAIL_DOMAIN, Asset.Kind.IP)
+
+
 def reconcile(organization) -> int:
-    """Promote or demote named assets after the organization's scopes changed."""
+    """Promote or demote discovered assets after the organization's scopes changed."""
     scopes = list(organization.scopes.active())
     changed = 0
-    named = Asset.objects.filter(organization=organization).exclude(kind=Asset.Kind.SERVICE)
+    named = Asset.objects.filter(organization=organization, kind__in=DISCOVERED_KINDS)
     for asset in named:
         if asset.kind == Asset.Kind.IP:
             scope = _in_scope(scopes, ip=asset.identifier)
@@ -367,3 +443,74 @@ def suggested_scope(asset: Asset) -> tuple[str, str]:
         return Scope.Kind.CIDR, f"{asset.identifier}/{prefix}"
     labels = asset.identifier.split(".")
     return Scope.Kind.DOMAIN, ".".join(labels[-2:]) if len(labels) > 2 else asset.identifier
+
+
+def _cidr_suggestion(network: str) -> str:
+    """The block itself when a proof can cover it, otherwise nothing (see the proof size limits)."""
+    try:
+        net = ipaddress.ip_network(network)
+    except ValueError:
+        return ""
+    if (net.version == 4 and net.prefixlen >= 20) or (net.version == 6 and net.prefixlen >= 48):
+        return str(net)
+    return ""
+
+
+def address_blocks(organization) -> list[dict]:
+    """Address blocks found through RDAP and SPF, with the addresses seen inside them."""
+    scopes = list(organization.scopes.active())
+    blocks: dict[str, dict] = {}
+    ips = Asset.objects.filter(organization=organization, kind=Asset.Kind.IP).order_by("identifier")
+    for asset in ips:
+        facts = asset.details.get("rdap") or {}
+        network = facts.get("network", "")
+        if not network:
+            continue
+        block = blocks.setdefault(
+            network,
+            {
+                "network": network,
+                "holder": facts.get("name", ""),
+                "sources": {"RDAP"},
+                "addresses": [],
+            },
+        )
+        block["addresses"].append(asset.identifier)
+    email = Asset.objects.filter(organization=organization, kind=Asset.Kind.EMAIL_DOMAIN)
+    for asset in email:
+        for network in asset.details.get("spf_networks", []):
+            block = blocks.setdefault(
+                network, {"network": network, "holder": "", "sources": set(), "addresses": []}
+            )
+            block["sources"].add("SPF")
+    result = []
+    for network, block in sorted(blocks.items()):
+        try:
+            net = ipaddress.ip_network(network)
+        except ValueError:
+            continue
+        verified = any(
+            scope.kind == Scope.Kind.CIDR and net.subnet_of(scope.network())
+            for scope in scopes
+            if scope.network() is not None and scope.network().version == net.version
+        )
+        block["sources"] = sorted(block["sources"])
+        block["verified"] = verified
+        block["suggestion"] = "" if verified else _cidr_suggestion(network)
+        result.append(block)
+    return result
+
+
+ROLE = {
+    "seed": "Your domain",
+    "ct": "Certificate",
+    "dns_mx": "Mail server",
+    "dns_ns": "Name server",
+    "dns_txt": "Named in SPF",
+    "dns_cname": "Alias target",
+    "dns": "Address",
+}
+
+
+def role(asset: Asset) -> str:
+    return ROLE.get(asset.discovered_via, asset.get_kind_display())

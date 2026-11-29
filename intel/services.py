@@ -48,6 +48,13 @@ def import_decoy_events(organization, lines, *, user=None, request=None) -> dict
 
 
 def purge_old_events() -> int:
+    """Delete decoy events older than the retention period; 0 or less keeps every event.
+
+    The purge runs unattended every day, so a missing or mistyped setting must never become
+    "delete all the evidence", the same rule as the audit log.
+    """
+    if settings.DECOY_EVENT_RETENTION_DAYS <= 0:
+        return 0
     cutoff = timezone.now() - timedelta(days=settings.DECOY_EVENT_RETENTION_DAYS)
     deleted, _ = DecoyEvent.objects.filter(occurred_at__lt=cutoff).delete()
     return deleted

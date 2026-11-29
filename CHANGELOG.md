@@ -45,7 +45,7 @@ All notable changes to this project are documented here. The format follows
   `OT_MANAGEMENT` address groups for the organization's own assets, and Sigma rules for firewall
   logs with stable identifiers.
 - Decoy event import (Conpot JSON logs or a generic JSON Lines schema) that keeps metadata only, with
-  retention-based purging. STIX 2.1 export of public source addresses with official TLP markings.
+  retention-based purging (a retention of 0 keeps every event). STIX 2.1 export of public source addresses with official TLP markings.
 - Guide to detection rules and decoys inside the network.
 - Validation report: adversarial review mapped to tests, application security self-review,
   supply-chain checks and impact metrics demonstrated on the training scenario.

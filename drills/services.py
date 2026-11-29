@@ -151,9 +151,26 @@ def confirm(
 ) -> Drill:
     if drill.status not in (Drill.Status.LAUNCHED, Drill.Status.MISSED):
         return drill
+    when = at or timezone.now()
+    if detected and (drill.status == Drill.Status.MISSED or when - drill.launched_at > EXPIRY):
+        # Drills not confirmed within 24 hours count as missed, whichever channel reports them.
+        # A late alert is kept in the audit trail but never turns a miss into a detection.
+        if drill.status == Drill.Status.LAUNCHED:
+            drill.status = Drill.Status.MISSED
+            drill.save(update_fields=["status"])
+        record(
+            "drill.late_alert",
+            request=request,
+            actor=user,
+            organization=drill.organization,
+            target=drill,
+            source=source,
+            hours_after_launch=round((when - drill.launched_at).total_seconds() / 3600, 1),
+        )
+        return drill
     if detected:
         drill.status = Drill.Status.DETECTED
-        drill.detected_at = at or timezone.now()
+        drill.detected_at = when
         drill.detection_source = source
     else:
         drill.status = Drill.Status.MISSED
@@ -170,11 +187,13 @@ def confirm(
     return drill
 
 
-def expire(organization, *, now=None) -> int:
+def expire(organization=None, *, now=None) -> int:
+    """Mark drills still waiting after the deadline as missed; every organization if none given."""
     now = now or timezone.now()
-    return Drill.objects.filter(
-        organization=organization, status=Drill.Status.LAUNCHED, launched_at__lt=now - EXPIRY
-    ).update(status=Drill.Status.MISSED)
+    overdue = Drill.objects.filter(status=Drill.Status.LAUNCHED, launched_at__lt=now - EXPIRY)
+    if organization is not None:
+        overdue = overdue.filter(organization=organization)
+    return overdue.update(status=Drill.Status.MISSED)
 
 
 def verify_signature(secret: str, body: bytes, header: str) -> bool:

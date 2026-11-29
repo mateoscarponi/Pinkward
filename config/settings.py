@@ -296,6 +296,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "posture.run_scheduled_checks",
         "schedule": 24 * 60 * 60,
     },
+    "expire-overdue-drills": {
+        "task": "drills.expire_overdue",
+        "schedule": 60 * 60,
+    },
     "refresh-ownership-proofs": {
         "task": "scopes.refresh_ownership_proofs",
         "schedule": 6 * 60 * 60,

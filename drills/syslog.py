@@ -53,16 +53,21 @@ def handle_message(raw: bytes, source: str, networks) -> int:
         return 0
     if not ratelimit.hit(f"drill-syslog:{source}", limit=600, window_seconds=60):
         return 0
-    close_old_connections()
+    # Receiver threads must drop stale connections, but never inside a transaction: there,
+    # closing would break the caller's connection (PostgreSQL really closes it; in-memory SQLite
+    # ignores the close, which is why only PostgreSQL showed it).
+    outside_transaction = not connections["default"].in_atomic_block
+    if outside_transaction:
+        close_old_connections()
     confirmed = 0
     try:
         for token in services.tokens_in(raw[:MAX_MESSAGE]):
             drill = Drill.objects.filter(token=token, status=Drill.Status.LAUNCHED).first()
             if drill is not None:
-                services.confirm(drill, detected=True, source=Drill.Source.SYSLOG)
-                confirmed += 1
+                drill = services.confirm(drill, detected=True, source=Drill.Source.SYSLOG)
+                confirmed += drill.status == Drill.Status.DETECTED
     finally:
-        if not connections["default"].in_atomic_block:
+        if outside_transaction:
             connections.close_all()  # receiver threads must not keep connections open
     return confirmed
 

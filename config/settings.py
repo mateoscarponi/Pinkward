@@ -265,6 +265,10 @@ ACTIVE_TESTING_MAX_PROBES_PER_MINUTE = min(
 )
 ACTIVE_TESTING_MAX_TARGETS = min(env_int("ACTIVE_TESTING_MAX_TARGETS", 32), 256)
 ACTIVE_TESTING_CONNECT_TIMEOUT = 2.0
+# Inbound syslog for detection drills (manage.py drill_syslog). Only these sources are read.
+DRILL_SYSLOG_HOST = env_str("DRILL_SYSLOG_HOST", "127.0.0.1")
+DRILL_SYSLOG_PORT = env_int("DRILL_SYSLOG_PORT", 5514)
+DRILL_SYSLOG_SOURCES = env_list("DRILL_SYSLOG_SOURCES") or ["127.0.0.1/32", "::1/128"]
 # Optional external engine for level 2. Runs only when all three values are set, the hash matches
 # and the binary reports the pinned version.
 NUCLEI_BINARY = env_str("NUCLEI_BINARY", "")

@@ -104,7 +104,8 @@ def test_network_drill_respects_levels_and_the_stop(setup, sockets):
 
 
 def test_event_drill_sends_nothing_and_matches_the_sigma_fields(setup, sockets):
-    admin, _, _, redis, _ = setup
+    admin, _, scope, redis, _ = setup
+    sign(scope, admin)
     drill = services.launch(redis, mode=Drill.Mode.EVENT, user=admin)
     event = json.loads(services.synthetic_event(drill))
     assert event["dst_port"] == 6379
@@ -114,7 +115,8 @@ def test_event_drill_sends_nothing_and_matches_the_sigma_fields(setup, sockets):
 
 
 def test_confirmation_coverage_and_expiry(setup):
-    admin, org, _, redis, plc = setup
+    admin, org, scope, redis, plc = setup
+    sign(scope, admin)
     detected = services.launch(redis, mode=Drill.Mode.EVENT, user=admin)
     services.confirm(
         detected,
@@ -142,7 +144,8 @@ def _signed(secret, body):
 
 
 def test_webhook_confirms_with_a_valid_signature_only(client, setup):
-    admin, org, _, redis, _ = setup
+    admin, org, scope, redis, _ = setup
+    sign(scope, admin)
     drill = services.launch(redis, mode=Drill.Mode.EVENT, user=admin)
     secret = services.drill_settings(org).webhook_secret
     url = reverse("drill_webhook", args=[org.slug])
@@ -179,6 +182,7 @@ def test_webhook_confirms_with_a_valid_signature_only(client, setup):
 
 def test_views(client, setup, member, sockets):
     admin, org, scope, redis, _ = setup
+    sign(scope, admin)
     analyst, _, _ = member(role=Membership.Role.ANALYST, org=org)
     client.force_login(analyst)
     overview = reverse("drills:overview", args=[org.slug])
@@ -216,3 +220,14 @@ def test_launch_refuses_unclassified_services(setup):
     )
     with pytest.raises(services.ValidationError):
         services.launch(unknown, mode=Drill.Mode.EVENT, user=admin)
+
+
+def test_every_drill_needs_signed_rules_at_level_1(setup, sockets):
+    admin, _, scope, redis, _ = setup
+    for mode in (Drill.Mode.EVENT, Drill.Mode.NETWORK):
+        with pytest.raises(services.ValidationError, match="level 1"):
+            services.launch(redis, mode=mode, user=admin)
+    assert not Drill.objects.exists()
+    assert sockets == []
+    sign(scope, admin)
+    assert services.launch(redis, mode=Drill.Mode.EVENT, user=admin).status == Drill.Status.LAUNCHED

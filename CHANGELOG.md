@@ -8,6 +8,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Added (surface discovery)
 
+- When a domain has more names than the resolution limit, discovery resolves the domain, its
+  mail, name and SPF hosts and the names closest to it first, and the run says how many were left
+  out, instead of dropping names silently in alphabetical order.
 - Attack-surface discovery from a verified domain through certificate transparency, DNS (MX, NS,
   TXT, CNAME, A, AAAA) and RDAP. Results are confirmed when inside a verified scope and candidates
   otherwise, with a one-click scope to verify them.

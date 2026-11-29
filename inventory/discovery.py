@@ -41,6 +41,9 @@ CT_MAX_BYTES = 8 * 1024 * 1024
 MAX_HOSTNAMES = 500
 MAX_RESOLVED = 200
 MAX_RDAP_LOOKUPS = 25
+# When there are more names than MAX_RESOLVED, resolve the domain and the hosts its own DNS
+# names first, then the names closest to the domain (www, vpn, mail before deep test names).
+SOURCE_PRIORITY = {"seed": 0, "dns_mx": 1, "dns_ns": 1, "dns_txt": 1}
 HOSTNAME = re.compile(r"^(?=.{1,253}$)([a-z0-9_]([a-z0-9_-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$")
 
 
@@ -256,7 +259,7 @@ def collect(
         if is_reportable_address(ipaddress.ip_address(value)):
             found.addresses.setdefault(value, set())
 
-    for name in sorted(found.hostnames)[:MAX_RESOLVED]:
+    for name in resolution_order(found)[:MAX_RESOLVED]:
         entry = found.records.setdefault(name, {})
         cname = lookup(name, "CNAME")
         if cname:
@@ -281,6 +284,23 @@ def collect(
         if facts:
             found.networks[ip] = facts
     return found
+
+
+def resolution_order(found: Found) -> list[str]:
+    """Names in the order they are resolved; says so in the run when some are left out."""
+
+    def key(name: str):
+        rank = min(SOURCE_PRIORITY.get(source, 2) for source in found.hostnames[name])
+        return rank, name.count("."), name
+
+    names = sorted(found.hostnames, key=key)
+    if len(names) > MAX_RESOLVED:
+        found.errors.append(
+            f"{len(names) - MAX_RESOLVED} of {len(names)} names were not resolved in this run "
+            f"(limit {MAX_RESOLVED}): the domain, its mail and name servers and the names closest "
+            "to it went first."
+        )
+    return names
 
 
 def _in_scope(scopes: Iterable[Scope], *, ip: str = "", hostname: str = "") -> Scope | None:

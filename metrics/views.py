@@ -7,7 +7,7 @@ from core.audit import record
 from orgs.access import org_member_required
 from orgs.models import Membership
 
-from .compute import organization_summary, public_statistics
+from .compute import organization_summary, published_statistics
 
 
 @require_GET
@@ -43,9 +43,9 @@ def toggle_public_contribution(request):
 
 @require_GET
 def public_stats(request):
-    return render(request, "metrics/public.html", {"stats": public_statistics()})
+    return render(request, "metrics/public.html", {"stats": published_statistics()})
 
 
 @require_GET
 def public_stats_json(request):
-    return JsonResponse(public_statistics())
+    return JsonResponse(published_statistics())

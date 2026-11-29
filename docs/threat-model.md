@@ -1,0 +1,97 @@
+# Threat model
+
+Scope: the Breakwater application, its background workers and its data. Method: STRIDE per
+component, plus abuse cases (how the tool itself could be misused) and a LINDDUN-style privacy
+review. Controls reference [`design.md`](design.md) and the tests that enforce them.
+
+## System and trust boundaries
+
+```mermaid
+flowchart LR
+  U["Browser (user)"] -- "HTTPS (TB1)" --> W["Web app (Django)"]
+  W --> DB[("PostgreSQL")]
+  W --> Q[("Valkey: broker + cache")]
+  Q --> K["Workers (Celery)"]
+  K -- "TB2" --> EXT["Public services: KEV, EPSS, RDAP, DNS, Shodan"]
+  K -- "TB3" --> OWN["Owner HTTPS origins (ownership proofs, security.txt)"]
+  K -- "TB4" --> SMTP["SMTP relay"]
+  F["Uploaded CSV / JSON files"] -- "TB5" --> W
+```
+
+| Boundary | What crosses it | Main concern |
+|----------|-----------------|--------------|
+| TB1 | User requests | Authentication, tenant isolation, CSRF, XSS |
+| TB2 | Requests to public data services | Integrity of external data, availability |
+| TB3 | Requests to host names supplied by users | SSRF and DNS rebinding |
+| TB4 | Outbound notices | Spoofing and abuse of the platform as a mailer |
+| TB5 | Files supplied by users | Parser abuse, injection, out-of-scope data smuggling |
+
+## Assets
+
+| Asset | Why it matters |
+|-------|----------------|
+| Exposure data (assets, observations, findings) | In the wrong hands, a target list |
+| Verified scopes | Define who may see what |
+| Notices and contacts | Could be abused for phishing or harassment |
+| Audit log | Accountability; contains IP addresses (personal data) |
+| Secrets (`DJANGO_SECRET_KEY`, Shodan key, SMTP credentials, database password) | Platform compromise |
+| Public statistics | Must not re-identify organisations |
+
+## Adversaries
+
+1. Anonymous internet user.
+2. Authenticated user of another organization.
+3. Malicious or careless member of the same organization.
+4. Someone trying to use the platform to find or contact targets.
+5. A hostile device, honeypot or data feed that plants malicious content in banners or files.
+6. Network attacker between the platform and external services.
+7. A malicious instance operator (residual risk: see the end of this document).
+
+## STRIDE
+
+| Component | Threat | Control | Verified by |
+|-----------|--------|---------|-------------|
+| Login | **S**poofing: credential stuffing, brute force | Rate limit per IP and per username; strong password validators; audited failures with hashed usernames | `tests/test_auth.py` |
+| Org-scoped views | **I**nformation disclosure across tenants | Single resolution path (`org_member_required`); 404 for non-members | `tests/test_orgs.py` and per-app tests |
+| Ownership proofs | **S**poofing: claiming someone else's scope | Random expiring tokens; DNS, reverse DNS and HTTPS checks; attestation by a different staff member; size limits | `tests/test_scopes_*.py` |
+| HTTPS proof and security.txt fetcher | **E**levation via SSRF; **T**ampering via DNS rebinding | Resolve and reject non-global IPs; connect to the pinned IP with SNI and Host of the original name; no redirects; size and time limits | `tests/test_netsafe.py` |
+| Importers | **T**ampering: smuggling out-of-scope rows; parser abuse | Scope lock before storage; strict column handling; row and size limits; nothing evaluated | `tests/test_inventory_*.py` |
+| Banner rendering | **T**ampering/**E**levation via stored XSS from device responses | Auto-escaping everywhere (a test fails if any template disables it); strict CSP with no inline script; banners truncated and stripped of control characters | `tests/test_security_headers.py` |
+| Notices | **S**poofing: fake notices; **R**epudiation | Two-person approval; fixed templates; recipients only from authoritative sources; audit trail of every transition | `tests/test_notices_*.py` |
+| Celery and Valkey | **T**ampering via deserialisation | JSON-only serialisation; Valkey password; never published on the host network | settings, `docker-compose.yml` |
+| External data (KEV, EPSS, RDAP) | **T**ampering in transit | TLS verification always on; no `verify=False` anywhere | code review + CodeQL |
+| Whole app | **D**enial of service | Upload size limits, request timeouts, bounded Celery task time | settings |
+| Audit log | **R**epudiation; tampering by administrators | Append-only in the admin interface; retention-based purge only | `tests/test_audit.py` |
+
+## Abuse cases
+
+| ID | Abuse | Control | Residual |
+|----|-------|---------|----------|
+| A1 | Build a target list of exposed water utilities | No search feature; collection only for verified scopes; public statistics aggregated with k ≥ 10 | None added beyond public search engines |
+| A2 | Claim a victim's network with a forged proof | Proof requires control of DNS, reverse DNS or the HTTPS origin, or a second person's attestation | Compromised DNS accounts are out of scope |
+| A3 | Upload a CSV containing other people's devices to store or view them | Scope lock drops out-of-scope rows before storage and records only a count | — |
+| A4 | Use notices to phish operators | Two-person approval, authoritative recipients, fixed text, sender identity, rate limits | A malicious instance operator |
+| A5 | Plant JavaScript in a device banner to attack the analyst | Escaping, CSP and sanitisation (see STRIDE) | — |
+| A6 | Re-identify an organisation from public statistics | Opt-in, minimum group size, coarse dimensions, monthly granularity | Small countries with one large utility: suppressed by k |
+| A7 | Make the platform request internal addresses (SSRF) | SSRF-safe client | — |
+| A8 | Remove the safeguards in a fork | Open-source code cannot prevent this. The tool contains no capability beyond public search engines: no scanning, exploits, credential lists or global search. | Accepted |
+
+## Privacy review (LINDDUN-style)
+
+| Threat | Where | Mitigation |
+|--------|-------|------------|
+| Identifiability | IP addresses are personal data (R9.5) | Shown only to verified owners; never in public data; audit IPs purged after the retention period |
+| Linkability | Combining aggregates over time | Monthly granularity; suppression below k = 10 |
+| Disclosure | Medical servers could leak patient data | No images or patient metadata are ever stored or displayed |
+| Unawareness | Organizations unaware their data feed statistics | Public statistics are opt-in per organization |
+| Non-compliance | Retention without purpose | Retention settings and purge commands; data minimisation in importers |
+
+## Assumptions and residual risks
+
+- The instance operator is trusted to provision accounts and attest scopes honestly. Their actions
+  are audited, but they could misuse their own instance.
+- TLS termination and MFA are provided by a reverse proxy or identity provider in front of the
+  application.
+- DNS answers are as trustworthy as the configured resolver. Operators should use a validating
+  resolver.
+- A passive view cannot see firmware versions. CVE matches stay "possible" until the owner confirms them.

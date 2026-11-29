@@ -93,6 +93,10 @@ def launch(asset: Asset, *, mode: str, user, request=None) -> Drill:
     match = [c for c in candidates(asset.organization) if c[0].pk == asset.pk]
     if not match:
         raise ValidationError("No generated detection rule covers this service yet.")
+    if engine.policy_for(asset.scope).effective_level() < Level.SAFE_ACTIVE:
+        raise ValidationError(
+            "Drills need rules of engagement signed at level 1 or higher for this scope."
+        )
     _, _, rule = match[0]
     drill = Drill(
         organization=asset.organization,

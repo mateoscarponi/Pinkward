@@ -46,9 +46,9 @@
 {% endif %}
 
 {% if fingerprint %}
-  <h2>What an attacker could do (MITRE ATT&amp;CK for ICS)</h2>
-  <p>Techniques: {% for t in fingerprint.techniques %}<code>{{ t }}</code>{% if not forloop.last %}, {% endif %}{% endfor %}<br>
-     Mitigations: {% for m in fingerprint.mitigations %}<code>{{ m }}</code>{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+  <h2>What an attacker could do (MITRE ATT&amp;CK)</h2>
+  <p>Techniques: {% for id, url in fingerprint.technique_links %}<a href="{{ url }}" rel="noopener noreferrer"><code>{{ id }}</code></a>{% if not forloop.last %}, {% endif %}{% endfor %}<br>
+     Mitigations: {% for id, url in fingerprint.mitigation_links %}<a href="{{ url }}" rel="noopener noreferrer"><code>{{ id }}</code></a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>
   <h2>References</h2>
   <ul>{% for ref in fingerprint.references %}<li><a href="{{ ref.url }}" rel="noopener noreferrer">{{ ref.title }}</a></li>{% endfor %}</ul>
 {% endif %}

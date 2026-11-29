@@ -26,8 +26,9 @@ language, close it and prove that it stays closed.
   name system), a file on its HTTPS web site, a reverse-DNS record, or an attestation by your CERT.
   Everyone else sees aggregates.
 - **Maps your surface in minutes.** Type your domain, publish one DNS TXT record, and Breakwater
-  lists your host names, mail servers and addresses from certificate logs, DNS and registry
-  records. Anything outside your verified scopes waits as a candidate until you prove it is yours.
+  starts by itself: it lists your host names, mail servers, aliases and address blocks from
+  certificate logs, DNS (including your SPF mail policy) and registry records. Anything outside
+  your verified scopes waits as a candidate until you prove it is yours.
 - **Checks the basics every company needs.** Mail authentication (SPF, DKIM, DMARC, MTA-STS),
   TLS, web security headers, `security.txt`, DNSSEC and aliases that point nowhere, each with a
   plain-language result and the first fix.

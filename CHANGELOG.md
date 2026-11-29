@@ -32,3 +32,12 @@ All notable changes to this project are documented here. The format follows
   explanation for every finding, owner context (criticality, compensating controls, decoys), and
   remediation tracking through complete snapshots.
 - Training scenario with synthetic data (`load_training_data`).
+- Contact discovery from authoritative sources only: `security.txt` (RFC 9116) through the SSRF-safe
+  client, the RDAP `abuse` role through the IANA bootstrap (RFC 9083, RFC 9224), and labelled
+  RFC 2142 fallbacks.
+- Notices rendered from a fixed plain-text template with TLP labels. The author cannot approve their
+  own notice. Sending is rate limited per organization and recipient. Notices close automatically
+  when the findings are remediated, or expire.
+- Remediation metrics per organization (median time to remediation, 30- and 90-day rates, notice
+  outcomes by channel) and opt-in public statistics that suppress cells with fewer than 10 findings or
+  3 organizations.

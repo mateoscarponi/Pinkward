@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Metrics · {{ organization.name }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'orgs:dashboard' organization.slug %}">← {{ organization.name }}</a></p>
+<h1>Remediation metrics</h1>
+<p class="lead">How fast exposure goes away. Decoys are excluded.</p>
+
+<ul class="cards">
+  <li class="card"><p class="stat">{{ summary.open }}</p><p>open findings</p></li>
+  <li class="card"><p class="stat">{{ summary.resolved }}</p><p>resolved findings</p></li>
+  <li class="card"><p class="stat">{% if summary.median_days_to_remediate is not None %}{{ summary.median_days_to_remediate }}{% else %}—{% endif %}</p><p>median days to remediation</p></li>
+  <li class="card"><p class="stat">{% if summary.remediated_within_30_days is not None %}{% widthratio summary.remediated_within_30_days 1 100 %}%{% else %}—{% endif %}</p><p>remediated within 30 days</p></li>
+  <li class="card"><p class="stat">{% if summary.remediated_within_90_days is not None %}{% widthratio summary.remediated_within_90_days 1 100 %}%{% else %}—{% endif %}</p><p>remediated within 90 days</p></li>
+</ul>
+
+<h2>Open findings by priority</h2>
+<table>
+  <thead><tr><th scope="col">Priority</th><th scope="col">Open</th></tr></thead>
+  <tbody>{% for value, label, count in summary.open_by_priority %}<tr><td><span class="badge badge-{{ value }}">{{ label }}</span></td><td>{{ count }}</td></tr>{% endfor %}</tbody>
+</table>
+
+{% if summary.notice_channels %}
+  <h2>Notice outcomes by channel</h2>
+  <table>
+    <thead><tr><th scope="col">Contact source</th><th scope="col">Sent</th><th scope="col">Acknowledged</th><th scope="col">Remediated</th></tr></thead>
+    <tbody>{% for channel in summary.notice_channels %}<tr><td>{{ channel.source }}</td><td>{{ channel.sent }}</td><td>{{ channel.acknowledged }}</td><td>{{ channel.remediated }}</td></tr>{% endfor %}</tbody>
+  </table>
+{% endif %}
+
+<h2>Public statistics</h2>
+<p>When enabled, this organization's findings are included in the public aggregate statistics. Only counts by country,
+  sector and category are published; cells with fewer than 10 findings or fewer than 3 organizations are suppressed.
+  No addresses, names or vendors are ever published.</p>
+<p>Currently: <strong>{% if organization.contribute_to_public_statistics %}contributing{% else %}not contributing{% endif %}</strong>.</p>
+{% if is_admin %}
+  <form method="post" action="{% url 'metrics:toggle_public' organization.slug %}">
+    {% csrf_token %}
+    <label><input type="checkbox" name="contribute"{% if organization.contribute_to_public_statistics %} checked{% endif %}> Contribute to public statistics</label>
+    <button type="submit" class="button secondary">Save preference</button>
+  </form>
+{% endif %}
+{% endblock %}

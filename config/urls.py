@@ -4,16 +4,21 @@ from django.contrib.auth import views as auth_views
 from django.urls import include, path
 
 from core import views as core_views
+from metrics import views as metrics_views
 
 urlpatterns = [
     path("", core_views.home, name="home"),
     path("healthz", core_views.health, name="health"),
+    path("stats/", metrics_views.public_stats, name="public_stats"),
+    path("stats.json", metrics_views.public_stats_json, name="public_stats_json"),
     path("accounts/login/", core_views.RateLimitedLoginView.as_view(), name="login"),
     path("accounts/logout/", auth_views.LogoutView.as_view(), name="logout"),
     path("orgs/", include("orgs.urls")),
     path("orgs/<slug:org_slug>/scopes/", include("scopes.urls")),
     path("orgs/<slug:org_slug>/inventory/", include("inventory.urls")),
     path("orgs/<slug:org_slug>/findings/", include("remediation.urls")),
+    path("orgs/<slug:org_slug>/notices/", include("notices.urls")),
+    path("orgs/<slug:org_slug>/metrics/", include("metrics.urls")),
     path("staff/", include("scopes.staff_urls")),
     path(settings.ADMIN_URL, admin.site.urls),
 ]

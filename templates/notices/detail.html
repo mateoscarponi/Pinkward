@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{{ notice.reference }} · {{ organization.name }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'notices:list' organization.slug %}">← Notices</a></p>
+<h1>Notice {{ notice.reference }}</h1>
+<p>{{ notice.get_status_display }}{% if notice.outcome %} · {{ notice.get_outcome_display }}{% endif %} · to {{ notice.recipient_email }}
+  ({{ notice.get_contact_source_display }}{% if notice.contact_detail %}: <code>{{ notice.contact_detail }}</code>{% endif %})</p>
+
+<table>
+  <caption class="visually-hidden">Timeline</caption>
+  <tbody>
+    <tr><th scope="row">Drafted</th><td>{{ notice.created_at|date:"Y-m-d H:i" }} by {{ notice.created_by|default:"—" }}</td></tr>
+    <tr><th scope="row">Submitted</th><td>{{ notice.submitted_at|date:"Y-m-d H:i"|default:"—" }}</td></tr>
+    <tr><th scope="row">Approved</th><td>{% if notice.approved_at %}{{ notice.approved_at|date:"Y-m-d H:i" }} by {{ notice.approved_by }}{% else %}—{% endif %}</td></tr>
+    <tr><th scope="row">Sent</th><td>{{ notice.sent_at|date:"Y-m-d H:i"|default:"—" }}</td></tr>
+    <tr><th scope="row">Acknowledged</th><td>{{ notice.acknowledged_at|date:"Y-m-d H:i"|default:"—" }}</td></tr>
+    <tr><th scope="row">Closed</th><td>{{ notice.closed_at|date:"Y-m-d H:i"|default:"—" }}</td></tr>
+  </tbody>
+</table>
+
+<h2>Findings in this notice</h2>
+<ul>{% for finding in findings %}<li><span class="badge badge-{{ finding.priority }}">{{ finding.get_priority_display }}</span> {{ finding.title }} — <code>{{ finding.asset.endpoint }}</code> ({{ finding.get_status_display }})</li>{% endfor %}</ul>
+
+<h2>Message</h2>
+<p><strong>{{ notice.subject }}</strong></p>
+<pre>{{ notice.body }}</pre>
+
+{% if is_analyst %}
+  <div class="toolbar">
+    {% if notice.status == "draft" %}
+      <form method="post" action="{% url 'notices:action' organization.slug notice.pk %}">{% csrf_token %}<input type="hidden" name="action" value="submit"><button class="button" type="submit">Submit for approval</button></form>
+    {% endif %}
+    {% if notice.status == "pending" and is_admin and not is_author %}
+      <form method="post" action="{% url 'notices:action' organization.slug notice.pk %}">{% csrf_token %}<input type="hidden" name="action" value="approve"><button class="button" type="submit">Approve</button></form>
+      <form method="post" action="{% url 'notices:action' organization.slug notice.pk %}">{% csrf_token %}<input type="hidden" name="action" value="reject"><button class="button secondary" type="submit">Send back to draft</button></form>
+    {% elif notice.status == "pending" and is_author %}
+      <p class="muted">Waiting for another administrator to approve.</p>
+    {% endif %}
+    {% if notice.status == "approved" and is_admin %}
+      <form method="post" action="{% url 'notices:action' organization.slug notice.pk %}">{% csrf_token %}<input type="hidden" name="action" value="send"><button class="button" type="submit">Send</button></form>
+    {% endif %}
+    {% if notice.status == "sent" %}
+      <form method="post" action="{% url 'notices:action' organization.slug notice.pk %}">{% csrf_token %}<input type="hidden" name="action" value="acknowledge"><button class="button secondary" type="submit">Record acknowledgement</button></form>
+    {% endif %}
+    {% if notice.status == "draft" or notice.status == "pending" or notice.status == "approved" %}
+      <form method="post" action="{% url 'notices:action' organization.slug notice.pk %}">{% csrf_token %}<input type="hidden" name="action" value="cancel"><button class="button secondary" type="submit">Cancel</button></form>
+    {% endif %}
+  </div>
+{% endif %}
+{% endblock %}

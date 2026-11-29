@@ -46,6 +46,10 @@ class Organization(models.Model):
     kind = models.CharField(max_length=16, choices=Kind.choices, default=Kind.OPERATOR)
     sector = models.CharField(max_length=32, choices=Sector.choices, default=Sector.OTHER)
     country = models.CharField(max_length=2, blank=True, help_text="ISO 3166-1 alpha-2 code.")
+    contribute_to_public_statistics = models.BooleanField(
+        default=False,
+        help_text="Opt in to k-anonymous public aggregate statistics. Off by default.",
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

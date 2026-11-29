@@ -64,7 +64,7 @@ front-end dependencies, so a strict Content-Security-Policy is possible.
 | `orgs` | Organizations (tenants), memberships, roles, tenant isolation | 1 |
 | `scopes` | Networks and domains an organization claims, and proofs of control | 2 |
 | `knowledge` | Fingerprint knowledge base, organized in packs, loader and validator | 3, 6 |
-| `inventory` | Assets of every kind, observations, importers, scope lock | 3, 6 |
+| `inventory` | Assets of every kind, observations, importers, scope lock, surface discovery | 3, 6, 7 |
 | `vulns` | KEV and EPSS synchronisation | 3 |
 | `remediation` | Findings, prioritisation, remediation steps | 3 |
 | `notices` | Contact discovery and the notice workflow | 4 |
@@ -132,6 +132,36 @@ medical content.
 
 **Decoys.** Owners can mark an asset as a decoy. Decoys produce no findings, notices or metrics
 (`D6.3`).
+
+## Surface discovery (`inventory.discovery`)
+
+Discovery starts **only** from a verified domain scope, never from free text. It uses public
+records and sends no traffic to the organization's systems:
+
+| Source | What it gives | Limits |
+|--------|---------------|--------|
+| Certificate transparency (crt.sh JSON) | Host names under the domain that appeared in unexpired certificates | 30 s, 8 MB, 500 names; wildcards and names outside the domain dropped |
+| DNS | MX and NS host names of the domain; the targets of every CNAME alias; CNAME, A and AAAA of each host name | 200 host names resolved; non-public addresses dropped |
+| DNS TXT (SPF policy) | Host names (`a`, `mx`, `include`, `exists`, `redirect`) and address ranges (`ip4`, `ip6`) allowed to send the domain's mail | 40 terms; macros skipped; hosts outside the domain kept as mail providers, never as assets |
+| RDAP | Network block, holder name and handle for each address | 25 lookups per run, through the IANA bootstrap |
+
+Each result becomes an asset (`domain`, `hostname`, `email_domain` or `ip`). It is **confirmed**
+when it lies inside an active scope of the organization, and a **candidate** otherwise, for
+example a mail provider or a hosting address. Candidates are never tested, appear only on the
+organization's own *Attack surface* page, and come with the scope that would promote them: the
+RDAP block when it is within proof size limits, the single address otherwise, or the registrable
+domain. A signal re-evaluates every discovered asset whenever a scope is verified, expires or is
+deleted. CNAME targets are kept for the dangling-record check of the posture checks.
+
+**Address blocks.** The page groups addresses by the RDAP block that holds them, adds the ranges
+named in the SPF policy, and offers to verify each block when a proof can cover it (IPv4 /20 or
+smaller, IPv6 /48 or smaller). Verified blocks are what allow port tests at level 1 and above.
+
+**From domain to surface in minutes.** The first time a domain scope becomes verified, a signal
+queues its discovery as a background task, after the database commit, so the owner who has just
+published the TXT record sees the surface without another click. A weekly task re-runs discovery
+for every verified domain. The dashboard shows the three steps (add the domain, publish the
+record, see the surface) until they are done.
 
 ## Knowledge base (`knowledge`)
 

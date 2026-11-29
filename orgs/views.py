@@ -18,7 +18,8 @@ def organization_list(request):
 @require_GET
 @org_member_required()
 def dashboard(request):
-    from inventory.views import visible_assets
+    from inventory.models import Asset
+    from inventory.views import visible_assets, visible_services
     from remediation.models import Finding
     from remediation.views import visible_findings
     from scopes.models import OwnershipProof
@@ -35,11 +36,35 @@ def dashboard(request):
         "pending_proof_count": OwnershipProof.objects.filter(
             scope__organization=organization, status=OwnershipProof.Status.PENDING
         ).count(),
-        "asset_count": visible_assets(organization).count(),
+        "asset_count": visible_services(organization).count(),
+        "surface_count": visible_assets(organization).exclude(kind=Asset.Kind.SERVICE).count(),
+        "candidate_count": Asset.objects.filter(
+            organization=organization, status=Asset.Status.CANDIDATE
+        ).count(),
         "priorities": [
             (value, label, by_priority.get(value, 0)) for value, label in Finding.Priority.choices
         ],
         "open_count": sum(by_priority.values()),
         "last_import": organization.import_batches.first(),
+        "onboarding": _onboarding(organization, scopes),
     }
     return render(request, "orgs/dashboard.html", context)
+
+
+def _onboarding(organization, scopes):
+    """The three steps to a first view of the attack surface, or None once they are done."""
+    from inventory.models import DiscoveryRun
+    from scopes.models import Scope
+
+    domains = scopes.filter(kind=Scope.Kind.DOMAIN)
+    verified = domains.active()
+    discovered = DiscoveryRun.objects.filter(organization=organization, finished_at__isnull=False)
+    steps = {
+        "added": domains.exists(),
+        "verified": verified.exists(),
+        "discovered": discovered.exists(),
+    }
+    if all(steps.values()):
+        return None
+    pending = domains.exclude(pk__in=verified.values("pk")).first()
+    return {**steps, "pending_scope": pending}

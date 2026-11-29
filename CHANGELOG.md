@@ -14,6 +14,8 @@ All notable changes to this project are documented here. The format follows
   and CIS Controls v8.
 - CSV exports of findings and posture checks (protected against CSV injection) and a JSON export
   of the whole report.
+- The NIST CSF 2.0 and CIS Controls v8 mapping is shown for each finding, each posture check and
+  each top risk, and the report shows how every part of the score moved over time.
 
 ### Changed (reporting)
 

@@ -70,3 +70,15 @@ def test_overdue_drills_expire_hourly_for_every_organization(drill):
 
     drill.refresh_from_db()
     assert drill.status == Drill.Status.MISSED
+
+
+def test_the_receiver_never_closes_connections_inside_a_transaction(drill, monkeypatch):
+    # Inside a transaction, closing would break the caller's connection. PostgreSQL really
+    # closes it; in-memory SQLite ignores the close, so only CI on PostgreSQL showed it.
+    calls = []
+    monkeypatch.setattr(syslog, "close_old_connections", lambda: calls.append("old"))
+    monkeypatch.setattr(syslog.connections, "close_all", lambda: calls.append("all"))
+
+    assert syslog.handle_message(f"BREAKWATER-DRILL {drill.token}".encode(), "127.0.0.1", LOOPBACK)
+
+    assert calls == []

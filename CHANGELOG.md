@@ -11,7 +11,8 @@ All notable changes to this project are documented here. The format follows
 - Research foundation, impact analysis, design, threat model and architecture decision records.
 - Secure-by-default Django settings that refuse insecure production configuration.
 - Organizations with roles and tenant isolation.
-- Append-only audit log for authentication events, with retention-based purging.
+- Append-only audit log for authentication events, with retention-based purging applied by a
+  daily scheduled job.
 - Rate-limited login, strict Content-Security-Policy and additional security headers.
 - Hash-pinned dependencies, container image and Compose stack.
 - CI with linting, tests, deployment checks, dependency audit, SBOM, CodeQL and Scorecard.

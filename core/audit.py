@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import ipaddress
+from datetime import timedelta
 from typing import Any
 
+from django.conf import settings
 from django.db import models
 from django.http import HttpRequest
+from django.utils import timezone
 
 from .models import AuditEvent
 
@@ -55,3 +58,17 @@ def record(
         ip_address=client_ip(request),
         details=_jsonable(details),
     )
+
+
+def purge_expired(days: int | None = None) -> int:
+    """Delete audit events older than the retention period. Returns how many were deleted.
+
+    Zero or a negative number keeps every event: an automatic job must never read a missing or
+    mistyped setting as "delete everything".
+    """
+    days = settings.AUDIT_RETENTION_DAYS if days is None else days
+    if days <= 0:
+        return 0
+    cutoff = timezone.now() - timedelta(days=days)
+    deleted, _ = AuditEvent.objects.filter(created_at__lt=cutoff).delete()
+    return deleted

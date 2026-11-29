@@ -37,6 +37,9 @@ FINGERPRINT_ID = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 # IDs replaced in ATT&CK for ICS v20 (research R1.3); kept out so mappings stay current.
 LEGACY_TECHNIQUES = frozenset({"T0812", "T0855"})
 LOCAL_SID_RANGE = range(1_000_000, 2_000_000)
+# The same URL scheme serves Enterprise and ICS pages, which matters because ICS v20 IDs such as
+# T1692.001 no longer look different from Enterprise ones (R1.3).
+ATTACK_SITE = "https://attack.mitre.org"
 
 _TOP_LEVEL = {
     "id",
@@ -128,6 +131,14 @@ class Fingerprint:
     decoy_notes: str = ""
     cves: tuple[CveRef, ...] = ()
     references: tuple[Reference, ...] = field(default_factory=tuple)
+
+    @property
+    def technique_links(self) -> list[tuple[str, str]]:
+        return [(t, f"{ATTACK_SITE}/techniques/{t.replace('.', '/')}/") for t in self.techniques]
+
+    @property
+    def mitigation_links(self) -> list[tuple[str, str]]:
+        return [(m, f"{ATTACK_SITE}/mitigations/{m}/") for m in self.mitigations]
 
     @property
     def category(self) -> str:

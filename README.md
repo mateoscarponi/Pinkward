@@ -41,6 +41,9 @@ language, close it and prove that it stays closed.
   Infrastructure Security Agency) and the Exploit Prediction Scoring System (EPSS) published by
   FIRST, the global forum of incident response teams, and prioritised with a transparent model. You
   get ordered, plain-language remediation steps.
+- **Tests itself safely, and proves the fix.** Graded tests on what you have proven you own:
+  open ports, read-only weakness checks and single-attempt login simulations, each behind signed
+  rules of engagement. One click retests a finding and marks it *Verified fixed* with evidence.
 - **Coordinates notices.** CERTs can find the authoritative contact (the `security.txt` file of a
   web site, or the `abuse` contact in RDAP, the public registry of who holds each address block),
   draft a short notice, have a second person approve it, and track the outcome.
@@ -87,8 +90,8 @@ flowchart LR
 | Broader scope: knowledge packs for any organization, generalized assets, ADR 0006 | Done |
 | Surface discovery from a verified domain (certificate transparency, DNS, RDAP) | Done |
 | Posture checks: email authentication, TLS, HTTP headers, DNSSEC, dangling DNS records | Done |
-| Active validation with testing levels, egress guard and retest | In progress |
-| Detection drills and detection coverage by ATT&CK technique | Planned |
+| Active validation with testing levels, egress guard and retest | Done |
+| Detection drills and detection coverage by ATT&CK technique | In progress |
 | Executive reports mapped to NIST CSF 2.0 and CIS Controls v8 | Planned |
 | Search-engine connector for verified scopes, signed releases | Planned |
 

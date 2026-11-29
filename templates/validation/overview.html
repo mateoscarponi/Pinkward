@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Active testing · {{ organization.name }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'orgs:dashboard' organization.slug %}">← {{ organization.name }}</a></p>
+<h1>Active testing</h1>
+<p class="lead">Test your own systems the way an attacker would, safely. Every scope starts passive. Higher levels need
+  rules of engagement signed by an administrator, and every connection is re-checked against your verified scopes.</p>
+
+<section class="card" aria-labelledby="stop-title">
+  <h2 id="stop-title">Emergency stop</h2>
+  {% if control.stopped %}
+    <p><span class="badge badge-immediate">Stopped</span> No test can send anything{% if control.changed_at %} (since {{ control.changed_at|date:"Y-m-d H:i" }} UTC){% endif %}.</p>
+  {% else %}
+    <p><span class="badge badge-monitor">Testing allowed</span> within each scope's rules.</p>
+  {% endif %}
+  {% if is_admin %}
+    <form method="post" action="{% url 'validation:stop' organization.slug %}">
+      {% csrf_token %}
+      {% if control.stopped %}
+        <input type="hidden" name="action" value="resume"><button type="submit" class="secondary">Resume testing</button>
+      {% else %}
+        <input type="hidden" name="action" value="stop"><button type="submit">Stop all tests now</button>
+      {% endif %}
+    </form>
+  {% endif %}
+</section>
+
+<h2>Levels</h2>
+<table>
+  <thead><tr><th scope="col">Level</th><th scope="col">What it does</th><th scope="col">Needs</th></tr></thead>
+  <tbody>
+    <tr><td>0 · Passive</td><td>Imports, public records, posture checks.</td><td>A verified scope</td></tr>
+    <tr><td>1 · Safe active</td><td>TCP connection to known service ports, banner read, TLS handshake, one HTTP request.</td><td>Signed rules of engagement</td></tr>
+    <tr><td>2 · Non-intrusive checks</td><td>Read-only requests that confirm a weakness without changing anything.</td><td>Signed rules of engagement</td></tr>
+    <tr><td>3 · Controlled simulation</td><td>One login attempt with a credential you supply for your own system.</td><td>Signed rules and a second administrator</td></tr>
+  </tbody>
+</table>
+<p class="help">Factory, building and medical equipment stays passive unless you record an exception with a maintenance window.
+  Addresses at hosting and cloud providers get HTTP checks on your verified host names only; port tests need the address block itself verified.</p>
+
+<h2>Your scopes</h2>
+{% if scopes %}
+  <table>
+    <thead><tr><th scope="col">Scope</th><th scope="col">Signed level</th><th scope="col">Allowed now</th><th scope="col"></th></tr></thead>
+    <tbody>
+      {% for item in scopes %}
+        <tr>
+          <td><code>{{ item.scope.value }}</code></td>
+          <td>{{ item.policy.get_level_display }}{% if item.policy.is_signed %} · signed {{ item.policy.signed_at|date:"Y-m-d" }}{% else %} · not signed{% endif %}</td>
+          <td>Level {{ item.effective }}</td>
+          <td><a href="{% url 'validation:policy' organization.slug item.scope.pk %}">Rules of engagement</a></td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p>Verify a scope first. <a href="{% url 'scopes:list' organization.slug %}">Manage scopes</a></p>
+{% endif %}
+
+{% if runs %}
+  <h2>Recent runs</h2>
+  <table>
+    <thead><tr><th scope="col">Started</th><th scope="col">Type</th><th scope="col">Scope</th><th scope="col">Level</th><th scope="col">Status</th><th scope="col">Probes</th><th scope="col">Result</th></tr></thead>
+    <tbody>
+      {% for run in runs %}
+        <tr>
+          <td><a href="{% url 'validation:run' organization.slug run.pk %}">{{ run.started_at|date:"Y-m-d H:i" }}</a></td>
+          <td>{{ run.get_kind_display }}</td>
+          <td><code>{{ run.scope.value }}</code></td>
+          <td>{{ run.level }}</td>
+          <td>{{ run.get_status_display }}</td>
+          <td>{{ run.probes_sent }} sent · {{ run.probes_denied }} refused</td>
+          <td>{{ run.summary }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endif %}
+{% endblock %}

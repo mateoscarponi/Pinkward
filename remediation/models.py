@@ -41,6 +41,12 @@ class Finding(models.Model):
     resolved_at = models.DateTimeField(null=True, blank=True)
     resolution = models.CharField(max_length=255, blank=True)
     reopened_count = models.PositiveIntegerField(default=0)
+    verified_fixed_at = models.DateTimeField(
+        null=True, blank=True, help_text="When a retest confirmed that the issue is gone."
+    )
+    verification = models.JSONField(
+        default=dict, blank=True, help_text="Evidence of the latest retest."
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

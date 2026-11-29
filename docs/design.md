@@ -70,6 +70,7 @@ front-end dependencies, so a strict Content-Security-Policy is possible.
 | `notices` | Contact discovery and the notice workflow | 4 |
 | `metrics` | Remediation tracking and public aggregate statistics | 4 |
 | `posture` | Mail, TLS, HTTP, security.txt, DNSSEC and dangling-alias checks | 8 |
+| `validation` | Testing policies, egress guard, levels 1–3, retest, emergency stop | 9 |
 | `detection` | Suricata and Sigma rule generation | 5 |
 | `intel` | Decoy event import and STIX 2.1 export | 5 |
 
@@ -200,6 +201,46 @@ failure in one organization does not stop the others. The network checks run bef
 transaction opens, and the results are then saved together. The page and the score show only
 confirmed assets in a scope that is still verified, the same rule as every other view: a lapsed
 scope keeps its history but stops counting.
+
+## Active validation (`validation`)
+
+Implements [ADR 0006](adr/0006-owner-authorized-active-validation.md).
+
+**Rules of engagement.** Each verified scope has a `TestingPolicy`: the requested level, the rules
+text, a contact, an optional daily window (UTC), a probe rate (at most the instance ceiling,
+`ACTIVE_TESTING_MAX_PROBES_PER_MINUTE`, itself capped at 600), and an optional exception for
+protected equipment with a maintenance window. Signing records the administrator and the time;
+any change signs again and clears a level 3 approval. The **effective level** is 0 while the
+scope is unverified or the rules are unsigned, and 2 while level 3 lacks approval by a second
+administrator.
+
+**Egress guard.** `validation/egress.py` is the only module that opens sockets for tests (a test
+fails if any other module in the app does). Before every connection it checks, in order: the
+instance switch and the organization's emergency stop; that the address is public; that a given
+host name still resolves to the address; that an active CIDR scope with a sufficient effective
+level contains the address, or that an active domain scope contains the host name and the
+connection is an HTTP check on port 80 or 443; the daily window; the protected-equipment
+exception; and the probe rate. It then connects to the address it checked. Every decision,
+including refusals, is written to the probe log first.
+
+| Level | Probes |
+|-------|--------|
+| 1 | TCP connection to every TCP port in the knowledge base and a banner read without sending anything; on every open web port, one HTTP request, over TLS where the port expects it, which records the TLS version, cipher and certificate fingerprint and gives the classifier the `Server` header and page title; one HTTP GET on verified host names |
+| 2 | Level 1 plus read-only checks: directory listing, published `.git`, Elasticsearch, Docker API and Redis (`PING`) without authentication. An optional external engine runs only when its binary matches a pinned SHA-256 and reports the pinned version, with intrusive, denial-of-service, fuzzing, brute-force and remote-code-execution templates excluded |
+| 3 | One HTTP Basic login attempt with a credential the owner supplies (used once, never stored), and one GET to each usual administration-panel location (phpMyAdmin, Tomcat manager, Jenkins, Adminer, WordPress), which submits nothing, so no account can be locked |
+
+Ports used only by protected packs, assets classified there and assets marked safety-critical
+stay untested unless a maintenance exception is open. Targets are the addresses already known
+inside the scope (from imports and discovery), at most `ACTIVE_TESTING_MAX_TARGETS`, so a run never
+sweeps a whole block. Probes are paced to the policy rate. Results enter through the importer with
+source `active`, so they pass the same scope lock, classification and prioritisation as imports.
+
+**Rules of engagement document.** Each scope has a printable document with the scope, the requested and allowed level, the window, the rate, the contact who can stop the tests, any exception for protected equipment, the limits no signature can change, and both signatures.
+
+**Retest.** A finding on a network service can be retested on its own. The retest connects to that
+one service and, at level 2, repeats the check that confirmed the issue. If the issue is gone the
+finding becomes *resolved* with `verified_fixed_at` and its evidence; if not, a finding reported as
+fixed goes back to *open*.
 
 ## Knowledge base (`knowledge`)
 

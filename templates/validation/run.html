@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Test run · {{ organization.name }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'validation:overview' organization.slug %}">← Active testing</a></p>
+<h1>{{ run.get_kind_display }} of <code>{{ run.scope.value }}</code></h1>
+<p class="lead">Level {{ run.level }} · {{ run.get_status_display }} · started {{ run.started_at|date:"Y-m-d H:i" }} UTC
+  {% if run.requested_by %}by {{ run.requested_by }}{% endif %}.</p>
+<p>{{ run.summary }}</p>
+<ul class="cards">
+  <li class="card"><p class="stat">{{ run.probes_sent }}</p><p>probes sent</p></li>
+  <li class="card"><p class="stat">{{ run.probes_denied }}</p><p>refused by the egress guard</p></li>
+  <li class="card"><p class="stat">{{ run.open_services }}</p><p>open services</p></li>
+  <li class="card"><p class="stat">{{ run.issues_found }}</p><p>issues confirmed</p></li>
+</ul>
+<h2>Probe log</h2>
+<p class="help">Every connection attempt, including the ones the guard refused before anything was sent.</p>
+{% if probes %}
+  <table>
+    <thead><tr><th scope="col">Time</th><th scope="col">Destination</th><th scope="col">Action</th><th scope="col">Level</th><th scope="col">Outcome</th><th scope="col">Detail</th></tr></thead>
+    <tbody>
+      {% for probe in probes %}
+        <tr>
+          <td>{{ probe.sent_at|date:"H:i:s" }}</td>
+          <td><code>{% if probe.hostname %}{{ probe.hostname }} {% endif %}{{ probe.ip|default:"" }}{% if probe.port %}:{{ probe.port }}{% endif %}</code></td>
+          <td>{{ probe.action }}</td>
+          <td>{{ probe.level }}</td>
+          <td>{{ probe.get_outcome_display }}</td>
+          <td>{{ probe.detail }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p>No probes recorded.</p>
+{% endif %}
+{% endblock %}

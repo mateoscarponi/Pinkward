@@ -8,6 +8,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Added (reporting)
 
+- The organization dashboard warns when a proof of ownership lapsed or is about to, with what
+  that stops, next to the score it would affect.
 - Posture score (exposure, posture checks and detection coverage) with daily snapshots and a
   trend line.
 - Printable executive report with the top risks, key numbers and evidence mapped to NIST CSF 2.0

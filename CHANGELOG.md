@@ -8,6 +8,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Added (detection drills)
 
+- The 24-hour deadline holds on every channel: an hourly job marks overdue drills as missed, and a
+  late alert is audited without counting as a detection, so coverage never depends on someone
+  opening the drills page.
 - Detection drills for every service a generated rule covers: one benign connection through the
   egress guard, or a synthetic firewall log event with no traffic.
 - Manual confirmation and a signed webhook for SIEMs and log forwarders; drills expire as missed

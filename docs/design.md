@@ -216,15 +216,17 @@ including refusals, is written to the probe log first.
 
 | Level | Probes |
 |-------|--------|
-| 1 | TCP connection to every TCP port in the knowledge base, banner read without sending anything, one HTTP GET on verified host names |
-| 2 | Level 1 plus read-only checks: directory listing, published `.git`, Elasticsearch, Docker API and Redis (`PING`) without authentication. An optional external engine runs only when its binary matches a pinned SHA-256, with intrusive, denial-of-service, fuzzing, brute-force and remote-code-execution templates excluded |
-| 3 | One HTTP Basic login attempt with a credential the owner supplies; it is used once and never stored |
+| 1 | TCP connection to every TCP port in the knowledge base and a banner read without sending anything; on every open web port, one HTTP request, over TLS where the port expects it, which records the TLS version, cipher and certificate fingerprint and gives the classifier the `Server` header and page title; one HTTP GET on verified host names |
+| 2 | Level 1 plus read-only checks: directory listing, published `.git`, Elasticsearch, Docker API and Redis (`PING`) without authentication. An optional external engine runs only when its binary matches a pinned SHA-256 and reports the pinned version, with intrusive, denial-of-service, fuzzing, brute-force and remote-code-execution templates excluded |
+| 3 | One HTTP Basic login attempt with a credential the owner supplies (used once, never stored), and one GET to each usual administration-panel location (phpMyAdmin, Tomcat manager, Jenkins, Adminer, WordPress), which submits nothing, so no account can be locked |
 
 Ports used only by protected packs, assets classified there and assets marked safety-critical
 stay untested unless a maintenance exception is open. Targets are the addresses already known
 inside the scope (from imports and discovery), at most `ACTIVE_TESTING_MAX_TARGETS`, so a run never
 sweeps a whole block. Probes are paced to the policy rate. Results enter through the importer with
 source `active`, so they pass the same scope lock, classification and prioritisation as imports.
+
+**Rules of engagement document.** Each scope has a printable document with the scope, the requested and allowed level, the window, the rate, the contact who can stop the tests, any exception for protected equipment, the limits no signature can change, and both signatures.
 
 **Retest.** A finding on a network service can be retested on its own. The retest connects to that
 one service and, at level 2, repeats the check that confirmed the issue. If the issue is gone the

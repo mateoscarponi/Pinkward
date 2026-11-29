@@ -39,6 +39,9 @@ All notable changes to this project are documented here. The format follows
 - Manual confirmation and a signed webhook for SIEMs and log forwarders; drills expire as missed
   after 24 hours.
 - Coverage by ATT&CK technique and median time to detect on the *Detection drills* page.
+- An inbound syslog receiver (`manage.py drill_syslog`, UDP and TCP) confirms drills from a SIEM
+  or sensor, reading only allowed sources.
+- Both drill modes need rules of engagement signed at level 1 or higher.
 
 ### Added (active validation)
 

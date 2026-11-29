@@ -96,6 +96,9 @@ identifier with a random challenge ([ADR 0001](adr/0001-owner-verified-access.md
 
 - Tokens are 32 random bytes (`secrets.token_urlsafe`). Challenges expire after 7 days; proofs are
   valid for 90 days (attestations for 365) and are re-checked automatically before expiry.
+- A scope shows a warning when its renewal needs someone: an attestation in its last 30 days, or
+  an automated proof whose re-check failed. A lapse hides the scope's data and stops collection
+  and tests, so every lapse is also recorded in the audit log.
 - Size limits stop anyone from claiming huge ranges: reverse DNS covers IPv4 /20 to /32 and IPv6
   /48 to /128; attestations cover IPv4 /16 or smaller and IPv6 /32 or smaller.
 - HTTPS proofs use the SSRF-safe client (`D8.3`): resolve, reject non-global addresses, pin the

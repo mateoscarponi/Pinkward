@@ -269,10 +269,18 @@ def refresh_due_proofs() -> dict[str, int]:
             stats["renewed"] += 1
     lapsed = OwnershipProof.objects.filter(
         status=OwnershipProof.Status.VERIFIED, valid_until__lte=now
-    ).select_related("scope")
+    ).select_related("scope__organization")
     for proof in lapsed:
         proof.status = OwnershipProof.Status.EXPIRED
         proof.save(update_fields=["status"])
         proof.scope.refresh_verification()
+        # Losing a proof can lift the scope lock: it belongs in the audit trail.
+        record(
+            "scope.proof_expired",
+            organization=proof.scope.organization,
+            target=proof,
+            method=proof.method,
+            scope_still_verified=proof.scope.is_active,
+        )
         stats["expired"] += 1
     return stats

@@ -31,7 +31,7 @@ SOURCES = {
     "dkim": "https://www.rfc-editor.org/rfc/rfc6376",
     "mta_sts": "https://www.rfc-editor.org/rfc/rfc8461",
     "bimi": "https://bimigroup.org/",
-    "tls": "https://www.rfc-editor.org/rfc/rfc8996",
+    "tls": "https://www.rfc-editor.org/rfc/rfc9325",
     "headers": "https://owasp.org/www-project-secure-headers/",
     "hsts": "https://www.rfc-editor.org/rfc/rfc6797",
     "security_txt": "https://www.rfc-editor.org/rfc/rfc9116",
@@ -314,7 +314,23 @@ def check_tls(hostname: str, probe, now: datetime) -> Result:
         info = probe(hostname)
     except (netsafe.FetchError, netsafe.UnsafeDestinationError) as exc:
         return _result(
-            "tls", ERROR, "No HTTPS service could be reached on port 443.", error=str(exc)
+            "tls",
+            ERROR,
+            "No HTTPS service could be reached on port 443.",
+            "If this name should serve a web site, check that port 443 is open and serves TLS. "
+            "If it should not, remove the DNS record.",
+            error=str(exc),
+        )
+    if not info.trusted and info.weak_ciphers:
+        return _result(
+            "tls",
+            FAIL,
+            "Modern browsers cannot connect: the server only offers weak cipher suites "
+            f"({', '.join(info.weak_ciphers)}).",
+            "Enable TLS 1.2 and 1.3 with forward-secret AEAD suites, such as ECDHE with AES-GCM "
+            "or ChaCha20-Poly1305, and disable the weak ones.",
+            weak_ciphers=list(info.weak_ciphers),
+            error=info.error,
         )
     if not info.trusted:
         return _result(
@@ -328,34 +344,78 @@ def check_tls(hostname: str, probe, now: datetime) -> Result:
         "version": info.version,
         "cipher": info.cipher,
         "legacy_versions": list(info.legacy_versions),
+        "weak_ciphers": list(info.weak_ciphers),
+        "forward_secrecy": info.forward_secrecy,
+        "unchecked_ciphers": list(info.unchecked_ciphers),
         "not_after": info.not_after.isoformat() if info.not_after else "",
     }
+    forbidden = {name for name, _ in netsafe.FORBIDDEN_CIPHERS}
+    broken = [name for name in info.weak_ciphers if name in forbidden]
+    discouraged = [name for name in info.weak_ciphers if name not in forbidden]
+    issues = []
+    if broken:
+        issues.append(
+            (
+                FAIL,
+                f"The server still accepts broken cipher suites ({', '.join(broken)}): "
+                "traffic can be read or tampered with.",
+                "Disable NULL, export, anonymous and RC4 cipher suites.",
+            )
+        )
     if info.not_after and info.not_after < now + timedelta(days=14):
-        return _result(
-            "tls",
-            FAIL,
-            "The certificate expires within 14 days.",
-            "Renew it now and automate renewal (for example with ACME).",
-            **evidence,
+        issues.append(
+            (
+                FAIL,
+                "The certificate expires within 14 days.",
+                "Renew it now and automate renewal (for example with ACME).",
+            )
         )
     if info.legacy_versions:
-        return _result(
-            "tls",
-            WARN,
-            f"The server still accepts {', '.join(info.legacy_versions)}, which are deprecated.",
-            "Disable TLS 1.0 and 1.1; keep TLS 1.2 and 1.3.",
-            **evidence,
+        issues.append(
+            (
+                WARN,
+                f"The server still accepts {', '.join(info.legacy_versions)}, "
+                "which are deprecated.",
+                "Disable TLS 1.0 and 1.1; keep TLS 1.2 and 1.3.",
+            )
         )
-    if info.not_after and info.not_after < now + timedelta(days=30):
+    if discouraged:
+        issues.append(
+            (
+                WARN,
+                f"The server still accepts weak cipher suites ({', '.join(discouraged)}).",
+                "Offer only suites with forward secrecy and authenticated encryption, "
+                "such as ECDHE with AES-GCM or ChaCha20-Poly1305.",
+            )
+        )
+    if not info.forward_secrecy:
+        issues.append(
+            (
+                WARN,
+                f"Browsers connect without forward secrecy ({info.cipher}): "
+                "a stolen server key would decrypt recorded traffic.",
+                "Prefer ECDHE key exchange, or enable TLS 1.3.",
+            )
+        )
+    if info.not_after and now + timedelta(days=14) <= info.not_after < now + timedelta(days=30):
+        issues.append(
+            (WARN, "The certificate expires within 30 days.", "Renew it and automate renewal.")
+        )
+    if issues:
+        status = FAIL if any(level == FAIL for level, _, _ in issues) else WARN
         return _result(
             "tls",
-            WARN,
-            "The certificate expires within 30 days.",
-            "Renew it and automate renewal.",
+            status,
+            " ".join(text for _, text, _ in issues),
+            " ".join(fix for _, _, fix in issues),
             **evidence,
         )
     return _result(
-        "tls", PASS, f"Modern TLS ({info.version}) with a trusted certificate.", **evidence
+        "tls",
+        PASS,
+        f"Modern TLS ({info.version}) with forward secrecy, no weak cipher suites and a trusted "
+        "certificate.",
+        **evidence,
     )
 
 
@@ -372,7 +432,12 @@ def check_headers(hostname: str, fetch) -> Result:
         response = fetch(hostname, "/")
     except (netsafe.FetchError, netsafe.UnsafeDestinationError) as exc:
         return _result(
-            "headers", ERROR, "The home page could not be fetched over HTTPS.", error=str(exc)
+            "headers",
+            ERROR,
+            "The home page could not be fetched over HTTPS.",
+            "Check that the site loads over HTTPS with a trusted certificate, then run the checks "
+            "again.",
+            error=str(exc),
         )
     headers = response.headers
     missing = [label for name, label in HEADER_RULES if not headers.get(name)]
@@ -406,7 +471,12 @@ def check_security_txt(hostname: str, fetch, now: datetime) -> Result:
         response = fetch(hostname, "/.well-known/security.txt")
     except (netsafe.FetchError, netsafe.UnsafeDestinationError) as exc:
         return _result(
-            "security_txt", ERROR, "The file could not be fetched over HTTPS.", error=str(exc)
+            "security_txt",
+            ERROR,
+            "The file could not be fetched over HTTPS.",
+            "Check that the site loads over HTTPS, then publish /.well-known/security.txt with "
+            "Contact and Expires lines.",
+            error=str(exc),
         )
     text = response.body.decode("utf-8", errors="replace")
     fields = {}

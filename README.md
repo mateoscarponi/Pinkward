@@ -30,7 +30,7 @@ language, close it and prove that it stays closed.
   certificate logs, DNS (including your SPF mail policy) and registry records. Anything outside
   your verified scopes waits as a candidate until you prove it is yours.
 - **Checks the basics every company needs.** Mail authentication (SPF, DKIM, DMARC, MTA-STS),
-  TLS, web security headers, `security.txt`, DNSSEC and aliases that point nowhere, each with a
+  TLS versions, cipher suites and certificates, web security headers, `security.txt`, DNSSEC and aliases that point nowhere, each with a
   plain-language result and the first fix.
 - **Covers the whole surface, in packs.** Knowledge packs for web, email, remote access, data
   stores, cloud, cameras, building and factory systems, and medical equipment. Each entry explains

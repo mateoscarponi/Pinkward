@@ -256,7 +256,9 @@ that a generated Suricata or Sigma rule covers.
 The alert is confirmed by a person, or automatically: a SIEM posts `{"token": ...}` as JSON, or a
 log forwarder posts raw lines containing the token, to `/hooks/drills/<organization>` with an
 HMAC-SHA256 signature of the body (`X-Signature-256`) under a per-organization secret. Drills not
-confirmed within 24 hours count as missed. Both modes need the scope's rules of engagement
+confirmed within 24 hours count as missed: an hourly job marks them, and an alert that arrives
+later, by any channel, is recorded in the audit log (`drill.late_alert`) but never turns a miss
+into a detection. Both modes need the scope's rules of engagement
 signed at level 1 or higher, so drills run only where the organization opted into testing.
 
 **Inbound syslog.** `manage.py drill_syslog` (the optional `drills` profile in Compose) receives

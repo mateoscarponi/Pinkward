@@ -2,7 +2,9 @@
 {% block title %}Public statistics · {{ platform_name }}{% endblock %}
 {% block content %}
 <h1>Public statistics</h1>
-<p class="lead">Aggregate exposure and remediation figures from organizations that chose to contribute. Period: {{ stats.period }}.</p>
+<p class="lead">Aggregate exposure and remediation figures from organizations that chose to contribute, as they stood
+  at the end of {{ stats.period }}. Published {{ stats.published_at }}; the figures stay frozen until next month's
+  publication.</p>
 <p class="help">Method: counts per country, sector and category. Cells with fewer than {{ stats.min_findings_per_cell }} findings or fewer than
   {{ stats.min_organizations_per_cell }} organizations are suppressed ({{ stats.suppressed_cells }} suppressed). No addresses, organization names or
   vendors are published. Data licence: {{ stats.license }}. <a href="{% url 'public_stats_json' %}">JSON</a></p>

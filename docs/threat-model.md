@@ -72,7 +72,7 @@ flowchart LR
 | A3 | Upload a CSV containing other people's devices to store or view them | Scope lock drops out-of-scope rows before storage and records only a count | — |
 | A4 | Use notices to phish operators | Two-person approval, authoritative recipients, fixed text, sender identity, rate limits | A malicious instance operator |
 | A5 | Plant JavaScript in a device banner to attack the analyst | Escaping, CSP and sanitisation (see STRIDE) | — |
-| A6 | Re-identify an organisation from public statistics | Opt-in, minimum group size, coarse dimensions, monthly granularity | Small countries with one large utility: suppressed by k |
+| A6 | Re-identify an organisation from public statistics | Opt-in, minimum group size, coarse dimensions, monthly granularity enforced by a snapshot frozen for the month (no live figures to difference) | Small countries with one large utility: suppressed by k |
 | A7 | Make the platform request internal addresses (SSRF) | SSRF-safe client | — |
 | A8 | Remove the safeguards in a fork | Open-source code cannot prevent this. The tool contains no capability beyond public search engines: no scanning, exploits, credential lists or global search. | Accepted |
 

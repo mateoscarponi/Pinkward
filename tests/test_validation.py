@@ -39,6 +39,16 @@ class FakeSocket:
     def close(self):
         self.closed = True
 
+    # What the TLS wrapper exposes after a handshake.
+    def version(self):
+        return "TLSv1.3"
+
+    def cipher(self):
+        return ("TLS_AES_128_GCM_SHA256", "TLSv1.3", 128)
+
+    def getpeercert(self, binary_form=False):
+        return b"certificate" if binary_form else {}
+
 
 def http(status=200, body=b"", headers=b""):
     return b"HTTP/1.1 %d OK\r\n%s\r\n" % (status, headers) + body
@@ -392,6 +402,7 @@ def test_external_engine_is_pinned_and_excludes_intrusive_templates(tmp_path, se
     binary = tmp_path / "engine"
     binary.write_bytes(b"pretend binary")
     settings.NUCLEI_BINARY, settings.NUCLEI_SHA256 = str(binary), "0" * 64
+    settings.NUCLEI_VERSION = "v3.4.10"
     with pytest.raises(nuclei.EngineUnavailable, match="hash"):
         nuclei.run(["https://www.example.com"], rate_per_minute=60)
     import hashlib
@@ -400,12 +411,19 @@ def test_external_engine_is_pinned_and_excludes_intrusive_templates(tmp_path, se
     seen = {}
 
     class Completed:
+        stderr = ""
         stdout = (
             '{"template-id": "x", "info": {"name": "Exposed panel", "severity": "medium"},'
             ' "matched-at": "https://www.example.com/admin"}\nnot json\n'
         )
 
+    class Version:
+        stdout = ""
+        stderr = "[INF] Nuclei Engine Version: v3.4.10"
+
     def runner(cmd, **kwargs):
+        if cmd[1:] == ["-version"]:
+            return Version()
         seen["cmd"], seen["kwargs"] = cmd, kwargs
         return Completed()
 
@@ -415,6 +433,11 @@ def test_external_engine_is_pinned_and_excludes_intrusive_templates(tmp_path, se
     assert set(tags.split(",")) == {"intrusive", "dos", "fuzz", "bruteforce", "rce"}
     assert seen["kwargs"]["shell"] is False
     assert nuclei.run([], rate_per_minute=60) == []
+    settings.NUCLEI_VERSION = "v3.5.0"
+    with pytest.raises(nuclei.EngineUnavailable, match="version"):
+        nuclei.run(["https://www.example.com"], rate_per_minute=120, runner=runner)
+    settings.NUCLEI_VERSION = ""
+    assert not nuclei.configured()
 
 
 # --- Views ------------------------------------------------------------------------------------
@@ -645,3 +668,114 @@ def test_only_the_egress_guard_opens_sockets_in_test_code():
         if path.name == "egress.py":
             continue
         assert not forbidden.search(path.read_text(encoding="utf-8")), path.name
+
+
+# --- Review follow-up: level 1 TLS and HTTP, level 3 admin panels, rules document -----------
+
+
+def test_level1_reads_tls_and_http_of_open_web_ports(org_setup, network):
+    admin, org, scope, _ = org_setup
+    sign(scope, admin, Level.SAFE_ACTIVE, max_probes_per_minute=600)
+    _service(org, scope, "192.0.2.10", 443)
+    network[0][("192.0.2.10", 443)] = lambda: FakeSocket(
+        http(
+            body=b"<html><title>FortiGate SSL VPN</title></html>",
+            headers=b"Server: xxxxxxxx-xxxxx\r\n",
+        )
+    )
+    run = engine.start_run(scope, user=admin)
+    engine.execute_run(run, sleep=lambda _: None)
+    identify = Probe.objects.get(run=run, action="http-identify")
+    assert "TLSv1.3" in identify.detail
+    asset = Asset.objects.get(organization=org, ip="192.0.2.10", port=443)
+    assert "FortiGate" in asset.product
+    assert asset.fingerprint_id == "ssl-vpn-gateway"
+    assert Finding.objects.filter(asset=asset, fingerprint_id="ssl-vpn-gateway").exists()
+    observation = asset.observations.first()
+    assert "TLSv1.3" in observation.banner_excerpt
+
+
+def test_protected_ports_get_no_http_even_with_an_exception(org_setup, network):
+    admin, org, scope, _ = org_setup
+    now = timezone.now()
+    sign(
+        scope,
+        admin,
+        Level.SAFE_ACTIVE,
+        max_probes_per_minute=600,
+        protected_exception="Shutdown window agreed with the plant operator.",
+        maintenance_start=now - timedelta(hours=1),
+        maintenance_end=now + timedelta(hours=1),
+    )
+    _service(org, scope, "192.0.2.11", 502, fingerprint_id="modbus-tcp")
+    network[0][("192.0.2.11", 502)] = lambda: FakeSocket(b"")
+    run = engine.start_run(scope, user=admin)
+    engine.execute_run(run, sleep=lambda _: None)
+    assert Probe.objects.filter(run=run, port=502, action="tcp", outcome="open").exists()
+    assert not Probe.objects.filter(run=run, port=502).exclude(action="tcp").exists()
+
+
+def test_level3_finds_exposed_admin_panels(org_setup, network, member):
+    admin, org, scope, _ = org_setup
+    other, _, _ = member(org=org)
+    sign(
+        scope,
+        admin,
+        Level.SIMULATION,
+        max_probes_per_minute=600,
+        level3_approved_by=other,
+        level3_approved_at=timezone.now(),
+    )
+    _service(org, scope, "192.0.2.12", 80)
+    network[0][("192.0.2.12", 80)] = lambda: FakeSocket(
+        http(body=b"<html><title>phpMyAdmin</title></html>")
+    )
+    run = engine.start_run(scope, user=admin)
+    assert run.level == Level.SIMULATION
+    engine.execute_run(run, sleep=lambda _: None)
+    probes_sent = Probe.objects.filter(run=run, action="http-admin-panel")
+    assert probes_sent.count() == len(probes.ADMIN_PANELS)
+    assert Finding.objects.filter(organization=org, fingerprint_id="web-admin-panel").exists()
+
+    outcome = probes.check_admin_panels(
+        EgressGuard(new_run(scope, admin, Level.SIMULATION)), "192.0.2.13", 80
+    )
+    assert outcome.issue is False
+
+
+def test_level2_does_not_look_for_admin_panels(org_setup, network):
+    admin, org, scope, _ = org_setup
+    sign(scope, admin, Level.NON_INTRUSIVE, max_probes_per_minute=600)
+    _service(org, scope, "192.0.2.12", 80)
+    network[0][("192.0.2.12", 80)] = lambda: FakeSocket(http(body=b"<title>phpMyAdmin</title>"))
+    run = engine.start_run(scope, user=admin)
+    engine.execute_run(run, sleep=lambda _: None)
+    assert not Probe.objects.filter(run=run, action="http-admin-panel").exists()
+
+
+def test_rules_of_engagement_document(client, org_setup, member):
+    admin, org, scope, _ = org_setup
+    sign(
+        scope,
+        admin,
+        Level.SIMULATION,
+        contact="soc@example.com",
+        window_start=time(22, 0),
+        window_end=time(6, 0),
+    )
+    client.force_login(admin)
+    url = reverse("validation:rules", args=[org.slug, scope.pk])
+    page = client.get(url).content.decode()
+    assert "Rules of engagement" in page
+    assert "soc@example.com" in page
+    assert "22:00" in page
+    assert "Pending: level 3 is not allowed until approved" in page
+    assert "Limits that no signature can change" in page
+    assert (
+        reverse("validation:rules", args=[org.slug, scope.pk])
+        in client.get(reverse("validation:policy", args=[org.slug, scope.pk])).content.decode()
+    )
+    assert AuditEvent.objects.filter(action="testing.rules_viewed").exists()
+    outsider, _, _ = member()
+    client.force_login(outsider)
+    assert client.get(url).status_code == 404

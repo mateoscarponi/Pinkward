@@ -8,7 +8,6 @@ from orgs.access import org_member_required
 from orgs.models import Membership
 
 from . import services
-from .models import CheckResult
 
 ORDER = {"fail": 0, "warn": 1, "error": 2, "info": 3, "pass": 4}
 
@@ -17,7 +16,7 @@ ORDER = {"fail": 0, "warn": 1, "error": 2, "info": 3, "pass": 4}
 @org_member_required()
 def overview(request):
     organization = request.organization
-    results = list(CheckResult.objects.filter(organization=organization).select_related("asset"))
+    results = list(services.visible_results(organization).select_related("asset"))
     results.sort(key=lambda r: (r.asset.identifier, ORDER[r.status], r.check_id))
     groups = [(asset, list(items)) for asset, items in groupby(results, key=lambda r: r.asset)]
     counts = {status: sum(r.status == status for r in results) for status in ORDER}

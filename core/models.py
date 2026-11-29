@@ -7,7 +7,8 @@ class AuditEvent(models.Model):
 
     Every access to owner-only data, every state change of a proof or notice and every
     authentication event is recorded. IP addresses are personal data: they are kept only
-    for ``AUDIT_RETENTION_DAYS`` and then purged by ``manage.py purge_audit_events``.
+    for ``AUDIT_RETENTION_DAYS`` and then purged by a daily scheduled job (the same purge
+    as ``manage.py purge_audit_events``); 0 keeps every event.
     """
 
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)

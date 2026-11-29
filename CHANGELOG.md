@@ -6,6 +6,23 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added (active validation)
+
+- Testing levels 0 to 3 per verified scope, with rules of engagement signed by an administrator,
+  a daily window, a probe rate and approval of level 3 by a second administrator.
+- Egress guard: every connection is re-checked against verified scopes, the emergency stop, the
+  window, the protected-equipment exception and the rate, and logged before anything is sent.
+- Level 1 port and banner probes, level 2 read-only checks (directory listing, published `.git`,
+  Elasticsearch, Docker API, Redis), level 3 single-attempt login simulation, and an optional
+  hash-pinned external engine.
+- Retest of a single finding with "Verified fixed" evidence, an emergency stop, and the
+  *Active testing* pages with a full probe log.
+- Level 1 reads every open web port over HTTP or TLS (TLS version, cipher, certificate
+  fingerprint, `Server` header and page title), so active tests classify what they find.
+- Level 3 checks whether usual administration panels are reachable, with one GET each.
+- The external engine must also report its pinned version (`NUCLEI_VERSION`).
+- A printable rules-of-engagement document per scope, with both signatures.
+
 ### Added (posture checks)
 
 - Posture checks run every day by themselves, so the score and certificate warnings stay current;

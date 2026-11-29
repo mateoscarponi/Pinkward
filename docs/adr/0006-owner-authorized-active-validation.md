@@ -45,7 +45,7 @@ configurable.
    connection is not made and the attempt is audited.
 2. **Shared infrastructure.** Addresses of content-delivery networks, hosting and software
    providers receive HTTP checks on the verified host name only. Port tests need the address block
-   itself to be verified (reverse DNS, RDAP or attestation).
+   itself to be verified (reverse DNS or attestation; RDAP only suggests which block to verify).
 3. **Protected packs.** Assets classified in the `industrial-and-building` or `medical` packs stay
    at level 0 unless an administrator records an exception with a maintenance window, because a
    scan can crash a controller or a medical device.

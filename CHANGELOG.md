@@ -8,6 +8,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Added (posture checks)
 
+- Posture checks run every day by themselves, so the score and certificate warnings stay current;
+  results of a lapsed scope or an unconfirmed asset are hidden and no longer count.
 - Posture checks on confirmed domains and host names: SPF, DMARC, DKIM, MTA-STS, BIMI, DNSSEC,
   TLS (trust, expiry, TLS 1.0 and 1.1), HTTP security headers, security.txt and dangling aliases.
   Each result has a plain-language summary, a first fix, its source and its NIST CSF 2.0 function

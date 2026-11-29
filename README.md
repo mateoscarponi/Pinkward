@@ -44,6 +44,10 @@ language, close it and prove that it stays closed.
 - **Tests itself safely, and proves the fix.** Graded tests on what you have proven you own:
   open ports, read-only weakness checks and single-attempt login simulations, each behind signed
   rules of engagement. One click retests a finding and marks it *Verified fixed* with evidence.
+- **Speaks to management and auditors.** A posture score with its trend, a printable executive
+  report, evidence mapped to the Cybersecurity Framework 2.0 of the US National Institute of
+  Standards and Technology (NIST CSF 2.0) and to the CIS Controls v8 of the Center for Internet
+  Security, and CSV and JSON exports.
 - **Coordinates notices.** CERTs can find the authoritative contact (the `security.txt` file of a
   web site, or the `abuse` contact in RDAP, the public registry of who holds each address block),
   draft a short notice, have a second person approve it, and track the outcome.
@@ -95,7 +99,7 @@ flowchart LR
 | Posture checks: email authentication, TLS, HTTP headers, DNSSEC, dangling DNS records | Done |
 | Active validation with testing levels, egress guard and retest | Done |
 | Detection drills and detection coverage by ATT&CK technique | Done |
-| Executive reports mapped to NIST CSF 2.0 and CIS Controls v8 | In progress |
+| Executive reports mapped to NIST CSF 2.0 and CIS Controls v8 | Done |
 | Search-engine connector for verified scopes, signed releases | Planned |
 
 ## Quick start

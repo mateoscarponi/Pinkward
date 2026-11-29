@@ -6,6 +6,21 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added (reporting)
+
+- Posture score (exposure, posture checks and detection coverage) with daily snapshots and a
+  trend line.
+- Printable executive report with the top risks, key numbers and evidence mapped to NIST CSF 2.0
+  and CIS Controls v8.
+- CSV exports of findings and posture checks (protected against CSV injection) and a JSON export
+  of the whole report.
+- The NIST CSF 2.0 and CIS Controls v8 mapping is shown for each finding, each posture check and
+  each top risk, and the report shows how every part of the score moved over time.
+
+### Changed (reporting)
+
+- The security.txt posture check maps to the Identify function (CSF 2.0 ID.RA-08), not Respond.
+
 ### Added (detection drills)
 
 - The 24-hour deadline holds on every channel: an hourly job marks overdue drills as missed, and a

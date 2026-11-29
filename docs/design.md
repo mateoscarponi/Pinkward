@@ -167,7 +167,9 @@ Unregistered vendor ports never yield high confidence on their own (`D1.4`).
 ## Vulnerability context (`vulns`)
 
 - KEV is synchronised from the official JSON feed and EPSS from the daily CSV, both in bulk and on
-  a schedule (`D4.4`).
+  a schedule (`D4.4`). Every open finding is re-prioritised after a sync. The findings page shows
+  when each source last updated and warns when one is more than three days old, because stale
+  data would quietly miss newly exploited flaws.
 - A fingerprint can name vendor-scoped CVEs (for example the two Hikvision camera CVEs in R4.7).
   They are attached to an observation only when the observed vendor matches, and are always
   labelled "possible: confirm firmware version" because a passive view cannot see the version.

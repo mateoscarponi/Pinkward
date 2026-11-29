@@ -3,6 +3,15 @@
 {% block content %}
 <p><a href="{% url 'orgs:dashboard' organization.slug %}">← {{ organization.name }}</a></p>
 <h1>Findings</h1>
+<p class="muted">Priorities use CISA's catalog of exploited flaws and FIRST's exploit predictions:
+  {% for source in data_sources %}{{ source.label }} {% if source.last_ok %}updated {{ source.last_ok|date:"Y-m-d" }}{% else %}not loaded yet{% endif %}{% if not forloop.last %} · {% endif %}{% endfor %}.</p>
+{% for source in data_sources %}{% if source.stale %}
+  <p class="message message-warning" role="status">
+    {% if source.last_ok %}{{ source.label }} has not updated since {{ source.last_ok|date:"Y-m-d" }}{% else %}{{ source.label }} has never been loaded{% endif %}{% if source.last_error %} (last attempt: {{ source.last_error }}){% endif %}.
+    Priorities may miss flaws that are now exploited. The daily sync job, or
+    <code>manage.py sync_vulnerability_context</code>, refreshes it.
+  </p>
+{% endif %}{% endfor %}
 <nav class="toolbar" aria-label="Filter findings">
   <a href="?status=active"{% if status == "active" %} aria-current="page"{% endif %}>Open</a>
   <a href="?status=resolved"{% if status == "resolved" %} aria-current="page"{% endif %}>Resolved</a>

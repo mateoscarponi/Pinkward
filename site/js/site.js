@@ -402,7 +402,8 @@
       ["check ", "CVE-2024-21762 ", "fixed version", "t-ok"],
       ["result", "", "VERIFIED FIXED · evidence stored", "t-ok"]
     ];
-    var BEFORE = [38, 40, 41, 44, 47, 49, 51, 53, 55, 57, 59, 61];
+    var BEFORE = [92, 90, 88, 84, 80, 76, 73, 69, 66, 62, 58, 54];
+    var AFTER_RISK = 29;
     var AFTER = 74;
     var CIRC = 213.63;
 
@@ -422,7 +423,7 @@
       }
       return li;
     }
-    function y(v) { return (130 - v * 1.29).toFixed(1); }
+    function y(v) { return (130 - v).toFixed(1); }
     function trend(p) {
       var n = BEFORE.length + 1;
       var points = [];
@@ -430,7 +431,7 @@
         var xOld = k < n - 1 ? (k * 320) / (n - 2) : 320;
         var xNew = (k * 320) / (n - 1);
         var x = xOld + (xNew - xOld) * p;
-        var v = k < n - 1 ? BEFORE[k] : 61 + (AFTER - 61) * p;
+        var v = k < n - 1 ? BEFORE[k] : 54 + (AFTER_RISK - 54) * p;
         points.push([x.toFixed(1), y(v)]);
       }
       var d = "M" + points.map(function (q) { return q.join(" "); }).join(" L");
@@ -457,7 +458,7 @@
       $("#imm-count").textContent = "0 immediate";
       $("#stack-imm").classList.add("is-gone");
       $("#score-parts").textContent = "exposure 71 · posture 78 · detection 75";
-      $("#trend-label").textContent = "last 13 weeks · from 38 to 74";
+      $("#trend-label").textContent = "last 13 weeks · from 92 to 29 points, lower is better";
       var ring = $("#ring-fg");
       ring.style.setProperty("stroke-dashoffset", (CIRC * (1 - AFTER / 100)).toFixed(2));
       ring.classList.add("is-up");
@@ -496,20 +497,20 @@
       },
       {
         name: "Level 1 · Safe active",
-        desc: "Connects to the service ports listed in the knowledge packs, reads what each service says first, completes a TLS handshake and sends one HTTP request.",
-        sends: ["TCP connection to known service ports", "Banner read, nothing sent first", "One TLS handshake, one HTTP GET"],
+        desc: "Connects to the service ports listed in the knowledge packs, reads what each service says first, completes an encrypted-connection (TLS) handshake and sends one web (HTTP) request.",
+        sends: ["A network connection to known service ports", "Banner read, nothing sent first", "One TLS handshake and one web request per web service"],
         needs: ["A verified scope", "Rules of engagement signed by an administrator"]
       },
       {
         name: "Level 2 · Non-intrusive checks",
         desc: "Read-only requests that confirm a weakness without changing anything on the tested system.",
-        sends: ["Everything in level 1", "Checks for open databases, published .git and directory listings", "An optional engine, pinned by hash, with intrusive templates excluded"],
+        sends: ["Everything in level 1", "Checks for open databases, published .git and directory listings", "An optional engine, pinned by version and hash, with intrusive templates excluded"],
         needs: ["A verified scope", "Rules of engagement signed by an administrator"]
       },
       {
         name: "Level 3 · Controlled simulation",
-        desc: "One login attempt with a credential you supply for your own system. It is used once and never stored, so no account can be locked.",
-        sends: ["Everything in level 2", "One HTTP Basic login per test, never a list"],
+        desc: "One login attempt with a credential you supply for your own system, and a look at the usual administration-panel locations. Nothing is guessed and the credential is never stored, so no account can be locked.",
+        sends: ["Everything in level 2", "One login attempt with a credential you supply, never a list", "One request to each usual administration-panel location"],
         needs: ["Rules of engagement signed by an administrator", "Approval by a second administrator"]
       }
     ];

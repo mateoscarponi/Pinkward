@@ -167,3 +167,20 @@ def test_fonts_are_self_hosted_pinned_and_licensed():
         assert not re.match(r"^(https?:)?//|^data:", source), source
         if source.startswith("../"):
             assert (SITE / "css" / source).resolve().is_file(), source
+
+
+def test_every_acronym_is_explained():
+    """The plan forbids unexplained acronyms on the landing page."""
+    import html
+
+    source = INDEX.read_text(encoding="utf-8")
+    source = re.sub(r'<svg class="sprite".*?</svg>', "", source, flags=re.S)
+    abbrs = {html.unescape(a) for a in re.findall(r'<abbr title="[^"]+">([^<]+)</abbr>', source)}
+    visible = re.sub(r"<(script|style|title|desc)[^>]*>.*?</\1>", "", source, flags=re.S)
+    text = html.unescape(re.sub(r"<[^>]+>", " ", visible))
+    explained = set(re.findall(r"\(([A-Z][A-Za-z&]+)\)", text))
+    explained |= set(re.findall(r"\b([A-Z][A-Z&]+)s? \(", text))
+    allowed = {"US"}
+    for word in set(re.findall(r"\b[A-Z][A-Z&]+s?\b", text)):
+        stem = word[:-1] if word.endswith("s") and word[:-1] in abbrs | explained else word
+        assert stem in abbrs | explained | allowed, f"unexplained acronym: {word}"

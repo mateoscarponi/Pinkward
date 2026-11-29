@@ -97,7 +97,7 @@
       <ul class="hero-proof rise">
         <li><svg class="i"><use href="#i-check"/></svg>Tests only what you own</li>
         <li><svg class="i"><use href="#i-check"/></svg>No telemetry, no third-party code</li>
-        <li><svg class="i"><use href="#i-check"/></svg>Mapped to NIST CSF 2.0</li>
+        <li><svg class="i"><use href="#i-check"/></svg>Mapped to the NIST Cybersecurity Framework</li>
       </ul>
     </div>
 
@@ -128,12 +128,12 @@
     <p class="standards-title" id="standards-title">Built on open standards and public data</p>
     <div class="marquee">
       <ul class="marquee-track">
-        <li>NIST CSF 2.0</li><li>CIS Controls v8</li><li>MITRE ATT&amp;CK</li><li>CISA KEV</li><li>FIRST EPSS</li>
-        <li>STIX 2.1</li><li>Sigma</li><li>Suricata</li><li>RFC 9116 security.txt</li><li>OWASP Top 10</li><li>TLP 2.0</li>
+        <li><abbr title="US National Institute of Standards and Technology">NIST</abbr> Cybersecurity Framework 2.0</li><li><abbr title="Center for Internet Security">CIS</abbr> Critical Security Controls v8</li><li><abbr title="MITRE Corporation, a US not-for-profit">MITRE</abbr> <abbr title="Adversarial Tactics, Techniques and Common Knowledge, MITRE's catalog of attacker techniques">ATT&amp;CK</abbr></li><li><abbr title="US Cybersecurity and Infrastructure Security Agency">CISA</abbr> Known Exploited Vulnerabilities</li><li><abbr title="Forum of Incident Response and Security Teams">FIRST</abbr> Exploit Prediction Scoring</li>
+        <li><abbr title="Structured Threat Information Expression, a format for sharing threat indicators">STIX</abbr> 2.1 threat sharing</li><li>Sigma detection rules</li><li>Suricata network detection</li><li>security.txt (<abbr title="Request for Comments, an internet standard">RFC</abbr> 9116)</li><li><abbr title="Open Worldwide Application Security Project">OWASP</abbr> Top 10</li><li>Traffic Light Protocol 2.0</li>
       </ul>
       <ul class="marquee-track" aria-hidden="true">
-        <li>NIST CSF 2.0</li><li>CIS Controls v8</li><li>MITRE ATT&amp;CK</li><li>CISA KEV</li><li>FIRST EPSS</li>
-        <li>STIX 2.1</li><li>Sigma</li><li>Suricata</li><li>RFC 9116 security.txt</li><li>OWASP Top 10</li><li>TLP 2.0</li>
+        <li>NIST Cybersecurity Framework 2.0</li><li>CIS Critical Security Controls v8</li><li>MITRE ATT&amp;CK</li><li>CISA Known Exploited Vulnerabilities</li><li>FIRST Exploit Prediction Scoring</li>
+        <li>STIX 2.1 threat sharing</li><li>Sigma detection rules</li><li>Suricata network detection</li><li>security.txt (RFC 9116)</li><li>OWASP Top 10</li><li>Traffic Light Protocol 2.0</li>
       </ul>
     </div>
   </section>
@@ -154,9 +154,9 @@
           <a class="stat-src" href="https://unit42.paloaltonetworks.com/frostygoop-malware-analysis/" rel="noopener noreferrer">Palo Alto Networks Unit 42<svg class="i"><use href="#i-out"/></svg></a>
         </article>
         <article class="stat spot" data-reveal>
-          <p class="stat-kicker">Catalog · CISA KEV</p>
+          <p class="stat-kicker">Catalog · <abbr title="US Cybersecurity and Infrastructure Security Agency">CISA</abbr> <abbr title="Known Exploited Vulnerabilities catalog">KEV</abbr></p>
           <p class="stat-num"><span class="count" data-to="5" data-suffix="/5">5/5</span></p>
-          <p class="stat-text">known-exploited flaws in Breakwater's remote-access pack, covering VPN gateways and Remote Desktop, are marked by CISA as used in ransomware campaigns.</p>
+          <p class="stat-text">known-exploited flaws in Breakwater's remote-access pack, covering VPN (virtual private network) gateways and Remote Desktop, are marked by CISA, the US Cybersecurity and Infrastructure Security Agency, as used in ransomware campaigns.</p>
           <a class="stat-src" href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" rel="noopener noreferrer">CISA Known Exploited Vulnerabilities<svg class="i"><use href="#i-out"/></svg></a>
         </article>
         <article class="stat spot" data-reveal>
@@ -175,7 +175,7 @@
       <header class="section-head" data-reveal>
         <p class="eyebrow"><span>02</span>How it works</p>
         <h2 id="how-title">From a domain name to a proven fix.</h2>
-        <p class="lead">Six steps, each mapped to a function of the NIST Cybersecurity Framework 2.0. Follow one system, the company VPN, through all of them.</p>
+        <p class="lead">Six steps, each mapped to a function of the NIST Cybersecurity Framework 2.0. Follow one system, the company VPN gateway, through all of them.</p>
       </header>
 
       <div class="story">
@@ -184,14 +184,14 @@
             <button type="button" class="step-btn" aria-controls="story-visual" aria-current="step">
               <span class="step-n">01</span>
               <span class="step-body"><span class="step-t">Verify ownership</span><span class="csf">Govern · Identify</span>
-                <span class="step-d">Prove you control a domain with one DNS TXT record, or an address block through reverse DNS. Nothing is shown or tested before that.</span></span>
+                <span class="step-d">Prove you control a domain with one text (TXT) record in its DNS, the internet's address book, or an address block through reverse DNS. Nothing is shown or tested before that.</span></span>
             </button>
           </li>
           <li class="step" data-step="1">
             <button type="button" class="step-btn" aria-controls="story-visual">
               <span class="step-n">02</span>
               <span class="step-body"><span class="step-t">Discover</span><span class="csf">Identify</span>
-                <span class="step-d">Certificate logs, DNS and registry records turn the verified domain into host names, mail servers and addresses. Anything outside your scopes waits as a candidate.</span></span>
+                <span class="step-d">Certificate logs, DNS and registry (RDAP) records turn the verified domain into host names, mail servers and addresses. Anything outside your scopes waits as a candidate.</span></span>
             </button>
           </li>
           <li class="step" data-step="2">
@@ -235,9 +235,9 @@
             <!-- 01 -->
             <div class="vig is-active" data-vig="0">
               <div class="vig-bar"><span class="vig-title"><svg class="i"><use href="#i-key"/></svg>Ownership proofs</span><span class="tag tag-ok">2 verified</span></div>
-              <div class="code-line"><span class="c-k">_exposure-ownership.example.com</span> <span class="c-t">TXT</span> <span class="c-s">"exposure-ownership=8Jf…Q2"</span></div>
+              <div class="code-line"><span class="c-k">_exposure-ownership.example.com</span> <span class="c-t"><abbr title="text record">TXT</abbr></span> <span class="c-s">"exposure-ownership=8Jf…Q2"</span></div>
               <ul class="rows">
-                <li><span class="mono">example.com</span><span class="muted">DNS TXT</span><span class="tag tag-ok"><svg class="i"><use href="#i-check"/></svg>Verified</span></li>
+                <li><span class="mono">example.com</span><span class="muted"><abbr title="Domain Name System: the internet's address book">DNS</abbr> <abbr title="text record">TXT</abbr></span><span class="tag tag-ok"><svg class="i"><use href="#i-check"/></svg>Verified</span></li>
                 <li><span class="mono">192.0.2.0/24</span><span class="muted">Reverse DNS</span><span class="tag tag-ok"><svg class="i"><use href="#i-check"/></svg>Verified</span></li>
                 <li><span class="mono">198.51.100.0/24</span><span class="muted">Attestation</span><span class="tag tag-wait">Second reviewer</span></li>
               </ul>
@@ -259,7 +259,7 @@
               <div class="vig-bar"><span class="vig-title"><svg class="i"><use href="#i-terminal"/></svg>Test run #41 · level 2</span><span class="tag tag-ok">Window open</span></div>
               <ol class="term">
                 <li><span class="t-dim">egress</span> 192.0.2.10:443 <span class="t-ok">allowed</span> <span class="t-dim">verified scope, level 2</span></li>
-                <li><span class="t-dim">tcp   </span> 192.0.2.10:443 <span class="t-ok">open</span> <span class="t-dim">"FortiGate SSL VPN"</span></li>
+                <li><span class="t-dim">tcp   </span> 192.0.2.10:443 <span class="t-ok">open</span> <span class="t-dim">"FortiGate <abbr title="Secure Sockets Layer, the old name of TLS">SSL</abbr> VPN"</span></li>
                 <li><span class="t-dim">check </span> 192.0.2.10:443 <span class="t-warn">issue</span> <span class="t-dim">management page reachable</span></li>
                 <li><span class="t-dim">egress</span> 203.0.113.9:443 <span class="t-bad">refused</span> <span class="t-dim">outside the verified scopes</span></li>
               </ol>
@@ -269,7 +269,7 @@
             <div class="vig" data-vig="3">
               <div class="vig-bar"><span class="vig-title"><svg class="i"><use href="#i-gauge"/></svg>Why this is first</span><span class="tag tag-bad">Immediate</span></div>
               <div class="decision">
-                <div><span class="muted">Exploitation</span><b class="txt-bad">Active</b><small>KEV · CVE-2024-21762</small></div>
+                <div><span class="muted">Exploitation</span><b class="txt-bad">Active</b><small><abbr title="Known Exploited Vulnerabilities catalog">KEV</abbr> · <abbr title="Common Vulnerabilities and Exposures: the public identifier of a flaw">CVE</abbr>-2024-21762</small></div>
                 <div><span class="muted">Exposure</span><b class="txt-warn">Open</b><small>seen from the internet</small></div>
                 <div><span class="muted">Automatable</span><b class="txt-warn">Yes</b><small>no user interaction</small></div>
                 <div><span class="muted">Human impact</span><b class="txt-warn">High</b><small>remote access to the network</small></div>
@@ -283,13 +283,13 @@
                 <li class="done"><span class="box"><svg class="i"><use href="#i-check"/></svg></span>Stop exposing the management interface to the internet</li>
                 <li class="done"><span class="box"><svg class="i"><use href="#i-check"/></svg></span>Patch to a fixed release now</li>
                 <li class="done"><span class="box"><svg class="i"><use href="#i-check"/></svg></span>Look for signs of compromise and rotate credentials</li>
-                <li><span class="box"></span>Require phishing-resistant MFA</li>
+                <li><span class="box"></span>Require phishing-resistant multi-factor authentication (MFA)</li>
               </ol>
             </div>
             <!-- 06 -->
             <div class="vig" data-vig="5">
               <div class="vig-bar"><span class="vig-title"><svg class="i"><use href="#i-shield"/></svg>Evidence</span><span class="tag tag-ok">Verified fixed</span></div>
-              <div class="stamp"><svg class="i"><use href="#i-check"/></svg><div><b>Verified fixed</b><span>retest #42 · 2026-11-28 14:02 UTC</span></div></div>
+              <div class="stamp"><svg class="i"><use href="#i-check"/></svg><div><b>Verified fixed</b><span>retest #42 · 2026-11-28 14:02 <abbr title="Coordinated Universal Time">UTC</abbr></span></div></div>
               <div class="alert-card"><svg class="i"><use href="#i-bell"/></svg><div><b>Drill detected in 38 s</b><span>Sigma firewall rule · T1133 External Remote Services</span></div></div>
             </div>
           </div>
@@ -366,12 +366,12 @@
                 <div class="drawer-head"><span class="sev sev-imm" id="drawer-sev">Immediate</span><span class="muted mono">finding 17</span></div>
                 <h3 id="drawer-title">VPN gateway with a known-exploited flaw</h3>
                 <p class="muted">Remote-access gateways are the first thing attackers try. The vendor of this one has a flaw CISA lists as used by ransomware groups.</p>
-                <div class="chips"><span class="chip">CVE-2024-21762</span><span class="chip">KEV</span><span class="chip">EPSS 0.94</span><span class="chip">T1133</span></div>
+                <div class="chips"><span class="chip"><abbr title="Common Vulnerabilities and Exposures: the public identifier of a flaw">CVE</abbr>-2024-21762</span><span class="chip"><abbr title="Known Exploited Vulnerabilities catalog">KEV</abbr></span><span class="chip"><abbr title="Exploit Prediction Scoring System: the probability of exploitation in the next 30 days">EPSS</abbr> 0.94</span><span class="chip"><abbr title="MITRE ATT&amp;CK technique: External Remote Services">T1133</abbr></span></div>
                 <ol class="plan plan-sm">
                   <li class="done"><span class="box"><svg class="i"><use href="#i-check"/></svg></span>Stop exposing the management interface</li>
                   <li class="done"><span class="box"><svg class="i"><use href="#i-check"/></svg></span>Patch to a fixed release</li>
                   <li class="done"><span class="box"><svg class="i"><use href="#i-check"/></svg></span>Look for signs of compromise</li>
-                  <li><span class="box"></span>Require phishing-resistant MFA</li>
+                  <li><span class="box"></span><span>Require phishing-resistant <abbr title="multi-factor authentication">MFA</abbr></span></li>
                 </ol>
                 <button class="btn btn-primary btn-block" id="retest" type="button"><svg class="i"><use href="#i-shield"/></svg><span id="retest-label">Retest this finding</span></button>
                 <ol class="term term-sm" id="probe-log" aria-live="polite"></ol>
@@ -390,15 +390,15 @@
                 </div>
               </figure>
               <figure class="chart-card">
-                <figcaption><b>Posture score</b><span class="muted" id="trend-label">last 12 weeks · from 38 to 61</span></figcaption>
-                <svg class="area" viewBox="0 0 320 130" role="img" aria-label="Posture score over the last twelve weeks, rising from 38 to 61" id="trend">
+                <figcaption><b>Open risk</b><span class="muted" id="trend-label">last 12 weeks · from 92 to 54 points, lower is better</span></figcaption>
+                <svg class="area" viewBox="0 0 320 130" role="img" aria-label="Open risk over the last twelve weeks, falling from 92 to 54 points" id="trend">
                   <defs>
                     <linearGradient id="g-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="stop-a"/><stop offset="1" class="stop-b"/></linearGradient>
                   </defs>
                   <line class="gridline" x1="0" y1="26" x2="320" y2="26"/><line class="gridline" x1="0" y1="65" x2="320" y2="65"/><line class="gridline" x1="0" y1="104" x2="320" y2="104"/>
-                  <path class="area-fill" id="trend-area" d="M0 81.4 L29.1 78.8 L58.2 77.5 L87.3 73.6 L116.4 69.7 L145.5 67.1 L174.5 64.5 L203.6 61.9 L232.7 59.3 L261.8 56.7 L290.9 54.1 L320 51.5 L320 130 L0 130 Z"/>
-                  <path class="area-line" id="trend-line" d="M0 81.4 L29.1 78.8 L58.2 77.5 L87.3 73.6 L116.4 69.7 L145.5 67.1 L174.5 64.5 L203.6 61.9 L232.7 59.3 L261.8 56.7 L290.9 54.1 L320 51.5"/>
-                  <circle class="area-dot" id="trend-dot" cx="320" cy="51.5" r="4"/>
+                  <path class="area-fill" id="trend-area" d="M0.0 38 L29.1 40 L58.2 42 L87.3 46 L116.4 50 L145.5 54 L174.5 57 L203.6 61 L232.7 64 L261.8 68 L290.9 72 L320.0 76 L320 130 L0 130 Z"/>
+                  <path class="area-line" id="trend-line" d="M0.0 38 L29.1 40 L58.2 42 L87.3 46 L116.4 50 L145.5 54 L174.5 57 L203.6 61 L232.7 64 L261.8 68 L290.9 72 L320.0 76"/>
+                  <circle class="area-dot" id="trend-dot" cx="320" cy="76" r="4"/>
                 </svg>
               </figure>
             </div>
@@ -429,9 +429,9 @@
             <div class="stairs" aria-hidden="true" id="stairs"><i class="on"></i><i class="on"></i><i></i><i></i></div>
             <div class="level-detail" aria-live="polite">
               <h3 id="level-name">Level 1 · Safe active</h3>
-              <p class="muted" id="level-desc">Connects to the service ports listed in the knowledge packs, reads what each service says first, completes a TLS handshake and sends one HTTP request.</p>
+              <p class="muted" id="level-desc">Connects to the service ports listed in the knowledge packs, reads what each service says first, completes an encrypted-connection (TLS) handshake and sends one web (HTTP) request.</p>
               <div class="level-cols">
-                <div><h4>Sends</h4><ul class="ticks" id="level-sends"><li>TCP connection to known service ports</li><li>Banner read, nothing sent first</li><li>One TLS handshake, one HTTP GET</li></ul></div>
+                <div><h4>Sends</h4><ul class="ticks" id="level-sends"><li>A network connection to known service ports</li><li>Banner read, nothing sent first</li><li>One TLS handshake and one web request per web service</li></ul></div>
                 <div><h4>Needs</h4><ul class="ticks" id="level-needs"><li>A verified scope</li><li>Rules of engagement signed by an administrator</li></ul></div>
               </div>
             </div>
@@ -475,7 +475,7 @@
       </div>
 
       <ul class="guardrails">
-        <li class="spot" data-reveal><svg class="i"><use href="#i-key"/></svg><b>Proof of ownership</b><span>DNS, HTTPS, reverse DNS or a CERT attestation, before anything else.</span></li>
+        <li class="spot" data-reveal><svg class="i"><use href="#i-key"/></svg><b>Proof of ownership</b><span>A DNS record, a file on your web site, reverse DNS, or an attestation by your computer emergency response team (CERT), before anything else.</span></li>
         <li class="spot" data-reveal><svg class="i"><use href="#i-shield"/></svg><b>Egress guard</b><span>Every connection re-checked against your verified scopes, and logged.</span></li>
         <li class="spot" data-reveal><svg class="i"><use href="#i-users"/></svg><b>Two people</b><span>Level 3 and notices to third parties need a second administrator.</span></li>
         <li class="spot" data-reveal><svg class="i"><use href="#i-calendar"/></svg><b>Windows and rates</b><span>Tests run only in the hours and at the pace you set.</span></li>
@@ -500,14 +500,14 @@
           <ol class="timeline" id="timeline">
             <li data-step="0"><span class="tl-dot"></span><span class="tl-t mono">00:00</span><span>Drill launched against <span class="mono">192.0.2.21:6379</span></span></li>
             <li data-step="1"><span class="tl-dot"></span><span class="tl-t mono">00:01</span><span>One benign connection passes the egress guard</span></li>
-            <li data-step="2"><span class="tl-dot"></span><span class="tl-t mono">00:38</span><span>Suricata rule 1018003 raises an alert in the SIEM</span></li>
-            <li data-step="3"><span class="tl-dot"></span><span class="tl-t mono">00:39</span><span>The SIEM confirms it through the signed webhook</span></li>
+            <li data-step="2"><span class="tl-dot"></span><span class="tl-t mono">00:38</span><span>Suricata rule 1018003 raises an alert in your <abbr title="security information and event management: the system that collects your alerts">SIEM</abbr></span></li>
+            <li data-step="3"><span class="tl-dot"></span><span class="tl-t mono">00:39</span><span>The alert confirms it, by signed webhook or syslog</span></li>
           </ol>
           <div class="drill-result" id="drill-result"><svg class="i"><use href="#i-check"/></svg><span><b>Detected in 38 s</b> · T1190 covered</span></div>
         </div>
 
         <div class="card matrix-card" data-reveal>
-          <div class="card-head"><b>ATT&amp;CK coverage</b><span class="muted">last 90 days</span></div>
+          <div class="card-head"><b>MITRE <abbr title="Adversarial Tactics, Techniques and Common Knowledge, MITRE's catalog of attacker techniques">ATT&amp;CK</abbr> coverage</b><span class="muted">last 90 days</span></div>
           <ul class="matrix">
             <li class="cov" title="Exploit Public-Facing Application"><b>T1190</b><span>Public-facing app</span></li>
             <li class="cov" title="External Remote Services"><b>T1133</b><span>Remote services</span></li>
@@ -523,8 +523,8 @@
             <li class="cov" title="Data from Network Shared Drive"><b>T1039</b><span>Shared drives</span></li>
             <li class="cov" title="Exploitation of Remote Services"><b>T1210</b><span>Remote exploits</span></li>
             <li class="cov" title="Internet Accessible Device"><b>T0883</b><span>Internet device</span></li>
-            <li class="none" title="External Remote Services (ICS)"><b>T0822</b><span>ICS remote</span></li>
-            <li class="none" title="Remote Services (ICS)"><b>T0886</b><span>ICS services</span></li>
+            <li class="none" title="External Remote Services, industrial control systems"><b>T0822</b><span>Industrial remote access</span></li>
+            <li class="none" title="Remote Services, industrial control systems"><b>T0886</b><span>Industrial remote services</span></li>
           </ul>
           <p class="legend"><span><i class="cov"></i>Covered 12</span><span><i class="miss"></i>Missed 2</span><span><i class="none"></i>Untested 2</span></p>
         </div>
@@ -541,9 +541,9 @@
       </header>
       <ul class="audience">
         <li class="spot" data-reveal><span class="aud-ico"><svg class="i"><use href="#i-store"/></svg></span><h3>Small businesses</h3><p>Your web site and your mail. Can anyone send mail as you? Is your shop's certificate about to expire? Is an old page still online?</p></li>
-        <li class="spot" data-reveal><span class="aud-ico"><svg class="i"><use href="#i-server"/></svg></span><h3>IT teams</h3><p>Every server, gateway and database the internet can reach, in one list, ordered by what to fix first, with proof when it is done.</p></li>
+        <li class="spot" data-reveal><span class="aud-ico"><svg class="i"><use href="#i-server"/></svg></span><h3>In-house tech teams</h3><p>Every server, gateway and database the internet can reach, in one list, ordered by what to fix first, with proof when it is done.</p></li>
         <li class="spot" data-reveal><span class="aud-ico"><svg class="i"><use href="#i-factory"/></svg></span><h3>Factories, hospitals, buildings</h3><p>A protected pack for controllers, building systems and medical equipment, which stays passive unless you schedule a maintenance window.</p></li>
-        <li class="spot" data-reveal><span class="aud-ico"><svg class="i"><use href="#i-network"/></svg></span><h3>CERTs and security providers</h3><p>Verified scopes per client, two-person approval for notices, and reports that show time to fix and time to detect.</p></li>
+        <li class="spot" data-reveal><span class="aud-ico"><svg class="i"><use href="#i-network"/></svg></span><h3>Response teams and security providers</h3><p>For national computer emergency response teams (CERTs) and managed security providers: verified scopes per client, two-person approval for notices, and reports that show time to fix and time to detect.</p></li>
       </ul>
     </div>
   </section>
@@ -559,7 +559,7 @@
       <figure class="arch card" data-reveal>
         <svg viewBox="0 0 960 420" role="img" aria-labelledby="arch-t arch-d">
           <title id="arch-t">Breakwater architecture</title>
-          <desc id="arch-d">Public data sources, CISA KEV, FIRST EPSS, certificate transparency, RDAP and DNS, and the reports you import, feed the Breakwater core: Django web, Celery workers, PostgreSQL and Redis or Valkey. Outputs are Suricata and Sigma rules, STIX 2.1 bundles, executive reports and CSV or JSON exports. All test traffic leaves through the egress guard, to verified assets only.</desc>
+          <desc id="arch-d">Public data sources: CISA's Known Exploited Vulnerabilities catalog (KEV), FIRST's Exploit Prediction Scoring System (EPSS), certificate transparency logs, registry records (RDAP) and DNS, and the reports you import, feed the Breakwater core: Django web, Celery workers, PostgreSQL and Redis or Valkey. Outputs are Suricata and Sigma detection rules, threat indicators in the STIX 2.1 sharing format, executive reports and CSV or JSON exports. All test traffic leaves through the egress guard, to verified assets only.</desc>
           <g class="a-paths">
             <path d="M196 70 C270 70 280 170 352 170"/>
             <path d="M196 140 C270 140 280 185 352 185"/>
@@ -611,6 +611,7 @@
             <g class="a-box"><rect x="764" y="262" width="172" height="36" rx="10"/><text x="850" y="285">CSV · JSON exports</text></g>
           </g>
         </svg>
+        <figcaption class="arch-legend"><b>KEV</b> known exploited vulnerabilities (CISA) · <b>EPSS</b> exploit prediction scores (FIRST) · <b>RDAP</b> who holds each address block · <b>STIX</b> a format for sharing threat indicators · <b><abbr title="comma-separated values">CSV</abbr>, <abbr title="JavaScript Object Notation">JSON</abbr></b> spreadsheet and data exports</figcaption>
       </figure>
     </div>
   </section>
@@ -630,7 +631,7 @@
           <ul class="start-links">
             <li><a href="#start" data-repo-path="docs/threat-model.md">Threat model</a></li>
             <li><a href="#start" data-repo-path="ETHICS.md">Ethics and hard limits</a></li>
-            <li><a href="#start" data-repo-path="docs/adr/0006-owner-authorized-active-validation.md">ADR 0006</a></li>
+            <li><a href="#start" data-repo-path="docs/adr/0006-owner-authorized-active-validation.md">Decision record on safe testing (<abbr title="architecture decision record">ADR</abbr> 0006)</a></li>
             <li><a href="#start" data-repo-path="LICENSE">Apache License 2.0</a></li>
           </ul>
         </div>

@@ -141,7 +141,7 @@ records and sends no traffic to the organization's systems:
 | Source | What it gives | Limits |
 |--------|---------------|--------|
 | Certificate transparency (crt.sh JSON) | Host names under the domain that appeared in unexpired certificates | 30 s, 8 MB, 500 names; wildcards and names outside the domain dropped |
-| DNS | MX and NS host names of the domain; the targets of every CNAME alias; CNAME, A and AAAA of each host name | 200 host names resolved; non-public addresses dropped |
+| DNS | MX and NS host names of the domain; the targets of every CNAME alias; CNAME, A and AAAA of each host name | 200 host names resolved: the domain, its MX, NS and SPF hosts, then the names closest to the domain; the run notes how many were left out; non-public addresses dropped |
 | DNS TXT (SPF policy) | Host names (`a`, `mx`, `include`, `exists`, `redirect`) and address ranges (`ip4`, `ip6`) allowed to send the domain's mail | 40 terms; macros skipped; hosts outside the domain kept as mail providers, never as assets |
 | RDAP | Network block, holder name and handle for each address | 25 lookups per run, through the IANA bootstrap |
 

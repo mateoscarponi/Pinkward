@@ -57,6 +57,7 @@ INSTALLED_APPS = [
     "metrics",
     "detection",
     "intel",
+    "posture",
 ]
 
 MIDDLEWARE = [

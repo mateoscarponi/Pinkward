@@ -69,6 +69,7 @@ front-end dependencies, so a strict Content-Security-Policy is possible.
 | `remediation` | Findings, prioritisation, remediation steps | 3 |
 | `notices` | Contact discovery and the notice workflow | 4 |
 | `metrics` | Remediation tracking and public aggregate statistics | 4 |
+| `posture` | Mail, TLS, HTTP, security.txt, DNSSEC and dangling-alias checks | 8 |
 | `detection` | Suricata and Sigma rule generation | 5 |
 | `intel` | Decoy event import and STIX 2.1 export | 5 |
 
@@ -162,6 +163,37 @@ queues its discovery as a background task, after the database commit, so the own
 published the TXT record sees the surface without another click. A weekly task re-runs discovery
 for every verified domain. The dashboard shows the three steps (add the domain, publish the
 record, see the surface) until they are done.
+
+## Posture checks (`posture`)
+
+Checks every organization needs, run on confirmed domains and host names. They read only what the
+domain publishes: DNS records, the TLS handshake a browser performs, the headers of the home page
+and two well-known files.
+
+| Check | Applies to | Fails or warns when | Source | CSF 2.0 · CIS v8 |
+|-------|-----------|---------------------|--------|------------------|
+| SPF | Domain | No record, several records, `+all`, no `-all`/`~all` | RFC 7208 | Protect · 9 |
+| DMARC | Domain | No policy, `p=none`, partial quarantine | RFC 7489 | Protect · 9 |
+| DKIM | Domain | Informational: keys can only be guessed by selector | RFC 6376 | Protect · 9 |
+| MTA-STS | Domain | No record, unreadable policy, not in `enforce` mode | RFC 8461 | Protect · 3 |
+| BIMI | Domain | Informational | BIMI Group | Protect · 9 |
+| DNSSEC | Domain | No DS record at the parent | RFC 4033 | Protect · 12 |
+| TLS | Host name | Untrusted or expiring certificate; TLS 1.0 or 1.1 still accepted; broken cipher suites accepted (NULL, export, anonymous, RC4: fail); weak suites accepted (3DES, static RSA) or no forward secrecy (warn) | RFC 9325 (BCP 195) | Protect · 3 |
+| HTTP headers | Host name | Missing HSTS (fail), CSP, nosniff, Referrer-Policy, frame protection, short HSTS | OWASP Secure Headers | Protect · 16 |
+| security.txt | Host name | Missing, no Contact, expired | RFC 9116 | Respond · 17 |
+| Dangling alias | Host name | CNAME target no longer resolves (subdomain takeover) | Microsoft guidance | Identify · 1 |
+
+To learn which cipher suites a server still accepts, the probe sends one TLS 1.2 ClientHello per
+weak family, listing that family's IANA codes, and reads only the suite the server picks in its
+ServerHello before closing the connection. The result does not depend on which suites the local
+crypto library still implements. A server that offers only weak suites fails instead of being
+reported as unreachable. Every check that does not pass, including one that could not run, gives
+a first fix.
+
+The TLS probe resolves the name, refuses non-public addresses and connects to the checked address,
+like the HTTPS client. Each result keeps the date it first failed, so time to fix can be measured.
+The posture score is the share of checks passed (a warning counts half; information and errors are
+not counted).
 
 ## Knowledge base (`knowledge`)
 

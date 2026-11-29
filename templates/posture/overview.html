@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Security posture · {{ organization.name }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'orgs:dashboard' organization.slug %}">← {{ organization.name }}</a></p>
+<h1>Security posture</h1>
+<p class="lead">Checks every organization needs: mail authentication, encryption, web security headers, a way to report
+  problems, signed DNS and aliases that point nowhere. They read only what your domain already publishes.</p>
+
+<ul class="cards">
+  <li class="card"><p class="stat">{% if score is not None %}{{ score }}{% else %}—{% endif %}</p><p>posture score (0–100)</p></li>
+  <li class="card"><p class="stat">{{ counts.fail }}</p><p><span class="badge badge-immediate">Fail</span></p></li>
+  <li class="card"><p class="stat">{{ counts.warn }}</p><p><span class="badge badge-urgent">Needs attention</span></p></li>
+  <li class="card"><p class="stat">{{ counts.pass }}</p><p><span class="badge badge-monitor">Pass</span></p></li>
+</ul>
+
+{% if can_run %}
+  <form method="post" action="{% url 'posture:run' organization.slug %}">
+    {% csrf_token %}
+    <button type="submit">Run checks now</button>
+  </form>
+{% endif %}
+
+{% for asset, results in groups %}
+  <h2><code>{{ asset.identifier }}</code> <span class="muted">{{ asset.get_kind_display }}</span></h2>
+  <table>
+    <thead><tr><th scope="col">Check</th><th scope="col">Result</th><th scope="col">What it means</th><th scope="col">First fix</th><th scope="col">Framework</th></tr></thead>
+    <tbody>
+      {% for result in results %}
+        <tr>
+          <td>{{ result.definition.title }}</td>
+          <td><span class="badge badge-{% if result.status == 'fail' %}immediate{% elif result.status == 'warn' %}urgent{% elif result.status == 'pass' %}monitor{% else %}planned{% endif %}">{{ result.get_status_display }}</span></td>
+          <td>{{ result.summary }}{% if result.source_url %} <a href="{{ result.source_url }}" rel="noopener noreferrer">Source</a>{% endif %}</td>
+          <td>{{ result.fix|default:"—" }}</td>
+          <td>CSF {{ result.definition.csf_function }} · CIS {{ result.definition.cis_control }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% empty %}
+  <p>No checks yet. Discover your attack surface first, then run the checks on your confirmed domains and host names.
+    <a href="{% url 'inventory:surface' organization.slug %}">Attack surface</a></p>
+{% endfor %}
+{% endblock %}

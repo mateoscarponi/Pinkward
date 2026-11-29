@@ -146,3 +146,162 @@ def test_transport_errors_become_fetch_errors(fake_pool):
 def test_unsafe_paths_are_rejected(path):
     with pytest.raises(ValueError, match="path"):
         netsafe.https_get("example.org", path)
+
+
+def test_tls_probe_reads_the_handshake_and_legacy_versions(monkeypatch):
+    import ssl
+
+    monkeypatch.setattr(
+        netsafe, "resolve_public_addresses", lambda host: [ipaddress.ip_address("93.184.215.14")]
+    )
+    calls = []
+
+    def handshake(address, hostname, context, timeout):
+        calls.append(context.maximum_version)
+        if context.maximum_version == ssl.TLSVersion.TLSv1_1:
+            raise ssl.SSLError("refused")
+        return "TLSv1.3", "TLS_AES_128_GCM_SHA256", {"notAfter": "Jun  1 00:00:00 2027 GMT"}
+
+    monkeypatch.setattr(netsafe, "_handshake", handshake)
+    monkeypatch.setattr(netsafe, "_server_accepts", lambda *args: False)
+    info = netsafe.tls_probe("www.example.com")
+    assert info.trusted
+    assert info.version == "TLSv1.3"
+    assert info.not_after.year == 2027
+    assert info.legacy_versions == ("TLSv1",)
+    assert info.forward_secrecy
+    assert info.weak_ciphers == ()
+    assert info.unchecked_ciphers == ()
+    assert len(calls) == 3
+
+
+def test_tls_probe_reports_untrusted_certificates_and_failures(monkeypatch):
+    import ssl
+
+    monkeypatch.setattr(
+        netsafe, "resolve_public_addresses", lambda host: [ipaddress.ip_address("93.184.215.14")]
+    )
+
+    def untrusted(*args):
+        error = ssl.SSLCertVerificationError("bad")
+        error.verify_message = "certificate has expired"
+        raise error
+
+    monkeypatch.setattr(netsafe, "_handshake", untrusted)
+    info = netsafe.tls_probe("www.example.com")
+    assert not info.trusted
+    assert info.error == "certificate has expired"
+
+    def refused(*args):
+        raise ConnectionRefusedError
+
+    monkeypatch.setattr(netsafe, "_handshake", refused)
+    with pytest.raises(netsafe.FetchError):
+        netsafe.tls_probe("www.example.com")
+
+
+def test_tls_probe_reports_weak_cipher_families(monkeypatch):
+    import ssl
+
+    monkeypatch.setattr(
+        netsafe, "resolve_public_addresses", lambda host: [ipaddress.ip_address("93.184.215.14")]
+    )
+    answers = {"RC4": True, "3DES": True, "static RSA": True, "NULL": None}
+    families = dict(netsafe.FORBIDDEN_CIPHERS + netsafe.DISCOURAGED_CIPHERS)
+
+    def accepts(address, hostname, suites, timeout):
+        name = next(n for n, codes in families.items() if codes == suites)
+        return answers.get(name, False)
+
+    def handshake(address, hostname, context, timeout):
+        if context.maximum_version in (ssl.TLSVersion.TLSv1, ssl.TLSVersion.TLSv1_1):
+            raise ssl.SSLError("protocol version")
+        return "TLSv1.2", "AES256-GCM-SHA384", {}
+
+    monkeypatch.setattr(netsafe, "_server_accepts", accepts)
+    monkeypatch.setattr(netsafe, "_handshake", handshake)
+    info = netsafe.tls_probe("www.example.com")
+    assert info.weak_ciphers == ("RC4", "3DES", "static RSA")
+    assert info.unchecked_ciphers == ("NULL",)
+    assert not info.forward_secrecy
+
+    def modern_fails(address, hostname, context, timeout):
+        raise ssl.SSLError("no shared cipher")
+
+    monkeypatch.setattr(netsafe, "_handshake", modern_fails)
+    info = netsafe.tls_probe("www.example.com")
+    assert not info.trusted
+    assert info.weak_ciphers == ("RC4", "3DES", "static RSA")
+    monkeypatch.setattr(netsafe, "_server_accepts", lambda *args: False)
+    with pytest.raises(netsafe.FetchError):
+        netsafe.tls_probe("www.example.com")
+
+
+def test_client_hello_offers_exactly_the_requested_suites():
+    hello = netsafe._client_hello("www.example.com", (0x000A, 0xC012))
+    assert hello[:3] == b"\x16\x03\x01"
+    assert int.from_bytes(hello[3:5], "big") == len(hello) - 5
+    body = hello[9:]
+    assert body[:2] == b"\x03\x03"
+    offset = 2 + 32 + 1
+    length = int.from_bytes(body[offset : offset + 2], "big")
+    assert body[offset + 2 : offset + 2 + length] == b"\x00\x0a\xc0\x12"
+    assert b"www.example.com" in hello
+
+
+class _Answer:
+    def __init__(self, data):
+        self.data = data
+
+    def recv(self, n):
+        chunk, self.data = self.data[:n], self.data[n:]
+        return chunk
+
+
+def _server_hello(suite: bytes, session: bytes = b"\x00") -> bytes:
+    body = b"\x03\x03" + b"r" * 32 + session + suite + b"\x00"
+    message = b"\x02" + len(body).to_bytes(3, "big") + body
+    return b"\x16\x03\x03" + len(message).to_bytes(2, "big") + message
+
+
+def test_server_hello_parsing():
+    assert netsafe._chosen_suite(_Answer(_server_hello(b"\xc0\x12", b"\x20" + b"s" * 32))) == 0xC012
+    assert netsafe._chosen_suite(_Answer(b"\x15\x03\x03\x00\x02\x02\x28")) is None
+    assert netsafe._chosen_suite(_Answer(b"")) is None
+    assert netsafe._chosen_suite(_Answer(b"\x16\x03\x03\x00\x05\x02\x00")) is None
+
+
+def test_server_accepts_reads_the_choice_and_handles_refusals(monkeypatch):
+    sent = []
+
+    class Sock(_Answer):
+        def settimeout(self, value):
+            pass
+
+        def sendall(self, data):
+            sent.append(data)
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+    monkeypatch.setattr(
+        netsafe.socket, "create_connection", lambda addr, timeout: Sock(_server_hello(b"\x00\x0a"))
+    )
+    assert netsafe._server_accepts("93.184.215.14", "www.example.com", (0x000A,), 2.0) is True
+    assert netsafe._server_accepts("93.184.215.14", "www.example.com", (0x002F,), 2.0) is False
+    assert len(sent) == 2
+
+    def refused(addr, timeout):
+        raise ConnectionRefusedError
+
+    monkeypatch.setattr(netsafe.socket, "create_connection", refused)
+    assert netsafe._server_accepts("93.184.215.14", "www.example.com", (0x000A,), 2.0) is None
+
+
+def test_forward_secrecy_detection():
+    assert netsafe._has_forward_secrecy("TLSv1.3", "TLS_AES_128_GCM_SHA256")
+    assert netsafe._has_forward_secrecy("TLSv1.2", "ECDHE-RSA-AES128-GCM-SHA256")
+    assert not netsafe._has_forward_secrecy("TLSv1.2", "AES128-SHA")

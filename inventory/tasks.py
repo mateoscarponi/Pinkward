@@ -6,12 +6,14 @@ from scopes.models import Scope
 
 
 @shared_task(name="inventory.discover_scope")
-def discover_scope(scope_id: int) -> str:
+def discover_scope(scope_id: int, only_if_new: bool = False) -> str:
     from .discovery import DiscoveryError, run_discovery
 
     scope = Scope.objects.filter(pk=scope_id).select_related("organization").first()
     if scope is None:
         return "missing"
+    if only_if_new and scope.discovery_runs.exists():
+        return "already discovered"
     try:
         run = run_discovery(scope)
     except DiscoveryError:

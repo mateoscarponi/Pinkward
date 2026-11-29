@@ -26,4 +26,5 @@ def discover_new_domain(sender, instance, **kwargs):
         return
     from .tasks import discover_scope
 
-    transaction.on_commit(lambda: discover_scope.delay(instance.pk))
+    # Checked again when the task runs: a discovery may have been recorded before the commit.
+    transaction.on_commit(lambda: discover_scope.delay(instance.pk, True))

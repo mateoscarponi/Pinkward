@@ -8,6 +8,24 @@
   {% if scope.is_active %}<span class="badge badge-ok">Verified until {{ scope.verified_until|date:"Y-m-d" }}</span>
   {% else %}<span class="badge badge-monitor">Not verified</span>{% endif %}
 </p>
+{% with alert=scope.verification_alert %}
+  {% if alert.state == "lapsing" %}
+    <p class="message message-warning" role="status">
+      {% if alert.proof.is_automated %}
+        The automatic re-check of the {{ alert.proof.get_method_display }} failed
+        ({{ alert.proof.last_error }}). Put it back before {{ alert.until|date:"Y-m-d" }}:
+      {% else %}
+        This attestation ends on {{ alert.until|date:"Y-m-d" }}. Ask for a new one before then:
+      {% endif %}
+      after that date nothing new is collected or tested for this scope.
+    </p>
+  {% elif alert.state == "lapsed" %}
+    <p class="message message-error" role="status">
+      Verification lapsed on {{ alert.until|date:"Y-m-d" }}. Nothing new is collected or tested
+      for this scope until a new proof is verified.{% if can_manage %} Start one below.{% endif %}
+    </p>
+  {% endif %}
+{% endwith %}
 
 <h2>Proofs of control</h2>
 {% for item in proofs %}

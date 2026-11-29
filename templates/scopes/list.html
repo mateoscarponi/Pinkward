@@ -15,7 +15,12 @@
         <tr>
           <td><a href="{% url 'scopes:detail' organization.slug scope.pk %}"><code>{{ scope.value }}</code></a>{% if scope.label %}<br><span class="muted">{{ scope.label }}</span>{% endif %}</td>
           <td>{{ scope.get_kind_display }}</td>
-          <td>{% if scope.is_active %}<span class="badge badge-ok">Verified</span>{% else %}<span class="badge badge-monitor">Not verified</span>{% endif %}</td>
+          <td>{% with alert=scope.verification_alert %}
+            {% if alert.state == "lapsing" %}<span class="badge badge-urgent">Renewal needed</span>
+            {% elif alert.state == "lapsed" %}<span class="badge badge-immediate">Lapsed</span>
+            {% elif scope.is_active %}<span class="badge badge-ok">Verified</span>
+            {% else %}<span class="badge badge-monitor">Not verified</span>{% endif %}
+          {% endwith %}</td>
           <td>{{ scope.verified_until|date:"Y-m-d"|default:"—" }}</td>
         </tr>
       {% endfor %}

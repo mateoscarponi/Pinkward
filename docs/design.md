@@ -195,6 +195,12 @@ like the HTTPS client. Each result keeps the date it first failed, so time to fi
 The posture score is the share of checks passed (a warning counts half; information and errors are
 not counted).
 
+Checks run every day for every organization (`posture.run_scheduled_checks`), and on demand. A
+failure in one organization does not stop the others. The network checks run before any database
+transaction opens, and the results are then saved together. The page and the score show only
+confirmed assets in a scope that is still verified, the same rule as every other view: a lapsed
+scope keeps its history but stops counting.
+
 ## Knowledge base (`knowledge`)
 
 One YAML file per fingerprint in `knowledge/fingerprints/<pack>/`. The packs are `web`, `email`,

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import logging
+
 from django.db import transaction
 from django.utils import timezone
 
@@ -13,6 +15,7 @@ from .models import CheckResult
 
 MAX_HOSTNAMES = 50
 FAILING = {CheckResult.Status.FAIL, CheckResult.Status.WARN}
+logger = logging.getLogger(__name__)
 
 
 def targets(organization):
@@ -52,21 +55,39 @@ def _save(organization, asset, result: checks.Result, now) -> CheckResult:
     return obj
 
 
+def visible_results(organization):
+    """Results the organization may see: confirmed assets in a scope that is still verified.
+
+    The same rule as every other view (ADR 0001): a lapsed scope keeps its history, but its
+    data stop being shown and stop counting towards the score.
+    """
+    return CheckResult.objects.filter(
+        organization=organization,
+        asset__status=Asset.Status.CONFIRMED,
+        asset__scope__verified_until__gt=timezone.now(),
+    )
+
+
 def run(organization, *, user=None, request=None, **sources) -> dict[str, int]:
     domains, hosts = targets(organization)
     now = timezone.now()
     counts = dict.fromkeys(CheckResult.Status.values, 0)
     domain_sources = {k: v for k, v in sources.items() if k in ("lookup", "fetch")}
+    # Network checks first, outside any transaction: they can take minutes, and a database
+    # transaction must not stay open (and hold its locks) while they wait on timeouts.
+    pending = []
+    for asset in domains:
+        pending += [
+            (asset, r) for r in checks.run_domain_checks(asset.identifier, **domain_sources)
+        ]
+    for asset in hosts:
+        results = checks.run_hostname_checks(
+            asset.identifier, cnames=asset.details.get("cname", []), now=now, **sources
+        )
+        pending += [(asset, result) for result in results]
     with transaction.atomic():
-        for asset in domains:
-            for result in checks.run_domain_checks(asset.identifier, **domain_sources):
-                counts[_save(organization, asset, result, now).status] += 1
-        for asset in hosts:
-            results = checks.run_hostname_checks(
-                asset.identifier, cnames=asset.details.get("cname", []), now=now, **sources
-            )
-            for result in results:
-                counts[_save(organization, asset, result, now).status] += 1
+        for asset, result in pending:
+            counts[_save(organization, asset, result, now).status] += 1
     record(
         "posture.run",
         request=request,
@@ -79,9 +100,33 @@ def run(organization, *, user=None, request=None, **sources) -> dict[str, int]:
     return counts
 
 
+def run_all(**sources) -> dict[str, int]:
+    """The scheduled run: every organization with something to check, one failure at a time."""
+    from orgs.models import Organization
+
+    ids = (
+        Asset.objects.filter(
+            status=Asset.Status.CONFIRMED,
+            scope__verified_until__gt=timezone.now(),
+            kind__in=[Asset.Kind.DOMAIN, Asset.Kind.HOSTNAME],
+        )
+        .values_list("organization_id", flat=True)
+        .distinct()
+    )
+    summary = {"organizations": 0, "failed": 0}
+    for organization in Organization.objects.filter(pk__in=ids).order_by("pk"):
+        try:
+            run(organization, **sources)
+            summary["organizations"] += 1
+        except Exception:  # one organization's failure must not stop the others
+            logger.exception("Scheduled posture checks failed for organization %s", organization.pk)
+            summary["failed"] += 1
+    return summary
+
+
 def score(organization) -> int | None:
     """Share of checks passed, from 0 to 100; information and errors are not counted."""
-    results = CheckResult.objects.filter(organization=organization).exclude(
+    results = visible_results(organization).exclude(
         status__in=[CheckResult.Status.INFO, CheckResult.Status.ERROR]
     )
     total = results.count()

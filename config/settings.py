@@ -269,6 +269,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "core.purge_audit_events",
         "schedule": 24 * 60 * 60,
     },
+    "run-posture-checks": {
+        "task": "posture.run_scheduled_checks",
+        "schedule": 24 * 60 * 60,
+    },
     "refresh-ownership-proofs": {
         "task": "scopes.refresh_ownership_proofs",
         "schedule": 6 * 60 * 60,

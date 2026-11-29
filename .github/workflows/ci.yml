@@ -91,7 +91,7 @@ jobs:
           DJANGO_ENV: production
           DJANGO_SECRET_KEY: ci-only-deploy-check-key-not-used-anywhere-0123456789abcdefABCDEF
           DJANGO_ALLOWED_HOSTS: exposure.example.org
-          DATABASE_URL: sqlite:///:memory:
+          DATABASE_URL: "sqlite:///:memory:"
 
   supply-chain:
     name: Dependency audit and SBOM
@@ -123,4 +123,4 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: docker build --pull --tag exposure-platform:ci .
+      - run: docker build --pull --tag breakwater:ci .

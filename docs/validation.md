@@ -57,10 +57,10 @@ This is a self-review against the areas covered by OWASP ASVS 5.0, not a formal 
 
 ## 4. Quality
 
-- **Classification.** On the synthetic training data, all 9 in-scope services were assigned the
-  expected fingerprint: Modbus, Unitronics, tank gauge, BACnet, VNC, camera, OPC UA, Telnet and S7.
-  This is a sanity check, not an accuracy measurement. A labelled real-world dataset is needed (see
-  section 6).
+- **Classification.** On the synthetic training data (`load_training_data --scenario water`), all
+  9 in-scope services were assigned the expected fingerprint: Modbus, Unitronics, tank gauge,
+  BACnet, VNC, camera, OPC UA, Telnet and S7. This is a sanity check, not an accuracy measurement.
+  A labelled real-world dataset is needed (see section 6).
 - **Prioritisation.** The model is proved monotonic over all 48 input combinations
   (`test_model_is_monotonic_over_all_48_combinations`). Every finding stores the inputs and the rule
   that fired.
@@ -69,6 +69,8 @@ This is a self-review against the areas covered by OWASP ASVS 5.0, not a formal 
   traffic have not been measured yet.
 
 ## 5. Impact measurement, demonstrated on the training scenario
+
+Reproduce it with `python manage.py load_training_data --username <your-user> --scenario water`.
 
 | Step | Result |
 |------|--------|

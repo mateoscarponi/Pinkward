@@ -424,6 +424,14 @@ are HTTPS with `noopener noreferrer`, that only documentation addresses appear, 
 budget, and WCAG AA contrast for every text colour on every surface. A GitHub Pages workflow with
 SHA-pinned actions deploys it when `PAGES_ENABLED` is set.
 
+The page is written for owners, not specialists: every acronym is expanded in an `<abbr>` title and,
+where it first matters, in plain words (the architecture has a legend), and the test fails on any
+acronym that is not. The demo uses the same data as the default training scenario
+(`load_training_data`, Saltmarsh Logistics): the same names, the six services, their priorities and
+the level 2 rules of engagement. Its "Open risk" chart falls week by week, and the Retest takes it
+from 54 to 29 points while the posture score rises from 61 to 74. The level picker describes what
+each level sends, matching `validation.engine`.
+
 ## Security controls
 
 | Risk (OWASP Top 10:2025) | Control |

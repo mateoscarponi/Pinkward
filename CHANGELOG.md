@@ -25,7 +25,8 @@ All notable changes to this project are documented here. The format follows
   templates. Validated by a strict schema and a Django system check.
 - Importers for Shadowserver reports and the platform's own inventory CSV. The scope lock drops
   rows outside verified scopes before storage.
-- Bulk synchronisation of CISA KEV and FIRST EPSS.
+- Bulk synchronisation of CISA KEV and FIRST EPSS. The findings page shows when each last
+  updated and warns when one falls more than three days behind.
 - Transparent, monotonic prioritisation model (Immediate, Urgent, Planned, Monitor) with an
   explanation for every finding, owner context (criticality, compensating controls, decoys), and
   remediation tracking through complete snapshots.

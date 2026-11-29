@@ -9,6 +9,7 @@ from core.audit import record
 from knowledge.registry import get_knowledge_base
 from orgs.access import org_member_required
 from orgs.models import Membership
+from vulns import freshness
 
 from . import services
 from .forms import FindingActionForm
@@ -42,7 +43,12 @@ def finding_list(request):
     return render(
         request,
         "remediation/finding_list.html",
-        {"organization": request.organization, "findings": findings, "status": status},
+        {
+            "organization": request.organization,
+            "findings": findings,
+            "status": status,
+            "data_sources": freshness.sources(),
+        },
     )
 
 

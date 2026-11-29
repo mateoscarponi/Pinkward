@@ -59,8 +59,8 @@ def handle_message(raw: bytes, source: str, networks) -> int:
         for token in services.tokens_in(raw[:MAX_MESSAGE]):
             drill = Drill.objects.filter(token=token, status=Drill.Status.LAUNCHED).first()
             if drill is not None:
-                services.confirm(drill, detected=True, source=Drill.Source.SYSLOG)
-                confirmed += 1
+                drill = services.confirm(drill, detected=True, source=Drill.Source.SYSLOG)
+                confirmed += drill.status == Drill.Status.DETECTED
     finally:
         if not connections["default"].in_atomic_block:
             connections.close_all()  # receiver threads must not keep connections open

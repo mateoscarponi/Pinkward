@@ -4,6 +4,26 @@
 <h1>{{ organization.name }}</h1>
 <p class="muted">{{ organization.get_kind_display }} · {{ organization.get_sector_display }} · your role: {{ membership.get_role_display }}</p>
 
+{% if onboarding %}
+  <section class="card" aria-labelledby="start-title">
+    <h2 id="start-title">See your attack surface in three steps</h2>
+    <ol class="checklist">
+      <li class="{% if onboarding.added %}done{% endif %}">
+        <b>Add your domain.</b>
+        {% if not onboarding.added %}<a href="{% url 'scopes:list' organization.slug %}">Add it</a>{% else %}Done.{% endif %}
+      </li>
+      <li class="{% if onboarding.verified %}done{% endif %}">
+        <b>Publish one DNS TXT record to prove it is yours.</b>
+        {% if onboarding.verified %}Done.{% elif onboarding.pending_scope %}<a href="{% url 'scopes:detail' organization.slug onboarding.pending_scope.pk %}">Show me the record</a>{% endif %}
+      </li>
+      <li class="{% if onboarding.discovered %}done{% endif %}">
+        <b>See your surface.</b> Discovery starts by itself once the record is found.
+        {% if onboarding.verified %}<a href="{% url 'inventory:surface' organization.slug %}">Open the attack surface</a>{% endif %}
+      </li>
+    </ol>
+  </section>
+{% endif %}
+
 <h2>Open findings</h2>
 <ul class="cards">
   {% for value, label, count in priorities %}
@@ -21,6 +41,11 @@
     <p class="stat">{{ active_scope_count }} / {{ scope_count }}</p>
     <p>verified scopes{% if pending_proof_count %} · {{ pending_proof_count }} proof{{ pending_proof_count|pluralize }} pending{% endif %}</p>
     <p><a href="{% url 'scopes:list' organization.slug %}">Manage scopes</a></p>
+  </li>
+  <li class="card">
+    <p class="stat">{{ surface_count }}</p>
+    <p>domains, hosts and addresses in your attack surface{% if candidate_count %} · {{ candidate_count }} to verify{% endif %}</p>
+    <p><a href="{% url 'inventory:surface' organization.slug %}">See attack surface</a></p>
   </li>
   <li class="card">
     <p class="stat">{{ asset_count }}</p>

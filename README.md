@@ -49,6 +49,9 @@ language, close it and prove that it stays closed.
   draft a short notice, have a second person approve it, and track the outcome.
 - **Measures what matters.** Time to remediation per finding, plus opt-in public statistics that
   suppress any group smaller than ten.
+- **Checks that your alarms ring.** Detection drills send one harmless connection, or give you
+  one synthetic log line, that your rules should catch, then measure time to detect and coverage
+  by ATT&CK technique.
 - **Helps you defend what you cannot remove yet.** Suricata and Sigma rules generated for your own
   address ranges, and guidance for decoys inside your network.
 
@@ -91,8 +94,8 @@ flowchart LR
 | Surface discovery from a verified domain (certificate transparency, DNS, RDAP) | Done |
 | Posture checks: email authentication, TLS, HTTP headers, DNSSEC, dangling DNS records | Done |
 | Active validation with testing levels, egress guard and retest | Done |
-| Detection drills and detection coverage by ATT&CK technique | In progress |
-| Executive reports mapped to NIST CSF 2.0 and CIS Controls v8 | Planned |
+| Detection drills and detection coverage by ATT&CK technique | Done |
+| Executive reports mapped to NIST CSF 2.0 and CIS Controls v8 | In progress |
 | Search-engine connector for verified scopes, signed releases | Planned |
 
 ## Quick start

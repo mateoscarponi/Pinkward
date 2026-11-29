@@ -663,8 +663,8 @@ def test_only_the_egress_guard_opens_sockets_in_test_code():
     from pathlib import Path
 
     forbidden = re.compile(r"socket\.socket\(|create_connection\(|urllib3|requests\.|https_get\(")
-    root = Path(__file__).resolve().parent.parent / "validation"
-    for path in root.glob("*.py"):
+    base = Path(__file__).resolve().parent.parent
+    for path in [*(base / "validation").glob("*.py"), *(base / "drills").glob("*.py")]:
         if path.name == "egress.py":
             continue
         assert not forbidden.search(path.read_text(encoding="utf-8")), path.name

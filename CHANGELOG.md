@@ -6,6 +6,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added (detection drills)
+
+- Detection drills for every service a generated rule covers: one benign connection through the
+  egress guard, or a synthetic firewall log event with no traffic.
+- Manual confirmation and a signed webhook for SIEMs and log forwarders; drills expire as missed
+  after 24 hours.
+- Coverage by ATT&CK technique and median time to detect on the *Detection drills* page.
+- An inbound syslog receiver (`manage.py drill_syslog`, UDP and TCP) confirms drills from a SIEM
+  or sensor, reading only allowed sources.
+- Both drill modes need rules of engagement signed at level 1 or higher.
+
 ### Added (active validation)
 
 - The egress guard logs a refusal of a value that is not an address with the value in the

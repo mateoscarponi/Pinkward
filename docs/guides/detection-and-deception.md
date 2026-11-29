@@ -83,6 +83,10 @@ Rules that never fire in a test may never fire in an attack. On the *Detection d
 3. Confirm it on the page, or let your SIEM confirm it: post the alert to the webhook shown on
    the page with an `X-Signature-256: sha256=<HMAC-SHA256 of the body>` header. Raw syslog lines
    that contain the token work too, so rsyslog `omhttp` or Fluent Bit can forward them.
+   Or point the SIEM's syslog output at the drill receiver: run `python manage.py drill_syslog`
+   (or `docker compose --profile drills up`), which listens on UDP and TCP port 5514, and list
+   the forwarder's address in `DRILL_SYSLOG_SOURCES`. For rsyslog, for example:
+   `if $msg contains "BREAKWATER-DRILL" then @@breakwater.internal:5514`.
 
 The page shows coverage by ATT&CK technique and the median time to detect. A drill that is not
 confirmed within 24 hours counts as missed: fix the rule, the sensor placement or the log

@@ -6,6 +6,31 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added (local mode and a simpler interface)
+
+- Local mode: `manage.py runlocal` serves the platform on this computer without signing in. The
+  first run creates the database, two local administrators (for steps that need a second person)
+  and both training scenarios. Settings refuse it outside development and on any host name but
+  this computer's, the middleware refuses requests from other addresses, and `check --deploy`
+  flags it.
+- Without a broker, long jobs started from a page (test runs, discovery) run in the background,
+  and the run and attack-surface pages follow them by themselves. Local mode also runs the
+  periodic jobs, so KEV and EPSS, posture checks and the score history stay current.
+- A new interface: a sidebar grouped by what people do (exposure, testing, response, reporting),
+  an organization switcher, an overview with what to fix first, one-line page descriptions with
+  the longer explanations folded, and the landing page's fonts and colours, dark or light.
+
+### Fixed (local mode review)
+
+- A test run outside its window refused every probe one by one, pacing each, for minutes, and
+  then reported "no open services". It now ends at the first refusal and says why, and the page
+  refuses to start it outside the window.
+- A run whose every connection the guard refused now says so instead of reporting no open
+  services.
+- A run ended by the emergency stop could continue if testing was resumed before its next probe.
+- Discovery ran inside the request and could exceed a proxy's timeout; it now runs in the
+  background, once per domain at a time, and records who started it.
+
 ### Changed (integration review)
 
 - The validation report covers the whole platform: current figures, twelve new adversarial

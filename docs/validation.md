@@ -10,7 +10,7 @@ on PostgreSQL 17 with Python 3.12 and 3.13.
 
 | Check | Result |
 |-------|--------|
-| Automated tests | 383 passed locally; green on PostgreSQL in CI |
+| Automated tests | 406 passed locally; green on PostgreSQL in CI |
 | Line and branch coverage | 94% (CI minimum: 80%) |
 | `manage.py check --deploy` with production settings | No issues (one documented, silenced warning: HSTS preload is an operator decision) |
 | Pending migrations | None |
@@ -18,7 +18,7 @@ on PostgreSQL 17 with Python 3.12 and 3.13.
 | CycloneDX SBOM (runtime) | Generated, 32 components |
 | Knowledge base | 26 fingerprints in 8 packs and 27 Suricata rules, all valid; the 35 cited sources were checked and are reachable |
 | CI workflows | Parsed strictly by a test (`tests/test_workflows.py`); every action pinned to a commit |
-| Browser walk-through of the running application | Both training scenarios loaded; 113 pages reached from the two dashboards, all rendered with HTTP 200, none with an inline script, style or event handler under the strict CSP, and no console errors on the pages inspected |
+| Browser walk-through of the running application | Local mode with both training scenarios; 113 pages reached from the organizations list, all rendered with HTTP 200, none with an inline script, style or event handler under the strict CSP, and no console errors; every form and action exercised end to end, including both two-person approvals, a background test run ended by the emergency stop, and discovery in the background |
 
 ## 2. Adversarial review
 
@@ -53,6 +53,19 @@ proves it. Abuse cases refer to [`threat-model.md`](threat-model.md).
 | 24 | Use discovery to map someone else's infrastructure | Starts only from a verified domain; anything outside verified scopes stays a candidate and is never tested | `test_discovery_needs_a_verified_domain`, `test_discovery_confirms_in_scope_assets_and_keeps_the_rest_as_candidates` |
 | 25 | Spot one organization's change by comparing public statistics over time (A6) | A monthly snapshot, frozen until the next one | `test_published_figures_stay_frozen_for_the_month` |
 | 26 | Keep seeing or scoring a scope after its proof lapsed | Hidden everywhere, posture and the score included; the lapse is audited and flagged on the dashboard | `test_every_lapse_is_audited_and_flagged`, `test_a_lapsed_scope_stops_showing_and_scoring_its_results`, `test_the_dashboard_lists_scopes_that_lapse_or_lapsed` |
+| 27 | Use local mode, which needs no sign-in, from another computer or a web page (A9) | Refused outside development and with any host name but this computer's; requests from other addresses get 403; `runlocal` listens on loopback only; `check --deploy` reports it | `test_local_mode_is_refused_outside_development`, `test_local_mode_is_refused_with_a_public_host_name`, `test_requests_from_another_computer_are_refused`, `test_runlocal_refuses_without_local_mode_or_on_a_public_address`, `test_deploy_checks_flag_local_mode` |
+| 28 | Keep a stopped test running by resuming at once | A run the emergency stop ended stays ended; only new runs may start | `test_a_run_ended_by_the_emergency_stop_stays_ended_after_a_resume` |
+
+### Found by the local mode review
+
+Using the whole platform from a browser, as one person on one computer, found:
+
+- A test run outside its window refused every planned probe one at a time, pausing between them,
+  for minutes, and then reported "no open services". It now ends at the first refusal, says why,
+  and the page refuses to start it outside the window.
+- A run ended by the emergency stop could continue if testing was resumed before its next probe.
+- Discovery and test runs ran inside the request when no broker was configured, holding the page
+  for up to three minutes; discovery did so in every deployment.
 
 ### Found by the integration review
 

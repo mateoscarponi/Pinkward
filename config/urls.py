@@ -3,6 +3,7 @@ from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.urls import include, path
 
+from core import local_mode
 from core import views as core_views
 from drills import views as drill_views
 from metrics import views as metrics_views
@@ -28,6 +29,8 @@ urlpatterns = [
     path("orgs/<slug:org_slug>/reports/", include("reports.urls")),
     path("hooks/drills/<slug:org_slug>", drill_views.webhook, name="drill_webhook"),
     path("staff/", include("scopes.staff_urls")),
+    # Answers only in local mode (core/local_mode.py); 404 everywhere else.
+    path("local/switch", local_mode.switch_user, name="local_switch"),
     path(settings.ADMIN_URL, admin.site.urls),
 ]
 

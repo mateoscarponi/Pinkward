@@ -1,0 +1,203 @@
+"""Local mode: one person on their own computer uses the platform without signing in.
+
+Every request from this computer is served as a local administrator, so the whole platform can be
+tried in a browser in one step. There are two local administrators because attestations, notices
+and level 3 testing need a second person to approve; the header switches between them.
+
+Three guards keep this to one computer:
+
+* settings refuse ``LOCAL_MODE`` outside ``DJANGO_ENV=development`` and with any host name other
+  than this computer's, so a DNS-rebinding page cannot reach it;
+* this middleware refuses every request that does not come from a loopback address;
+* ``manage.py runlocal`` listens on a loopback address only.
+"""
+
+from __future__ import annotations
+
+import ipaddress
+import logging
+import threading
+import time
+
+from django.conf import settings
+from django.contrib import messages
+from django.contrib.auth import get_user_model, login
+from django.core.exceptions import MiddlewareNotUsed
+from django.core.management import call_command
+from django.db import connection
+from django.http import Http404, HttpResponseForbidden
+from django.shortcuts import redirect
+from django.urls import reverse
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.http import require_POST
+
+from orgs.models import Membership, Organization
+
+# (username, display name). Neither account has a usable password: nobody can sign in as them.
+LOCAL_USERS = (
+    ("local-admin", "Local admin"),
+    ("local-admin-2", "Second admin"),
+)
+TRAINING_SCENARIOS = ("logistics", "water")
+DAY = 24 * 60 * 60
+
+logger = logging.getLogger(__name__)
+
+
+def is_loopback(request) -> bool:
+    try:
+        return ipaddress.ip_address(request.META.get("REMOTE_ADDR", "")).is_loopback
+    except ValueError:
+        return False
+
+
+def ensure_local_users() -> list:
+    """Create both local administrators and make them administrators of every organization."""
+    user_model = get_user_model()
+    users = []
+    for username, display_name in LOCAL_USERS:
+        user, created = user_model.objects.get_or_create(
+            username=username, defaults={"first_name": display_name}
+        )
+        if created or user.has_usable_password() or not (user.is_active and user.is_superuser):
+            user.set_unusable_password()
+            user.is_active = user.is_staff = user.is_superuser = True
+            user.save()
+        users.append(user)
+    for organization in Organization.objects.all():
+        for user in users:
+            membership, created = Membership.objects.get_or_create(
+                user=user, organization=organization, defaults={"role": Membership.Role.ADMIN}
+            )
+            if not created and membership.role != Membership.Role.ADMIN:
+                membership.role = Membership.Role.ADMIN
+                membership.save(update_fields=["role"])
+    return users
+
+
+def prepare(stdout=None) -> list:
+    """Bring a local database up to date. A new, empty one gets both training scenarios."""
+    call_command("migrate", interactive=False, verbosity=0)
+    _end_interrupted_jobs()
+    users = ensure_local_users()
+    if not Organization.objects.exists():
+        for scenario in TRAINING_SCENARIOS:
+            call_command(
+                "load_training_data", username=users[0].username, scenario=scenario, stdout=stdout
+            )
+        users = ensure_local_users()
+    return users
+
+
+def _end_interrupted_jobs() -> None:
+    """Background jobs run inside the local server: any still marked as running were cut short."""
+    from django.utils import timezone
+
+    from inventory.models import DiscoveryRun
+    from validation.models import TestRun
+
+    now = timezone.now()
+    note = "Interrupted: the local server stopped before it ended."
+    TestRun.objects.filter(status=TestRun.Status.RUNNING).update(
+        status=TestRun.Status.STOPPED, summary=note, finished_at=now
+    )
+    DiscoveryRun.objects.filter(finished_at__isnull=True).update(errors=[note], finished_at=now)
+
+
+def _sign_in(request, user) -> None:
+    login(request, user, backend=settings.AUTHENTICATION_BACKENDS[0])
+
+
+class LocalModeMiddleware:
+    """Serve every request from this computer as the first local administrator."""
+
+    def __init__(self, get_response):
+        if not settings.LOCAL_MODE:
+            raise MiddlewareNotUsed
+        self.get_response = get_response
+
+    def __call__(self, request):
+        if not is_loopback(request):
+            return HttpResponseForbidden(
+                "Local mode answers requests from this computer only.", content_type="text/plain"
+            )
+        if not request.user.is_authenticated:
+            _sign_in(request, ensure_local_users()[0])
+        return self.get_response(request)
+
+
+def switch_user(request):
+    """Act as the other local administrator, for steps that need a second person."""
+    if not settings.LOCAL_MODE:
+        raise Http404
+    return _switch_user(request)
+
+
+@require_POST
+def _switch_user(request):
+    users = {user.username: user for user in ensure_local_users()}
+    user = users.get(request.POST.get("username", ""))
+    if user is None:
+        raise Http404
+    _sign_in(request, user)
+    messages.info(request, f"You are now {user.first_name}.")
+    next_url = request.POST.get("next", "")
+    if not url_has_allowed_host_and_scheme(
+        next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+    ):
+        next_url = reverse("orgs:list")
+    return redirect(next_url)
+
+
+def switch_target(user) -> tuple[str, str] | None:
+    """The local administrator the header offers to switch to, if ``user`` is a local one."""
+    usernames = [username for username, _ in LOCAL_USERS]
+    if getattr(user, "username", None) not in usernames:
+        return None
+    return next(pair for pair in LOCAL_USERS if pair[0] != user.username)
+
+
+# --- Periodic jobs ---------------------------------------------------------------------------
+# A local server has no Celery beat or worker: run the same schedule in a thread of the server.
+
+
+def start_schedule() -> threading.Thread:
+    thread = threading.Thread(target=_schedule_loop, name="local-schedule", daemon=True)
+    thread.start()
+    return thread
+
+
+def _schedule_loop() -> None:
+    last: dict[str, float] = {}
+    started = time.monotonic()
+    while True:
+        run_due_jobs(last, now=time.monotonic(), started=started)
+        time.sleep(60)
+
+
+def run_due_jobs(last: dict[str, float], *, now: float, started: float) -> list[str]:
+    """Run each job of the beat schedule that is due. Returns the names of the jobs that ran.
+
+    Daily or more frequent jobs run once when the server starts (vulnerability context, posture,
+    score history); longer ones, such as the weekly discovery, wait for their first interval.
+    """
+    from config.celery import app
+
+    app.loader.import_default_modules()
+    ran = []
+    for name, entry in settings.CELERY_BEAT_SCHEDULE.items():
+        every = entry["schedule"]
+        previous = last.get(name)
+        if previous is None and every > DAY and now - started < every:
+            continue
+        if previous is not None and now - previous < every:
+            continue
+        last[name] = now
+        try:
+            app.tasks[entry["task"]]()
+        except Exception:
+            logger.exception("Scheduled job %s failed", name)
+        finally:
+            connection.close()
+        ran.append(name)
+    return ran

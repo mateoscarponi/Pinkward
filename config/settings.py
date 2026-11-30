@@ -75,6 +75,24 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
+# --- Local mode -----------------------------------------------------------------------------
+# One person on their own computer uses the platform without signing in: every request from this
+# computer is served as a local administrator (core/local_mode.py, `manage.py runlocal`).
+LOCAL_MODE = env_bool("LOCAL_MODE", False)
+LOCAL_MODE_HOSTS = {"localhost", "127.0.0.1", "[::1]", "testserver"}
+if LOCAL_MODE:
+    if ENVIRONMENT != "development":
+        raise ImproperlyConfigured("LOCAL_MODE is for development only (DJANGO_ENV=development).")
+    if not set(ALLOWED_HOSTS) <= LOCAL_MODE_HOSTS:
+        raise ImproperlyConfigured(
+            "LOCAL_MODE answers on this computer only: DJANGO_ALLOWED_HOSTS may list "
+            "localhost, 127.0.0.1 and [::1] only."
+        )
+    MIDDLEWARE.insert(
+        MIDDLEWARE.index("django.contrib.auth.middleware.AuthenticationMiddleware") + 1,
+        "core.local_mode.LocalModeMiddleware",
+    )
+
 ROOT_URLCONF = "config.urls"
 WSGI_APPLICATION = "config.wsgi.application"
 
@@ -221,6 +239,9 @@ CELERY_TASK_SOFT_TIME_LIMIT = 240
 CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
 # Without a broker (local development), tasks run in the web process.
 CELERY_TASK_ALWAYS_EAGER = env_bool("CELERY_TASK_ALWAYS_EAGER", not REDIS_URL and not IS_PRODUCTION)
+# Without a broker, long jobs started from a page (test runs, discovery) run in a thread of the
+# web process, so the page answers at once (core/background.py). Tests keep them synchronous.
+TASKS_IN_THREADS = env_bool("TASKS_IN_THREADS", ENVIRONMENT == "development" and not REDIS_URL)
 
 # --- Email -----------------------------------------------------------------------------------
 EMAIL_BACKEND = env_str(

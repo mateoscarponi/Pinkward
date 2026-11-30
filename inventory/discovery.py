@@ -406,10 +406,15 @@ def store(organization, run: DiscoveryRun, found: Found) -> None:
     run.save()
 
 
-def run_discovery(scope: Scope, *, user=None, request=None, **sources) -> DiscoveryRun:
+def run_discovery(
+    scope: Scope, *, user=None, request=None, run: DiscoveryRun | None = None, **sources
+) -> DiscoveryRun:
     if scope.kind != Scope.Kind.DOMAIN or not scope.is_active:
         raise DiscoveryError("Discovery starts only from a verified domain.")
-    run = DiscoveryRun.objects.create(organization=scope.organization, scope=scope, started_by=user)
+    if run is None:
+        run = DiscoveryRun.objects.create(
+            organization=scope.organization, scope=scope, started_by=user
+        )
     found = collect(scope.value, **sources)
     with transaction.atomic():
         store(scope.organization, run, found)

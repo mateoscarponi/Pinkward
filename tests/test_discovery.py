@@ -400,3 +400,33 @@ def test_surface_page_shows_blocks_providers_and_roles(client, org_with_domain):
     assert "_spf.google.com" in body
     assert "Alias target" in body
     assert "Mail server" in body
+
+
+def test_discovery_already_running_is_not_started_twice(client, org_with_domain):
+    from inventory.models import DiscoveryRun
+
+    user, org, domain = org_with_domain
+    client.force_login(user)
+    DiscoveryRun.objects.create(organization=org, scope=domain, started_by=user)
+    response = client.post(
+        reverse("inventory:discover", args=[org.slug]), {"scope": domain.pk}, follow=True
+    )
+    assert "already running" in response.content.decode()
+    assert DiscoveryRun.objects.filter(scope=domain).count() == 1
+    assert 'http-equiv="refresh"' in response.content.decode()
+
+
+def test_a_discovery_started_from_the_page_records_who_started_it(
+    client, org_with_domain, monkeypatch
+):
+    from inventory.models import DiscoveryRun
+
+    user, org, domain = org_with_domain
+    original = discovery.collect
+    monkeypatch.setattr(discovery, "collect", lambda value: original(value, **SOURCES))
+    client.force_login(user)
+    client.post(reverse("inventory:discover", args=[org.slug]), {"scope": domain.pk})
+    run = DiscoveryRun.objects.get(scope=domain)
+    assert run.started_by == user
+    assert run.finished_at is not None
+    assert run.hostnames_found > 0

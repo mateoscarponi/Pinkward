@@ -1,9 +1,12 @@
+from datetime import timedelta
+
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
+from core import background
 from core.audit import record
 from orgs.access import org_member_required
 from orgs.models import Membership
@@ -29,6 +32,7 @@ def overview(request):
     for scope in organization.scopes.active().order_by("kind", "value"):
         policy = engine.policy_for(scope)
         scopes.append({"scope": scope, "policy": policy, "effective": policy.effective_level()})
+    runs = list(TestRun.objects.filter(organization=organization).select_related("scope")[:20])
     return render(
         request,
         "validation/overview.html",
@@ -36,7 +40,8 @@ def overview(request):
             "organization": organization,
             "control": _control(organization),
             "scopes": scopes,
-            "runs": TestRun.objects.filter(organization=organization).select_related("scope")[:20],
+            "runs": runs,
+            "any_running": any(run.status == TestRun.Status.RUNNING for run in runs),
             "is_admin": request.membership.has_role(ADMIN),
             "levels": Level,
         },
@@ -115,6 +120,8 @@ def policy(request, scope_id):
             "policy": current,
             "form": form,
             "effective": current.effective_level(),
+            "window_open": current.in_window(),
+            "window_text": engine.window_text(current),
             "can_approve": is_admin
             and current.level == Level.SIMULATION
             and current.is_signed
@@ -155,6 +162,22 @@ def start(request, scope_id):
     if _control(request.organization).stopped:
         messages.error(request, "Testing is stopped. Resume it first.")
         return redirect("validation:overview", request.organization.slug)
+    current = engine.policy_for(scope)
+    if not current.in_window():
+        messages.error(
+            request,
+            f"Outside the testing window. {engine.window_text(current)} "
+            "Start the test then, or change the window in the rules of engagement.",
+        )
+        return redirect("validation:policy", request.organization.slug, scope.pk)
+    running = TestRun.objects.filter(
+        scope=scope,
+        status=TestRun.Status.RUNNING,
+        started_at__gte=timezone.now() - timedelta(hours=2),
+    ).first()
+    if running is not None:
+        messages.info(request, "A test is already running on this scope.")
+        return redirect("validation:run", request.organization.slug, running.pk)
     try:
         run = engine.start_run(scope, user=request.user)
     except ValidationError as exc:
@@ -167,7 +190,7 @@ def start(request, scope_id):
         target=run,
         level=run.level,
     )
-    tasks.execute_run.delay(run.pk)
+    background.start(tasks.execute_run, run.pk)
     messages.success(request, f"Test started at level {run.level}.")
     return redirect("validation:run", request.organization.slug, run.pk)
 

@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from django.conf import settings
 from django.contrib import messages
 from django.core.exceptions import ValidationError
@@ -6,13 +8,14 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 
+from core import background
 from core.audit import record
 from orgs.access import org_member_required
 from orgs.models import Membership
 from remediation import services as remediation
 from remediation.models import Finding
 
-from . import discovery
+from . import discovery, tasks
 from .forms import AssetContextForm, ImportForm
 from .importers import PARSERS, ImportFormatError, decode_upload
 from .models import Asset, DiscoveryRun
@@ -191,7 +194,10 @@ def surface(request):
             "domain_scopes": [
                 scope for scope in organization.scopes.active() if scope.kind == "domain"
             ],
-            "runs": DiscoveryRun.objects.filter(organization=organization)[:10],
+            "runs": DiscoveryRun.objects.filter(organization=organization).select_related("scope")[
+                :10
+            ],
+            "running": running_discoveries(organization).select_related("scope"),
             "can_run": request.membership.has_role(ANALYST),
             "can_add_scope": request.membership.has_role(ADMIN),
         },
@@ -207,14 +213,27 @@ def discover(request):
     except ValueError:
         scope_id = 0
     scope = get_object_or_404(organization.scopes.active(), pk=scope_id, kind="domain")
-    try:
-        run = discovery.run_discovery(scope, user=request.user, request=request)
-    except discovery.DiscoveryError as exc:
-        messages.error(request, str(exc))
-    else:
-        messages.success(
-            request,
-            f"Found {run.hostnames_found} host names and {run.addresses_found} addresses: "
-            f"{run.confirmed} confirmed, {run.candidates} to verify.",
-        )
+    if running_discoveries(organization).filter(scope=scope).exists():
+        messages.info(request, f"Discovery of {scope.value} is already running.")
+        return redirect("inventory:surface", organization.slug)
+    run = DiscoveryRun.objects.create(
+        organization=organization, scope=scope, started_by=request.user
+    )
+    record("discovery.started", request=request, organization=organization, target=run)
+    background.start(tasks.discover_scope, scope.pk, False, run.pk)
+    messages.success(
+        request, f"Discovery of {scope.value} started. Results appear here when it ends."
+    )
     return redirect("inventory:surface", organization.slug)
+
+
+DISCOVERY_TIMEOUT = timedelta(minutes=10)
+
+
+def running_discoveries(organization):
+    """Discoveries still working. One that has not ended after ten minutes is not waited for."""
+    return DiscoveryRun.objects.filter(
+        organization=organization,
+        finished_at__isnull=True,
+        started_at__gte=timezone.now() - DISCOVERY_TIMEOUT,
+    )

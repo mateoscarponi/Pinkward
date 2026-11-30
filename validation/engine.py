@@ -18,7 +18,7 @@ from remediation.models import Finding
 from scopes.models import Scope
 
 from . import nuclei, probes
-from .egress import EgressDenied, EgressGuard, TestingStopped, resolve
+from .egress import EgressDenied, EgressGuard, TestingStopped, WindowClosed, resolve
 from .models import Level, Probe, TestingPolicy, TestRun
 
 WEB_PORTS = (80, 443, 8080, 8443)
@@ -102,7 +102,7 @@ def _execute(run: TestRun, guard: EgressGuard, sleep) -> list[Row]:
     def step(callable_, *args, **kwargs):
         try:
             return callable_(*args, **kwargs)
-        except TestingStopped:
+        except (TestingStopped, WindowClosed):
             raise
         except EgressDenied:
             return None
@@ -180,6 +180,14 @@ def _execute(run: TestRun, guard: EgressGuard, sleep) -> list[Row]:
     return rows
 
 
+def window_text(policy) -> str:
+    if policy.window_start is None or policy.window_end is None:
+        return "The rules allow tests at any time."
+    return (
+        f"The rules allow tests from {policy.window_start:%H:%M} to {policy.window_end:%H:%M} UTC."
+    )
+
+
 def guard_rate(run: TestRun) -> int:
     return policy_for(run.scope).max_probes_per_minute
 
@@ -215,11 +223,20 @@ def execute_run(run: TestRun, *, sleep=time.sleep, resolver=resolve) -> TestRun:
         rows = _execute(run, guard, sleep)
     except TestingStopped:
         return _finish(run, TestRun.Status.STOPPED, "Stopped by the emergency stop.")
+    except WindowClosed:
+        return _finish(
+            run,
+            TestRun.Status.REFUSED,
+            "The testing window closed; nothing more was sent. "
+            + window_text(policy_for(run.scope)),
+        )
     if rows:
         batch = run_import(
             run.organization, rows, source=ImportBatch.Source.ACTIVE, filename=f"test run {run.pk}"
         )
         summary = f"{batch.rows_accepted} observations, {batch.findings_opened} new findings."
+    elif run.probes_denied and not run.probes_sent:
+        summary = "Nothing was sent: the guard refused every connection. See the probe log."
     else:
         summary = "No open services found on the tested ports."
     record(

@@ -41,6 +41,10 @@ class TestingStopped(EgressDenied):
     __test__ = False  # not a pytest test class
 
 
+class WindowClosed(EgressDenied):
+    """The signed testing window is closed; nothing more may be sent until it opens again."""
+
+
 @dataclass(frozen=True)
 class Grant:
     ip: str
@@ -119,7 +123,13 @@ class EgressGuard:
         if not settings.ACTIVE_TESTING_ENABLED:
             return True
         control = TestingControl.objects.filter(organization=self.organization).first()
-        return bool(control and control.stopped)
+        if control and control.stopped:
+            return True
+        # A run the emergency stop ended stays ended, even if testing is resumed a moment later.
+        return bool(
+            self.run.pk
+            and TestRun.objects.filter(pk=self.run.pk, status=TestRun.Status.STOPPED).exists()
+        )
 
     # -- the decision -----------------------------------------------------------------------
 
@@ -160,7 +170,8 @@ class EgressGuard:
 
         now = self.now or timezone.now()
         if not grant.policy.in_window(now):
-            self.deny("outside the testing window", **probe)
+            self._log(Probe.Outcome.DENIED, detail="outside the testing window", **probe)
+            raise WindowClosed("outside the testing window")
         if protected and not grant.policy.protected_allowed(now):
             self.deny("protected equipment without a maintenance exception", **probe)
         rate = min(

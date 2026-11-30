@@ -1,6 +1,10 @@
 {% extends "base.html" %}
 {% block title %}Too many attempts · {{ platform_name }}{% endblock %}
 {% block content %}
-<h1>Too many attempts</h1>
-<p>Please wait a few minutes before trying again.</p>
+<section class="auth card">
+  <p class="eyebrow">Error 429</p>
+  <h1>Too many attempts</h1>
+  <p class="muted">Please wait a few minutes before trying again.</p>
+  <p><a class="button secondary" href="{% url 'home' %}">Go back</a></p>
+</section>
 {% endblock %}

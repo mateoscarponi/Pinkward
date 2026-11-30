@@ -1,27 +1,32 @@
 {% extends "base.html" %}
 {% block title %}Notices · {{ organization.name }}{% endblock %}
 {% block content %}
-<p><a href="{% url 'orgs:dashboard' organization.slug %}">← {{ organization.name }}</a></p>
-<h1>Notices</h1>
-<p class="lead">Short, specific messages to the people responsible for exposed systems. A second administrator must
-  approve every notice before it is sent.</p>
-<p><a class="button" href="{% url 'notices:new' organization.slug %}">New notice</a></p>
+<header class="page-head">
+  <div>
+    <p class="eyebrow">Response</p>
+    <h1>Notices</h1>
+    <p class="sub">Short, specific messages to the people responsible for exposed systems. A second administrator approves each one before it is sent.</p>
+  </div>
+  <div class="actions"><a class="button" href="{% url 'notices:new' organization.slug %}">New notice</a></div>
+</header>
 {% if notices %}
-  <table>
-    <thead><tr><th scope="col">Reference</th><th scope="col">Recipient</th><th scope="col">Status</th><th scope="col">Outcome</th><th scope="col">Sent</th></tr></thead>
-    <tbody>
-      {% for notice in notices %}
-        <tr>
-          <td><a href="{% url 'notices:detail' organization.slug notice.pk %}">{{ notice.reference }}</a></td>
-          <td>{{ notice.recipient_email }}</td>
-          <td>{{ notice.get_status_display }}</td>
-          <td>{{ notice.get_outcome_display }}</td>
-          <td>{{ notice.sent_at|date:"Y-m-d"|default:"—" }}</td>
-        </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Reference</th><th scope="col">Recipient</th><th scope="col">Status</th><th scope="col">Outcome</th><th scope="col">Sent</th></tr></thead>
+      <tbody>
+        {% for notice in notices %}
+          <tr>
+            <td><a class="row-link" href="{% url 'notices:detail' organization.slug notice.pk %}"><code>{{ notice.reference }}</code></a></td>
+            <td>{{ notice.recipient_email }}</td>
+            <td><span class="badge badge-{% if notice.status == 'sent' or notice.status == 'acknowledged' %}ok{% elif notice.status == 'pending' or notice.status == 'approved' %}planned{% else %}monitor{% endif %}">{{ notice.get_status_display }}</span></td>
+            <td class="muted">{{ notice.get_outcome_display }}</td>
+            <td class="nowrap">{{ notice.sent_at|date:"Y-m-d"|default:"—" }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 {% else %}
-  <p>No notices yet.</p>
+  <div class="empty"><p>No notices yet. Open a finding and choose "Prepare a notice", or start a new one.</p></div>
 {% endif %}
 {% endblock %}

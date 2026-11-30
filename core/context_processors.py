@@ -1,5 +1,17 @@
 from django.conf import settings
 
+from . import local_mode, navigation
+
 
 def platform(request):
-    return {"platform_name": settings.PLATFORM_NAME}
+    context = {
+        "platform_name": settings.PLATFORM_NAME,
+        "local_mode": settings.LOCAL_MODE,
+        "org_menu": navigation.organization_menu(request),
+        "open_findings_count": navigation.open_findings(request),
+        # Called by the template only where the switcher is shown.
+        "my_organizations": lambda: navigation.my_organizations(request),
+    }
+    if settings.LOCAL_MODE:
+        context["local_switch_to"] = local_mode.switch_target(getattr(request, "user", None))
+    return context

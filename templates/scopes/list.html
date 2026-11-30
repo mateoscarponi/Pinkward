@@ -1,41 +1,46 @@
 {% extends "base.html" %}
 {% block title %}Scopes · {{ organization.name }}{% endblock %}
 {% block content %}
-<p><a href="{% url 'orgs:dashboard' organization.slug %}">← {{ organization.name }}</a></p>
-<h1>Scopes</h1>
-<p class="lead">A scope is a network or domain your organization controls. Exposure data are collected and
-  shown only for scopes with a valid proof of control.</p>
+<header class="page-head">
+  <div>
+    <p class="eyebrow">Exposure</p>
+    <h1>Scopes</h1>
+    <p class="sub">Networks and domains your organization controls. Data are collected, shown and tested only for verified scopes.</p>
+  </div>
+</header>
 
 {% if scopes %}
-  <table>
-    <caption class="visually-hidden">Scopes of {{ organization.name }}</caption>
-    <thead><tr><th scope="col">Scope</th><th scope="col">Type</th><th scope="col">Status</th><th scope="col">Valid until</th></tr></thead>
-    <tbody>
-      {% for scope in scopes %}
-        <tr>
-          <td><a href="{% url 'scopes:detail' organization.slug scope.pk %}"><code>{{ scope.value }}</code></a>{% if scope.label %}<br><span class="muted">{{ scope.label }}</span>{% endif %}</td>
-          <td>{{ scope.get_kind_display }}</td>
-          <td>{% with alert=scope.verification_alert %}
-            {% if alert.state == "lapsing" %}<span class="badge badge-urgent">Renewal needed</span>
-            {% elif alert.state == "lapsed" %}<span class="badge badge-immediate">Lapsed</span>
-            {% elif scope.is_active %}<span class="badge badge-ok">Verified</span>
-            {% else %}<span class="badge badge-monitor">Not verified</span>{% endif %}
-          {% endwith %}</td>
-          <td>{{ scope.verified_until|date:"Y-m-d"|default:"—" }}</td>
-        </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+  <div class="table-wrap">
+    <table>
+      <caption class="visually-hidden">Scopes of {{ organization.name }}</caption>
+      <thead><tr><th scope="col">Scope</th><th scope="col">Type</th><th scope="col">Status</th><th scope="col">Valid until</th></tr></thead>
+      <tbody>
+        {% for scope in scopes %}
+          <tr>
+            <td><a class="row-link" href="{% url 'scopes:detail' organization.slug scope.pk %}"><code>{{ scope.value }}</code></a>{% if scope.label %}<br><span class="muted small">{{ scope.label }}</span>{% endif %}</td>
+            <td>{{ scope.get_kind_display }}</td>
+            <td>{% with alert=scope.verification_alert %}
+              {% if alert.state == "lapsing" %}<span class="badge badge-urgent">Renewal needed</span>
+              {% elif alert.state == "lapsed" %}<span class="badge badge-immediate">Lapsed</span>
+              {% elif scope.is_active %}<span class="badge badge-ok">Verified</span>
+              {% else %}<span class="badge badge-monitor">Not verified</span>{% endif %}
+            {% endwith %}</td>
+            <td class="nowrap">{{ scope.verified_until|date:"Y-m-d"|default:"—" }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 {% else %}
-  <p>No scopes yet.</p>
+  <div class="empty"><p>No scopes yet.</p></div>
 {% endif %}
 
 {% if form %}
   <h2>Add a scope</h2>
-  <form method="post" action="{% url 'scopes:create' organization.slug %}" class="narrow">
+  <form method="post" action="{% url 'scopes:create' organization.slug %}" class="card narrow">
     {% csrf_token %}
     {{ form.as_div }}
-    <button type="submit" class="button">Add scope</button>
+    <button type="submit">Add scope</button>
   </form>
 {% endif %}
 {% endblock %}

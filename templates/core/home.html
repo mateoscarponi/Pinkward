@@ -1,37 +1,33 @@
 {% extends "base.html" %}
 {% block content %}
 <section class="hero">
+  <p class="eyebrow">Owner-authorized security testing</p>
   <h1>See what attackers see. Test it safely. Prove it's fixed.</h1>
   <p class="lead">
-    {{ platform_name }} helps any organization find out which of its own systems are reachable from the
-    internet, from web sites and mail to cameras, building systems, factory and medical equipment, test them
-    safely, understand the risk in plain language, and close the exposure. CERTs can use it to coordinate notifications and measure how quickly exposure goes away.
+    {{ platform_name }} shows an organization which of its own systems the internet can reach, from web sites and
+    mail to cameras, building systems, factory and medical equipment. It tests them safely, explains the risk in
+    plain language and confirms when the exposure is gone.
   </p>
-  {% if not user.is_authenticated %}
-    <p><a class="button" href="{% url 'login' %}">Sign in</a></p>
-  {% else %}
-    <p><a class="button" href="{% url 'orgs:list' %}">Go to my organizations</a></p>
-  {% endif %}
+  <p class="actions"><a class="button" href="{% url 'login' %}">Sign in</a><a class="button secondary" href="{% url 'public_stats' %}">Public statistics</a></p>
 </section>
 
-<section class="principles" aria-labelledby="principles-title">
-  <h2 id="principles-title">How it works</h2>
-  <ol class="cards">
+<section aria-labelledby="principles-title">
+  <h2 id="principles-title" class="visually-hidden">How it works</h2>
+  <ol class="grid plain">
     <li class="card">
       <h3>Prove ownership first</h3>
-      <p>Detailed exposure data is shown only for networks and domains you control, verified through DNS, HTTPS,
-        reverse DNS or an attestation by your CERT. Everyone else sees aggregate statistics only.</p>
+      <p class="muted">Exposure data appear only for networks and domains you control, verified through DNS, HTTPS,
+        reverse DNS or an attestation. Everyone else sees aggregate statistics only.</p>
     </li>
     <li class="card">
       <h3>Safe by design</h3>
-      <p>Tests run only on assets you have proven you own, at the level you choose: passive, safe active,
-        non-intrusive checks or controlled simulation. Every connection is re-checked against your verified scopes,
-        and factory, building and medical equipment stays passive unless you schedule a maintenance window.</p>
+      <p class="muted">Tests run only on what you proved you own, at the level you sign. Every connection is re-checked,
+        and factory, building and medical equipment stays passive without a maintenance window.</p>
     </li>
     <li class="card">
       <h3>Remediation, not target lists</h3>
-      <p>Each finding comes with a prioritised, step-by-step plan, detection rules for your network, and a way to
-        confirm that the exposure is gone.</p>
+      <p class="muted">Each finding comes with a prioritised plan, detection rules for your network and a retest that
+        confirms the exposure is gone.</p>
     </li>
   </ol>
 </section>

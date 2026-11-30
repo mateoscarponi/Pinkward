@@ -1,13 +1,22 @@
 {% extends "base.html" %}
 {% block title %}{{ scope.value }} · {{ organization.name }}{% endblock %}
 {% block content %}
-<p><a href="{% url 'scopes:list' organization.slug %}">← Scopes</a></p>
-<h1><code>{{ scope.value }}</code></h1>
-<p>
-  {{ scope.get_kind_display }} ·
-  {% if scope.is_active %}<span class="badge badge-ok">Verified until {{ scope.verified_until|date:"Y-m-d" }}</span>
-  {% else %}<span class="badge badge-monitor">Not verified</span>{% endif %}
-</p>
+<header class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'scopes:list' organization.slug %}">Scopes</a></p>
+    <h1><code>{{ scope.value }}</code></h1>
+    <p class="meta">
+      <span>{{ scope.get_kind_display }}</span>
+      {% if scope.is_active %}<span class="badge badge-ok">Verified until {{ scope.verified_until|date:"Y-m-d" }}</span>
+      {% else %}<span class="badge badge-monitor">Not verified</span>{% endif %}
+      {% if scope.label %}<span>{{ scope.label }}</span>{% endif %}
+    </p>
+  </div>
+  {% if scope.is_active and scope.kind == "domain" %}
+    <div class="actions"><a class="button secondary" href="{% url 'inventory:surface' organization.slug %}">See the attack surface of {{ scope.value }}</a></div>
+  {% endif %}
+</header>
+
 {% with alert=scope.verification_alert %}
   {% if alert.state == "lapsing" %}
     <p class="message message-warning" role="status">
@@ -26,19 +35,15 @@
     </p>
   {% endif %}
 {% endwith %}
-{% if scope.is_active and scope.kind == "domain" %}
-  <p><a class="button" href="{% url 'inventory:surface' organization.slug %}">See the attack surface of {{ scope.value }}</a>
-    <span class="help">Discovery runs by itself the first time a domain is verified.</span></p>
-{% endif %}
 
 <h2>Proofs of control</h2>
 {% for item in proofs %}
   {% with proof=item.proof ins=item.instructions %}
   <section class="card">
-    <h3>{{ proof.get_method_display }} — {{ proof.get_status_display }}</h3>
+    <h3>{{ proof.get_method_display }} <span class="badge badge-{% if proof.status == 'verified' %}ok{% elif proof.status == 'pending' %}planned{% else %}monitor{% endif %}">{{ proof.get_status_display }}</span></h3>
     {% if proof.status == "pending" %}
       {% if ins.txt_names %}
-        <p>Publish a TXT record with this value:</p>
+        <p>Publish a TXT record with this value</p>
         <pre>{{ ins.txt_value }}</pre>
         <p>at {% if ins.txt_names|length > 1 %}each of these names{% else %}this name{% endif %}:</p>
         <ul>{% for name in ins.txt_names %}<li><code>{{ name }}</code></li>{% endfor %}</ul>
@@ -51,21 +56,21 @@
         <p>Waiting for a staff member of this instance to review the request.</p>
         {% if proof.request_note %}<p class="muted">Your note: {{ proof.request_note }}</p>{% endif %}
       {% endif %}
-      <p class="muted">Challenge expires {{ proof.challenge_expires_at|date:"Y-m-d H:i" }} UTC.</p>
+      <p class="muted small">Challenge expires {{ proof.challenge_expires_at|date:"Y-m-d H:i" }} UTC.</p>
     {% elif proof.status == "verified" %}
-      <p>Valid until {{ proof.valid_until|date:"Y-m-d" }}.{% if proof.attested_by %} Attested by a staff member.{% endif %}</p>
+      <p class="muted">Valid until {{ proof.valid_until|date:"Y-m-d" }}.{% if proof.attested_by %} Attested by a staff member.{% endif %}</p>
     {% endif %}
     {% if proof.last_error %}<p class="form-errors">Last check: {{ proof.last_error }}</p>{% endif %}
     {% if can_manage %}
-      <div class="toolbar">
+      <div class="inline-controls">
         {% if proof.is_automated and proof.status == "pending" or proof.is_automated and proof.status == "verified" %}
           <form method="post" action="{% url 'scopes:proof_check' organization.slug scope.pk proof.pk %}">
-            {% csrf_token %}<button type="submit" class="button">Check now</button>
+            {% csrf_token %}<button type="submit">Check now</button>
           </form>
         {% endif %}
         {% if proof.status == "verified" or proof.status == "pending" %}
           <form method="post" action="{% url 'scopes:proof_revoke' organization.slug scope.pk proof.pk %}">
-            {% csrf_token %}<button type="submit" class="button secondary">Revoke</button>
+            {% csrf_token %}<button type="submit" class="secondary">Revoke</button>
           </form>
         {% endif %}
       </div>
@@ -73,12 +78,12 @@
   </section>
   {% endwith %}
 {% empty %}
-  <p>No proofs yet.</p>
+  <div class="empty"><p>No proofs yet.</p></div>
 {% endfor %}
 
 {% if can_manage %}
   <h2>Start a proof</h2>
-  <form method="post" action="{% url 'scopes:proof_start' organization.slug scope.pk %}" class="narrow">
+  <form method="post" action="{% url 'scopes:proof_start' organization.slug scope.pk %}" class="card narrow">
     {% csrf_token %}
     <label for="id_method">Method</label>
     <select name="method" id="id_method">
@@ -87,7 +92,7 @@
     <label for="{{ start_form.note.id_for_label }}">{{ start_form.note.label }}</label>
     {{ start_form.note }}
     <p class="help">{{ start_form.note.help_text }}</p>
-    <button type="submit" class="button">Create challenge</button>
+    <button type="submit">Create challenge</button>
   </form>
 {% endif %}
 {% endblock %}

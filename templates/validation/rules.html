@@ -1,41 +1,44 @@
 {% extends "base.html" %}
 {% block title %}Rules of engagement · {{ scope.value }}{% endblock %}
 {% block content %}
-<p class="no-print"><a href="{% url 'validation:policy' organization.slug scope.pk %}">← Back to the rules</a>
-  · <span class="help">Use your browser's print dialog to save this document as PDF.</span></p>
-
 <article class="document">
-  <h1>Rules of engagement</h1>
-  <p class="lead">Authorization for owner-authorized security testing of <code>{{ scope.value }}</code> by
-    {{ organization.name }}, under ADR 0006 of this platform.</p>
+  <header class="page-head">
+    <div>
+      <p class="eyebrow no-print"><a href="{% url 'validation:policy' organization.slug scope.pk %}">Back to the rules</a></p>
+      <h1>Rules of engagement</h1>
+      <p class="sub">Authorization for owner-authorized security testing of <code>{{ scope.value }}</code> by
+        {{ organization.name }}, under ADR 0006 of this platform.</p>
+    </div>
+    <p class="help no-print">Use your browser's print dialog to save it as PDF.</p>
+  </header>
 
   <h2>1. Scope</h2>
-  <table>
+  <div class="table-wrap"><table>
     <tbody>
       <tr><th scope="row">Organization</th><td>{{ organization.name }}</td></tr>
       <tr><th scope="row">Scope</th><td><code>{{ scope.value }}</code> ({{ scope.get_kind_display }})</td></tr>
       <tr><th scope="row">Proof of control</th><td>{% if scope.is_active %}Verified until {{ scope.verified_until|date:"Y-m-d" }}{% else %}Not verified: no test may run{% endif %}</td></tr>
       <tr><th scope="row">Shared infrastructure</th><td>{% if scope.kind == "domain" %}Host-name scope: HTTP checks on ports 80 and 443 of the verified names only. Port tests need the address block itself verified.{% else %}Address block verified by reverse DNS or attestation: port tests allowed at the signed level.{% endif %}</td></tr>
     </tbody>
-  </table>
+  </table></div>
 
   <h2>2. Level</h2>
-  <table>
+  <div class="table-wrap"><table>
     <tbody>
       <tr><th scope="row">Requested</th><td>{{ policy.get_level_display }}: {{ requested }}</td></tr>
       <tr><th scope="row">Allowed now</th><td>Level {{ effective }}: {{ allowed }}</td></tr>
     </tbody>
-  </table>
+  </table></div>
 
   <h2>3. Conditions</h2>
-  <table>
+  <div class="table-wrap"><table>
     <tbody>
       <tr><th scope="row">Testing window (UTC)</th><td>{% if policy.window_start and policy.window_end %}Every day from {{ policy.window_start|time:"H:i" }} to {{ policy.window_end|time:"H:i" }}{% else %}Any time{% endif %}</td></tr>
       <tr><th scope="row">Maximum rate</th><td>{{ policy.max_probes_per_minute }} probes per minute (and never above the instance ceiling)</td></tr>
       <tr><th scope="row">Contact who can stop the tests</th><td>{{ policy.contact|default:"Not set" }}</td></tr>
       <tr><th scope="row">Factory, building and medical equipment</th><td>{% if policy.protected_exception %}Exception: {{ policy.protected_exception }} Maintenance window {{ policy.maintenance_start|date:"Y-m-d H:i" }} to {{ policy.maintenance_end|date:"Y-m-d H:i" }} UTC.{% else %}Passive only (level 0). No exception recorded.{% endif %}</td></tr>
     </tbody>
-  </table>
+  </table></div>
 
   <h2>4. Rules agreed by the organization</h2>
   <p>{{ policy.rules_of_engagement|linebreaksbr|default:"None recorded." }}</p>
@@ -50,11 +53,11 @@
   </ul>
 
   <h2>6. Signatures</h2>
-  <table>
+  <div class="table-wrap"><table>
     <tbody>
       <tr><th scope="row">Signed by</th><td>{% if policy.is_signed %}{{ policy.signed_by }} on {{ policy.signed_at|date:"Y-m-d H:i" }} UTC{% else %}Not signed: tests stay passive{% endif %}</td></tr>
       <tr><th scope="row">Level 3 approval by a second administrator</th><td>{% if policy.level == 3 %}{% if policy.level3_approved %}{{ policy.level3_approved_by }} on {{ policy.level3_approved_at|date:"Y-m-d H:i" }} UTC{% else %}Pending: level 3 is not allowed until approved{% endif %}{% else %}Not requested{% endif %}</td></tr>
     </tbody>
-  </table>
+  </table></div>
 </article>
 {% endblock %}

@@ -1,10 +1,19 @@
 {% extends "base.html" %}
 {% block title %}Findings · {{ organization.name }}{% endblock %}
 {% block content %}
-<p><a href="{% url 'orgs:dashboard' organization.slug %}">← {{ organization.name }}</a></p>
-<h1>Findings</h1>
-<p class="muted">Priorities use CISA's catalog of exploited flaws and FIRST's exploit predictions:
-  {% for source in data_sources %}{{ source.label }} {% if source.last_ok %}updated {{ source.last_ok|date:"Y-m-d" }}{% else %}not loaded yet{% endif %}{% if not forloop.last %} · {% endif %}{% endfor %}.</p>
+<header class="page-head">
+  <div>
+    <p class="eyebrow">Response</p>
+    <h1>Findings</h1>
+    <p class="sub">What to fix, most urgent first. Priorities use CISA's catalog of exploited flaws and FIRST's exploit predictions.</p>
+  </div>
+  <nav class="segmented" aria-label="Filter findings">
+    <a href="?status=active"{% if status == "active" %} aria-current="page"{% endif %}>Open</a>
+    <a href="?status=resolved"{% if status == "resolved" %} aria-current="page"{% endif %}>Resolved</a>
+    <a href="?status=accepted"{% if status == "accepted" %} aria-current="page"{% endif %}>Accepted</a>
+  </nav>
+</header>
+
 {% for source in data_sources %}{% if source.stale %}
   <p class="message message-warning" role="status">
     {% if source.last_ok %}{{ source.label }} has not updated since {{ source.last_ok|date:"Y-m-d" }}{% else %}{{ source.label }} has never been loaded{% endif %}{% if source.last_error %} (last attempt: {{ source.last_error }}){% endif %}.
@@ -12,27 +21,27 @@
     <code>manage.py sync_vulnerability_context</code>, refreshes it.
   </p>
 {% endif %}{% endfor %}
-<nav class="toolbar" aria-label="Filter findings">
-  <a href="?status=active"{% if status == "active" %} aria-current="page"{% endif %}>Open</a>
-  <a href="?status=resolved"{% if status == "resolved" %} aria-current="page"{% endif %}>Resolved</a>
-  <a href="?status=accepted"{% if status == "accepted" %} aria-current="page"{% endif %}>Accepted</a>
-</nav>
+
 {% if findings %}
-  <table>
-    <thead><tr><th scope="col">Priority</th><th scope="col">Finding</th><th scope="col">Endpoint</th><th scope="col">Status</th><th scope="col">First seen</th></tr></thead>
-    <tbody>
-      {% for finding in findings %}
-        <tr>
-          <td><span class="badge badge-{{ finding.priority }}">{{ finding.get_priority_display }}</span></td>
-          <td><a href="{% url 'remediation:detail' organization.slug finding.pk %}">{{ finding.title }}</a></td>
-          <td><code>{{ finding.asset.endpoint }}</code></td>
-          <td>{{ finding.get_status_display }}</td>
-          <td>{{ finding.first_seen|date:"Y-m-d" }}</td>
-        </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Priority</th><th scope="col">Finding</th><th scope="col">Endpoint</th><th scope="col">Status</th><th scope="col">First seen</th></tr></thead>
+      <tbody>
+        {% for finding in findings %}
+          <tr>
+            <td><span class="badge badge-{{ finding.priority }}">{{ finding.get_priority_display }}</span></td>
+            <td><a class="row-link" href="{% url 'remediation:detail' organization.slug finding.pk %}">{{ finding.title }}</a></td>
+            <td><code>{{ finding.asset.endpoint }}</code></td>
+            <td class="muted">{{ finding.get_status_display }}</td>
+            <td class="nowrap">{{ finding.first_seen|date:"Y-m-d" }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 {% else %}
-  <p>No findings here.</p>
+  <div class="empty"><p>No findings here.</p></div>
 {% endif %}
+
+<p class="section-note">Data sources: {% for source in data_sources %}{{ source.label }} {% if source.last_ok %}updated {{ source.last_ok|date:"Y-m-d" }}{% else %}not loaded yet{% endif %}{% if not forloop.last %} · {% endif %}{% endfor %}.</p>
 {% endblock %}

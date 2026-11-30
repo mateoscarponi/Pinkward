@@ -1,48 +1,80 @@
 {% extends "base.html" %}
 {% block title %}Rules of engagement · {{ scope.value }}{% endblock %}
 {% block content %}
-<p><a href="{% url 'validation:overview' organization.slug %}">← Active testing</a></p>
-<h1>Rules of engagement for <code>{{ scope.value }}</code></h1>
-<p><a href="{% url 'validation:rules' organization.slug scope.pk %}">Open the signed rules of engagement document (printable)</a></p>
-<p class="lead">Allowed now: <strong>level {{ effective }}</strong>.
-  {% if policy.is_signed %}Signed by {{ policy.signed_by }} on {{ policy.signed_at|date:"Y-m-d H:i" }} UTC.{% else %}Not signed yet.{% endif %}
-  {% if policy.level == 3 %}{% if policy.level3_approved %}Level 3 approved by {{ policy.level3_approved_by }}.{% else %}Level 3 is waiting for a second administrator.{% endif %}{% endif %}</p>
+<header class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'validation:overview' organization.slug %}">Active testing</a></p>
+    <h1>Rules of engagement for <code>{{ scope.value }}</code></h1>
+    <p class="meta">
+      <span class="badge badge-{% if effective %}info{% else %}monitor{% endif %}">Allowed now: level {{ effective }}</span>
+      <span>{% if policy.is_signed %}Signed by {{ policy.signed_by }} on {{ policy.signed_at|date:"Y-m-d H:i" }} UTC{% else %}Not signed yet{% endif %}</span>
+      {% if policy.level == 3 %}<span>{% if policy.level3_approved %}Level 3 approved by {{ policy.level3_approved_by }}{% else %}Level 3 is waiting for a second administrator{% endif %}</span>{% endif %}
+    </p>
+  </div>
+  <div class="actions">
+    <a class="button secondary" href="{% url 'validation:rules' organization.slug scope.pk %}">Printable document</a>
+    {% if effective >= 1 %}
+      <form method="post" action="{% url 'validation:start' organization.slug scope.pk %}" class="inline">
+        {% csrf_token %}
+        <button type="submit"{% if not window_open %} class="secondary" title="{{ window_text }}"{% endif %}>Run a test at level {{ effective }}</button>
+      </form>
+    {% endif %}
+  </div>
+</header>
 
-{% if effective >= 1 %}
-  <form method="post" action="{% url 'validation:start' organization.slug scope.pk %}">
-    {% csrf_token %}
-    <button type="submit">Run a test at level {{ effective }}</button>
-  </form>
+{% if effective >= 1 and not window_open %}
+  <p class="message message-warning" role="status">The testing window is closed now. {{ window_text }}</p>
 {% endif %}
 
 {% if can_approve %}
-  <form method="post" action="{% url 'validation:approve' organization.slug scope.pk %}">
-    {% csrf_token %}
-    <button type="submit">Approve level 3 as the second administrator</button>
-  </form>
+  <div class="message message-warning approve">
+    <span>Level 3 was requested by {{ policy.signed_by }} and needs a second administrator.</span>
+    <form method="post" action="{% url 'validation:approve' organization.slug scope.pk %}" class="inline">
+      {% csrf_token %}
+      <button type="submit">Approve level 3 as the second administrator</button>
+    </form>
+  </div>
+{% elif policy.level == 3 and not policy.level3_approved and local_mode and local_switch_to %}
+  <p class="message">Level 3 needs a second administrator. In local mode, use "Act as {{ local_switch_to.1 }}" at the top to approve it.</p>
 {% endif %}
 
-{% if form %}
-  <h2>Sign the rules</h2>
-  <p class="help">Changing anything signs the rules again in your name and clears any level 3 approval.</p>
-  <form method="post" class="narrow">
-    {% csrf_token %}
-    {{ form.as_div }}
-    <button type="submit">Sign</button>
-  </form>
-{% else %}
-  <h2>Current rules</h2>
-  <p>{{ policy.rules_of_engagement|linebreaksbr|default:"None." }}</p>
-{% endif %}
-
-{% if simulation_form %}
-  <h2>Controlled simulation</h2>
-  <p class="help">One HTTP Basic login attempt with a credential you supply, for example a vendor default you want to rule out.
-    It is used once and never stored. No list is ever tried, so no account can be locked.</p>
-  <form method="post" action="{% url 'validation:simulate' organization.slug scope.pk %}" class="narrow" autocomplete="off">
-    {% csrf_token %}
-    {{ simulation_form.as_div }}
-    <button type="submit">Try once</button>
-  </form>
-{% endif %}
+<div class="detail-grid">
+  <div>
+    {% if form %}
+      <h2>Sign the rules</h2>
+      <p class="section-note">Changing anything signs the rules again in your name and clears any level 3 approval. Times are UTC.</p>
+      <form method="post" class="card">
+        {% csrf_token %}
+        {{ form.as_div }}
+        <button type="submit">Sign</button>
+      </form>
+    {% else %}
+      <h2>Current rules</h2>
+      <div class="card"><p>{{ policy.rules_of_engagement|linebreaksbr|default:"None." }}</p></div>
+    {% endif %}
+  </div>
+  <aside>
+    <section class="card">
+      <h3>In force</h3>
+      <dl class="kv small">
+        <dt>Level</dt><dd>{{ policy.get_level_display }}</dd>
+        <dt>Window</dt><dd>{% if policy.window_start and policy.window_end %}{{ policy.window_start|time:"H:i" }}–{{ policy.window_end|time:"H:i" }} UTC{% else %}Any time{% endif %}</dd>
+        <dt>Rate</dt><dd>{{ policy.max_probes_per_minute }} probes per minute</dd>
+        <dt>Stop contact</dt><dd>{{ policy.contact|default:"Not set" }}</dd>
+      </dl>
+    </section>
+    {% if simulation_form %}
+      <section class="card">
+        <h3>Controlled simulation</h3>
+        <p class="muted small">One HTTP Basic login attempt with a credential you supply, for example a vendor default you want to rule out.
+          It is used once and never stored. No list is ever tried, so no account can be locked.</p>
+        <form method="post" action="{% url 'validation:simulate' organization.slug scope.pk %}" autocomplete="off">
+          {% csrf_token %}
+          {{ simulation_form.as_div }}
+          <button type="submit">Try once</button>
+        </form>
+      </section>
+    {% endif %}
+  </aside>
+</div>
 {% endblock %}

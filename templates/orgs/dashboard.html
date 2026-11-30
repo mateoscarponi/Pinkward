@@ -1,8 +1,17 @@
 {% extends "base.html" %}
 {% block title %}{{ organization.name }} · {{ platform_name }}{% endblock %}
 {% block content %}
-<h1>{{ organization.name }}</h1>
-<p class="muted">{{ organization.get_kind_display }} · {{ organization.get_sector_display }} · your role: {{ membership.get_role_display }}</p>
+<header class="page-head">
+  <div>
+    <p class="eyebrow">Overview</p>
+    <h1>{{ organization.name }}</h1>
+    <p class="meta"><span>{{ organization.get_kind_display }}</span><span>{{ organization.get_sector_display }}</span><span>Your role: {{ membership.get_role_display }}</span></p>
+  </div>
+  <div class="actions">
+    <a class="button secondary" href="{% url 'reports:executive' organization.slug %}">Report</a>
+    <a class="button" href="{% url 'remediation:list' organization.slug %}">Review findings</a>
+  </div>
+</header>
 
 {% if scope_alerts %}
   <section class="message message-warning" role="status" aria-labelledby="scope-alerts-title">
@@ -23,68 +32,102 @@
     <h2 id="start-title">See your attack surface in three steps</h2>
     <ol class="checklist">
       <li class="{% if onboarding.added %}done{% endif %}">
-        <b>Add your domain.</b>
-        {% if not onboarding.added %}<a href="{% url 'scopes:list' organization.slug %}">Add it</a>{% else %}Done.{% endif %}
+        <span><b>Add your domain.</b>
+        {% if not onboarding.added %}<a href="{% url 'scopes:list' organization.slug %}">Add it</a>{% else %}Done.{% endif %}</span>
       </li>
       <li class="{% if onboarding.verified %}done{% endif %}">
-        <b>Publish one DNS TXT record to prove it is yours.</b>
-        {% if onboarding.verified %}Done.{% elif onboarding.pending_scope %}<a href="{% url 'scopes:detail' organization.slug onboarding.pending_scope.pk %}">Show me the record</a>{% endif %}
+        <span><b>Publish one DNS TXT record to prove it is yours.</b>
+        {% if onboarding.verified %}Done.{% elif onboarding.pending_scope %}<a href="{% url 'scopes:detail' organization.slug onboarding.pending_scope.pk %}">Show me the record</a>{% endif %}</span>
       </li>
       <li class="{% if onboarding.discovered %}done{% endif %}">
-        <b>See your surface.</b> Discovery starts by itself once the record is found.
-        {% if onboarding.verified %}<a href="{% url 'inventory:surface' organization.slug %}">Open the attack surface</a>{% endif %}
+        <span><b>See your surface.</b> Discovery starts by itself once the record is found.
+        {% if onboarding.verified %}<a href="{% url 'inventory:surface' organization.slug %}">Open the attack surface</a>{% endif %}</span>
       </li>
     </ol>
   </section>
 {% endif %}
 
-<h2>Open findings</h2>
 <ul class="cards">
-  {% for value, label, count in priorities %}
-    <li class="card">
-      <p class="stat">{{ count }}</p>
-      <p><span class="badge badge-{{ value }}">{{ label }}</span></p>
-    </li>
-  {% endfor %}
+  <li>
+    <a class="tile" href="{% url 'remediation:list' organization.slug %}">
+      <span class="tile-label">Open findings</span>
+      <span class="stat">{{ open_count }}</span>
+      <span class="tile-foot">{% for value, label, count in priorities %}{% if count %}<span class="badge badge-{{ value }}">{{ count }} {{ label }}</span>{% endif %}{% empty %}{% endfor %}{% if not open_count %}Nothing open{% endif %}</span>
+    </a>
+  </li>
+  <li>
+    <a class="tile" href="{% url 'reports:executive' organization.slug %}">
+      <span class="tile-label">Security score</span>
+      <span class="stat">{{ score.score }}<small> / 100</small></span>
+      <span class="tile-foot">Exposure {{ score.parts.exposure }} · Checks {{ score.parts.posture|default_if_none:"—" }} · Detection {{ score.parts.detection|default_if_none:"—" }}</span>
+    </a>
+  </li>
+  <li>
+    <a class="tile" href="{% url 'inventory:assets' organization.slug %}">
+      <span class="tile-label">Exposed services</span>
+      <span class="stat">{{ asset_count }}</span>
+      <span class="tile-foot">{{ surface_count }} name{{ surface_count|pluralize }} and address{{ surface_count|pluralize:"es" }} found{% if candidate_count %} · {{ candidate_count }} to verify{% endif %}</span>
+    </a>
+  </li>
+  <li>
+    <a class="tile" href="{% url 'scopes:list' organization.slug %}">
+      <span class="tile-label">Verified scopes</span>
+      <span class="stat">{{ active_scope_count }} / {{ scope_count }}</span>
+      <span class="tile-foot">{% if pending_proof_count %}{{ pending_proof_count }} proof{{ pending_proof_count|pluralize }} pending{% else %}No proof pending{% endif %}</span>
+    </a>
+  </li>
 </ul>
-<p><a href="{% url 'remediation:list' organization.slug %}">See all {{ open_count }} open finding{{ open_count|pluralize }}</a></p>
 
-<h2>Your exposure data</h2>
-<ul class="cards">
-  <li class="card">
-    <p class="stat">{{ active_scope_count }} / {{ scope_count }}</p>
-    <p>verified scopes{% if pending_proof_count %} · {{ pending_proof_count }} proof{{ pending_proof_count|pluralize }} pending{% endif %}</p>
-    <p><a href="{% url 'scopes:list' organization.slug %}">Manage scopes</a></p>
-  </li>
-  <li class="card">
-    <p class="stat">{{ surface_count }}</p>
-    <p>domains, hosts and addresses in your attack surface{% if candidate_count %} · {{ candidate_count }} to verify{% endif %}</p>
-    <p><a href="{% url 'inventory:surface' organization.slug %}">See attack surface</a></p>
-  </li>
-  <li class="card">
-    <p class="stat">{{ asset_count }}</p>
-    <p>exposed services in verified scopes</p>
-    <p><a href="{% url 'inventory:assets' organization.slug %}">See services</a></p>
-  </li>
-  <li class="card">
-    <p class="stat">{% if last_import %}{{ last_import.created_at|date:"Y-m-d" }}{% else %}—{% endif %}</p>
-    <p>last import</p>
-    <p><a href="{% url 'inventory:imports' organization.slug %}">Import data</a></p>
-  </li>
-</ul>
-<p class="toolbar">
-  <a href="{% url 'posture:overview' organization.slug %}">Security posture</a>
-  <a href="{% url 'validation:overview' organization.slug %}">Active testing</a>
-  <a href="{% url 'drills:overview' organization.slug %}">Detection drills</a>
-  <a href="{% url 'reports:executive' organization.slug %}">Executive report</a>
-  <a href="{% url 'notices:list' organization.slug %}">Notices</a>
-  <a href="{% url 'metrics:organization' organization.slug %}">Remediation metrics</a>
-  <a href="{% url 'detection:overview' organization.slug %}">Detection rules</a>
-  <a href="{% url 'intel:overview' organization.slug %}">Decoys and indicators</a>
-</p>
+<div class="panel-head">
+  <h2>Fix first</h2>
+  <a href="{% url 'remediation:list' organization.slug %}">See all {{ open_count }} open finding{{ open_count|pluralize }}</a>
+</div>
+{% if top_findings %}
+  <div class="table-wrap">
+    <table>
+      <caption class="visually-hidden">The open findings to fix first</caption>
+      <thead><tr><th scope="col">Priority</th><th scope="col">Finding</th><th scope="col">Where</th><th scope="col">Open since</th></tr></thead>
+      <tbody>
+        {% for finding in top_findings %}
+          <tr>
+            <td><span class="badge badge-{{ finding.priority }}">{{ finding.get_priority_display }}</span></td>
+            <td><a class="row-link" href="{% url 'remediation:detail' organization.slug finding.pk %}">{{ finding.title }}</a></td>
+            <td><code>{{ finding.asset.endpoint }}</code></td>
+            <td class="nowrap">{{ finding.first_seen|date:"Y-m-d" }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty"><p>No open findings in your verified scopes.</p></div>
+{% endif %}
+
+<div class="grid-2">
+  <section>
+    <div class="panel-head"><h2>Testing</h2><a href="{% url 'validation:overview' organization.slug %}">Active testing</a></div>
+    <div class="card">
+      <p>{% if testing_stopped %}<span class="badge badge-immediate">Stopped</span> No test can send anything.{% else %}<span class="badge badge-ok">Allowed</span> Within each scope's signed rules.{% endif %}</p>
+      {% if last_run %}
+        <p class="muted small">Last run: <a href="{% url 'validation:run' organization.slug last_run.pk %}">{{ last_run.get_kind_display|lower }} of {{ last_run.scope.value }}</a>, {{ last_run.started_at|date:"Y-m-d H:i" }} UTC · {{ last_run.get_status_display }}</p>
+      {% else %}
+        <p class="muted small">No test has run yet.</p>
+      {% endif %}
+    </div>
+  </section>
+  <section>
+    <div class="panel-head"><h2>Data</h2><a href="{% url 'inventory:imports' organization.slug %}">Import data</a></div>
+    <div class="card">
+      <dl class="kv">
+        <dt>Last import</dt><dd>{% if last_import %}{{ last_import.created_at|date:"Y-m-d" }} · {{ last_import.get_source_display }}{% else %}—{% endif %}</dd>
+        <dt>Last discovery</dt><dd>{% if last_discovery %}{{ last_discovery.finished_at|date:"Y-m-d" }} · {{ last_discovery.scope.value }}{% else %}—{% endif %}</dd>
+      </dl>
+    </div>
+  </section>
+</div>
 
 {% if not active_scope_count %}
-  <p>Start by adding the networks and domains your organization controls, then prove that you control them.
+  <p class="section-note">Start by adding the networks and domains your organization controls, then prove that you control them.
     Exposure data are only collected and shown for verified scopes.</p>
 {% endif %}
 {% endblock %}

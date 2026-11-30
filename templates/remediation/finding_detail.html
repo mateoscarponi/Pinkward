@@ -1,96 +1,123 @@
 {% extends "base.html" %}
 {% block title %}{{ finding.title }} · {{ organization.name }}{% endblock %}
 {% block content %}
-<p><a href="{% url 'remediation:list' organization.slug %}">← Findings</a></p>
-<h1>{{ finding.title }}</h1>
-<p><span class="badge badge-{{ finding.priority }}">{{ finding.get_priority_display }}</span>
-  · <code>{{ finding.asset.endpoint }}</code> · {{ finding.get_status_display }}
-  {% if finding.decision.response_days %} · act within {{ finding.decision.response_days }} days{% endif %}</p>
-
-{% if fingerprint %}<p class="lead">{{ fingerprint.summary }}</p>{% endif %}
-
-<h2>Plan</h2>
-<ol class="steps">
-  {% for step in steps %}
-    <li>
-      <strong>{{ step.title }}</strong>{% if step.done %} <span class="badge badge-ok">Done</span>{% endif %}
-      <p>{{ step.detail }}</p>
-      {% if can_edit %}
-        <form method="post" action="{% url 'remediation:step_toggle' organization.slug finding.pk step.pk %}">
-          {% csrf_token %}<button type="submit" class="button secondary">{% if step.done %}Mark as not done{% else %}Mark as done{% endif %}</button>
+<header class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'remediation:list' organization.slug %}">Findings</a></p>
+    <h1>{{ finding.title }}</h1>
+    <p class="meta">
+      <span class="badge badge-{{ finding.priority }}">{{ finding.get_priority_display }}</span>
+      <code>{{ finding.asset.endpoint }}</code>
+      <span>{{ finding.get_status_display }}</span>
+      {% if finding.decision.response_days %}<span>Act within {{ finding.decision.response_days }} days</span>{% endif %}
+    </p>
+  </div>
+  {% if can_edit %}
+    <div class="actions">
+      {% if finding.status == "open" or finding.status == "mitigated" %}
+        <a class="button secondary" href="{% url 'notices:contacts' organization.slug finding.pk %}">Prepare a notice</a>
+      {% endif %}
+      {% if finding.asset.kind == "service" and finding.status != "resolved" %}
+        <form method="post" action="{% url 'validation:retest' organization.slug finding.pk %}" class="inline">
+          {% csrf_token %}
+          <button type="submit" title="Tests only this service, at the level your rules of engagement allow">Retest this finding</button>
         </form>
       {% endif %}
-    </li>
-  {% endfor %}
-</ol>
-
-<h2>Why this priority</h2>
-<p>{{ finding.decision.rule }}</p>
-<ul>{% for reason in finding.decision.reasons %}<li>{{ reason }}</li>{% endfor %}</ul>
-
-{% if finding.cves %}
-  <h2>Possibly related vulnerabilities</h2>
-  <p class="help">A passive view cannot see firmware versions. Confirm with the vendor whether your version is affected.</p>
-  <table>
-    <thead><tr><th scope="col">CVE</th><th scope="col">CISA KEV</th><th scope="col">EPSS (30-day probability)</th></tr></thead>
-    <tbody>
-      {% for cve in finding.cves %}
-        <tr>
-          <td>{{ cve.id }}{% if cve.reported %} <span class="muted">(reported by the source)</span>{% endif %}</td>
-          <td>{% if cve.kev %}Listed{% if cve.kev_due %}, due {{ cve.kev_due }}{% endif %}{% else %}Not listed{% endif %}</td>
-          <td>{% if cve.epss is not None %}{{ cve.epss|floatformat:4 }}{% else %}—{% endif %}</td>
-        </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-{% endif %}
-
-{% if fingerprint %}
-  <h2>What an attacker could do (MITRE ATT&amp;CK)</h2>
-  <p>Techniques: {% for id, url in fingerprint.technique_links %}<a href="{{ url }}" rel="noopener noreferrer"><code>{{ id }}</code></a>{% if not forloop.last %}, {% endif %}{% endfor %}<br>
-     Mitigations: {% for id, url in fingerprint.mitigation_links %}<a href="{{ url }}" rel="noopener noreferrer"><code>{{ id }}</code></a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>
-  <h2>References</h2>
-  <ul>{% for ref in fingerprint.references %}<li><a href="{{ ref.url }}" rel="noopener noreferrer">{{ ref.title }}</a></li>{% endfor %}</ul>
-{% endif %}
-
-{% if can_edit and finding.status == "open" or can_edit and finding.status == "mitigated" %}
-  <p><a class="button secondary" href="{% url 'notices:contacts' organization.slug finding.pk %}">Find the owner's contact and prepare a notice</a></p>
-{% endif %}
+    </div>
+  {% endif %}
+</header>
 
 {% if finding.verified_fixed_at %}
-  <p><span class="badge badge-monitor">Verified fixed</span> by a retest on {{ finding.verified_fixed_at|date:"Y-m-d H:i" }} UTC
+  <p class="message message-success"><span class="badge badge-ok">Verified fixed</span> by a retest on {{ finding.verified_fixed_at|date:"Y-m-d H:i" }} UTC
     (level {{ finding.verification.level }}, port {{ finding.verification.port }}).</p>
 {% elif finding.verification %}
-  <p><span class="badge badge-urgent">Still present</span> at the last retest ({{ finding.verification.at|slice:":16" }}).</p>
+  <p class="message message-warning"><span class="badge badge-urgent">Still present</span> at the last retest ({{ finding.verification.at|slice:":16" }}).</p>
 {% endif %}
 
-{% if can_edit and finding.asset.kind == "service" and finding.status != "resolved" %}
-  <form method="post" action="{% url 'validation:retest' organization.slug finding.pk %}">
-    {% csrf_token %}
-    <button type="submit" class="button">Retest this finding</button>
-    <span class="help">Tests only this service, at the level your rules of engagement allow.</span>
-  </form>
-{% endif %}
+<div class="detail-grid">
+  <div>
+    {% if fingerprint %}<p class="lead">{{ fingerprint.summary }}</p>{% endif %}
 
-<h2>Frameworks</h2>
-<p class="help">What this finding is evidence against.</p>
-<ul>
-  {% for item in frameworks.csf %}<li><b>NIST CSF 2.0 {{ item.code }}</b> ({{ item.function }}): {{ item.text }}</li>{% endfor %}
-  {% for item in frameworks.cis %}<li><b>CIS Controls v8, control {{ item.number }}</b>: {{ item.title }}</li>{% endfor %}
-</ul>
+    <h2>Plan</h2>
+    <ol class="steps">
+      {% for step in steps %}
+        <li class="{% if step.done %}done{% endif %}">
+          <div>
+            <strong>{{ step.title }}</strong>
+            <p>{{ step.detail }}</p>
+          </div>
+          {% if can_edit %}
+            <form method="post" action="{% url 'remediation:step_toggle' organization.slug finding.pk step.pk %}">
+              {% csrf_token %}<button type="submit" class="secondary small">{% if step.done %}Undo{% else %}Mark as done{% endif %}</button>
+            </form>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ol>
 
-{% if can_edit %}
-  <h2>Update status</h2>
-  <form method="post" action="{% url 'remediation:action' organization.slug finding.pk %}" class="narrow">
-    {% csrf_token %}
-    <label for="id_action">Action</label>
-    <select name="action" id="id_action">
-      <option value="report_fixed">Report as fixed</option>
-      {% if can_admin %}<option value="accept_risk">Accept the risk (explain why)</option><option value="reopen">Reopen</option>{% endif %}
-    </select>
-    <label for="id_note">Note</label>
-    <textarea name="note" id="id_note" rows="2" maxlength="2000"></textarea>
-    <button type="submit" class="button">Save</button>
-  </form>
-{% endif %}
+    <h2>Why this priority</h2>
+    <p>{{ finding.decision.rule }}</p>
+    <ul>{% for reason in finding.decision.reasons %}<li>{{ reason }}</li>{% endfor %}</ul>
+
+    {% if finding.cves %}
+      <h2>Possibly related vulnerabilities</h2>
+      <p class="section-note">A passive view cannot see firmware versions. Confirm with the vendor whether your version is affected.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">CVE</th><th scope="col">CISA KEV</th><th scope="col">EPSS (30-day probability)</th></tr></thead>
+          <tbody>
+            {% for cve in finding.cves %}
+              <tr>
+                <td><code>{{ cve.id }}</code>{% if cve.reported %} <span class="muted">(reported by the source)</span>{% endif %}</td>
+                <td>{% if cve.kev %}<span class="badge badge-immediate">Listed{% if cve.kev_due %}, due {{ cve.kev_due }}{% endif %}</span>{% else %}Not listed{% endif %}</td>
+                <td class="num">{% if cve.epss is not None %}{{ cve.epss|floatformat:4 }}{% else %}—{% endif %}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+  </div>
+
+  <aside>
+    {% if can_edit %}
+      <form method="post" action="{% url 'remediation:action' organization.slug finding.pk %}" class="card">
+        <h3>Update status</h3>
+        {% csrf_token %}
+        <label for="id_action">Action</label>
+        <select name="action" id="id_action">
+          <option value="report_fixed">Report as fixed</option>
+          {% if can_admin %}<option value="accept_risk">Accept the risk (explain why)</option><option value="reopen">Reopen</option>{% endif %}
+        </select>
+        <label for="id_note">Note</label>
+        <textarea name="note" id="id_note" rows="2" maxlength="2000"></textarea>
+        <button type="submit">Save</button>
+      </form>
+    {% endif %}
+
+    {% if fingerprint %}
+      <section class="card">
+        <h3>What an attacker could do (MITRE ATT&amp;CK)</h3>
+        <p class="small">Techniques: {% for id, url in fingerprint.technique_links %}<a href="{{ url }}" rel="noopener noreferrer"><code>{{ id }}</code></a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+        <p class="small">Mitigations: {% for id, url in fingerprint.mitigation_links %}<a href="{{ url }}" rel="noopener noreferrer"><code>{{ id }}</code></a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+      </section>
+    {% endif %}
+
+    <section class="card">
+      <h3>Frameworks</h3>
+      <p class="muted small">What this finding is evidence against.</p>
+      <ul class="small">
+        {% for item in frameworks.csf %}<li><b>NIST CSF 2.0 {{ item.code }}</b> ({{ item.function }}): {{ item.text }}</li>{% endfor %}
+        {% for item in frameworks.cis %}<li><b>CIS Controls v8, control {{ item.number }}</b>: {{ item.title }}</li>{% endfor %}
+      </ul>
+    </section>
+
+    {% if fingerprint.references %}
+      <section class="card">
+        <h3>References</h3>
+        <ul class="small">{% for ref in fingerprint.references %}<li><a href="{{ ref.url }}" rel="noopener noreferrer">{{ ref.title }}</a></li>{% endfor %}</ul>
+      </section>
+    {% endif %}
+  </aside>
+</div>
 {% endblock %}

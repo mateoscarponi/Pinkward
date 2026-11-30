@@ -171,7 +171,10 @@ def _schedule_loop() -> None:
     last: dict[str, float] = {}
     started = time.monotonic()
     while True:
-        run_due_jobs(last, now=time.monotonic(), started=started)
+        try:
+            run_due_jobs(last, now=time.monotonic(), started=started)
+        finally:
+            connection.close()  # this thread's own connection
         time.sleep(60)
 
 
@@ -197,7 +200,5 @@ def run_due_jobs(last: dict[str, float], *, now: float, started: float) -> list[
             app.tasks[entry["task"]]()
         except Exception:
             logger.exception("Scheduled job %s failed", name)
-        finally:
-            connection.close()
         ran.append(name)
     return ran

@@ -46,6 +46,10 @@ language, close it and prove that it stays closed.
   Infrastructure Security Agency) and the Exploit Prediction Scoring System (EPSS) published by
   FIRST, the global forum of incident response teams, and prioritised with a transparent model. You
   get ordered, plain-language remediation steps.
+- **Holds you to a deadline.** Each priority has a response target you set (3, 14 and 60 days by
+  default), and every finding shows whether it is within target, due soon or overdue. Accepting a
+  risk takes a reason, an end date and a second administrator; when the acceptance or the deadline
+  runs out, the finding reopens by itself and a retest is scheduled.
 - **Tests itself safely, and proves the fix.** Graded tests on what you have proven you own:
   open ports, read-only weakness checks and single-attempt login simulations, each behind signed
   rules of engagement. One click retests a finding and marks it *Verified fixed* with evidence.
@@ -103,6 +107,7 @@ flowchart LR
 | Surface discovery from a verified domain (certificate transparency, DNS, RDAP) | Done |
 | Posture checks: email authentication, TLS, HTTP headers, DNSSEC, dangling DNS records | Done |
 | Surface monitoring: dated photos, weekly comparison and findings for important changes | Done |
+| Remediation lifecycle: deadlines per priority, two-person risk acceptance, automatic reopening and retests | Done |
 | Active validation with testing levels, egress guard and retest | Done |
 | Detection drills and detection coverage by ATT&CK technique | Done |
 | Executive reports mapped to NIST CSF 2.0 and CIS Controls v8 | Done |

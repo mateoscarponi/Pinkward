@@ -448,6 +448,45 @@ The score is the sum (0–7):
 Recommended response windows reuse the 3/14/60-day buckets of CISA's BOD 26-04 timelines (R4.4).
 Every finding stores its inputs and the rule that fired, so the priority can always be explained.
 
+## Remediation lifecycle (`remediation.lifecycle`)
+
+```mermaid
+stateDiagram-v2
+  [*] --> Open: seen
+  Open --> Mitigated: reported fixed
+  Mitigated --> Resolved: confirmed (retest, snapshot, monitoring)
+  Mitigated --> Open: deadline passed or retest still finds it
+  Open --> Accepted: requested with reason and end date, approved by a second administrator
+  Accepted --> Open: acceptance ended (retest scheduled) or reopened
+  Resolved --> Open: seen again
+```
+
+**Response targets (SLA).** Each organization sets how many days each priority has: 3, 14 and 60
+by default (the BOD 26-04 buckets), none for Monitor unless it sets one, and a higher priority
+never gets more time than a lower one. A finding's deadline is the start of its current open
+period (first seen, or reopened) plus the target for its priority, so a reprioritisation moves it
+at once. Open findings are *within target*, *due soon* (the last quarter of their time, at least a
+day) or *overdue*; accepted ones have no running deadline. The list filters by these states and by
+acceptances waiting for approval, and the overview counts the overdue ones.
+
+**Risk acceptance by two people.** An analyst or administrator asks to accept a risk with a reason
+of at least 20 characters and an end date at most 365 days ahead. Nothing changes until an
+administrator other than the requester approves; the requester can only withdraw, and nobody can
+approve their own request. Every request, decision, withdrawal and expiry is audited. Risks
+accepted before this rule got an end date 90 days after the upgrade.
+
+**When time runs out.** An hourly job (`remediation.enforce_deadlines`):
+
+1. reopens findings whose acceptance ended the day before, with a fresh deadline;
+2. acts once on every missed deadline: a fix reported but not confirmed goes back to open;
+3. schedules a retest in both cases, and runs the retests that are due.
+
+A network service is retested through the egress guard (ADR 0006) at the next moment its rules of
+engagement allow: now, or when the daily window opens; without signed rules at level 1 or higher,
+the finding says that no retest can be scheduled. A finding opened by surface monitoring is checked
+again by a monitoring run of its organization. Training organizations get no scheduled retests:
+their documentation addresses never answer.
+
 ## Notices (`notices`)
 
 - **Contacts (`D5.1`):** `security.txt` on the owner's domain, the RDAP `abuse` role for the IP
@@ -464,7 +503,9 @@ Every finding stores its inputs and the rule that fired, so the priority can alw
 ## Metrics (`metrics`)
 
 - **Time to remediation** per finding: first seen → first observation without the service, or →
-  owner-confirmed fix verified by a later observation.
+  owner-confirmed fix verified by a later observation. Fixes and accepted risks are counted apart:
+  the median days to fix, the share fixed within the target, and the median days to accept are
+  separate figures, and an accepted risk never counts as remediated.
 - **Public statistics:** organizations opt in (off by default). Aggregates by country, sector and
   category; any cell with fewer than 10 findings is suppressed; monthly granularity; no IPs, names
   or vendors below the minimum group size.

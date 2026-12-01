@@ -6,6 +6,26 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added (remediation lifecycle)
+
+- Response targets (SLA) per priority, set by each organization (3, 14 and 60 days by default,
+  none for Monitor), and a deadline on every open finding: within target, due soon or overdue.
+- Accepting a risk now needs a reason, an end date (at most a year) and a second administrator.
+  Nobody can approve their own request; requests can be rejected or withdrawn, and every step is
+  in the audit log.
+- An hourly job reopens findings whose acceptance ended and acts once on every missed deadline: a
+  fix reported but not confirmed goes back to open, and a retest is scheduled within the rules of
+  engagement and their window (a monitoring run, for changes found by surface monitoring).
+- Findings can be filtered by overdue, due soon and waiting for approval; the overview counts the
+  overdue ones, and each finding shows its deadline and its acceptances.
+- Metrics count fixes and accepted risks apart: median days to fix, share fixed within target,
+  and median days to accept.
+
+### Changed (remediation lifecycle)
+
+- The one-step "Accept the risk" action is gone. Risks accepted before this release get an end
+  date 90 days after the upgrade, so each one comes back for review.
+
 ### Added (surface monitoring)
 
 - Every discovery and posture run now leaves a dated photo of the organization's surface, and two

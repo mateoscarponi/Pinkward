@@ -71,7 +71,7 @@ def append(*, organization_id=None, actor=None, chain: str = "", **fields) -> Au
     is not part of a larger transaction is retried for up to a second.
     """
     chain = chain or chain_for(organization_id)
-    retry = connection.vendor == "sqlite" and not connection.in_atomic_block
+    retry = _may_retry()
     for attempt in range(SQLITE_ATTEMPTS if retry else 1):
         try:
             return _append(chain, organization_id=organization_id, actor=actor, **fields)
@@ -80,6 +80,11 @@ def append(*, organization_id=None, actor=None, chain: str = "", **fields) -> Au
                 raise
             time.sleep(0.02 * (attempt + 1))
     raise AssertionError("unreachable")  # pragma: no cover
+
+
+def _may_retry() -> bool:
+    """Only SQLite reports concurrent writers as locked, and only an outermost write can retry."""
+    return connection.vendor == "sqlite" and not connection.in_atomic_block
 
 
 def _append(chain: str, *, organization_id, actor, **fields) -> AuditEvent:

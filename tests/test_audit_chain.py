@@ -146,7 +146,6 @@ def test_tampering_in_one_organization_leaves_the_others_intact(org, make_org):
     assert check(other).ok
 
 
-@pytest.mark.django_db(transaction=True)  # retries apply outside a larger transaction only
 def test_appends_retry_when_sqlite_reports_a_concurrent_writer(monkeypatch):
     calls = []
     original = audit_chain._append
@@ -158,6 +157,7 @@ def test_appends_retry_when_sqlite_reports_a_concurrent_writer(monkeypatch):
         return original(*args, **kwargs)
 
     monkeypatch.setattr(audit_chain, "_append", flaky)
+    monkeypatch.setattr(audit_chain, "_may_retry", lambda: True)  # SQLite, outermost write
     monkeypatch.setattr(audit_chain.time, "sleep", lambda seconds: None)
     event = record("retried.event")
     assert len(calls) == 3
@@ -168,7 +168,13 @@ def test_appends_retry_when_sqlite_reports_a_concurrent_writer(monkeypatch):
 
     monkeypatch.setattr(audit_chain, "_append", broken)
     with pytest.raises(OperationalError):
-        record("other.event")
+        record("other.event")  # not a lock: never retried
+    calls.clear()
+    monkeypatch.setattr(audit_chain, "_append", flaky)
+    monkeypatch.setattr(audit_chain, "_may_retry", lambda: False)  # PostgreSQL waits instead
+    with pytest.raises(OperationalError):
+        record("third.event")
+    assert len(calls) == 1
 
 
 # --- Retention ------------------------------------------------------------------------------------

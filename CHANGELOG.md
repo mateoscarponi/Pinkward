@@ -6,6 +6,22 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added (search-engine connector)
+
+- A search-engine connector in `intel/`: a connector interface and a first adapter, Shodan. It asks
+  about one address at a time, only addresses of the organization's verified scopes, and checks
+  that before every call; no search query is ever sent.
+- The API key comes from the environment (`SHODAN_API_KEY`) and is never stored or logged.
+  Without it the connector is off and the Imports page says how to turn it on.
+- At most 100 addresses per run, one request per second, answers reused for 7 days, and services
+  older than 90 days left out.
+- Answers become import rows and pass the scope lock, classification, prioritisation and the
+  exposure chains. A service no other source has seen opens a *Not in your inventory* finding,
+  which closes when another source sees it.
+- A daily schedule and *Query now* on the Imports page, with the date of the last query.
+  Training organizations answer from recordings.
+- ADR 0009. The README's roadmap moves the connector from planned to done.
+
 ### Added (explainable priorities)
 
 - Every finding shows why it stands where it does: the points of each input (exploitation,

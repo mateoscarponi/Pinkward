@@ -10,7 +10,7 @@ on PostgreSQL 17 with Python 3.12 and 3.13.
 
 | Check | Result |
 |-------|--------|
-| Automated tests | 529 passed locally (2026-12-01, with explainable priorities); green on PostgreSQL in CI |
+| Automated tests | 542 passed locally (2026-12-01, with the search-engine connector); green on PostgreSQL in CI |
 | Line and branch coverage | 94% (CI minimum: 80%) |
 | `manage.py check --deploy` with production settings | No issues (one documented, silenced warning: HSTS preload is an operator decision) |
 | Pending migrations | None |
@@ -63,6 +63,8 @@ proves it. Abuse cases refer to [`threat-model.md`](threat-model.md).
 | 34 | Edit, delete or reorder audit events in the database | The organization's chain breaks at the first affected event; the command and the page say where | `test_changing_an_event_breaks_the_chain_at_that_event`, `test_deleting_an_event_breaks_the_chain`, `test_reordering_events_breaks_the_chain`, `test_deleting_the_newest_events_is_noticed` |
 | 35 | Hide old events by deleting them as if the purge had | Only the purge leaves the anchor that lets what remains verify | `test_the_purge_leaves_an_anchor_and_the_chain_still_verifies`, `test_deleting_old_events_without_the_purge_breaks_the_chain` |
 | 36 | Change a file of an evidence pack after handing it out | Its SHA-256 no longer matches the manifest and `SHA256SUMS` | `test_the_evidence_pack_holds_the_report_the_evidence_and_a_manifest` |
+| 37 | Use the search-engine connector to look up an address you do not own | Refused before any request: only addresses of verified scopes are asked about, one at a time, never by search | `test_an_address_outside_the_verified_scopes_is_never_asked_about` |
+| 38 | Store third-party data from an answer about a shared address, or leak the API key | Rows outside the verified scopes are dropped before storage; the key never reaches the database, the page or an error message | `test_a_run_imports_what_is_in_scope_and_marks_what_nobody_else_knew`, `test_the_http_client_never_leaks_the_key` |
 
 ### Found by the local mode review
 
@@ -143,7 +145,8 @@ deployments to be validated.
 ## 6. Known limitations and next steps
 
 - MFA is not built in; deploy behind an identity provider or reverse proxy that enforces it.
-- The search-engine connector (Shodan for verified scopes) is designed but not implemented yet.
+- The search-engine connector (ADR 0009) has been exercised with recorded answers only; it
+  needs a run with a real Shodan key on a verified network.
 - Signed releases and SLSA build provenance are planned for the first tagged release.
 - Classification accuracy and detection false-positive rates need a labelled real-world dataset,
   ideally from a CERT pilot.

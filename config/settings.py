@@ -323,6 +323,11 @@ CELERY_BEAT_SCHEDULE = {
         "task": "drills.expire_overdue",
         "schedule": 60 * 60,
     },
+    # Acceptances that ended, missed deadlines and the retests they schedule.
+    "enforce-remediation-deadlines": {
+        "task": "remediation.enforce_deadlines",
+        "schedule": 60 * 60,
+    },
     "refresh-ownership-proofs": {
         "task": "scopes.refresh_ownership_proofs",
         "schedule": 6 * 60 * 60,

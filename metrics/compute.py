@@ -43,14 +43,36 @@ def _rate_within(findings: list[Finding], days: int, now) -> float | None:
 
 
 def organization_summary(organization) -> dict:
+    """Remediation figures for one organization. A fix and an accepted risk are counted apart:
+    accepting a risk is a decision to live with it, never a remediation."""
+    from remediation import sla
+    from remediation.models import RiskAcceptance
+
     now = timezone.now()
     findings = list(
         Finding.objects.filter(organization=organization, asset__is_decoy=False).only(
-            "status", "priority", "first_seen", "resolved_at"
+            "status", "priority", "first_seen", "resolved_at", "due_at"
         )
     )
     resolved = [f for f in findings if f.status == Finding.Status.RESOLVED and f.resolved_at]
     ttr = [_days(f.resolved_at - f.first_seen) for f in resolved]
+    judged = [met for met in (sla.met(f) for f in resolved) if met is not None]
+    acceptances = RiskAcceptance.objects.filter(
+        finding__organization=organization,
+        finding__asset__is_decoy=False,
+        decided_at__isnull=False,
+        status__in=[
+            RiskAcceptance.Status.APPROVED,
+            RiskAcceptance.Status.EXPIRED,
+            RiskAcceptance.Status.ENDED,
+        ],
+    ).select_related("finding")
+    first_acceptance = {}
+    for acceptance in acceptances:
+        known = first_acceptance.get(acceptance.finding_id)
+        if acceptance.decided_by_id and (known is None or acceptance.decided_at < known.decided_at):
+            first_acceptance[acceptance.finding_id] = acceptance
+    tta = [_days(a.decided_at - a.finding.first_seen) for a in first_acceptance.values()]
     by_priority = defaultdict(int)
     for finding in findings:
         if finding.status in Finding.ACTIVE_STATUSES:
@@ -74,8 +96,16 @@ def organization_summary(organization) -> dict:
             (value, label, by_priority.get(value, 0)) for value, label in Finding.Priority.choices
         ],
         "open": sum(by_priority.values()),
+        "overdue": sum(
+            1
+            for f in findings
+            if f.status in Finding.ACTIVE_STATUSES and f.due_at is not None and f.due_at <= now
+        ),
         "resolved": len(resolved),
         "median_days_to_remediate": round(median(ttr), 1) if ttr else None,
+        "fixed_within_target": round(sum(judged) / len(judged), 3) if judged else None,
+        "accepted": sum(1 for f in findings if f.status == Finding.Status.ACCEPTED),
+        "median_days_to_accept": round(median(tta), 1) if tta else None,
         "remediated_within_30_days": _rate_within(findings, 30, now),
         "remediated_within_90_days": _rate_within(findings, 90, now),
         "notice_channels": channels,

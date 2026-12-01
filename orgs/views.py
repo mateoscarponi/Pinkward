@@ -33,7 +33,7 @@ def dashboard(request):
     from inventory.views import visible_assets, visible_services
     from monitoring.views import context_for as monitoring_context
     from remediation.models import Finding
-    from remediation.views import visible_findings
+    from remediation.views import deadline_counts, visible_findings
     from reports import services as reports
     from scopes.models import OwnershipProof
     from validation.models import TestingControl, TestRun
@@ -60,6 +60,7 @@ def dashboard(request):
             (value, label, by_priority.get(value, 0)) for value, label in Finding.Priority.choices
         ],
         "open_count": sum(by_priority.values()),
+        "deadlines": deadline_counts(organization),
         "last_import": organization.import_batches.first(),
         "last_discovery": DiscoveryRun.objects.filter(
             organization=organization, finished_at__isnull=False

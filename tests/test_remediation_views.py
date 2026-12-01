@@ -69,32 +69,30 @@ def test_viewers_cannot_toggle_steps(client, finding_for):
     assert response.status_code == 403
 
 
-def test_report_fixed_and_accept_risk(client, finding_for):
+def test_report_fixed_and_one_person_can_no_longer_accept_a_risk(client, finding_for):
     user, org, finding = finding_for(Membership.Role.ANALYST)
     url = reverse("remediation:action", args=[org.slug, finding.pk])
     client.force_login(user)
     client.post(url, {"action": "report_fixed", "note": "Port forward removed."})
     finding.refresh_from_db()
     assert finding.status == Finding.Status.MITIGATED
-    response = client.post(url, {"action": "accept_risk", "note": "x" * 30})
-    assert response.status_code == 403  # analysts cannot accept risk
+    # The old one-step acceptance is gone: it takes a request and a second administrator now
+    # (tests/test_remediation_lifecycle.py).
+    client.post(url, {"action": "accept_risk", "note": "x" * 30})
+    finding.refresh_from_db()
+    assert finding.status == Finding.Status.MITIGATED
+    assert client.post(url, {"action": "reopen"}).status_code == 403  # analysts cannot reopen
 
 
-def test_admin_accepts_risk_with_justification(client, finding_for):
+def test_admin_reopens_a_finding_with_a_fresh_deadline(client, finding_for):
     user, org, finding = finding_for()
     url = reverse("remediation:action", args=[org.slug, finding.pk])
     client.force_login(user)
-    client.post(url, {"action": "accept_risk", "note": "short"})
-    finding.refresh_from_db()
-    assert finding.status == Finding.Status.OPEN
-    client.post(
-        url, {"action": "accept_risk", "note": "Device is being replaced next week by the vendor."}
-    )
-    finding.refresh_from_db()
-    assert finding.status == Finding.Status.ACCEPTED
+    client.post(url, {"action": "report_fixed", "note": "Done."})
     client.post(url, {"action": "reopen"})
     finding.refresh_from_db()
     assert finding.status == Finding.Status.OPEN
+    assert finding.due_at is not None
 
 
 def test_dashboard_counts_by_priority(client, finding_for):

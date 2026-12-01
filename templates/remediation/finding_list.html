@@ -5,14 +5,15 @@
   <div>
     <p class="eyebrow">Response</p>
     <h1>Findings</h1>
-    <p class="sub">What to fix, most urgent first. Priorities use CISA's catalog of exploited flaws and FIRST's exploit predictions.</p>
+    <p class="sub">What to fix, most urgent first. Priorities use CISA's catalog of exploited flaws and FIRST's exploit predictions; each priority has a deadline you set in <a href="{% url 'remediation:targets' organization.slug %}">response targets</a>.</p>
   </div>
-  <nav class="segmented" aria-label="Filter findings">
-    <a href="?status=active"{% if status == "active" %} aria-current="page"{% endif %}>Open</a>
-    <a href="?status=resolved"{% if status == "resolved" %} aria-current="page"{% endif %}>Resolved</a>
-    <a href="?status=accepted"{% if status == "accepted" %} aria-current="page"{% endif %}>Accepted</a>
-  </nav>
 </header>
+
+<nav class="segmented filter-bar" aria-label="Filter findings">
+  {% for value, label in filters.items %}
+    <a href="?status={{ value }}"{% if status == value %} aria-current="page"{% endif %}>{{ label }}{% if value == "overdue" and counts.overdue %} <span class="count count-fail">{{ counts.overdue }}</span>{% elif value == "due_soon" and counts.due_soon %} <span class="count count-warn">{{ counts.due_soon }}</span>{% endif %}</a>
+  {% endfor %}
+</nav>
 
 {% for source in data_sources %}{% if source.stale %}
   <p class="message message-warning" role="status">
@@ -25,14 +26,15 @@
 {% if findings %}
   <div class="table-wrap">
     <table>
-      <thead><tr><th scope="col">Priority</th><th scope="col">Finding</th><th scope="col">Endpoint</th><th scope="col">Status</th><th scope="col">First seen</th></tr></thead>
+      <thead><tr><th scope="col">Priority</th><th scope="col">Finding</th><th scope="col">Endpoint</th><th scope="col">Status</th><th scope="col">Deadline</th><th scope="col">First seen</th></tr></thead>
       <tbody>
         {% for finding in findings %}
           <tr>
             <td><span class="badge badge-{{ finding.priority }}">{{ finding.get_priority_display }}</span></td>
             <td><a class="row-link" href="{% url 'remediation:detail' organization.slug finding.pk %}">{{ finding.title }}</a></td>
             <td><code>{{ finding.asset.endpoint }}</code></td>
-            <td class="muted">{{ finding.get_status_display }}</td>
+            <td class="muted">{{ finding.get_status_display }}{% if finding.waiting %}<br><span class="small">Acceptance waiting for approval</span>{% endif %}</td>
+            <td class="nowrap"><span class="badge badge-{{ finding.deadline.badge }}">{{ finding.deadline.label }}</span>{% if finding.deadline.state == "within" or finding.deadline.state == "due_soon" or finding.deadline.state == "overdue" %}<br><span class="muted small">{{ finding.deadline.text }}</span>{% endif %}</td>
             <td class="nowrap">{{ finding.first_seen|date:"Y-m-d" }}</td>
           </tr>
         {% endfor %}

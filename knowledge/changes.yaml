@@ -1,0 +1,190 @@
+# Changes in the attack surface that open a finding (ADR 0007).
+#
+# Surface monitoring compares each photo of an organization's surface with the one before. A
+# change of a type listed here opens a finding when it concerns a name inside a verified scope.
+# Each type gives the inputs of the prioritisation model (ADR 0003), so its priority is computed
+# and explained like any other finding's, and the steps of its plan, first fix first.
+#
+# Placeholders, filled from the change: {name} the host or domain, {before} and {after} the old and
+# new values, {date} the certificate's expiry or the day of the previous photo, {fix} the posture
+# check's own fix. The loader (knowledge/changes.py) rejects any other key or placeholder.
+version: 1
+changes:
+  new-host:
+    name: New host name
+    summary: >
+      A host name under your domain appeared since the last photo of your surface. New hosts are
+      often test or temporary systems that nobody reviewed, and attackers search public
+      certificate data to find them.
+    exploitation: {level: none, evidence: []}
+    automatable: false
+    human_impact: low
+    attack: {techniques: [T1596.003, T1190], mitigations: [M1042, M1056]}
+    frameworks: {csf: [ID.AM-02], cis: [1]}
+    remediation:
+      - title: Confirm that you know this host
+        detail: >
+          Find out who published {name} and what it serves. Every system reachable from the
+          internet should have an owner.
+      - title: Remove it if it should not be public
+        detail: >
+          Delete its DNS records, stop the service and revoke its certificate. Test and temporary
+          systems belong behind a VPN or an access proxy.
+      - title: Check it like the rest of your surface
+        detail: >
+          Run the posture checks and, at the level your rules of engagement allow, a test. Once it
+          is reviewed, report it as fixed: the next photo confirms it.
+    references:
+      - title: "MITRE ATT&CK T1596.003: Search Open Technical Databases: Digital Certificates"
+        url: https://attack.mitre.org/techniques/T1596/003/
+
+  name-servers-changed:
+    name: Name servers changed
+    summary: >
+      The name servers of your domain changed. Whoever controls them controls every address and
+      mail route of the domain. Attackers who stole DNS or registrar accounts have changed these
+      records to redirect and intercept web and mail traffic.
+    exploitation: {level: public, evidence: [R11.9]}
+    automatable: false
+    human_impact: high
+    attack: {techniques: [T1584.001, T1557], mitigations: [M1032, M1056]}
+    frameworks: {csf: [PR.PS-01], cis: [12]}
+    remediation:
+      - title: Confirm that you made this change
+        detail: >
+          Ask your DNS provider and your registrar who changed the name servers of {name} from
+          {before} to {after}, and when.
+      - title: If you did not, restore them now
+        detail: >
+          Put the previous name servers back, change the password of every account that can edit
+          your DNS or your registration, and turn on multi-factor authentication for each.
+      - title: Look for certificates you did not request
+        detail: >
+          Search certificate transparency logs for certificates issued for your names since the
+          change, and ask the authority that issued any you did not request to revoke it.
+    references:
+      - title: "CISA ED 19-01: Mitigate DNS Infrastructure Tampering"
+        url: https://www.cisa.gov/news-events/directives/ed-19-01-mitigate-dns-infrastructure-tampering
+
+  mail-servers-changed:
+    name: Mail servers changed
+    summary: >
+      The servers that receive mail for your domain (its MX records) changed. If someone else made
+      the change, they now receive your mail. Attackers who stole DNS accounts have changed these
+      records to intercept mail.
+    exploitation: {level: public, evidence: [R11.9]}
+    automatable: false
+    human_impact: high
+    attack: {techniques: [T1584.001, T1557], mitigations: [M1032, M1056]}
+    frameworks: {csf: [PR.PS-01], cis: [9]}
+    remediation:
+      - title: Confirm that you moved your mail
+        detail: >
+          Check with whoever runs your mail that {name} should now deliver to {after} instead of
+          {before}.
+      - title: If you did not, restore the records
+        detail: >
+          Put the previous MX records back, change the password of every account that can edit your
+          DNS, and turn on multi-factor authentication for each.
+      - title: Keep SPF and MTA-STS in line
+        detail: >
+          Update your SPF and MTA-STS policies so that they name the same mail servers.
+    references:
+      - title: "CISA ED 19-01: Mitigate DNS Infrastructure Tampering"
+        url: https://www.cisa.gov/news-events/directives/ed-19-01-mitigate-dns-infrastructure-tampering
+
+  certificate-expiring:
+    name: Certificate expires soon
+    summary: >
+      The TLS certificate of this host expires within 30 days. When it does, browsers and mail
+      servers refuse to connect or show a warning, and people learn to click through warnings.
+    exploitation: {level: none, evidence: []}
+    automatable: false
+    human_impact: medium
+    frameworks: {csf: [PR.DS-02], cis: [3]}
+    remediation:
+      - title: Renew the certificate before {date}
+        detail: >
+          Ask your certificate authority or hosting provider for a new certificate for {name}, and
+          install it.
+      - title: Automate renewal
+        detail: >
+          Use ACME, for example with Let's Encrypt or your provider's managed certificates, so that
+          certificates renew by themselves well before they expire.
+      - title: Send expiry notices to a team
+        detail: >
+          Point your certificate authority's expiry notices at a shared mailbox, not at one person.
+    references:
+      - title: "RFC 8555: Automatic Certificate Management Environment (ACME)"
+        url: https://www.rfc-editor.org/rfc/rfc8555
+
+  check-regressed:
+    name: A posture check got worse
+    summary: >
+      A posture check that passed, or only needed attention, now does worse. Something changed in
+      your DNS, mail or web configuration since the previous photo.
+    exploitation: {level: none, evidence: []}
+    automatable: false
+    human_impact: low
+    remediation:
+      - title: Apply the fix
+        detail: "{fix}"
+      - title: Find out what changed
+        detail: >
+          It was better on {date}. Ask who changed the configuration of {name} since then, and
+          whether the change was intended.
+      - title: Check it again
+        detail: >
+          Run the posture checks. This finding closes by itself when the check passes.
+    references:
+      - title: "RFC 9325: Recommendations for Secure Use of TLS and DTLS"
+        url: https://www.rfc-editor.org/rfc/rfc9325
+    # Inputs per posture check (posture/checks.py). DKIM and BIMI are only informational, so they
+    # cannot get worse.
+    checks:
+      spf:
+        name: SPF got worse
+        exploitation: {level: public, evidence: [R11.5, R11.10]}
+        automatable: true
+        human_impact: low
+        attack: {techniques: [T1566], mitigations: [M1054]}
+      dmarc:
+        name: DMARC got worse
+        exploitation: {level: public, evidence: [R11.5, R11.10]}
+        automatable: true
+        human_impact: low
+        attack: {techniques: [T1566], mitigations: [M1054]}
+      mta_sts:
+        name: MTA-STS got worse
+        exploitation: {level: public, evidence: [R11.5]}
+        automatable: false
+        human_impact: low
+        attack: {techniques: [T1557], mitigations: [M1041]}
+      dnssec:
+        name: DNSSEC turned off
+        exploitation: {level: public, evidence: [R11.9]}
+        automatable: false
+        human_impact: low
+        attack: {techniques: [T1584.001], mitigations: [M1056]}
+      tls:
+        name: TLS got worse
+        exploitation: {level: public, evidence: [R11.5]}
+        automatable: false
+        human_impact: medium
+        attack: {techniques: [T1557], mitigations: [M1041]}
+      headers:
+        name: Security headers got worse
+        exploitation: {level: none, evidence: []}
+        automatable: false
+        human_impact: low
+      security_txt:
+        name: security.txt got worse
+        exploitation: {level: none, evidence: []}
+        automatable: false
+        human_impact: low
+      dangling_cname:
+        name: Alias now points nowhere (subdomain takeover)
+        exploitation: {level: public, evidence: [R11.6, R11.10]}
+        automatable: true
+        human_impact: high
+        attack: {techniques: [T1584.001], mitigations: [M1056]}

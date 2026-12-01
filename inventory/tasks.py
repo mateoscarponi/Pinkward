@@ -1,4 +1,7 @@
-"""Background discovery: the first run after a domain is verified, and a weekly refresh."""
+"""Background discovery: the first run after a domain is verified, or one started from the page.
+
+The weekly refresh is part of surface monitoring (``monitoring.run_scheduled_monitoring``).
+"""
 
 from celery import shared_task
 
@@ -22,13 +25,3 @@ def discover_scope(scope_id: int, only_if_new: bool = False, run_id: int | None 
     except DiscoveryError:
         return "skipped"
     return f"{run.hostnames_found} host names, {run.addresses_found} addresses"
-
-
-@shared_task(name="inventory.refresh_attack_surface")
-def refresh_attack_surface() -> int:
-    """Re-run discovery for every verified domain, so new host names and aliases show up."""
-    count = 0
-    for scope in Scope.objects.active().filter(kind=Scope.Kind.DOMAIN):
-        discover_scope.delay(scope.pk)
-        count += 1
-    return count

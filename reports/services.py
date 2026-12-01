@@ -15,7 +15,7 @@ from datetime import timedelta
 from django.utils import timezone
 
 from drills import services as drills
-from knowledge.registry import get_knowledge_base
+from knowledge.registry import definition
 from metrics.compute import organization_summary
 from posture import services as posture
 from posture.models import CheckResult
@@ -88,7 +88,6 @@ def sparkline(points: list[int], *, width: int = 320, height: int = 64) -> str:
 
 def framework_view(organization) -> dict:
     """Evidence for and against each CSF 2.0 subcategory and CIS control."""
-    knowledge = get_knowledge_base()
     csf: dict[str, dict] = {
         code: {
             "code": code,
@@ -113,7 +112,7 @@ def framework_view(organization) -> dict:
 
     findings = _visible_findings(organization)
     for finding in findings:
-        codes, controls = frameworks.finding_mapping(finding, knowledge.get(finding.fingerprint_id))
+        codes, controls = frameworks.finding_mapping(finding, definition(finding.fingerprint_id))
         add(codes, controls, gap=finding.status in Finding.ACTIVE_STATUSES)
         if finding.verified_fixed_at:
             add(["RS.MI-02"], [], gap=False)
@@ -178,10 +177,9 @@ def executive_report(organization) -> dict:
 
 
 def findings_export(organization) -> list[dict]:
-    knowledge = get_knowledge_base()
     rows = []
     for finding in _visible_findings(organization).select_related("asset").order_by("pk"):
-        codes, controls = frameworks.finding_mapping(finding, knowledge.get(finding.fingerprint_id))
+        codes, controls = frameworks.finding_mapping(finding, definition(finding.fingerprint_id))
         rows.append(
             {
                 "id": finding.pk,

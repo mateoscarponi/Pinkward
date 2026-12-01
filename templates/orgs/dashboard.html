@@ -103,6 +103,15 @@
   <div class="empty"><p>No open findings in your verified scopes.</p></div>
 {% endif %}
 
+<section aria-labelledby="changes-title">
+  <div class="panel-head">
+    <h2 id="changes-title">{% if monitoring.since %}What changed since {{ monitoring.since.taken_at|date:"Y-m-d" }}{% else %}What changed{% endif %}</h2>
+    <a href="{% url 'monitoring:changes' organization.slug %}">{% if monitoring.changes|length > 5 %}See all {{ monitoring.changes|length }} changes{% else %}Changes and monitoring{% endif %}</a>
+  </div>
+  {% if monitoring_running %}<p class="section-note"><span class="badge badge-running">Running</span> Monitoring is taking a new photo of your surface.</p>{% endif %}
+  {% include "monitoring/_section.html" with shown=monitoring.changes|slice:":5" %}
+</section>
+
 <div class="grid-2">
   <section>
     <div class="panel-head"><h2>Testing</h2><a href="{% url 'validation:overview' organization.slug %}">Active testing</a></div>

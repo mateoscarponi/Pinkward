@@ -27,7 +27,10 @@
   {% endif %}
 </header>
 
-{% if finding.verified_fixed_at %}
+{% if finding.verified_fixed_at and finding.verification.source == "monitoring" %}
+  <p class="message message-success"><span class="badge badge-ok">Verified fixed</span> by the posture checks on {{ finding.verified_fixed_at|date:"Y-m-d H:i" }} UTC.
+    {{ finding.resolution }}</p>
+{% elif finding.verified_fixed_at %}
   <p class="message message-success"><span class="badge badge-ok">Verified fixed</span> by a retest on {{ finding.verified_fixed_at|date:"Y-m-d H:i" }} UTC
     (level {{ finding.verification.level }}, port {{ finding.verification.port }}).</p>
 {% elif finding.verification %}
@@ -37,6 +40,16 @@
 <div class="detail-grid">
   <div>
     {% if fingerprint %}<p class="lead">{{ fingerprint.summary }}</p>{% endif %}
+
+    {% if finding.change %}
+      <section class="card change-card" aria-labelledby="what-changed">
+        <h2 id="what-changed">What changed</h2>
+        <p>{{ finding.change.text }}</p>
+        <p class="muted small">Seen by surface monitoring on {{ finding.change.detected_at|slice:":10" }}.
+          {% if finding.status == "resolved" %}{{ finding.resolution }}{% endif %}
+          <a href="{% url 'monitoring:changes' organization.slug %}">All changes</a></p>
+      </section>
+    {% endif %}
 
     <h2>Plan</h2>
     <ol class="steps">

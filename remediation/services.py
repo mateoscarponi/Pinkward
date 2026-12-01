@@ -7,7 +7,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from core.audit import record
-from knowledge.registry import get_knowledge_base
+from knowledge.registry import definition, get_knowledge_base
 from vulns.models import EpssScore, KevEntry
 
 from . import prioritization
@@ -135,7 +135,6 @@ def resolve_unseen(organization, scopes, seen_asset_ids, *, source: str, as_of) 
 
 
 def reprioritize(queryset=None) -> int:
-    knowledge = get_knowledge_base()
     findings = (
         queryset
         if queryset is not None
@@ -143,7 +142,8 @@ def reprioritize(queryset=None) -> int:
     )
     updated = 0
     for finding in findings.select_related("asset__organization"):
-        fingerprint = knowledge.get(finding.fingerprint_id)
+        # A fingerprint, or the type of the surface change that opened the finding (ADR 0007).
+        fingerprint = definition(finding.fingerprint_id)
         if fingerprint is None:
             continue
         assess(finding, finding.asset, fingerprint)

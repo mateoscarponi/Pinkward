@@ -83,10 +83,29 @@ def prepare(stdout=None) -> list:
     if not Organization.objects.exists():
         for scenario in TRAINING_SCENARIOS:
             call_command(
-                "load_training_data", username=users[0].username, scenario=scenario, stdout=stdout
+                "load_training_data",
+                username=users[0].username,
+                scenario=scenario,
+                history=True,
+                stdout=stdout,
             )
         users = ensure_local_users()
+    _add_monitoring_history(users[0])
     return users
+
+
+def _add_monitoring_history(user) -> None:
+    """Give the logistics training scenario a week of surface monitoring, once, also in a
+    database created before monitoring existed."""
+    from inventory.management.commands.load_training_data import DEFAULT_NAMES
+    from monitoring.training import record_training_history
+
+    Organization.objects.filter(name__in=DEFAULT_NAMES.values(), is_training=False).update(
+        is_training=True
+    )
+    organization = Organization.objects.filter(name=DEFAULT_NAMES["logistics"]).first()
+    if organization is not None:
+        record_training_history(organization, user)
 
 
 def _end_interrupted_jobs() -> None:

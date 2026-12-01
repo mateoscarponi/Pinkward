@@ -6,7 +6,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 
 from core.audit import record
-from knowledge.registry import get_knowledge_base
+from knowledge.registry import definition
 from orgs.access import org_member_required
 from orgs.models import Membership
 from reports import frameworks
@@ -64,7 +64,7 @@ def finding_detail(request, finding_id):
         {
             "organization": request.organization,
             "finding": finding,
-            "fingerprint": get_knowledge_base().get(finding.fingerprint_id),
+            "fingerprint": definition(finding.fingerprint_id),
             "frameworks": frameworks.for_finding(finding),
             "steps": finding.steps.all(),
             "can_edit": request.membership.has_role(ANALYST),

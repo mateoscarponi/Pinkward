@@ -124,6 +124,10 @@ def run_import(
             organization, index.scopes, seen_assets, source=source, as_of=latest_observed or now
         )
     batch.save()
+    from intel.search import resolve_inventoried
+
+    # A service only a search engine had seen is in the inventory now (ADR 0009).
+    resolve_inventoried(organization, list(seen_assets), source=source)
     from remediation.combinations import apply as apply_combinations
 
     apply_combinations(organization)  # exposure chains across the organization's open findings

@@ -34,6 +34,10 @@ language, close it and prove that it stays closed.
   that expire within 30 days and checks that got worse. The overview says what changed since last
   week, each change in plain words with its first fix; the important ones open a finding with the
   usual priority model and close by themselves when the cause is gone.
+- **Sees you from the outside, without sending a packet.** A search-engine connector (Shodan)
+  asks, one address at a time and only about your verified scopes, what the internet already
+  indexed, and marks every service nobody else knew about as *Not in your inventory*. It is off
+  until you set an API key.
 - **Checks the basics every company needs.** Mail authentication (SPF, DKIM, DMARC, MTA-STS),
   TLS versions, cipher suites and certificates, web security headers, `security.txt`, DNSSEC and aliases that point nowhere, each with a
   plain-language result and the first fix.
@@ -121,7 +125,8 @@ flowchart LR
 | Detection drills and detection coverage by ATT&CK technique | Done |
 | Executive reports mapped to NIST CSF 2.0 and CIS Controls v8 | Done |
 | Landing page (`site/`) with an interactive, synthetic demo | Done |
-| Search-engine connector for verified scopes, signed releases | Planned |
+| Search-engine connector (Shodan) for verified scopes, with "not in your inventory" findings | Done |
+| Signed releases and build provenance | Planned |
 
 ## Quick start
 
@@ -167,6 +172,15 @@ the server. Saltmarsh Logistics comes with a week of surface monitoring, so the 
 shows what changed since last week. Settings refuse local
 mode outside development or with any host name but this computer's, and it answers only requests
 from this computer.
+
+To turn on the search-engine connector, add your Shodan API key to the environment (in
+development, to `.env`) and restart; it then runs every day and from *Query now* on the Imports
+page. The key is never stored in the database. Training organizations use recorded answers and
+need no key.
+
+```bash
+SHODAN_API_KEY=your-key-here       # in .env, then restart runlocal or the containers
+```
 
 Try it with synthetic data (documentation address ranges only, see [`examples/`](examples/)):
 

@@ -28,7 +28,7 @@ flowchart LR
   subgraph Sources["Data the owner already has or is entitled to"]
     SS["Shadowserver report CSV"]
     INV["Own inventory CSV"]
-    SH["Search-engine API for verified scopes (planned)"]
+    SH["Search engine (Shodan): one verified address at a time"]
   end
   subgraph Platform
     SC["Scope lock: drop anything outside verified scopes"]
@@ -75,7 +75,7 @@ front-end dependencies, so a strict Content-Security-Policy is possible.
 | `reports` | Posture score history, executive report, NIST CSF 2.0 and CIS v8 mapping, exports | 11 |
 | `monitoring` | Dated photos of the surface, the changes between them, weekly monitoring and its findings | 12 |
 | `detection` | Suricata and Sigma rule generation | 5 |
-| `intel` | Decoy event import and STIX 2.1 export | 5 |
+| `intel` | Decoy event import, STIX 2.1 export, search-engine connector | 5, 16 |
 
 ## Tenancy, roles and accounts
 
@@ -123,7 +123,7 @@ mixed or malicious file therefore cannot be used to store other people's data.
 |--------|--------|-------|
 | Shadowserver reports (R3.4, R3.5) | CSV | Native parser for the Accessible ICS report and other scan reports that share its core columns |
 | Owner inventory | CSV with documented columns | For operators who know their public addresses |
-| Shodan (R3.7) | API, optional, **planned** | Queries will be built only from verified scopes, never from user text, and pass the same scope lock |
+| Shodan (R3.7) | API, optional (ADR 0009) | One address at a time, only addresses of verified scopes, never a search; answers pass the same scope lock |
 
 **Asset kinds.** An asset is a network service (address, port, transport) or a named item of the
 attack surface: `domain`, `hostname`, `ip`, `certificate`, `email_domain`, `cloud_storage` or
@@ -204,6 +204,38 @@ failure in one organization does not stop the others. The network checks run bef
 transaction opens, and the results are then saved together. The page and the score show only
 confirmed assets in a scope that is still verified, the same rule as every other view: a lapsed
 scope keeps its history but stops counting.
+
+## Search-engine connector (`intel.search`)
+
+Implements [ADR 0009](adr/0009-search-engine-connector.md): what an attacker sees from outside,
+without sending a packet to the organization's systems.
+
+- **Interface.** A connector (`intel/connectors/base.py`) answers about one address and returns
+  import rows. `authorize(organization, address)` runs before every call: the address must lie
+  inside a verified network of the organization, or be an address that a name under one of its
+  verified domains points to. Anything else raises `OutOfScope` and is never sent.
+- **Shodan.** `GET /shodan/host/{ip}` with the key from `SHODAN_API_KEY` (environment only, never
+  stored or logged; errors keep only their type, since the key travels in the URL). No search
+  query is ever sent.
+- **Targets.** Known addresses first (services and discovered addresses), then every address of
+  verified networks of up to 256 addresses; at most `SEARCH_ENGINE_MAX_LOOKUPS` (100) per run, one
+  request per second, each answer reused for `SEARCH_ENGINE_CACHE_HOURS` (7 days), errors after an
+  hour.
+- **Normalization.** Each service becomes a row: address, port, transport, module (the protocol),
+  product, version, the host name under a verified domain if there is one, country, the date the
+  engine saw it, a 256-character banner excerpt and the CVE identifiers it lists. Services older
+  than `SEARCH_ENGINE_MAX_AGE_DAYS` (90) are left out. Rows outside the verified scopes are dropped
+  before anything is stored: an answer about a shared address also describes other sites.
+- **Import.** The rows are imported with source `shodan`: scope lock, classification,
+  prioritisation and exposure chains, like any import. Absence from an answer never resolves a
+  finding.
+- **Not in your inventory.** A service that only the engine has seen (no observation from the
+  inventory, a report or a test) opens a finding of the change type `not-in-inventory`
+  (`knowledge/changes.yaml`), with its plan; it closes when another source sees the service.
+- **Schedule and page.** A daily beat entry (`intel.refresh_search_engine`) and *Query now* on the
+  Imports page, which shows the last query (when, addresses asked and reused, services kept, how
+  many were not in the inventory) or, without a key, how to turn the connector on. Training
+  organizations answer from recordings (`intel/recordings/`), with no key and no request.
 
 ## Surface monitoring (`monitoring`)
 
@@ -653,3 +685,4 @@ Valkey requires a password. Containers run as a non-root user.
 | [0006](adr/0006-owner-authorized-active-validation.md) | Owner-authorized active validation |
 | [0007](adr/0007-surface-monitoring.md) | Surface monitoring with dated photos |
 | [0008](adr/0008-tamper-evident-audit-log.md) | Tamper-evident audit log and evidence packs |
+| [0009](adr/0009-search-engine-connector.md) | A search-engine connector for verified scopes |

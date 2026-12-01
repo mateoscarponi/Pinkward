@@ -1,23 +1,25 @@
 {% extends "base.html" %}
-{% block title %}My organizations · {{ platform_name }}{% endblock %}
+{% block title %}Organizations · {{ platform_name }}{% endblock %}
 {% block content %}
-<h1>My organizations</h1>
+<header class="page-head">
+  <div>
+    <h1>Organizations</h1>
+    <p class="sub">Choose an organization to see its attack surface, findings and tests.</p>
+  </div>
+</header>
 {% if memberships %}
-  <table>
-    <caption class="visually-hidden">Organizations you belong to</caption>
-    <thead><tr><th scope="col">Organization</th><th scope="col">Type</th><th scope="col">Sector</th><th scope="col">Your role</th></tr></thead>
-    <tbody>
-      {% for membership in memberships %}
-        <tr>
-          <td><a href="{% url 'orgs:dashboard' membership.organization.slug %}">{{ membership.organization.name }}</a></td>
-          <td>{{ membership.organization.get_kind_display }}</td>
-          <td>{{ membership.organization.get_sector_display }}</td>
-          <td>{{ membership.get_role_display }}</td>
-        </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+  <ul class="grid plain">
+    {% for membership in memberships %}
+      <li>
+        <a class="tile" href="{% url 'orgs:dashboard' membership.organization.slug %}">
+          <span class="tile-label">{{ membership.organization.get_kind_display }} · {{ membership.organization.get_sector_display }}</span>
+          <span class="stat org-name">{{ membership.organization.name }}</span>
+          <span class="tile-foot"><span>{{ membership.open_findings }} open finding{{ membership.open_findings|pluralize }}</span><span>{{ membership.verified_scopes }} verified scope{{ membership.verified_scopes|pluralize }}</span><span>{{ membership.get_role_display }}</span></span>
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
 {% else %}
-  <p>You are not a member of any organization yet. Ask an administrator of this instance to add you.</p>
+  <div class="empty"><p>You are not a member of any organization yet. Ask an administrator of this instance to add you.</p></div>
 {% endif %}
 {% endblock %}

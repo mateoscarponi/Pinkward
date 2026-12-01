@@ -6,4 +6,4 @@ class CoreConfig(AppConfig):
     verbose_name = "Core"
 
     def ready(self) -> None:
-        from . import signals  # noqa: F401  (connects authentication audit receivers)
+        from . import checks, signals  # noqa: F401  (registers checks and audit receivers)

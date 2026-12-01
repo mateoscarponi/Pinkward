@@ -1,41 +1,46 @@
 {% extends "base.html" %}
 {% block title %}Imports · {{ organization.name }}{% endblock %}
 {% block content %}
-<p><a href="{% url 'orgs:dashboard' organization.slug %}">← {{ organization.name }}</a></p>
-<h1>Import exposure data</h1>
-<p class="lead">Upload a Shadowserver report or your own inventory. Only rows inside your verified scopes are kept;
-  everything else is discarded before it is stored.</p>
+<header class="page-head">
+  <div>
+    <p class="eyebrow">Exposure</p>
+    <h1>Import exposure data</h1>
+    <p class="sub">Upload a Shadowserver report or your own inventory. Rows outside your verified scopes are discarded before anything is stored.</p>
+  </div>
+</header>
 
 {% if form %}
   {% if has_scope %}
-    <form method="post" action="{% url 'inventory:import_upload' organization.slug %}" enctype="multipart/form-data" class="narrow">
+    <form method="post" action="{% url 'inventory:import_upload' organization.slug %}" enctype="multipart/form-data" class="card narrow">
       {% csrf_token %}
       {{ form.as_div }}
-      <button type="submit" class="button">Import</button>
+      <p class="help">Own inventory columns: <code>ip, port, transport, protocol, vendor, product, version, hostname, observed_at, country, banner, cves</code>.</p>
+      <button type="submit">Import</button>
     </form>
-    <p class="help">Own inventory columns: <code>ip, port, transport, protocol, vendor, product, version, hostname, observed_at, country, banner, cves</code>.</p>
   {% else %}
-    <p>Verify at least one scope before importing. <a href="{% url 'scopes:list' organization.slug %}">Manage scopes</a></p>
+    <div class="empty"><p>Verify at least one scope before importing.</p><p><a href="{% url 'scopes:list' organization.slug %}">Manage scopes</a></p></div>
   {% endif %}
 {% endif %}
 
 <h2>Recent imports</h2>
 {% if batches %}
-  <table>
-    <thead><tr><th scope="col">When</th><th scope="col">Source</th><th scope="col">Kept</th><th scope="col">Outside scope (discarded)</th><th scope="col">Invalid</th></tr></thead>
-    <tbody>
-      {% for batch in batches %}
-        <tr>
-          <td><a href="{% url 'inventory:batch' organization.slug batch.pk %}">{{ batch.created_at|date:"Y-m-d H:i" }}</a></td>
-          <td>{{ batch.get_source_display }}{% if batch.is_complete_snapshot %} · snapshot{% endif %}</td>
-          <td>{{ batch.rows_accepted }}</td>
-          <td>{{ batch.rows_out_of_scope }}</td>
-          <td>{{ batch.rows_invalid }}</td>
-        </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">When</th><th scope="col">Source</th><th scope="col" class="num">Kept</th><th scope="col" class="num">Outside scope (discarded)</th><th scope="col" class="num">Invalid</th></tr></thead>
+      <tbody>
+        {% for batch in batches %}
+          <tr>
+            <td class="nowrap"><a class="row-link" href="{% url 'inventory:batch' organization.slug batch.pk %}">{{ batch.created_at|date:"Y-m-d H:i" }}</a></td>
+            <td>{{ batch.get_source_display }}{% if batch.is_complete_snapshot %} <span class="muted">· snapshot</span>{% endif %}</td>
+            <td class="num">{{ batch.rows_accepted }}</td>
+            <td class="num">{{ batch.rows_out_of_scope }}</td>
+            <td class="num">{{ batch.rows_invalid }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 {% else %}
-  <p>No imports yet.</p>
+  <div class="empty"><p>No imports yet.</p></div>
 {% endif %}
 {% endblock %}

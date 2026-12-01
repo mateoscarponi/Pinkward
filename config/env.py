@@ -94,5 +94,16 @@ def database_from_url(url: str, base_dir: Path) -> dict:
         name = name[1:] if name.startswith("/") else name
         if name != ":memory:" and not (name.startswith("/") or Path(name).is_absolute()):
             name = str(base_dir / name)
-        return {"ENGINE": "django.db.backends.sqlite3", "NAME": name}
+        return {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": name,
+            # Pages keep answering while a background job writes (local development).
+            "OPTIONS": {
+                "timeout": 20,
+                "transaction_mode": "IMMEDIATE",
+                "init_command": "PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;",
+            }
+            if name != ":memory:"
+            else {},
+        }
     raise ImproperlyConfigured(f"Unsupported DATABASE_URL scheme: {parts.scheme!r}")

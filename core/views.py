@@ -1,7 +1,7 @@
 from django.conf import settings
 from django.contrib.auth import views as auth_views
 from django.http import JsonResponse
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 from django.views.decorators.http import require_GET
 
 from . import ratelimit
@@ -10,6 +10,8 @@ from .audit import client_ip, record
 
 @require_GET
 def home(request):
+    if request.user.is_authenticated:
+        return redirect("orgs:list")
     return render(request, "core/home.html")
 
 

@@ -1,24 +1,33 @@
 {% extends "base.html" %}
 {% block title %}Contacts · {{ organization.name }}{% endblock %}
 {% block content %}
-<p><a href="{% url 'remediation:detail' organization.slug finding.pk %}">← {{ finding.title }}</a></p>
-<h1>Who should be told about <code>{{ finding.asset.endpoint }}</code>?</h1>
+<header class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'remediation:detail' organization.slug finding.pk %}">{{ finding.title }}</a></p>
+    <h1>Who should be told about <code>{{ finding.asset.endpoint }}</code>?</h1>
+    <p class="sub">Contacts found in security.txt and registry (RDAP) records for this address and host name.</p>
+  </div>
+</header>
 {% if contacts %}
-  <table>
-    <thead><tr><th scope="col">Contact</th><th scope="col">Source</th><th scope="col">Detail</th><th scope="col"></th></tr></thead>
-    <tbody>
-      {% for contact in contacts %}
-        <tr>
-          <td>{{ contact.email }}{% if contact.note %}<br><span class="muted">{{ contact.note }}</span>{% endif %}</td>
-          <td>{{ contact.source }}</td>
-          <td><code>{{ contact.detail }}</code></td>
-          <td><a class="button secondary" href="{% url 'notices:new' organization.slug %}?finding={{ finding.pk }}&amp;recipient={{ contact.email|urlencode }}&amp;source={{ contact.source|urlencode }}&amp;detail={{ contact.detail|urlencode }}">Use</a></td>
-        </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Contact</th><th scope="col">Source</th><th scope="col">Detail</th><th scope="col"><span class="visually-hidden">Use</span></th></tr></thead>
+      <tbody>
+        {% for contact in contacts %}
+          <tr>
+            <td>{{ contact.email }}{% if contact.note %}<br><span class="muted small">{{ contact.note }}</span>{% endif %}</td>
+            <td>{{ contact.source }}</td>
+            <td><code>{{ contact.detail }}</code></td>
+            <td><a class="button secondary small" href="{% url 'notices:new' organization.slug %}?finding={{ finding.pk }}&amp;recipient={{ contact.email|urlencode }}&amp;source={{ contact.source|urlencode }}&amp;detail={{ contact.detail|urlencode }}">Use</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 {% else %}
-  <p>No authoritative contact was found. Ask your CERT or the network provider for the right contact, then enter it manually.</p>
-  <p><a class="button secondary" href="{% url 'notices:new' organization.slug %}?finding={{ finding.pk }}">Enter a contact manually</a></p>
+  <div class="empty">
+    <p>No authoritative contact was found. Ask your CERT or the network provider for the right contact, then enter it manually.</p>
+    <p><a class="button secondary" href="{% url 'notices:new' organization.slug %}?finding={{ finding.pk }}">Enter a contact manually</a></p>
+  </div>
 {% endif %}
 {% endblock %}

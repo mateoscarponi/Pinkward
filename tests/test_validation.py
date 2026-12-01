@@ -779,3 +779,79 @@ def test_rules_of_engagement_document(client, org_setup, member):
     outsider, _, _ = member()
     client.force_login(outsider)
     assert client.get(url).status_code == 404
+
+
+# --- A closed window and a guard that refuses everything (local mode review) ------------------
+
+
+def _closed_window():
+    """A daily window that does not contain the current time, whenever the test runs."""
+    now = timezone.now()
+    return (now + timedelta(hours=2)).time(), (now + timedelta(hours=3)).time()
+
+
+def test_a_run_ends_at_once_when_the_window_is_closed(org_setup, network):
+    admin, org, scope, _ = org_setup
+    start, end = _closed_window()
+    sign(scope, admin, window_start=start, window_end=end)
+    _service(org, scope, "192.0.2.10", 22)
+    _service(org, scope, "192.0.2.11", 443)
+    run = engine.start_run(scope, user=admin)
+    pauses = []
+    engine.execute_run(run, sleep=pauses.append)
+    run.refresh_from_db()
+    assert run.status == TestRun.Status.REFUSED
+    assert run.summary.startswith("The testing window closed")
+    assert f"{start:%H:%M}" in run.summary
+    # One refusal is logged and the run stops: it does not wait out every planned probe.
+    assert (run.probes_sent, run.probes_denied) == (0, 1)
+    assert len(pauses) == 1
+    assert network[1] == []
+
+
+def test_the_summary_says_when_the_guard_refused_every_connection(org_setup, network, settings):
+    admin, org, scope, _ = org_setup
+    sign(scope, admin, max_probes_per_minute=600)
+    _service(org, scope, "192.0.2.10", 22)
+    settings.ALLOW_DOCUMENTATION_RANGES = False  # every training address is now non-public
+    run = engine.start_run(scope, user=admin)
+    engine.execute_run(run, sleep=lambda _: None)
+    run.refresh_from_db()
+    assert run.status == TestRun.Status.COMPLETED
+    assert run.probes_sent == 0
+    assert run.probes_denied > 0
+    assert run.summary.startswith("Nothing was sent")
+
+
+def test_start_view_refuses_outside_the_window_and_while_a_run_is_going(client, org_setup):
+    admin, org, scope, _ = org_setup
+    client.force_login(admin)
+    start, end = _closed_window()
+    sign(scope, admin, window_start=start, window_end=end)
+    response = client.post(reverse("validation:start", args=[org.slug, scope.pk]), follow=True)
+    assert TestRun.objects.count() == 0
+    assert "Outside the testing window" in response.content.decode()
+    assert "The testing window is closed now." in response.content.decode()
+
+    sign(scope, admin)
+    running = new_run(scope, admin)
+    response = client.post(reverse("validation:start", args=[org.slug, scope.pk]))
+    assert response["Location"] == reverse("validation:run", args=[org.slug, running.pk])
+    assert TestRun.objects.count() == 1
+    page = client.get(reverse("validation:run", args=[org.slug, running.pk])).content.decode()
+    assert 'http-equiv="refresh"' in page  # the page follows the run by itself
+
+
+def test_a_run_ended_by_the_emergency_stop_stays_ended_after_a_resume(client, org_setup):
+    admin, org, scope, _ = org_setup
+    sign(scope, admin)
+    run = new_run(scope, admin)
+    client.force_login(admin)
+    client.post(reverse("validation:stop", args=[org.slug]), {"action": "stop"})
+    client.post(reverse("validation:stop", args=[org.slug]), {"action": "resume"})
+    with pytest.raises(TestingStopped):
+        EgressGuard(run).authorize("192.0.2.10", 22, level=Level.SAFE_ACTIVE, action="tcp")
+    # A new run after the resume is allowed.
+    fresh = new_run(scope, admin)
+    grant = EgressGuard(fresh).authorize("192.0.2.10", 22, level=Level.SAFE_ACTIVE, action="tcp")
+    assert grant.ip == "192.0.2.10"

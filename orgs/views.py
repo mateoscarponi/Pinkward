@@ -9,25 +9,39 @@ from .access import org_member_required
 @require_GET
 @login_required
 def organization_list(request):
-    memberships = request.user.memberships.select_related("organization").order_by(
-        "organization__name"
+    from remediation.models import Finding
+    from remediation.views import visible_findings
+
+    memberships = list(
+        request.user.memberships.select_related("organization").order_by("organization__name")
     )
+    for membership in memberships:
+        organization = membership.organization
+        membership.open_findings = (
+            visible_findings(organization).filter(status__in=Finding.ACTIVE_STATUSES).count()
+        )
+        membership.verified_scopes = organization.scopes.active().count()
     return render(request, "orgs/list.html", {"memberships": memberships})
 
 
 @require_GET
 @org_member_required()
 def dashboard(request):
-    from inventory.models import Asset
+    from django.db.models import F
+
+    from inventory.models import Asset, DiscoveryRun
     from inventory.views import visible_assets, visible_services
     from remediation.models import Finding
     from remediation.views import visible_findings
+    from reports import services as reports
     from scopes.models import OwnershipProof
+    from validation.models import TestingControl, TestRun
 
     organization = request.organization
     scopes = organization.scopes.all()
     active = visible_findings(organization).filter(status__in=Finding.ACTIVE_STATUSES)
     by_priority = dict(active.values_list("priority").annotate(n=Count("id")))
+    control = TestingControl.objects.filter(organization=organization).first()
     context = {
         "organization": organization,
         "membership": request.membership,
@@ -46,6 +60,17 @@ def dashboard(request):
         ],
         "open_count": sum(by_priority.values()),
         "last_import": organization.import_batches.first(),
+        "last_discovery": DiscoveryRun.objects.filter(
+            organization=organization, finished_at__isnull=False
+        ).first(),
+        "top_findings": active.order_by(
+            "-priority_rank", F("epss_max").desc(nulls_last=True), "first_seen"
+        )[:5],
+        "score": reports.score(organization),
+        "testing_stopped": bool(control and control.stopped),
+        "last_run": TestRun.objects.filter(organization=organization)
+        .select_related("scope")
+        .first(),
         "onboarding": _onboarding(organization, scopes),
         # A lapse hides a scope's data and stops collection and tests: say so where people look.
         "scope_alerts": [

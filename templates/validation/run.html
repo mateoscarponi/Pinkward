@@ -1,36 +1,54 @@
 {% extends "base.html" %}
+{% block head %}{% if run.status == "running" %}<meta http-equiv="refresh" content="3">{% endif %}{% endblock %}
 {% block title %}Test run · {{ organization.name }}{% endblock %}
 {% block content %}
-<p><a href="{% url 'validation:overview' organization.slug %}">← Active testing</a></p>
-<h1>{{ run.get_kind_display }} of <code>{{ run.scope.value }}</code></h1>
-<p class="lead">Level {{ run.level }} · {{ run.get_status_display }} · started {{ run.started_at|date:"Y-m-d H:i" }} UTC
-  {% if run.requested_by %}by {{ run.requested_by }}{% endif %}.</p>
-<p>{{ run.summary }}</p>
+<header class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'validation:overview' organization.slug %}">Active testing</a></p>
+    <h1>{{ run.get_kind_display }} of <code>{{ run.scope.value }}</code></h1>
+    <p class="meta">
+      {% include "validation/_run_status.html" %}
+      <span>Level {{ run.level }}</span>
+      <span>Started {{ run.started_at|date:"Y-m-d H:i" }} UTC{% if run.requested_by %} by {{ run.requested_by }}{% endif %}</span>
+      {% if run.finished_at %}<span>Ended {{ run.finished_at|date:"H:i" }} UTC</span>{% endif %}
+    </p>
+  </div>
+</header>
+
+{% if run.status == "running" %}
+  <p class="message" role="status">The test is running: probes are paced by the rate in the rules. This page updates by itself, and the emergency stop on Active testing ends it at once.</p>
+{% elif run.summary %}
+  <p class="message{% if run.status == 'completed' %} message-success{% elif run.status == 'refused' %} message-warning{% endif %}">{{ run.summary }}</p>
+{% endif %}
+
 <ul class="cards">
-  <li class="card"><p class="stat">{{ run.probes_sent }}</p><p>probes sent</p></li>
-  <li class="card"><p class="stat">{{ run.probes_denied }}</p><p>refused by the egress guard</p></li>
-  <li class="card"><p class="stat">{{ run.open_services }}</p><p>open services</p></li>
-  <li class="card"><p class="stat">{{ run.issues_found }}</p><p>issues confirmed</p></li>
+  <li class="tile"><span class="tile-label">Probes sent</span><span class="stat">{{ run.probes_sent }}</span></li>
+  <li class="tile"><span class="tile-label">Refused by the egress guard</span><span class="stat">{{ run.probes_denied }}</span></li>
+  <li class="tile"><span class="tile-label">Open services</span><span class="stat">{{ run.open_services }}</span></li>
+  <li class="tile"><span class="tile-label">Issues confirmed</span><span class="stat">{{ run.issues_found }}</span></li>
 </ul>
-<h2>Probe log</h2>
-<p class="help">Every connection attempt, including the ones the guard refused before anything was sent.</p>
+
+<div class="panel-head"><h2>Probe log</h2></div>
+<p class="section-note">Every connection attempt, including the ones the guard refused before anything was sent.</p>
 {% if probes %}
-  <table>
-    <thead><tr><th scope="col">Time</th><th scope="col">Destination</th><th scope="col">Action</th><th scope="col">Level</th><th scope="col">Outcome</th><th scope="col">Detail</th></tr></thead>
-    <tbody>
-      {% for probe in probes %}
-        <tr>
-          <td>{{ probe.sent_at|date:"H:i:s" }}</td>
-          <td><code>{% if probe.hostname %}{{ probe.hostname }} {% endif %}{{ probe.ip|default:"" }}{% if probe.port %}:{{ probe.port }}{% endif %}</code></td>
-          <td>{{ probe.action }}</td>
-          <td>{{ probe.level }}</td>
-          <td>{{ probe.get_outcome_display }}</td>
-          <td>{{ probe.detail }}</td>
-        </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Time</th><th scope="col">Destination</th><th scope="col">Action</th><th scope="col">Level</th><th scope="col">Outcome</th><th scope="col">Detail</th></tr></thead>
+      <tbody>
+        {% for probe in probes %}
+          <tr>
+            <td class="nowrap">{{ probe.sent_at|date:"H:i:s" }}</td>
+            <td><code>{% if probe.hostname %}{{ probe.hostname }} {% endif %}{{ probe.ip|default:"" }}{% if probe.port %}:{{ probe.port }}{% endif %}</code></td>
+            <td>{{ probe.action }}</td>
+            <td class="num">{{ probe.level }}</td>
+            <td><span class="badge badge-{% if probe.outcome == 'denied' %}urgent{% elif probe.outcome == 'issue' %}immediate{% elif probe.outcome == 'open' %}info{% else %}monitor{% endif %}">{{ probe.get_outcome_display }}</span></td>
+            <td class="small">{{ probe.detail }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 {% else %}
-  <p>No probes recorded.</p>
+  <div class="empty"><p>{% if run.status == "running" %}Waiting for the first probe…{% else %}No probes recorded.{% endif %}</p></div>
 {% endif %}
 {% endblock %}

@@ -68,3 +68,22 @@ def test_wildcard_hosts_are_refused():
 def test_short_secret_key_is_refused_in_production():
     result = run_manage("check", DJANGO_SECRET_KEY="too-short")
     assert result.returncode != 0
+
+
+def test_local_mode_is_refused_outside_development():
+    result = run_manage("check", LOCAL_MODE="true")
+    assert result.returncode != 0
+    assert "LOCAL_MODE is for development only" in result.stderr
+
+
+def test_local_mode_is_refused_with_a_public_host_name():
+    result = run_manage("check", DJANGO_ENV="development", LOCAL_MODE="true")
+    assert result.returncode != 0
+    assert "this computer only" in result.stderr
+
+
+def test_local_mode_starts_in_development_on_this_computer_only():
+    result = run_manage(
+        "check", DJANGO_ENV="development", LOCAL_MODE="true", DJANGO_ALLOWED_HOSTS=None
+    )
+    assert result.returncode == 0, result.stdout + result.stderr

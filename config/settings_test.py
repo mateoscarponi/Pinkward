@@ -3,6 +3,8 @@
 import os
 
 os.environ.setdefault("DJANGO_ENV", "test")
+# A developer's .env (for example LOCAL_MODE=true) must never change what the tests see.
+os.environ.setdefault("DJANGO_READ_DOTENV", "false")
 os.environ.setdefault("DJANGO_SECRET_KEY", "test-only-not-secret-" + "x" * 40)
 os.environ.setdefault("DATABASE_URL", "sqlite:///:memory:")
 

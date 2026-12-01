@@ -1,24 +1,31 @@
 {% extends "base.html" %}
 {% block title %}Exposed services · {{ organization.name }}{% endblock %}
 {% block content %}
-<p><a href="{% url 'orgs:dashboard' organization.slug %}">← {{ organization.name }}</a></p>
-<h1>Exposed services</h1>
-<p class="lead">Services the internet could see inside your verified scopes.</p>
+<header class="page-head">
+  <div>
+    <p class="eyebrow">Exposure</p>
+    <h1>Exposed services</h1>
+    <p class="sub">Services the internet could see inside your verified scopes, most urgent first.</p>
+  </div>
+  <div class="actions"><a class="button secondary" href="{% url 'inventory:imports' organization.slug %}">Import data</a></div>
+</header>
 {% if assets %}
-  <table>
-    <thead><tr><th scope="col">Service</th><th scope="col">Endpoint</th><th scope="col">Device</th><th scope="col">Last seen</th></tr></thead>
-    <tbody>
-      {% for asset in assets %}
-        <tr>
-          <td>{% if asset.fingerprint_id %}{{ asset.fingerprint_id }}{% else %}<span class="muted">Unclassified</span>{% endif %}{% if asset.is_decoy %} · <span class="badge badge-monitor">Decoy</span>{% endif %}</td>
-          <td><a href="{% url 'inventory:asset' organization.slug asset.pk %}"><code>{{ asset.endpoint }}</code></a></td>
-          <td>{{ asset.vendor }} {{ asset.product }}</td>
-          <td>{{ asset.last_seen|date:"Y-m-d" }}</td>
-        </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Endpoint</th><th scope="col">Service</th><th scope="col">Device</th><th scope="col">Last seen</th></tr></thead>
+      <tbody>
+        {% for asset in assets %}
+          <tr>
+            <td><a class="row-link" href="{% url 'inventory:asset' organization.slug asset.pk %}"><code>{{ asset.endpoint }}</code></a></td>
+            <td>{% if asset.fingerprint_id %}{{ asset.fingerprint_id }}{% else %}<span class="muted">Unclassified</span>{% endif %}{% if asset.is_decoy %} <span class="badge badge-monitor">Decoy</span>{% endif %}</td>
+            <td>{{ asset.vendor }} {{ asset.product }}</td>
+            <td class="nowrap">{{ asset.last_seen|date:"Y-m-d" }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 {% else %}
-  <p>No exposed services in verified scopes.</p>
+  <div class="empty"><p>No exposed services in verified scopes.</p></div>
 {% endif %}
 {% endblock %}

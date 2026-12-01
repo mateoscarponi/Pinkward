@@ -1,27 +1,34 @@
 {% extends "base.html" %}
 {% block title %}Detection · {{ organization.name }}{% endblock %}
 {% block content %}
-<p><a href="{% url 'orgs:dashboard' organization.slug %}">← {{ organization.name }}</a></p>
-<h1>Detection rules</h1>
-<p class="lead">While an exposure is being removed, watch it. These rules are generated for the services found in your
-  verified scopes: Suricata rules for a network sensor, and Sigma rules for firewall logs if you have no sensor.</p>
+<header class="page-head">
+  <div>
+    <p class="eyebrow">Response</p>
+    <h1>Detection rules</h1>
+    <p class="sub">While an exposure is being removed, watch it: Suricata rules for a network sensor, and Sigma rules for firewall logs if you have no sensor.</p>
+  </div>
+  {% if items %}
+    <div class="actions"><a class="button" href="{% url 'detection:download' organization.slug %}">Download bundle</a></div>
+  {% endif %}
+</header>
 {% if items %}
-  <table>
-    <thead><tr><th scope="col">Service</th><th scope="col">Assets</th><th scope="col">Suricata rules</th><th scope="col">Suggested decoy template</th></tr></thead>
-    <tbody>
-      {% for item in items %}
-        <tr>
-          <td>{{ item.fingerprint.name }}</td>
-          <td>{{ item.addresses|length }}</td>
-          <td>{{ item.fingerprint.suricata|length }}</td>
-          <td>{% if item.fingerprint.decoy_template %}<code>{{ item.fingerprint.decoy_template }}</code>{% else %}—{% endif %}</td>
-        </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-  <p><a class="button" href="{% url 'detection:download' organization.slug %}">Download bundle ({{ rule_count }} Suricata rules, {{ items|length }} Sigma rules)</a></p>
-  <p class="help">Rules detect the use of exposures that still exist. Removing the exposure, the first step of every plan, is still the fix.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Service</th><th scope="col" class="num">Assets</th><th scope="col" class="num">Suricata rules</th><th scope="col">Suggested decoy template</th></tr></thead>
+      <tbody>
+        {% for item in items %}
+          <tr>
+            <td>{{ item.fingerprint.name }}</td>
+            <td class="num">{{ item.addresses|length }}</td>
+            <td class="num">{{ item.fingerprint.suricata|length }}</td>
+            <td>{% if item.fingerprint.decoy_template %}<code>{{ item.fingerprint.decoy_template }}</code>{% else %}—{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="section-note">The bundle holds {{ rule_count }} Suricata rules and {{ items|length }} Sigma rules. Rules detect the use of exposures that still exist; removing the exposure is still the fix.</p>
 {% else %}
-  <p>No classified services in verified scopes yet. Import exposure data first.</p>
+  <div class="empty"><p>No classified services in verified scopes yet. Import exposure data first.</p></div>
 {% endif %}
 {% endblock %}

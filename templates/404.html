@@ -1,6 +1,10 @@
 {% extends "base.html" %}
 {% block title %}Not found · {{ platform_name }}{% endblock %}
 {% block content %}
-<h1>Not found</h1>
-<p>The page does not exist or you do not have access to it.</p>
+<section class="auth card">
+  <p class="eyebrow">Error 404</p>
+  <h1>Not found</h1>
+  <p class="muted">The page does not exist or you do not have access to it.</p>
+  <p><a class="button secondary" href="{% url 'home' %}">Go back</a></p>
+</section>
 {% endblock %}

@@ -1,20 +1,24 @@
 {% extends "base.html" %}
 {% block title %}Executive report · {{ organization.name }}{% endblock %}
 {% block content %}
-<p class="no-print"><a href="{% url 'orgs:dashboard' organization.slug %}">← {{ organization.name }}</a></p>
-<h1>Security posture report: {{ organization.name }}</h1>
-<p class="muted">Generated {{ report.generated_at|date:"Y-m-d H:i" }} UTC. Covers only systems the organization has proven it controls.</p>
-<p class="toolbar no-print">
-  <a href="{% url 'reports:findings_csv' organization.slug %}">Findings (CSV)</a>
-  <a href="{% url 'reports:checks_csv' organization.slug %}">Posture checks (CSV)</a>
-  <a href="{% url 'reports:json' organization.slug %}">Full report (JSON)</a>
-  <span class="help">Use your browser's print dialog to save this page as PDF.</span>
-</p>
+<header class="page-head">
+  <div>
+    <p class="eyebrow">Reporting</p>
+    <h1>Security posture report: {{ organization.name }}</h1>
+    <p class="sub">Generated {{ report.generated_at|date:"Y-m-d H:i" }} UTC. Covers only systems the organization has proven it controls.</p>
+  </div>
+  <div class="actions no-print">
+    <a class="button secondary small" href="{% url 'reports:findings_csv' organization.slug %}">Findings (CSV)</a>
+    <a class="button secondary small" href="{% url 'reports:checks_csv' organization.slug %}">Posture checks (CSV)</a>
+    <a class="button secondary small" href="{% url 'reports:json' organization.slug %}">Full report (JSON)</a>
+  </div>
+</header>
+<p class="section-note no-print">Use your browser's print dialog to save this page as PDF.</p>
 
 <section aria-labelledby="score-title">
   <h2 id="score-title">Posture score</h2>
   <div class="report-score">
-    <p class="stat">{{ report.score.score }}<span class="muted"> / 100</span></p>
+    <p class="stat">{{ report.score.score }}<small> / 100</small></p>
     {% if report.sparkline %}
       <svg class="sparkline" viewBox="0 0 320 64" role="img" aria-label="Posture score over the last {{ report.history|length }} recorded days, from {{ report.first_score }} to {{ report.score.score }}">
         <line x1="0" y1="64" x2="320" y2="64"></line>
@@ -23,9 +27,9 @@
     {% endif %}
   </div>
   <ul class="cards">
-    <li class="card"><p class="stat">{{ report.score.parts.exposure }}</p><p>Exposure (weight 50)</p></li>
-    <li class="card"><p class="stat">{% if report.score.parts.posture is not None %}{{ report.score.parts.posture }}{% else %}—{% endif %}</p><p>Posture checks (weight 30)</p></li>
-    <li class="card"><p class="stat">{% if report.score.parts.detection is not None %}{{ report.score.parts.detection }}{% else %}—{% endif %}</p><p>Detection coverage (weight 20)</p></li>
+    <li class="tile"><span class="tile-label">Exposure (weight 50)</span><span class="stat">{{ report.score.parts.exposure }}</span></li>
+    <li class="tile"><span class="tile-label">Posture checks (weight 30)</span><span class="stat">{% if report.score.parts.posture is not None %}{{ report.score.parts.posture }}{% else %}—{% endif %}</span></li>
+    <li class="tile"><span class="tile-label">Detection coverage (weight 20)</span><span class="stat">{% if report.score.parts.detection is not None %}{{ report.score.parts.detection }}{% else %}—{% endif %}</span></li>
   </ul>
   <p class="help">Exposure starts at 100 and loses 25 points per open Immediate finding, 10 per Urgent, 3 per Planned and 1 per Monitor.
     Parts without data are left out of the average.</p>
@@ -34,7 +38,7 @@
 {% if report.recent %}
 <section aria-labelledby="trend-title">
   <h2 id="trend-title">How the score moved</h2>
-  <table>
+  <div class="table-wrap"><table>
     <thead><tr><th scope="col">Day</th><th scope="col">Score</th><th scope="col">Exposure</th><th scope="col">Posture checks</th><th scope="col">Detection</th><th scope="col">Open Immediate · Urgent</th></tr></thead>
     <tbody>
       {% for snap in report.recent %}
@@ -48,24 +52,24 @@
         </tr>
       {% endfor %}
     </tbody>
-  </table>
+  </table></div>
 </section>
 {% endif %}
 
 <section aria-labelledby="numbers-title">
   <h2 id="numbers-title">Key numbers</h2>
   <ul class="cards">
-    <li class="card"><p class="stat">{{ report.metrics.open }}</p><p>open findings</p></li>
-    <li class="card"><p class="stat">{{ report.metrics.resolved }}</p><p>resolved</p></li>
-    <li class="card"><p class="stat">{% if report.metrics.median_days_to_remediate is not None %}{{ report.metrics.median_days_to_remediate }} d{% else %}—{% endif %}</p><p>median time to fix</p></li>
-    <li class="card"><p class="stat">{% if report.drills.median_seconds_to_detect is not None %}{{ report.drills.median_seconds_to_detect }} s{% else %}—{% endif %}</p><p>median time to detect</p></li>
+    <li class="tile"><span class="tile-label">Open findings</span><span class="stat">{{ report.metrics.open }}</span></li>
+    <li class="tile"><span class="tile-label">Resolved</span><span class="stat">{{ report.metrics.resolved }}</span></li>
+    <li class="tile"><span class="tile-label">Median time to fix</span><span class="stat">{% if report.metrics.median_days_to_remediate is not None %}{{ report.metrics.median_days_to_remediate }}<small> d</small>{% else %}—{% endif %}</span></li>
+    <li class="tile"><span class="tile-label">Median time to detect</span><span class="stat">{% if report.drills.median_seconds_to_detect is not None %}{{ report.drills.median_seconds_to_detect }}<small> s</small>{% else %}—{% endif %}</span></li>
   </ul>
 </section>
 
 <section aria-labelledby="top-title">
   <h2 id="top-title">Top risks to fix first</h2>
   {% if report.top_findings %}
-    <table>
+    <div class="table-wrap"><table>
       <thead><tr><th scope="col">Priority</th><th scope="col">Finding</th><th scope="col">Where</th><th scope="col">Open since</th><th scope="col">NIST CSF 2.0 · CIS v8</th></tr></thead>
       <tbody>
         {% for finding in report.top_findings %}
@@ -79,7 +83,7 @@
           </tr>
         {% endfor %}
       </tbody>
-    </table>
+    </table></div>
   {% else %}
     <p>No open findings.</p>
   {% endif %}
@@ -89,7 +93,7 @@
   <h2 id="csf-title">NIST Cybersecurity Framework 2.0</h2>
   <p class="help">Evidence the platform holds for each outcome: <span class="gap">gaps</span> are open findings, failed checks or missed drills;
     <span class="met">met</span> are passed checks, fixed findings and detected drills. It supports, but does not replace, a full assessment.</p>
-  <table>
+  <div class="table-wrap"><table>
     <thead><tr><th scope="col">Function</th><th scope="col">Outcome</th><th scope="col">Gaps</th><th scope="col">Met</th></tr></thead>
     <tbody>
       {% for function in report.frameworks.functions %}
@@ -105,12 +109,12 @@
         {% endfor %}
       {% endfor %}
     </tbody>
-  </table>
+  </table></div>
 </section>
 
 <section aria-labelledby="cis-title">
   <h2 id="cis-title">CIS Controls v8</h2>
-  <table>
+  <div class="table-wrap"><table>
     <thead><tr><th scope="col">Control</th><th scope="col">Gaps</th><th scope="col">Met</th></tr></thead>
     <tbody>
       {% for control in report.frameworks.cis %}
@@ -121,6 +125,6 @@
         </tr>
       {% endfor %}
     </tbody>
-  </table>
+  </table></div>
 </section>
 {% endblock %}

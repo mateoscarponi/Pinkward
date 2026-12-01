@@ -130,6 +130,22 @@ python manage.py createsuperuser
 python manage.py runserver
 ```
 
+### On your own computer, without signing in
+
+Local mode serves the platform to this computer only, as a local administrator, with no account
+or password. Add `LOCAL_MODE=true` to a development `.env` (`DJANGO_ENV=development`), then:
+
+```bash
+python manage.py runlocal          # http://localhost:8765/
+```
+
+The first run creates the database, both training scenarios and two local administrators: some
+steps, such as approving a notice or level 3 testing, need a second person, and the header
+switches between them. Test runs and discovery work in the background, and the periodic jobs
+(KEV and EPSS, posture checks, the score history) run inside the server. Settings refuse local
+mode outside development or with any host name but this computer's, and it answers only requests
+from this computer.
+
 Try it with synthetic data (documentation address ranges only, see [`examples/`](examples/)):
 
 ```bash

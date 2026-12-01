@@ -1,14 +1,16 @@
-import csv
-import io
-
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.views.decorators.http import require_GET
 
+from core import audit_chain
 from core.audit import record
+from core.models import AuditEvent
 from orgs.access import org_member_required
+from orgs.models import Membership
 
-from . import services
+from . import evidence, exports, services
+
+RECENT_EVENTS = 15
 
 
 @require_GET
@@ -23,20 +25,8 @@ def executive(request):
     )
 
 
-def _safe_cell(value):
-    """Neutralise spreadsheet formulas (CSV injection)."""
-    text = str(value)
-    return "'" + text if text[:1] in ("=", "+", "-", "@", "\t", "\r") else text
-
-
 def _csv(rows: list[dict], filename: str) -> HttpResponse:
-    buffer = io.StringIO()
-    if rows:
-        writer = csv.DictWriter(buffer, fieldnames=list(rows[0]))
-        writer.writeheader()
-        for row in rows:
-            writer.writerow({key: _safe_cell(value) for key, value in row.items()})
-    response = HttpResponse(buffer.getvalue(), content_type="text/csv; charset=utf-8")
+    response = HttpResponse(exports.csv_text(rows), content_type="text/csv; charset=utf-8")
     response["Content-Disposition"] = f'attachment; filename="{filename}"'
     return response
 
@@ -61,31 +51,55 @@ def export_json(request):
     organization = request.organization
     report = services.executive_report(organization)
     record("report.exported", request=request, organization=organization, format="json")
-    data = {
-        "organization": organization.name,
-        "generated_at": report["generated_at"].isoformat(),
-        "score": report["score"],
-        "history": [
-            {
-                "day": s.day.isoformat(),
-                "score": s.score,
-                "exposure": s.exposure_score,
-                "posture": s.posture_score,
-                "detection": s.detection_score,
-                "open_findings": s.open_findings,
-            }
-            for s in report["history"]
-        ],
-        "metrics": {k: v for k, v in report["metrics"].items() if k != "open_by_priority"},
-        "drills": report["drills"],
-        "nist_csf": [
-            {"function": f["name"], "gaps": f["gaps"], "met": f["met"], "subcategories": f["rows"]}
-            for f in report["frameworks"]["functions"]
-        ],
-        "cis_controls": report["frameworks"]["cis"],
-        "findings": services.findings_export(organization),
-        "posture_checks": services.checks_export(organization),
-    }
-    response = JsonResponse(data, json_dumps_params={"indent": 2})
+    response = JsonResponse(
+        exports.report_data(organization, report), json_dumps_params={"indent": 2}
+    )
     response["Content-Disposition"] = 'attachment; filename="report.json"'
     return response
+
+
+@require_GET
+@org_member_required()
+def evidence_pack(request):
+    """The report, the evidence per CSF 2.0 subcategory and CIS control, and a manifest of
+    hashes, in one ZIP (ADR 0008)."""
+    organization = request.organization
+    content, manifest = evidence.build(organization)
+    record(
+        "report.exported",
+        request=request,
+        organization=organization,
+        format="zip",
+        files=len(manifest["files"]),
+        audit_head=manifest["audit_chain"]["head_hash"],
+    )
+    response = HttpResponse(content, content_type="application/zip")
+    response["Content-Disposition"] = f'attachment; filename="{evidence.filename(organization)}"'
+    return response
+
+
+@require_GET
+@org_member_required()
+def audit_log(request):
+    """Is the organization's audit chain intact, and if not, where does it break?"""
+    organization = request.organization
+    chain = audit_chain.chain_for(organization.pk)
+    report = audit_chain.verify(chain)
+    is_admin = request.membership.has_role(Membership.Role.ADMIN)
+    recent = []
+    if is_admin:  # who did what; never addresses
+        recent = list(
+            AuditEvent.objects.filter(chain=chain)
+            .select_related("actor")
+            .order_by("-sequence")[:RECENT_EVENTS]
+        )
+    return render(
+        request,
+        "reports/audit.html",
+        {
+            "organization": organization,
+            "report": report,
+            "recent": recent,
+            "is_admin": is_admin,
+        },
+    )

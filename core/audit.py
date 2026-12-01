@@ -7,7 +7,7 @@ from datetime import timedelta
 from typing import Any
 
 from django.conf import settings
-from django.db import models
+from django.db import models, transaction
 from django.http import HttpRequest
 from django.utils import timezone
 
@@ -49,10 +49,12 @@ def record(
         user = getattr(request, "user", None)
         if user is not None and user.is_authenticated:
             actor = user
-    return AuditEvent.objects.create(
+    from .audit_chain import append
+
+    return append(
         action=action,
         actor=actor,
-        organization=organization,
+        organization_id=organization.pk if organization is not None else None,
         target_type=target._meta.label_lower if target is not None else "",
         target_id=str(target.pk) if target is not None else "",
         ip_address=client_ip(request),
@@ -64,11 +66,37 @@ def purge_expired(days: int | None = None) -> int:
     """Delete audit events older than the retention period. Returns how many were deleted.
 
     Zero or a negative number keeps every event: an automatic job must never read a missing or
-    mistyped setting as "delete everything".
+    mistyped setting as "delete everything". Each chain loses its oldest events only, up to the
+    last one past the retention period, and gets an anchor event that records the last deleted
+    position and its hash, so the events that remain still verify (ADR 0008).
     """
+    from .audit_chain import ANCHOR, append
+
     days = settings.AUDIT_RETENTION_DAYS if days is None else days
     if days <= 0:
         return 0
     cutoff = timezone.now() - timedelta(days=days)
-    deleted, _ = AuditEvent.objects.filter(created_at__lt=cutoff).delete()
-    return deleted
+    deleted_total = 0
+    old = AuditEvent.objects.filter(created_at__lt=cutoff)
+    for chain in sorted(set(old.values_list("chain", flat=True))):
+        with transaction.atomic():
+            last = old.filter(chain=chain).order_by("-sequence").first()
+            if last is None:
+                continue
+            organization_id = last.organization_id
+            deleted, _ = AuditEvent.objects.filter(
+                chain=chain, sequence__lte=last.sequence
+            ).delete()
+            append(
+                action=ANCHOR,
+                chain=chain,  # even if the organization itself was deleted
+                organization_id=organization_id,
+                details={
+                    "purged_through": last.sequence,
+                    "purged_hash": last.hash,
+                    "purged_events": deleted,
+                    "retention_days": days,
+                },
+            )
+            deleted_total += deleted
+    return deleted_total

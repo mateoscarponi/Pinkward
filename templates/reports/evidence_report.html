@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Security posture report: {{ organization.name }}</title>
+</head>
+<body>
+  <h1>Security posture report: {{ organization.name }}</h1>
+  <p>Generated {{ report.generated_at|date:"Y-m-d H:i" }} UTC. Covers only systems the organization has proven it controls.
+    This file is part of an evidence pack: <code>manifest.json</code> and <code>SHA256SUMS</code> list the hash of every file.</p>
+
+  <h2>Posture score</h2>
+  <p><strong>{{ report.score.score }} / 100</strong>
+    (exposure {{ report.score.parts.exposure }}, posture checks {{ report.score.parts.posture|default_if_none:"no data" }},
+    detection coverage {{ report.score.parts.detection|default_if_none:"no data" }}).</p>
+
+  <h2>Key figures</h2>
+  <table>
+    <tbody>
+      <tr><th scope="row">Open findings</th><td>{{ report.metrics.open }}</td></tr>
+      <tr><th scope="row">Overdue</th><td>{{ report.metrics.overdue }}</td></tr>
+      <tr><th scope="row">Fixed</th><td>{{ report.metrics.resolved }}</td></tr>
+      <tr><th scope="row">Median days to fix</th><td>{{ report.metrics.median_days_to_remediate|default_if_none:"—" }}</td></tr>
+      <tr><th scope="row">Risk accepted</th><td>{{ report.metrics.accepted }}</td></tr>
+      <tr><th scope="row">Median days to accept</th><td>{{ report.metrics.median_days_to_accept|default_if_none:"—" }}</td></tr>
+      <tr><th scope="row">Median seconds to detect a drill</th><td>{{ report.drills.median_seconds_to_detect|default_if_none:"—" }}</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Fix first</h2>
+  {% if report.top_findings %}
+    <table>
+      <thead><tr><th scope="col">Priority</th><th scope="col">Finding</th><th scope="col">Where</th><th scope="col">First seen</th><th scope="col">Deadline</th></tr></thead>
+      <tbody>
+        {% for finding in report.top_findings %}
+          <tr>
+            <td>{{ finding.get_priority_display }}</td>
+            <td>{{ finding.title }}</td>
+            <td><code>{{ finding.asset.endpoint }}</code></td>
+            <td>{{ finding.first_seen|date:"Y-m-d" }}</td>
+            <td>{{ finding.due_at|date:"Y-m-d"|default:"none" }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>No open findings in the verified scopes.</p>
+  {% endif %}
+
+  <h2>NIST CSF 2.0</h2>
+  <p>Evidence for ("met") and against ("gaps") each subcategory. The files in <code>evidence/nist-csf-2.0/</code> list every item.</p>
+  <table>
+    <thead><tr><th scope="col">Subcategory</th><th scope="col">Outcome</th><th scope="col">Gaps</th><th scope="col">Met</th></tr></thead>
+    <tbody>
+      {% for function in report.frameworks.functions %}{% for row in function.rows %}
+        <tr><td>{{ row.code }}</td><td>{{ row.text }}</td><td>{{ row.gaps }}</td><td>{{ row.met }}</td></tr>
+      {% endfor %}{% endfor %}
+    </tbody>
+  </table>
+
+  <h2>CIS Controls v8</h2>
+  <table>
+    <thead><tr><th scope="col">Control</th><th scope="col">Title</th><th scope="col">Gaps</th><th scope="col">Met</th></tr></thead>
+    <tbody>
+      {% for control in report.frameworks.cis %}
+        <tr><td>{{ control.number }}</td><td>{{ control.title }}</td><td>{{ control.gaps }}</td><td>{{ control.met }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h2>Audit log</h2>
+  {% if chain.intact %}
+    <p>The organization's audit chain was intact when this pack was made: {{ chain.events }} event{{ chain.events|pluralize }}{% if chain.last %}, up to event #{{ chain.last }}{% endif %}.
+      Head hash: <code>{{ chain.head_hash|default:"none yet" }}</code>.</p>
+  {% else %}
+    <p><strong>The organization's audit chain was broken at event #{{ chain.broken_at }}:</strong> {{ chain.reason }}</p>
+  {% endif %}
+
+  <p>The mapping says which outcome a piece of evidence supports; it is not a full assessment.</p>
+</body>
+</html>

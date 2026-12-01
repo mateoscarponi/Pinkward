@@ -16,6 +16,7 @@ from __future__ import annotations
 import asyncio
 import ipaddress
 import logging
+from concurrent.futures import ThreadPoolExecutor
 
 from django.conf import settings
 from django.db import close_old_connections, connections
@@ -95,13 +96,18 @@ def split_frames(buffer: bytes) -> tuple[list[bytes], bytes]:
     return [m for m in messages if m.strip()], buffer
 
 
+# One worker thread handles every message, in the order received: confirmations are rare, and
+# one writer at a time keeps the audit chain's appends from contending (ADR 0008).
+WORKER = ThreadPoolExecutor(max_workers=1, thread_name_prefix="drill-syslog")
+
+
 class UdpReceiver(asyncio.DatagramProtocol):
     def __init__(self, networks):
         self.networks = networks
 
     def datagram_received(self, data, addr):
         asyncio.get_running_loop().run_in_executor(
-            None, handle_message, data[:MAX_MESSAGE], addr[0], self.networks
+            WORKER, handle_message, data[:MAX_MESSAGE], addr[0], self.networks
         )
 
 
@@ -123,7 +129,7 @@ class TcpReceiver(asyncio.Protocol):
         messages, self.buffer = split_frames(self.buffer)
         loop = asyncio.get_running_loop()
         for message in messages:
-            loop.run_in_executor(None, handle_message, message, self.source, self.networks)
+            loop.run_in_executor(WORKER, handle_message, message, self.source, self.networks)
         if len(self.buffer) > 4 * MAX_MESSAGE:
             self.transport.close()
 

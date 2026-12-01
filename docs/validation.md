@@ -10,7 +10,7 @@ on PostgreSQL 17 with Python 3.12 and 3.13.
 
 | Check | Result |
 |-------|--------|
-| Automated tests | 478 passed locally (2026-12-01, with the remediation lifecycle); green on PostgreSQL in CI |
+| Automated tests | 500 passed locally (2026-12-01, with the tamper-evident audit log); green on PostgreSQL in CI |
 | Line and branch coverage | 94% (CI minimum: 80%) |
 | `manage.py check --deploy` with production settings | No issues (one documented, silenced warning: HSTS preload is an operator decision) |
 | Pending migrations | None |
@@ -60,6 +60,9 @@ proves it. Abuse cases refer to [`threat-model.md`](threat-model.md).
 | 31 | Mix the synthetic training data with live answers about the real `example.com` | Training organizations answer discovery and posture checks from recordings; a test blocks every socket while they run | `test_training_organizations_never_reach_the_internet` |
 | 32 | Hide a finding by accepting its risk alone, or for ever | A second administrator must approve; the requester cannot, even by posting the form; at most 365 days, then it reopens with a retest | `test_nobody_can_approve_their_own_risk_acceptance`, `test_an_ended_acceptance_reopens_the_finding_and_schedules_a_retest` |
 | 33 | Let a reported fix sit unconfirmed past its deadline | It goes back to open, once, and a retest is scheduled within the rules of engagement | `test_a_missed_deadline_reopens_an_unconfirmed_fix_and_schedules_one_retest`, `test_retests_wait_for_the_testing_window` |
+| 34 | Edit, delete or reorder audit events in the database | The organization's chain breaks at the first affected event; the command and the page say where | `test_changing_an_event_breaks_the_chain_at_that_event`, `test_deleting_an_event_breaks_the_chain`, `test_reordering_events_breaks_the_chain`, `test_deleting_the_newest_events_is_noticed` |
+| 35 | Hide old events by deleting them as if the purge had | Only the purge leaves the anchor that lets what remains verify | `test_the_purge_leaves_an_anchor_and_the_chain_still_verifies`, `test_deleting_old_events_without_the_purge_breaks_the_chain` |
+| 36 | Change a file of an evidence pack after handing it out | Its SHA-256 no longer matches the manifest and `SHA256SUMS` | `test_the_evidence_pack_holds_the_report_the_evidence_and_a_manifest` |
 
 ### Found by the local mode review
 
@@ -103,7 +106,7 @@ This is a self-review against the areas covered by OWASP ASVS 5.0, not a formal 
 | Configuration | Production refuses debug mode, missing secrets and wildcard hosts; HSTS and HTTPS redirect; strict CSP, Permissions-Policy, COOP and CORP. |
 | Outbound requests | One SSRF-safe client for user-supplied hosts, and one egress guard for all test traffic; TLS verification everywhere; timeouts and size limits on every download. |
 | Data protection | Minimised storage (banner excerpts of 256 characters, no payloads, no medical content, level 3 credentials never stored); daily retention purges for audit and decoy data, and a retention period for surface photos, where 0 keeps everything instead of deleting it. |
-| Logging | Append-only audit log for authentication, proofs and their lapses, imports, sensitive views, notices, exports, drill confirmations and late alerts; a probe log of every test connection, refusals included. |
+| Logging | Tamper-evident audit log (a SHA-256 chain per organization) for authentication, proofs and their lapses, imports, sensitive views, notices, risk acceptances, exports, drill confirmations and late alerts; a probe log of every test connection, refusals included. |
 | Supply chain | Hash-pinned dependencies, SHA-pinned Actions, `pip-audit`, SBOM, Dependabot, CodeQL and Scorecard workflows. |
 
 ## 4. Quality

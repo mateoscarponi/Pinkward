@@ -86,59 +86,116 @@ def sparkline(points: list[int], *, width: int = 320, height: int = 64) -> str:
     )
 
 
-def framework_view(organization) -> dict:
-    """Evidence for and against each CSF 2.0 subcategory and CIS control."""
+def _iso(value) -> str:
+    return value.isoformat() if value else ""
+
+
+def evidence(organization) -> dict:
+    """Every piece of evidence for and against each CSF 2.0 subcategory and CIS v8 control.
+
+    Each item says what it is (a finding, a verified fix, a posture check, a drill, the signed
+    rules of engagement, the inventory), so an auditor can follow it back to the platform.
+    """
     csf: dict[str, dict] = {
         code: {
             "code": code,
             "text": text,
             "function": frameworks.function_of(code),
-            "gaps": 0,
-            "met": 0,
+            "gaps": [],
+            "met": [],
         }
         for code, text in frameworks.CSF_SUBCATEGORIES.items()
     }
     cis: dict[int, dict] = {
-        number: {"number": number, "title": title, "gaps": 0, "met": 0}
+        number: {"number": number, "title": title, "gaps": [], "met": []}
         for number, title in frameworks.CIS_CONTROLS.items()
     }
 
-    def add(codes, controls, *, gap: bool):
+    def add(codes, controls, item: dict, *, gap: bool):
         key = "gaps" if gap else "met"
         for code in codes:
-            csf[code][key] += 1
+            csf[code][key].append(item)
         for number in controls:
-            cis[number][key] += 1
+            cis[number][key].append(item)
 
-    findings = _visible_findings(organization)
-    for finding in findings:
+    for finding in _visible_findings(organization).order_by("pk"):
         codes, controls = frameworks.finding_mapping(finding, definition(finding.fingerprint_id))
-        add(codes, controls, gap=finding.status in Finding.ACTIVE_STATUSES)
+        item = {
+            "type": "finding",
+            "id": finding.pk,
+            "title": finding.title,
+            "asset": finding.asset.endpoint,
+            "priority": finding.priority,
+            "status": finding.status,
+            "first_seen": _iso(finding.first_seen),
+            "due_at": _iso(finding.due_at),
+            "resolved_at": _iso(finding.resolved_at),
+        }
+        add(codes, controls, item, gap=finding.status in Finding.ACTIVE_STATUSES)
         if finding.verified_fixed_at:
-            add(["RS.MI-02"], [], gap=False)
-    for result in CheckResult.objects.filter(organization=organization):
+            fix = {
+                "type": "verified_fix",
+                "finding": finding.pk,
+                "title": finding.title,
+                "at": _iso(finding.verified_fixed_at),
+                "by": finding.verification.get("source", "retest"),
+            }
+            add(["RS.MI-02"], [], fix, gap=False)
+    for result in CheckResult.objects.filter(organization=organization).select_related("asset"):
         codes, controls = frameworks.POSTURE_MAP.get(result.check_id, ([], []))
+        item = {
+            "type": "posture_check",
+            "asset": result.asset.identifier,
+            "check": result.check_id,
+            "status": result.status,
+            "summary": result.summary,
+            "checked_at": _iso(result.checked_at),
+        }
         if result.status in (CheckResult.Status.FAIL, CheckResult.Status.WARN):
-            add(codes, controls, gap=True)
+            add(codes, controls, item, gap=True)
         elif result.status == CheckResult.Status.PASS:
-            add(codes, controls, gap=False)
+            add(codes, controls, item, gap=False)
     for row in drills.coverage_by_technique(organization):
+        item = {"type": "detection_drill", **{k: _plain(v) for k, v in row.items()}}
         if row["status"] == "covered":
-            add(["DE.CM-01"], [8, 13], gap=False)
+            add(["DE.CM-01"], [8, 13], item, gap=False)
         elif row["status"] == "missed":
-            add(["DE.CM-01"], [8, 13], gap=True)
-    signed = TestingPolicy.objects.filter(
-        scope__organization=organization, signed_at__isnull=False
-    ).count()
+            add(["DE.CM-01"], [8, 13], item, gap=True)
+    signed = list(
+        TestingPolicy.objects.filter(scope__organization=organization, signed_at__isnull=False)
+        .select_related("scope")
+        .order_by("scope__value")
+    )
     if signed:
-        add(["GV.RR-02"], [18], gap=False)
+        item = {
+            "type": "rules_of_engagement",
+            "signed": [
+                {"scope": p.scope.value, "level": p.level, "signed_at": _iso(p.signed_at)}
+                for p in signed
+            ],
+        }
+        add(["GV.RR-02"], [18], item, gap=False)
     assets = organization.assets.filter(scope__verified_until__gt=timezone.now()).count()
     if assets:
-        add(["ID.AM-01"], [1], gap=False)
+        add(["ID.AM-01"], [1], {"type": "asset_inventory", "assets": assets}, gap=False)
+    return {"csf": csf, "cis": cis}
 
+
+def _plain(value):
+    return value.isoformat() if hasattr(value, "isoformat") else value
+
+
+def framework_view(organization) -> dict:
+    """How many pieces of evidence count for and against each CSF 2.0 subcategory and CIS
+    control: the counts of ``evidence``."""
+    found = evidence(organization)
+    rows_by_code = {
+        code: {**row, "gaps": len(row["gaps"]), "met": len(row["met"])}
+        for code, row in found["csf"].items()
+    }
     functions = []
     for prefix, name in frameworks.CSF_FUNCTIONS.items():
-        rows = [row for code, row in csf.items() if code.startswith(prefix + ".")]
+        rows = [row for code, row in rows_by_code.items() if code.startswith(prefix + ".")]
         functions.append(
             {
                 "name": name,
@@ -147,7 +204,10 @@ def framework_view(organization) -> dict:
                 "met": sum(r["met"] for r in rows),
             }
         )
-    return {"functions": functions, "cis": list(cis.values())}
+    cis = [
+        {**row, "gaps": len(row["gaps"]), "met": len(row["met"])} for row in found["cis"].values()
+    ]
+    return {"functions": functions, "cis": cis}
 
 
 def executive_report(organization) -> dict:

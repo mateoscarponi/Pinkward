@@ -421,6 +421,12 @@ details.history { margin-top: 10px; }
 details.history > summary { cursor: pointer; color: var(--text-2); font-size: 13px; }
 details.history ul { margin-top: 6px; }
 
+/* Audit chain ---------------------------------------------------------------------------------- */
+.chain-card { border-left: 3px solid var(--green); }
+.chain-card.chain-broken { border-left-color: var(--red); }
+.chain-card h2 { margin: 0 0 6px; }
+.chain-card h2 .badge { font-size: 13px; padding: 4px 12px; }
+
 /* Executive report ----------------------------------------------------------------------------- */
 .report-score { display: flex; gap: 28px; align-items: center; flex-wrap: wrap; }
 .report-score .stat { font-size: 3rem; margin: 0; }

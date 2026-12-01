@@ -42,3 +42,22 @@ owner's asset criticality overrides it.
 - Every finding stores its inputs and the rule that fired, so the user interface can explain every
   priority.
 - It is simpler than SSVC and not equivalent to it; the documentation says so.
+
+## Amendment (2026-12-01): exposure chains and the breakdown
+
+Scoring each finding alone misses chains: an administration panel next to an exploited flaw on the
+same host, or remote access next to a building controller, is worse than either one. Combination
+rules now raise priorities after the score is computed:
+
+- The rules are data, in `knowledge/combinations.yaml`, validated strictly at start-up and in CI
+  like the fingerprints (ADR 0004). Each names its conditions, how far it raises ("to" a minimum
+  priority, or "by" a number of levels) and its evidence.
+- A rule only raises, never past Immediate, and when several match, the highest result wins:
+  they do not add up. The model stays monotonic.
+- Each finding keeps the priority it had on its own (`base_priority`) and the rules that matched,
+  with the findings they combined it with, so its page shows the chain in plain language. A chain
+  that is broken (a finding fixed or accepted) stops raising the others.
+- Every decision stores the points of each input and what KEV added, and EPSS is shown as what it
+  is: the order within a priority, never points.
+- One order everywhere: priority, then EPSS, then score, then the oldest, then the database id.
+

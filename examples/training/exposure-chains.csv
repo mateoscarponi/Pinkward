@@ -1,0 +1,5 @@
+ip,port,transport,protocol,vendor,product,version,hostname,observed_at,country,banner,cves
+198.51.100.20,443,tcp,ssl-vpn,Fortinet,FortiGate SSL VPN,,gate.example.com,,ZZ,,
+198.51.100.20,8443,tcp,admin-panel,,Jenkins,,gate.example.com,,ZZ,,
+198.51.100.40,5900,tcp,vnc,,RealVNC,,,,ZZ,,
+198.51.100.40,47808,udp,bacnet,,Building controller,,,,ZZ,,

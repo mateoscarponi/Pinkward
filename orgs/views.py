@@ -27,12 +27,12 @@ def organization_list(request):
 @require_GET
 @org_member_required()
 def dashboard(request):
-    from django.db.models import F
 
     from inventory.models import Asset, DiscoveryRun
     from inventory.views import visible_assets, visible_services
     from monitoring.views import context_for as monitoring_context
     from remediation.models import Finding
+    from remediation.services import ranked
     from remediation.views import deadline_counts, visible_findings
     from reports import services as reports
     from scopes.models import OwnershipProof
@@ -65,9 +65,7 @@ def dashboard(request):
         "last_discovery": DiscoveryRun.objects.filter(
             organization=organization, finished_at__isnull=False
         ).first(),
-        "top_findings": active.order_by(
-            "-priority_rank", F("epss_max").desc(nulls_last=True), "first_seen"
-        )[:5],
+        "top_findings": ranked(active)[:5],
         "score": reports.score(organization),
         "testing_stopped": bool(control and control.stopped),
         "last_run": TestRun.objects.filter(organization=organization)

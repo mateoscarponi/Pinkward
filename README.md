@@ -45,7 +45,10 @@ language, close it and prove that it stays closed.
   matched against the Known Exploited Vulnerabilities catalog of CISA (the US Cybersecurity and
   Infrastructure Security Agency) and the Exploit Prediction Scoring System (EPSS) published by
   FIRST, the global forum of incident response teams, and prioritised with a transparent model. You
-  get ordered, plain-language remediation steps.
+  get ordered, plain-language remediation steps, and every finding shows why it stands where it
+  does: the points of each input, what CISA's catalog added, and the exposure chains (an
+  administration panel next to an exploited flaw, remote access next to a building controller)
+  that raised it. The chains are rules in a versioned data file.
 - **Holds you to a deadline.** Each priority has a response target you set (3, 14 and 60 days by
   default), and every finding shows whether it is within target, due soon or overdue. Accepting a
   risk takes a reason, an end date and a second administrator; when the acceptance or the deadline
@@ -113,6 +116,7 @@ flowchart LR
 | Surface monitoring: dated photos, weekly comparison and findings for important changes | Done |
 | Remediation lifecycle: deadlines per priority, two-person risk acceptance, automatic reopening and retests | Done |
 | Tamper-evident audit log (SHA-256 chain per organization) and evidence packs with a hash manifest | Done |
+| Explainable priorities: points per input, exposure chains from a versioned rules file, one stable order | Done |
 | Active validation with testing levels, egress guard and retest | Done |
 | Detection drills and detection coverage by ATT&CK technique | Done |
 | Executive reports mapped to NIST CSF 2.0 and CIS Controls v8 | Done |

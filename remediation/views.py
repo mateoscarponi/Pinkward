@@ -1,6 +1,6 @@
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.db.models import Exists, F, OuterRef
+from django.db.models import Exists, OuterRef
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
@@ -12,7 +12,7 @@ from orgs.models import Membership
 from reports import frameworks
 from vulns import freshness
 
-from . import lifecycle, services, sla
+from . import lifecycle, prioritization, services, sla
 from .forms import (
     AcceptanceDecisionForm,
     AcceptanceRequestForm,
@@ -78,11 +78,7 @@ def finding_list(request):
     status = request.GET.get("status", "active")
     if status not in FILTERS:
         status = "active"
-    findings = list(
-        _filtered(request.organization, status, now).order_by(
-            "-priority_rank", F("epss_max").desc(nulls_last=True), "first_seen"
-        )
-    )
+    findings = list(services.ranked(_filtered(request.organization, status, now)))
     if status == "due_soon":
         findings = [f for f in findings if sla.state(f, now) == sla.DUE_SOON]
     waiting = set(
@@ -124,6 +120,13 @@ def finding_detail(request, finding_id):
             "frameworks": frameworks.for_finding(finding),
             "steps": finding.steps.all(),
             "deadline": sla.describe(finding),
+            # Why it stands where it stands: points per input, chains, and its place in the list.
+            "breakdown": prioritization.breakdown(finding.decision or {}),
+            "combinations": (finding.decision or {}).get("combinations", []),
+            "position": services.position(
+                finding,
+                visible_findings(request.organization).filter(status__in=Finding.ACTIVE_STATUSES),
+            ),
             "targets": sla.targets_for(request.organization),
             "pending": pending,
             "current": lifecycle.current_acceptance(finding),

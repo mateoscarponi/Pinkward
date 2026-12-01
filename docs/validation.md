@@ -10,7 +10,7 @@ on PostgreSQL 17 with Python 3.12 and 3.13.
 
 | Check | Result |
 |-------|--------|
-| Automated tests | 500 passed locally (2026-12-01, with the tamper-evident audit log); green on PostgreSQL in CI |
+| Automated tests | 529 passed locally (2026-12-01, with explainable priorities); green on PostgreSQL in CI |
 | Line and branch coverage | 94% (CI minimum: 80%) |
 | `manage.py check --deploy` with production settings | No issues (one documented, silenced warning: HSTS preload is an operator decision) |
 | Pending migrations | None |
@@ -116,8 +116,11 @@ This is a self-review against the areas covered by OWASP ASVS 5.0, not a formal 
   BACnet, VNC, camera, OPC UA, Telnet and S7. This is a sanity check, not an accuracy measurement.
   A labelled real-world dataset is needed (see section 6).
 - **Prioritisation.** The model is proved monotonic over all 48 input combinations
-  (`test_model_is_monotonic_over_all_48_combinations`). Every finding stores the inputs and the rule
-  that fired.
+  (`test_model_is_monotonic_over_all_48_combinations`). Every finding stores the inputs, their
+  points and the rule that fired. Combination rules only raise and never add up
+  (`test_a_rule_only_raises_and_never_past_immediate`); each rule has a test, a broken chain stops
+  raising (`test_a_broken_chain_stops_raising_the_other_finding`), and the order is stable
+  (`test_the_final_order_is_stable`).
 - **Detection content.** Suricata rules use only documented keywords. Sigma rules are validated for
   the required fields and keep stable identifiers across exports. False-positive rates on real
   traffic have not been measured yet.

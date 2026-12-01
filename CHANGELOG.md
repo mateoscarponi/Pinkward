@@ -6,6 +6,24 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added (explainable priorities)
+
+- Every finding shows why it stands where it does: the points of each input (exploitation,
+  exposure, automation, human impact) adding up to its score, what CISA's KEV catalog added, its
+  EPSS probability as an order within the priority (never points), and its place in the list.
+- Exposure chains: combination rules in a versioned data file, `knowledge/combinations.yaml`,
+  raise findings that are worse together (an administration panel and an exploited flaw on one
+  host; a data store that may answer without a password on a public address; remote access next
+  to an industrial or building protocol). A rule only raises, the highest result wins, and the
+  finding's page explains the chain and links to the other findings. A fixed or accepted finding
+  stops raising the others.
+- `examples/training/exposure-chains.csv`: two chains to import into the training company.
+- An amendment to ADR 0003.
+
+### Changed (explainable priorities)
+
+- One order everywhere: priority, then EPSS, then score, then the oldest, then the id.
+
 ### Added (tamper-evident audit log and evidence packs)
 
 - Every audit event joins a hash chain, one per organization and one for the platform: it stores

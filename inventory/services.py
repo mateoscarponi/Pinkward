@@ -124,6 +124,9 @@ def run_import(
             organization, index.scopes, seen_assets, source=source, as_of=latest_observed or now
         )
     batch.save()
+    from remediation.combinations import apply as apply_combinations
+
+    apply_combinations(organization)  # exposure chains across the organization's open findings
     from notices.workflow import refresh_outcomes
 
     refresh_outcomes(organization)

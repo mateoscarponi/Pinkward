@@ -481,6 +481,40 @@ The score is the sum (0–7):
 Recommended response windows reuse the 3/14/60-day buckets of CISA's BOD 26-04 timelines (R4.4).
 Every finding stores its inputs and the rule that fired, so the priority can always be explained.
 
+**The breakdown.** Every decision stores the points of each input (exploitation 0–2, exposure 0–1,
+automatable 0–1, human impact 0–3), which add up to the score, and what KEV added: a related flaw
+in the catalog makes exploitation *active*, worth up to two more points than the fingerprint's
+baseline. EPSS adds no points: it orders findings of the same priority, and the page says so with
+the probability and percentile of the highest-scored flaw. The finding's page shows each input,
+its points and why, the score and the rule it reached, and the finding's place in the list
+("number 3 of 12").
+
+**Exposure chains.** After the score, combination rules look at what else is open, either on the
+same finding (*service*) or on the same address (*host*), and can only raise a priority. They are
+data in `knowledge/combinations.yaml` (version 1), validated at start-up and in CI:
+
+| Rule | Looks for | Raises |
+|------|-----------|--------|
+| Administration panel and an exploited flaw on the same host | `web-admin-panel` and a KEV-listed flaw on one address (R11.2, R4.1) | to Immediate |
+| Data store that may answer without a password, on a public address | A data store whose authentication can be off, on a public address (R11.3) | to at least Urgent |
+| Remote access beside an industrial or building protocol | A remote-access service and an industrial or building protocol on one address (R1.4) | by one level |
+
+A condition can ask about a finding's fingerprint, its pack, what its entry says about logins, a
+KEV-listed flaw, and whether its address is public (documentation ranges count where training
+data are allowed). A host rule matches when every condition is met by an open finding on the same
+address, and raises every finding that met one. When several rules match, the highest result
+wins; they never add up, and nothing ever goes past Immediate. Each finding keeps its own
+priority (`base_priority`) and the rules that matched it, with the findings of each chain, so its
+page explains the chain in plain language and links to the others. The rules are applied again
+whenever findings change (imports, reprioritisation after a KEV or EPSS sync, retests, accepted
+risks, reopenings), always from the base priority: a chain broken by a fix or an accepted risk
+stops raising the others. `examples/training/exposure-chains.csv` shows two chains on the training
+company.
+
+**One order.** Findings are listed everywhere (list, overview, report, position on a finding's
+page) by priority, then the highest EPSS probability, then score, then the oldest, then the
+database id, so the order is stable and two findings never swap places between pages.
+
 ## Remediation lifecycle (`remediation.lifecycle`)
 
 ```mermaid

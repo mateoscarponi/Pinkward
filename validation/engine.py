@@ -301,6 +301,9 @@ def retest(finding: Finding, *, user, request=None, sleep=lambda _: None, resolv
             ]
         )
         summary = "Verified fixed."
+        from remediation.combinations import apply as apply_combinations
+
+        apply_combinations(finding.organization)  # a broken chain stops raising the others
     record(
         "finding.retested",
         request=request,

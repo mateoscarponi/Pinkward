@@ -1,0 +1,52 @@
+# Exposure chains: findings that are more urgent together than each one alone.
+#
+# The prioritisation model (ADR 0003) scores each finding on its own. These rules look at what
+# else is open: on the same finding ("service") or on the same address ("host"). A rule can only
+# raise a priority, never lower it: "to" sets a minimum priority, "by" raises a number of levels
+# (never past Immediate). When several rules match, the highest result wins; they do not add up.
+#
+# A condition matches a finding on any of:
+#   fingerprint     its knowledge-base entry (list of ids)
+#   pack            the pack of that entry (list)
+#   authentication  what the entry says about logins: none, optional or required (list)
+#   kev             true when a related flaw is in CISA's Known Exploited Vulnerabilities catalog
+#   public          true when its address can be reached from the internet
+# A host rule matches when every condition is met by an open finding on the same address; every
+# finding that met one is raised. Placeholders in "explanation": {host}.
+# The loader (knowledge/combinations.py) rejects any other key, value or placeholder.
+version: 1
+rules:
+  - id: admin-panel-with-exploited-flaw
+    name: Administration panel and an exploited flaw on the same host
+    scope: host
+    when:
+      - {fingerprint: [web-admin-panel]}
+      - {kev: true}
+    raise: {to: immediate}
+    explanation: >
+      {host} exposes an administration panel and a flaw that is being exploited in the wild. An
+      attacker who gets in through either one reaches the system the panel controls.
+    evidence: [R11.2, R4.1]
+
+  - id: open-data-store-on-public-address
+    name: Data store that may answer without a password, on a public address
+    scope: service
+    when:
+      - {pack: [data-stores], authentication: [none, optional], public: true}
+    raise: {to: urgent}
+    explanation: >
+      {host} runs a data store that can be set up without a password, on an address anyone can
+      reach. If authentication is off, anyone can read, change or delete its data.
+    evidence: [R11.3]
+
+  - id: remote-access-beside-industrial-protocol
+    name: Remote access on a host that also speaks an industrial or building protocol
+    scope: host
+    when:
+      - {pack: [remote-access]}
+      - {pack: [industrial-and-building]}
+    raise: {by: 1}
+    explanation: >
+      {host} offers remote access next to an industrial or building protocol. One stolen or
+      guessed password reaches the process or the building the controller runs.
+    evidence: [R1.4]

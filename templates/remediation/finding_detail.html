@@ -45,7 +45,7 @@
       <section class="card change-card" aria-labelledby="what-changed">
         <h2 id="what-changed">What changed</h2>
         <p>{{ finding.change.text }}</p>
-        <p class="muted small">Seen by surface monitoring on {{ finding.change.detected_at|slice:":10" }}.
+        <p class="muted small">Seen by {{ finding.change.source|default:"surface monitoring" }} on {{ finding.change.detected_at|slice:":10" }}.
           {% if finding.status == "resolved" %}{{ finding.resolution }}{% endif %}
           <a href="{% url 'monitoring:changes' organization.slug %}">All changes</a></p>
       </section>

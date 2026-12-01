@@ -22,6 +22,30 @@
   {% endif %}
 {% endif %}
 
+<section class="card search-card" aria-labelledby="search-title">
+  <div class="search-head">
+    <h2 id="search-title">What the internet sees{% if search_engine.label %} ({{ search_engine.label }}){% endif %}</h2>
+    {% if search_engine.enabled and can_search %}
+      <form method="post" action="{% url 'intel:search_run' organization.slug %}" class="inline">
+        {% csrf_token %}<button type="submit" class="secondary small"{% if search_engine.running %} disabled{% endif %}>Query now</button>
+      </form>
+    {% endif %}
+  </div>
+  {% if not search_engine.enabled %}
+    <p class="message message-warning">{{ search_engine.message }}</p>
+  {% else %}
+    <p class="small">A search engine has already scanned the internet: asking it sends nothing to your systems. Breakwater asks about one address at a time,
+      and only about addresses of your verified scopes. Services nobody else has seen are marked <b>Not in your inventory</b>.{% if search_engine.recorded %}
+      <span class="muted">Training data: the answers are recorded; no key is used and nothing is sent.</span>{% endif %}</p>
+    <dl class="kv small">
+      <dt>Last query</dt><dd>{% if search_engine.last %}{{ search_engine.last.finished_at|date:"Y-m-d H:i" }} UTC: {{ search_engine.last.lookups }} address{{ search_engine.last.lookups|pluralize:"es" }} asked, {{ search_engine.last.cached }} reused, {{ search_engine.last.accepted }} service{{ search_engine.last.accepted|pluralize }} kept, {{ search_engine.last.not_in_inventory }} not in your inventory{% if search_engine.last.batch %} (<a href="{% url 'inventory:batch' organization.slug search_engine.last.batch.pk %}">import</a>){% endif %}{% else %}never yet; it runs every day{% endif %}</dd>
+      <dt>Addresses known</dt><dd>{{ search_engine.lookups }}</dd>
+    </dl>
+    {% if search_engine.running %}<p class="small"><span class="badge badge-running">Running</span> Asking about your verified scopes.</p>{% endif %}
+    {% if search_engine.last.errors %}<p class="small muted">Not answered: {{ search_engine.last.errors|join:"; " }}</p>{% endif %}
+  {% endif %}
+</section>
+
 <h2>Recent imports</h2>
 {% if batches %}
   <div class="table-wrap">

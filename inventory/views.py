@@ -35,9 +35,13 @@ def visible_services(organization):
 
 
 def _imports_context(request, form=None):
+    from intel import search
+
     if form is None and request.membership.has_role(ANALYST):
         form = ImportForm()
     return {
+        "search_engine": search.status(request.organization),
+        "can_search": request.membership.has_role(ANALYST),
         "organization": request.organization,
         "batches": request.organization.import_batches.all()[:20],
         "form": form,

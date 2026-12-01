@@ -118,6 +118,33 @@ changes:
       - title: "RFC 8555: Automatic Certificate Management Environment (ACME)"
         url: https://www.rfc-editor.org/rfc/rfc8555
 
+  not-in-inventory:
+    name: Not in your inventory
+    summary: >
+      A search engine sees this service on one of your addresses, and nothing else you use
+      (your inventory, a report, a test) knows about it. Forgotten services are not patched or
+      watched, and attackers find them in the same search engines.
+    exploitation: {level: none, evidence: []}
+    automatable: false
+    human_impact: medium
+    attack: {techniques: [T1596, T1190], mitigations: [M1042, M1056]}
+    frameworks: {csf: [ID.AM-02], cis: [1]}
+    remediation:
+      - title: Find out whose service this is
+        detail: >
+          Identify the team or provider that runs {name}, and whether it should be reachable from
+          the internet at all.
+      - title: Remove it, or add it to your inventory
+        detail: >
+          If it should not be public, close it at the firewall or stop it. If it should, add it to
+          your inventory: this finding closes once another source sees it.
+      - title: Check it like the rest
+        detail: >
+          At the level your rules of engagement allow, test it; follow the findings it opens.
+    references:
+      - title: "MITRE ATT&CK T1596: Search Open Technical Databases"
+        url: https://attack.mitre.org/techniques/T1596/
+
   check-regressed:
     name: A posture check got worse
     summary: >

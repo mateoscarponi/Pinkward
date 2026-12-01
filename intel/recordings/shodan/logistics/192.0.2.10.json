@@ -1,0 +1,32 @@
+{
+  "ip_str": "192.0.2.10",
+  "hostnames": ["vpn.example.com"],
+  "domains": ["example.com"],
+  "country_code": "ZZ",
+  "org": "Saltmarsh Logistics (training)",
+  "ports": [443, 8443],
+  "last_update": "2026-11-28T03:12:40.000000",
+  "data": [
+    {
+      "ip_str": "192.0.2.10",
+      "port": 443,
+      "transport": "tcp",
+      "product": "FortiGate SSL VPN",
+      "hostnames": ["vpn.example.com"],
+      "timestamp": "2026-11-28T03:12:40.000000",
+      "data": "HTTP/1.1 200 OK\r\nServer: xxxxxxxx-xxxxx\r\n",
+      "vulns": {"CVE-2024-21762": {"verified": false}},
+      "_shodan": {"module": "https", "crawler": "recorded"}
+    },
+    {
+      "ip_str": "192.0.2.10",
+      "port": 8443,
+      "transport": "tcp",
+      "product": "Jenkins",
+      "hostnames": ["vpn.example.com"],
+      "timestamp": "2026-11-27T22:40:05.000000",
+      "data": "HTTP/1.1 403 Forbidden\r\nX-Jenkins: 2.401\r\n",
+      "_shodan": {"module": "https-simple-new", "crawler": "recorded"}
+    }
+  ]
+}

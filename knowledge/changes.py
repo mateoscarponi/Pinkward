@@ -43,6 +43,7 @@ TYPES = (
     "mail-servers-changed",
     "certificate-expiring",
     "check-regressed",
+    "not-in-inventory",
 )
 PLACEHOLDERS = frozenset({"name", "before", "after", "date", "fix"})
 CSF_CODE = re.compile(r"^(GV|ID|PR|DE|RS|RC)\.[A-Z]{2}-\d{2}$")

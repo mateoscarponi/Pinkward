@@ -1,9 +1,13 @@
 from django.core.cache import cache
 from django.db import transaction
 from django.db.models.signals import post_delete, post_save
-from django.dispatch import receiver
+from django.dispatch import Signal, receiver
 
 from scopes.models import Scope
+
+# Sent after a discovery run is stored, with ``run`` and what it ``found`` (surface monitoring
+# takes its photo from it).
+discovery_finished = Signal()
 
 
 @receiver(post_save, sender=Scope)

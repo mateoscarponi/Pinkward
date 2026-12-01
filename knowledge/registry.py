@@ -78,3 +78,17 @@ def load_directory(directory: Path = FINGERPRINT_DIR) -> KnowledgeBase:
 @lru_cache(maxsize=1)
 def get_knowledge_base() -> KnowledgeBase:
     return load_directory()
+
+
+def definition(key: str):
+    """What a finding refers to: a fingerprint, or a surface-change type (ADR 0007).
+
+    Findings opened by surface monitoring use keys such as ``change:new-host``; every other
+    finding names a fingerprint. Both answer the same questions (summary, plan, ATT&CK links,
+    references and the inputs of the prioritisation model).
+    """
+    from .changes import PREFIX, resolve
+
+    if key.startswith(PREFIX):
+        return resolve(key)
+    return get_knowledge_base().get(key)

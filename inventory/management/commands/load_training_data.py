@@ -85,6 +85,11 @@ class Command(BaseCommand):
         )
         parser.add_argument("--scenario", choices=sorted(DEFAULT_NAMES), default="logistics")
         parser.add_argument("--name", default="")
+        parser.add_argument(
+            "--history",
+            action="store_true",
+            help="Logistics only: add a week of surface monitoring (two photos and what changed).",
+        )
 
     def handle(self, *args, **options):
         if not settings.ALLOW_DOCUMENTATION_RANGES:
@@ -105,11 +110,20 @@ class Command(BaseCommand):
             slug=slugify(name)[:80],
             defaults={"name": name, "kind": Organization.Kind.OPERATOR, "sector": sector},
         )
+        if not organization.is_training:
+            # Its discovery and posture checks answer from recordings (inventory/training.py).
+            organization.is_training = True
+            organization.save(update_fields=["is_training"])
         Membership.objects.get_or_create(
             user=user, organization=organization, defaults={"role": Membership.Role.ADMIN}
         )
         if scenario == "logistics":
             self._logistics(organization, user)
+            if options["history"]:
+                from monitoring.training import record_training_history
+
+                if record_training_history(organization, user):
+                    self.stdout.write("Surface monitoring: last week's photo and today's.")
         else:
             self._water(organization, user)
         self.stdout.write(
@@ -182,10 +196,13 @@ class Command(BaseCommand):
             self._verified(organization, user, Scope.Kind.CIDR, "198.51.100.0/24")
             domain = self._verified(organization, user, Scope.Kind.DOMAIN, "example.com")
             # A recorded discovery, so verifying the training domain never queries the internet.
-            run, _ = DiscoveryRun.objects.get_or_create(
-                organization=organization,
-                scope=domain,
-                defaults={"started_by": user, "finished_at": now},
+            # (Monitoring history adds later runs; the first one is the recorded one.)
+            run = (
+                DiscoveryRun.objects.filter(organization=organization, scope=domain)
+                .order_by("started_at", "pk")
+                .first()
+            ) or DiscoveryRun.objects.create(
+                organization=organization, scope=domain, started_by=user, finished_at=now
             )
             for kind, identifier, source, details in LOGISTICS_NAMES:
                 Asset.objects.update_or_create(

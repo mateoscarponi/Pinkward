@@ -90,9 +90,15 @@ def public_statistics(as_of=None) -> dict:
     cells: dict[tuple, dict] = defaultdict(
         lambda: {"open": 0, "resolved": 0, "ttr": [], "orgs": set()}
     )
-    findings = Finding.objects.filter(
-        organization__contribute_to_public_statistics=True, asset__is_decoy=False
-    ).select_related("organization")
+    # Public statistics describe exposed services. Findings opened by surface monitoring (a new
+    # host, an expiring certificate) are about one organization's own changes, so they stay out.
+    findings = (
+        Finding.objects.filter(
+            organization__contribute_to_public_statistics=True, asset__is_decoy=False
+        )
+        .exclude(fingerprint_id__startswith="change:")
+        .select_related("organization")
+    )
     if as_of is not None:
         findings = findings.filter(first_seen__lt=as_of)
     for finding in findings:

@@ -31,6 +31,7 @@ def dashboard(request):
 
     from inventory.models import Asset, DiscoveryRun
     from inventory.views import visible_assets, visible_services
+    from monitoring.views import context_for as monitoring_context
     from remediation.models import Finding
     from remediation.views import visible_findings
     from reports import services as reports
@@ -78,6 +79,8 @@ def dashboard(request):
             for scope in scopes.prefetch_related("proofs")
             if (alert := scope.verification_alert())
         ],
+        # "What changed since {date}": last week's photo of the surface against the latest.
+        **monitoring_context(request),
     }
     return render(request, "orgs/dashboard.html", context)
 

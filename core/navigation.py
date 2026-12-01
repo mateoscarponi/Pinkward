@@ -16,6 +16,7 @@ SECTIONS = (
         (
             ("Scopes", "scopes:list", "scopes", ()),
             ("Attack surface", "inventory:surface", "inventory", ("surface", "discover")),
+            ("Changes", "monitoring:changes", "monitoring", ()),
             ("Services", "inventory:assets", "inventory", ("assets", "asset", "asset_update")),
             ("Imports", "inventory:imports", "inventory", ("imports", "import_upload", "batch")),
         ),

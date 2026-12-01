@@ -63,6 +63,9 @@ class Found:
     mail_providers: set[str] = field(default_factory=set)  # SPF includes outside the domain
     spf_networks: set[str] = field(default_factory=set)  # SPF ip4/ip6 ranges
     errors: list[str] = field(default_factory=list)
+    ct_ok: bool = (
+        True  # certificate logs answered (names missing from a failed answer are not gone)
+    )
 
     def add_hostname(self, name: str, source: str) -> None:
         name = normalise_hostname(name)
@@ -240,6 +243,7 @@ def collect(
         for name in sorted(ct(domain)):
             found.add_hostname(name, "ct")
     except (requests.RequestException, ValueError, DiscoveryError) as exc:
+        found.ct_ok = False
         found.errors.append(f"Certificate transparency unavailable: {exc.__class__.__name__}.")
 
     zone: dict[str, list[str]] = {}
@@ -415,6 +419,10 @@ def run_discovery(
         run = DiscoveryRun.objects.create(
             organization=scope.organization, scope=scope, started_by=user
         )
+    if not sources and scope.organization.is_training:
+        from .training import discovery_sources
+
+        sources = discovery_sources()  # synthetic data never meets live answers
     found = collect(scope.value, **sources)
     with transaction.atomic():
         store(scope.organization, run, found)
@@ -428,6 +436,9 @@ def run_discovery(
         addresses=run.addresses_found,
         candidates=run.candidates,
     )
+    from .signals import discovery_finished
+
+    discovery_finished.send(sender=DiscoveryRun, run=run, found=found)
     return run
 
 

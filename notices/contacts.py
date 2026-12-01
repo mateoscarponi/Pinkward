@@ -161,14 +161,15 @@ def role_mailboxes(domain: str) -> list[Contact]:
     ]
 
 
-def discover(*, ip: str, hostname: str = "") -> list[Contact]:
+def discover(*, ip: str = "", hostname: str = "") -> list[Contact]:
     contacts: list[Contact] = []
     domain = hostname.split(".", 1)[1] if hostname.count(".") >= 2 else hostname
     if hostname:
         contacts.extend(security_txt_contacts(hostname))
         if domain and domain != hostname:
             contacts.extend(security_txt_contacts(domain))
-    contacts.extend(rdap_abuse_contacts(ip))
+    if ip:
+        contacts.extend(rdap_abuse_contacts(ip))
     if domain:
         contacts.extend(role_mailboxes(domain))
     unique, seen = [], set()

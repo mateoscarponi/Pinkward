@@ -21,7 +21,7 @@ from django.utils import timezone
 
 from core import ratelimit
 from core.audit import record
-from knowledge.registry import get_knowledge_base
+from knowledge.registry import definition
 from remediation.models import Finding
 
 from .models import Notice
@@ -46,11 +46,10 @@ def _require(notice: Notice, *statuses: str) -> None:
 
 
 def render(notice: Notice) -> None:
-    knowledge = get_knowledge_base()
     findings = list(notice.findings.select_related("asset").order_by("-priority_rank"))
     items = []
     for finding in findings:
-        fingerprint = knowledge.get(finding.fingerprint_id)
+        fingerprint = definition(finding.fingerprint_id)
         steps = list(finding.steps.all()[:3])
         items.append(
             {

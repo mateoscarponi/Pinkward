@@ -61,6 +61,7 @@ INSTALLED_APPS = [
     "validation",
     "drills",
     "reports",
+    "monitoring",
 ]
 
 MIDDLEWARE = [
@@ -342,13 +343,17 @@ CELERY_BEAT_SCHEDULE = {
         "task": "reports.record_scores",
         "schedule": 24 * 60 * 60,
     },
-    "refresh-attack-surface": {
-        "task": "inventory.refresh_attack_surface",
+    # Discovery of every verified domain, then the posture checks, and what changed since.
+    "monitor-attack-surface": {
+        "task": "monitoring.run_scheduled_monitoring",
         "schedule": 7 * 24 * 60 * 60,
     },
 }
 
 DECOY_EVENT_RETENTION_DAYS = env_int("DECOY_EVENT_RETENTION_DAYS", 180)
+# Photos of the surface hold IP addresses (personal data): keep them as long as trends need them.
+# 0 keeps every photo; the latest one is always kept.
+SURFACE_SNAPSHOT_RETENTION_DAYS = env_int("SURFACE_SNAPSHOT_RETENTION_DAYS", 180)
 
 # --- Notices and metrics ---------------------------------------------------------------------
 NOTICE_DAILY_LIMIT_PER_ORG = env_int("NOTICE_DAILY_LIMIT_PER_ORG", 50)

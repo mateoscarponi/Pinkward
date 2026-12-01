@@ -1,0 +1,18 @@
+{% comment %}"What changed since {date}": the dashboard's short list and the top of the changes page.{% endcomment %}
+{% with summary=monitoring %}
+  {% if not summary.latest %}
+    <div class="empty">
+      <p>No photo of your surface yet. One is taken after every discovery and posture run, and monitoring runs every week.</p>
+      {% if can_monitor and not monitoring_running %}
+        <form method="post" action="{% url 'monitoring:run' organization.slug %}">{% csrf_token %}<button type="submit" class="small">Take the first photo now</button></form>
+      {% endif %}
+    </div>
+  {% elif not summary.since %}
+    <p class="section-note">This is the first photo of your surface, taken on {{ summary.latest.taken_at|date:"Y-m-d" }}. Changes appear from the next one.</p>
+    {% include "monitoring/_changes.html" with changes=shown %}
+  {% elif summary.changes %}
+    {% include "monitoring/_changes.html" with changes=shown %}
+  {% else %}
+    <div class="empty"><p>Nothing changed since {{ summary.since.taken_at|date:"Y-m-d" }}. Latest photo: {{ summary.latest.taken_at|date:"Y-m-d H:i" }} UTC.</p></div>
+  {% endif %}
+{% endwith %}

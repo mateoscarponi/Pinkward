@@ -331,14 +331,11 @@ def test_verifying_a_domain_starts_discovery_once(
     assert calls == ["example.com"]
 
 
-def test_weekly_refresh_and_task_edge_cases(org_with_domain, monkeypatch):
+def test_discovery_task_edge_cases(org_with_domain, monkeypatch):
+    # The weekly refresh is part of surface monitoring now (tests/test_monitoring.py).
     from inventory import tasks
 
     _, org, domain = org_with_domain
-    queued = []
-    monkeypatch.setattr(tasks.discover_scope, "delay", lambda pk: queued.append(pk))
-    assert tasks.refresh_attack_surface() == 1
-    assert queued == [domain.pk]
     assert tasks.discover_scope.run(999_999) == "missing"
     network = Scope.objects.get(organization=org, kind=Scope.Kind.CIDR)
     assert tasks.discover_scope.run(network.pk) == "skipped"

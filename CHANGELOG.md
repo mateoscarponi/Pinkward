@@ -6,6 +6,31 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added (surface monitoring)
+
+- Every discovery and posture run now leaves a dated photo of the organization's surface, and two
+  photos can be compared: host names that appeared or disappeared, DNS changes, new mail or name
+  servers, certificates that expire within 30 days, and checks that got worse or were fixed.
+- Important changes open a finding with the existing priority model: a new host name, new name or
+  mail servers, an expiring certificate and a check that got worse. Their model inputs, plans and
+  ATT&CK mappings are data in `knowledge/changes.yaml`, validated like the fingerprints. Names
+  outside the verified scopes stay candidates and never open one.
+- Those findings close by themselves when the cause is gone (the host disappeared, the certificate
+  was renewed, the check passes again, which counts as verified fixed), and reopen if it returns.
+- A weekly monitoring run (discovery of every verified domain, then the posture checks) replaces
+  the weekly discovery refresh, and analysts can start it from the new *Changes* page.
+- The overview shows *What changed since* last week's photo, each change in plain language with its
+  first fix and a link to its finding.
+- The Saltmarsh Logistics training scenario can carry a week of monitoring
+  (`load_training_data --history`); local mode adds it.
+- ADR 0007, and two verified sources: CISA ED 19-01 on DNS tampering and MITRE ATT&CK entries.
+
+### Fixed (surface monitoring review)
+
+- Training organizations answered their daily posture checks, and any discovery started from a
+  page, with live data about the real `example.com`. Their discovery and posture checks now answer
+  from recordings, so synthetic data never mix with live answers and nothing leaves the computer.
+
 ### Added (local mode and a simpler interface)
 
 - Local mode: `manage.py runlocal` serves the platform on this computer without signing in. The

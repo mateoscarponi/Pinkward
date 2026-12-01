@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block head %}{% if monitoring_running %}<meta http-equiv="refresh" content="5">{% endif %}{% endblock %}
+{% block title %}Changes · {{ organization.name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">Exposure</p>
+    <h1>Changes</h1>
+    <p class="sub">What changed in your attack surface, from photos taken after every discovery and posture run. Monitoring runs by itself every week.</p>
+  </div>
+  {% if can_monitor %}
+    <form method="post" action="{% url 'monitoring:run' organization.slug %}" class="actions">
+      {% csrf_token %}
+      <button type="submit"{% if monitoring_running %} class="secondary" disabled{% endif %}>Run monitoring now</button>
+    </form>
+  {% endif %}
+</header>
+
+{% if monitoring_running %}
+  <p class="message" role="status"><span class="badge badge-running">Running</span>
+    Discovering your verified domains, then running the posture checks. This page updates by itself.</p>
+{% endif %}
+
+<details class="explain">
+  <summary>How monitoring works</summary>
+  <p>After every discovery and every posture run, Breakwater keeps a dated photo of what it saw: host names, where they point,
+    mail and name servers, certificate expiry dates and the result of every check. Two photos compared show what changed.</p>
+  <ul>
+    <li>A new host name, new name or mail servers, a certificate that expires within 30 days and a check that got worse open a finding,
+      with the same priority model as every other finding.</li>
+    <li>Names outside your verified scopes stay candidates: they are listed, never checked, tested or turned into findings.</li>
+    <li>A finding closes by itself when its cause is gone: the host disappeared, the certificate was renewed, the check passes again.</li>
+    <li>So that one failed lookup never reports half your surface as gone, a name counts as gone only after two discoveries in a row miss it.</li>
+  </ul>
+</details>
+
+<div class="panel-head">
+  <h2>{% if monitoring.since %}What changed since {{ monitoring.since.taken_at|date:"Y-m-d" }}{% else %}What changed{% endif %}</h2>
+  <nav class="segmented" aria-label="Compare with">
+    {% for period in periods %}<a href="?days={{ period }}"{% if period == days %} aria-current="page"{% endif %}>{{ period }} days</a>{% endfor %}
+  </nav>
+</div>
+{% include "monitoring/_section.html" with shown=monitoring.changes %}
+
+<div class="grid-2">
+  <section>
+    <div class="panel-head"><h2>Photos</h2></div>
+    {% if photos %}
+      <div class="table-wrap">
+        <table>
+          <caption class="visually-hidden">Latest photos of the surface</caption>
+          <thead><tr><th scope="col">Taken</th><th scope="col">After</th><th scope="col" class="num">Names</th><th scope="col" class="num">Checks</th><th scope="col" class="num">Changes</th></tr></thead>
+          <tbody>
+            {% for photo in photos %}
+              <tr>
+                <td class="nowrap">{{ photo.taken_at|date:"Y-m-d H:i" }}</td>
+                <td>{{ photo.get_source_display }}</td>
+                <td class="num">{{ photo.hostnames }}</td>
+                <td class="num">{{ photo.checks }}</td>
+                <td class="num">{{ photo.changes }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty"><p>No photo yet.</p></div>
+    {% endif %}
+  </section>
+  <section>
+    <div class="panel-head"><h2>Monitoring runs</h2></div>
+    {% if runs %}
+      <div class="table-wrap">
+        <table>
+          <caption class="visually-hidden">Latest monitoring runs</caption>
+          <thead><tr><th scope="col">Started</th><th scope="col">By</th><th scope="col" class="num">Changes</th><th scope="col">Status</th></tr></thead>
+          <tbody>
+            {% for run in runs %}
+              <tr>
+                <td class="nowrap">{{ run.started_at|date:"Y-m-d H:i" }}</td>
+                <td>{% if run.started_by %}{{ run.started_by.first_name|default:run.started_by.username }}{% else %}Weekly schedule{% endif %}</td>
+                <td class="num">{% if run.finished_at %}{{ run.changes }}{% if run.important %} <span class="muted">({{ run.important }} important)</span>{% endif %}{% else %}—{% endif %}</td>
+                <td>{% if run.finished_at %}{% if run.errors %}<span class="badge badge-warn" title="{{ run.errors|join:' ' }}">Done, with errors</span>{% else %}<span class="badge badge-ok">Done</span>{% endif %}{% elif run.is_running %}<span class="badge badge-running">Running</span>{% else %}<span class="badge badge-monitor">Did not finish</span>{% endif %}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty"><p>No monitoring run yet. The first weekly run starts by itself.</p></div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

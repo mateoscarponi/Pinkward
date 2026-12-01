@@ -47,6 +47,11 @@ class Finding(models.Model):
     verification = models.JSONField(
         default=dict, blank=True, help_text="Evidence of the latest retest."
     )
+    change = models.JSONField(
+        default=dict,
+        blank=True,
+        help_text="For a finding opened by surface monitoring: what changed, and when it was seen.",
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

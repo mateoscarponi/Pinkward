@@ -68,9 +68,25 @@ def visible_results(organization):
     )
 
 
-def run(organization, *, user=None, request=None, **sources) -> dict[str, int]:
+def store_results(organization, pending, *, now) -> list[CheckResult]:
+    """Save the results of one run together, then announce them (surface monitoring)."""
+    from .signals import checks_finished
+
+    with transaction.atomic():
+        saved = [_save(organization, asset, result, now) for asset, result in pending]
+    checks_finished.send(
+        sender=CheckResult, organization=organization, results=saved, checked_at=now
+    )
+    return saved
+
+
+def run(organization, *, user=None, request=None, now=None, **sources) -> dict[str, int]:
+    if not sources and organization.is_training:
+        from inventory.training import posture_sources
+
+        sources = posture_sources()  # synthetic data never meets live answers
     domains, hosts = targets(organization)
-    now = timezone.now()
+    now = now or timezone.now()
     counts = dict.fromkeys(CheckResult.Status.values, 0)
     domain_sources = {k: v for k, v in sources.items() if k in ("lookup", "fetch")}
     # Network checks first, outside any transaction: they can take minutes, and a database
@@ -85,9 +101,8 @@ def run(organization, *, user=None, request=None, **sources) -> dict[str, int]:
             asset.identifier, cnames=asset.details.get("cname", []), now=now, **sources
         )
         pending += [(asset, result) for result in results]
-    with transaction.atomic():
-        for asset, result in pending:
-            counts[_save(organization, asset, result, now).status] += 1
+    for saved in store_results(organization, pending, now=now):
+        counts[saved.status] += 1
     record(
         "posture.run",
         request=request,

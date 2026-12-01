@@ -47,7 +47,10 @@ def contact_lookup(request, finding_id):
     ):
         messages.error(request, "Too many contact lookups; try again later.")
         return redirect("remediation:detail", request.organization.slug, finding.pk)
-    found = contacts.discover(ip=finding.asset.ip, hostname=finding.asset.hostname)
+    asset = finding.asset
+    # A named asset (a host name opened by surface monitoring) has no address of its own.
+    hostname = asset.hostname or ("" if asset.is_service else asset.identifier)
+    found = contacts.discover(ip=asset.ip or "", hostname=hostname)
     record(
         "notice.contacts_looked_up",
         request=request,

@@ -1,0 +1,15 @@
+{% if changes %}
+  <ul class="changes">
+    {% for change in changes %}
+      <li class="change">
+        <span class="badge badge-{{ change.tone }}">{{ change.label }}</span>
+        <div class="change-body">
+          <p class="change-title"><code>{{ change.subject }}</code>
+            {% if change.finding %}<a class="change-finding" href="{% url 'remediation:detail' organization.slug change.finding.pk %}"><span class="badge badge-{{ change.finding.priority }}">{{ change.finding.get_priority_display }}</span> {% if change.finding.status == "resolved" %}finding, closed{% else %}finding{% endif %}</a>{% endif %}</p>
+          <p class="change-text">{{ change.text }}</p>
+          <p class="change-fix"><b>First fix</b> {{ change.first_fix }}</p>
+        </div>
+      </li>
+    {% endfor %}
+  </ul>
+{% endif %}

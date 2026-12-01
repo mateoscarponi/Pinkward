@@ -10,7 +10,7 @@ on PostgreSQL 17 with Python 3.12 and 3.13.
 
 | Check | Result |
 |-------|--------|
-| Automated tests | 406 passed locally; green on PostgreSQL in CI |
+| Automated tests | 453 passed locally (2026-11-30, with surface monitoring); green on PostgreSQL in CI |
 | Line and branch coverage | 94% (CI minimum: 80%) |
 | `manage.py check --deploy` with production settings | No issues (one documented, silenced warning: HSTS preload is an operator decision) |
 | Pending migrations | None |
@@ -55,6 +55,9 @@ proves it. Abuse cases refer to [`threat-model.md`](threat-model.md).
 | 26 | Keep seeing or scoring a scope after its proof lapsed | Hidden everywhere, posture and the score included; the lapse is audited and flagged on the dashboard | `test_every_lapse_is_audited_and_flagged`, `test_a_lapsed_scope_stops_showing_and_scoring_its_results`, `test_the_dashboard_lists_scopes_that_lapse_or_lapsed` |
 | 27 | Use local mode, which needs no sign-in, from another computer or a web page (A9) | Refused outside development and with any host name but this computer's; requests from other addresses get 403; `runlocal` listens on loopback only; `check --deploy` reports it | `test_local_mode_is_refused_outside_development`, `test_local_mode_is_refused_with_a_public_host_name`, `test_requests_from_another_computer_are_refused`, `test_runlocal_refuses_without_local_mode_or_on_a_public_address`, `test_deploy_checks_flag_local_mode` |
 | 28 | Keep a stopped test running by resuming at once | A run the emergency stop ended stays ended; only new runs may start | `test_a_run_ended_by_the_emergency_stop_stays_ended_after_a_resume` |
+| 29 | Turn surface monitoring into findings, or checks, on names you do not own (ADR 0007) | Names outside the verified scopes stay candidates: listed for the owner, never checked, tested or turned into findings | `test_a_new_host_outside_the_verified_scopes_stays_a_candidate` |
+| 30 | Make one failed lookup report the whole surface as gone, or a check that could not run read as worse | Names gone only after two missed runs; certificate-log outages keep their names; empty MX or NS answers need confirming; "could not check" keeps the previous verdict | `test_a_certificate_log_outage_never_reports_names_as_gone`, `test_a_host_counts_as_gone_after_two_misses_and_its_finding_closes`, `test_a_check_that_could_not_run_keeps_its_verdict_and_explanation` |
+| 31 | Mix the synthetic training data with live answers about the real `example.com` | Training organizations answer discovery and posture checks from recordings; a test blocks every socket while they run | `test_training_organizations_never_reach_the_internet` |
 
 ### Found by the local mode review
 
@@ -97,7 +100,7 @@ This is a self-review against the areas covered by OWASP ASVS 5.0, not a formal 
 | Input handling and output encoding | ORM only; CSV and JSON parsed with strict validation and length limits; YAML through `safe_load`; auto-escaping enforced by test. |
 | Configuration | Production refuses debug mode, missing secrets and wildcard hosts; HSTS and HTTPS redirect; strict CSP, Permissions-Policy, COOP and CORP. |
 | Outbound requests | One SSRF-safe client for user-supplied hosts, and one egress guard for all test traffic; TLS verification everywhere; timeouts and size limits on every download. |
-| Data protection | Minimised storage (banner excerpts of 256 characters, no payloads, no medical content, level 3 credentials never stored); daily retention purges for audit and decoy data, where 0 keeps everything instead of deleting it. |
+| Data protection | Minimised storage (banner excerpts of 256 characters, no payloads, no medical content, level 3 credentials never stored); daily retention purges for audit and decoy data, and a retention period for surface photos, where 0 keeps everything instead of deleting it. |
 | Logging | Append-only audit log for authentication, proofs and their lapses, imports, sensitive views, notices, exports, drill confirmations and late alerts; a probe log of every test connection, refusals included. |
 | Supply chain | Hash-pinned dependencies, SHA-pinned Actions, `pip-audit`, SBOM, Dependabot, CodeQL and Scorecard workflows. |
 

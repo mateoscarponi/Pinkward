@@ -50,6 +50,11 @@ class Organization(models.Model):
         default=False,
         help_text="Opt in to k-anonymous public aggregate statistics. Off by default.",
     )
+    is_training = models.BooleanField(
+        default=False,
+        help_text="Synthetic training data: discovery and posture checks answer from recordings, "
+        "never from the internet.",
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

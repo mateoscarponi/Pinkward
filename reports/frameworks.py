@@ -69,7 +69,16 @@ ACCESS_PACKS = {"remote-access", "web", "cloud"}
 
 
 def finding_mapping(finding, fingerprint=None) -> tuple[list[str], list[int]]:
-    """CSF subcategories and CIS controls an exposure finding is evidence against."""
+    """CSF subcategories and CIS controls a finding is evidence against.
+
+    A finding opened by surface monitoring (ADR 0007) maps like what changed: its posture check,
+    or the outcomes its change type names.
+    """
+    if getattr(fingerprint, "is_change", False):
+        if fingerprint.check:
+            csf, cis = POSTURE_MAP.get(fingerprint.check, ([], []))
+            return list(csf), sorted(cis)
+        return list(fingerprint.csf), sorted(fingerprint.cis)
     csf = ["ID.RA-01", "PR.IR-01"]
     cis = [4, 12]
     if finding.cves:
@@ -97,9 +106,9 @@ def describe(codes, controls) -> dict:
 
 
 def for_finding(finding) -> dict:
-    from knowledge.registry import get_knowledge_base
+    from knowledge.registry import definition
 
-    return describe(*finding_mapping(finding, get_knowledge_base().get(finding.fingerprint_id)))
+    return describe(*finding_mapping(finding, definition(finding.fingerprint_id)))
 
 
 def for_check(check_id: str) -> dict:

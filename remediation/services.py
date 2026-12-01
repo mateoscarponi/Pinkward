@@ -4,17 +4,34 @@ from __future__ import annotations
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.db.models import F
 from django.utils import timezone
 
 from core.audit import record
 from knowledge.registry import definition, get_knowledge_base
 from vulns.models import EpssScore, KevEntry
 
-from . import prioritization, sla
+from . import combinations, prioritization, sla
 from .lifecycle import end_acceptances
 from .models import Finding, PlanStep
 
 DECOY_NOTE = "Marked as a decoy by the owner."
+# The one order of findings, everywhere: priority, then the highest EPSS probability, then the
+# score, then the oldest, then the database id, so two findings never swap places between pages.
+ORDERING = ("-priority_rank", F("epss_max").desc(nulls_last=True), "-score", "first_seen", "pk")
+
+
+def ranked(queryset):
+    return queryset.order_by(*ORDERING)
+
+
+def position(finding, queryset) -> tuple[int, int] | None:
+    """Where an open finding stands among ``queryset`` (open findings): (place, total)."""
+    ids = list(ranked(queryset).values_list("pk", flat=True))
+    if finding.pk not in ids:
+        return None
+    return ids.index(finding.pk) + 1, len(ids)
+
 
 AUTOMATABLE_REASON = {
     True: "Abuse can be automated (for example no authentication or default credentials).",
@@ -82,6 +99,18 @@ def assess(
         for cve in cve_ids
     ]
     finding.epss_max = max((score.epss for score in epss.values()), default=None)
+    # What KEV and EPSS add, for the breakdown on the finding's page.
+    finding.decision["kev"] = {
+        "cves": sorted(kev),
+        "points": prioritization.EXPLOITATION_POINTS["active"]
+        - prioritization.EXPLOITATION_POINTS[fingerprint.exploitation]
+        if kev
+        else 0,
+    }
+    top = max(epss.values(), key=lambda score: (score.epss, score.cve_id), default=None)
+    finding.decision["epss"] = (
+        {"cve": top.cve_id, "probability": top.epss, "percentile": top.percentile} if top else None
+    )
     sla.refresh(finding, targets)  # a new priority moves the deadline
 
 
@@ -147,6 +176,8 @@ def resolve_unseen(organization, scopes, seen_asset_ids, *, source: str, as_of) 
 
 
 def reprioritize(queryset=None) -> int:
+    """Assess findings again (after a KEV or EPSS sync, or a change of context), then re-apply
+    the combination rules in every organization concerned."""
     targets: dict[int, dict] = {}
     findings = (
         queryset
@@ -165,6 +196,10 @@ def reprioritize(queryset=None) -> int:
         assess(finding, finding.asset, fingerprint, targets=targets[organization.pk])
         finding.save()
         updated += 1
+    from orgs.models import Organization
+
+    for organization in Organization.objects.filter(pk__in=targets):
+        combinations.apply(organization)
     return updated
 
 
@@ -212,6 +247,7 @@ def reopen(finding: Finding, *, user, request=None) -> None:
     finding.save()
     if was == Finding.Status.ACCEPTED:
         end_acceptances(finding, note="Reopened by an administrator before the acceptance ended.")
+    combinations.apply(finding.organization)
     record(
         "finding.reopened",
         request=request,

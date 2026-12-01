@@ -214,11 +214,14 @@ def executive_report(organization) -> dict:
     current = score(organization)
     record_snapshot(organization)
     past = history(organization)
+    from remediation.services import ranked
+
     top = list(
-        _visible_findings(organization)
-        .filter(status__in=Finding.ACTIVE_STATUSES)
-        .select_related("asset")
-        .order_by("-priority_rank", "-score", "first_seen")[:5]
+        ranked(
+            _visible_findings(organization)
+            .filter(status__in=Finding.ACTIVE_STATUSES)
+            .select_related("asset")
+        )[:5]
     )
     for finding in top:
         finding.frameworks = frameworks.for_finding(finding)

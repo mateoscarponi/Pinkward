@@ -421,6 +421,15 @@ details.history { margin-top: 10px; }
 details.history > summary { cursor: pointer; color: var(--text-2); font-size: 13px; }
 details.history ul { margin-top: 6px; }
 
+/* Priority breakdown and exposure chains --------------------------------------------------------- */
+.breakdown tfoot th, .breakdown tfoot td { border-top: 1px solid var(--line-2); border-bottom: 0; }
+.breakdown th[scope="row"] { width: auto; white-space: nowrap; }
+.small-lead { font-size: 0.95rem; }
+.chains { margin: 0 0 6px; }
+.chain { border-left: 3px solid var(--amber); }
+.chain p { margin: 0.2rem 0; }
+.chain-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+
 /* Audit chain ---------------------------------------------------------------------------------- */
 .chain-card { border-left: 3px solid var(--green); }
 .chain-card.chain-broken { border-left-color: var(--red); }

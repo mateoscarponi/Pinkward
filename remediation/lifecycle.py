@@ -33,7 +33,7 @@ from django.utils import timezone
 
 from core.audit import record
 
-from . import sla
+from . import combinations, sla
 from .models import Finding, ResponseTargets, RiskAcceptance
 
 logger = logging.getLogger(__name__)
@@ -142,6 +142,7 @@ def approve_acceptance(acceptance: RiskAcceptance, *, approver, request=None) ->
     finding.status_note = acceptance.reason
     finding.retest_due_at = None
     finding.save(update_fields=["status", "status_note", "retest_due_at", "updated_at"])
+    combinations.apply(finding.organization)  # an accepted risk no longer raises its partners
     record(
         "finding.risk_accepted",
         request=request,
@@ -277,6 +278,7 @@ def expire_acceptances(now=None) -> int:
                 retest=finding.retest_note,
             )
             count += 1
+            combinations.apply(finding.organization)
     return count
 
 

@@ -68,9 +68,47 @@
       {% endfor %}
     </ol>
 
-    <h2>Why this priority</h2>
-    <p>{{ finding.decision.rule }}</p>
-    <ul>{% for reason in finding.decision.reasons %}<li>{{ reason }}</li>{% endfor %}</ul>
+    <h2>Why it stands here</h2>
+    {% if position %}<p class="lead small-lead">Number <strong>{{ position.0 }}</strong> of {{ position.1 }} open finding{{ position.1|pluralize }}: by priority, then by the probability of exploitation (EPSS), then by score, then the oldest first.</p>{% endif %}
+    {% if breakdown %}
+      <div class="table-wrap">
+        <table class="breakdown">
+          <caption class="visually-hidden">What each input adds to the score</caption>
+          <thead><tr><th scope="col">Input</th><th scope="col">Value</th><th scope="col" class="num">Points</th><th scope="col">Why</th></tr></thead>
+          <tbody>
+            {% for row in breakdown %}
+              <tr>
+                <th scope="row">{{ row.name }}</th>
+                <td>{{ row.value }}</td>
+                <td class="num">{{ row.points }} <span class="muted">/ {{ row.maximum }}</span></td>
+                <td class="small">{{ row.reason }}{% if row.key == "exploitation" and finding.decision.kev.points %} <b>KEV adds {{ finding.decision.kev.points }}:</b> {{ finding.decision.kev.cves|join:", " }}.{% endif %}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+          <tfoot>
+            <tr><th scope="row">Score</th><td>{{ finding.decision.base_priority|default:finding.priority|capfirst }}</td><td class="num"><strong>{{ finding.score }}</strong> <span class="muted">/ 7</span></td><td class="small">{{ finding.decision.rule }}</td></tr>
+          </tfoot>
+        </table>
+      </div>
+      <p class="section-note">EPSS {% if finding.decision.epss %}is {{ finding.decision.epss.probability|floatformat:3 }} for {{ finding.decision.epss.cve }} (higher than {% widthratio finding.decision.epss.percentile 1 100 %}% of scored flaws){% else %}has no score for this finding{% endif %}. It orders findings of the same priority and never adds points.</p>
+    {% else %}
+      <p>{{ finding.decision.rule }}</p>
+    {% endif %}
+
+    {% if combinations %}
+      <h2>Exposure chain</h2>
+      <ul class="plain chains">
+        {% for chain in combinations %}
+          <li class="card chain">
+            <p class="chain-head"><b>{{ chain.name }}</b>
+              {% if chain.raised %}<span class="badge badge-{{ chain.to }}">{{ chain.from|capfirst }} → {{ chain.to|capfirst }}</span>{% else %}<span class="badge badge-neutral">Already {{ chain.from|capfirst }}</span>{% endif %}</p>
+            <p>{{ chain.explanation }}</p>
+            {% if chain.with %}<p class="small muted">Together with: {% for other in chain.with %}<a href="{% url 'remediation:detail' organization.slug other.id %}">{{ other.title }}</a> <code>{{ other.endpoint }}</code>{% if not forloop.last %}; {% endif %}{% endfor %}.</p>{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+      <p class="section-note">Rules from <code>knowledge/combinations.yaml</code>. A rule only raises a priority; when several match, the highest wins.</p>
+    {% endif %}
 
     {% if finding.cves %}
       <h2>Possibly related vulnerabilities</h2>

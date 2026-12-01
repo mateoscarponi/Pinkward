@@ -10,6 +10,7 @@ domain. None of it describes a real system.
 | `inventory-template.csv` | Column layout for importing your own inventory |
 | `training/day-1-shadowserver.csv` | First snapshot of a fictional water utility, in the Shadowserver report format. It includes one row outside the utility's scopes and one invalid row, to show the scope lock at work. |
 | `training/day-2-shadowserver.csv` | Two weeks later: some services were fixed, one new exposure appeared |
+| `training/exposure-chains.csv` | Two hosts for Saltmarsh Logistics, in the inventory format: an SSL VPN with a known exploited flaw next to an administration panel, and remote access next to a building controller. Import it to see exposure chains raise priorities. |
 
 Load a training scenario into a development instance:
 

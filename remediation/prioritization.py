@@ -47,9 +47,20 @@ class Decision:
     def response_days(self) -> int | None:
         return RESPONSE_DAYS[self.priority]
 
+    @property
+    def points(self) -> dict[str, int]:
+        """What each input adds to the score."""
+        return {
+            "exploitation": EXPLOITATION_POINTS[self.exploitation],
+            "exposure": EXPOSURE_POINTS[self.exposure],
+            "automatable": int(self.automatable),
+            "human_impact": IMPACT_POINTS[self.human_impact],
+        }
+
     def as_dict(self) -> dict:
         return {
             "priority": self.priority,
+            "base_priority": self.priority,
             "score": self.score,
             "rule": self.rule,
             "inputs": {
@@ -58,8 +69,10 @@ class Decision:
                 "automatable": self.automatable,
                 "human_impact": self.human_impact,
             },
+            "points": self.points,
             "reasons": list(self.reasons),
             "response_days": self.response_days,
+            "combinations": [],
         }
 
 
@@ -102,6 +115,58 @@ def decide(
         human_impact=human_impact,
         reasons=reasons,
     )
+
+
+# --- Explaining a decision ---------------------------------------------------------------------
+
+LABELS = {
+    "exploitation": {"none": "No evidence", "public": "Public method", "active": "Exploited"},
+    "exposure": {"controlled": "Restricted", "open": "Open to the internet"},
+    "automatable": {True: "Yes", False: "No"},
+    "human_impact": {
+        "low": "Low",
+        "medium": "Medium",
+        "high": "High",
+        "very_high": "Very high",
+    },
+}
+MAXIMUM = {"exploitation": 2, "exposure": 1, "automatable": 1, "human_impact": 3}
+NAMES = {
+    "exploitation": "Exploitation evidence",
+    "exposure": "Exposure",
+    "automatable": "Automatable",
+    "human_impact": "Human impact",
+}
+
+
+def breakdown(decision: dict) -> list[dict]:
+    """The score of a stored decision, input by input, with the points each one adds.
+
+    Decisions stored before points were recorded are recomputed from their inputs.
+    """
+    inputs = decision.get("inputs") or {}
+    if not inputs:
+        return []
+    points = decision.get("points") or {
+        "exploitation": EXPLOITATION_POINTS.get(inputs.get("exploitation"), 0),
+        "exposure": EXPOSURE_POINTS.get(inputs.get("exposure"), 0),
+        "automatable": int(bool(inputs.get("automatable"))),
+        "human_impact": IMPACT_POINTS.get(inputs.get("human_impact"), 0),
+    }
+    reasons = list(decision.get("reasons") or [])
+    rows = []
+    for index, key in enumerate(("exploitation", "exposure", "automatable", "human_impact")):
+        rows.append(
+            {
+                "key": key,
+                "name": NAMES[key],
+                "value": LABELS[key].get(inputs.get(key), str(inputs.get(key))),
+                "points": points.get(key, 0),
+                "maximum": MAXIMUM[key],
+                "reason": reasons[index] if index < len(reasons) else "",
+            }
+        )
+    return rows
 
 
 def human_impact_for(

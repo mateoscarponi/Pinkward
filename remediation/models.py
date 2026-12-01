@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
 from inventory.models import Asset
@@ -52,6 +53,21 @@ class Finding(models.Model):
         blank=True,
         help_text="For a finding opened by surface monitoring: what changed, and when it was seen.",
     )
+    # Response deadline (the organization's target for the priority), counted from first_seen or
+    # from the last time the finding was reopened.
+    opened_at = models.DateTimeField(
+        null=True, blank=True, help_text="Start of the current open period: first seen or reopened."
+    )
+    due_at = models.DateTimeField(
+        null=True, blank=True, help_text="Deadline from the organization's response targets."
+    )
+    overdue_since = models.DateTimeField(
+        null=True, blank=True, help_text="When the platform acted on the missed deadline."
+    )
+    retest_due_at = models.DateTimeField(
+        null=True, blank=True, help_text="A retest the platform scheduled, and when it runs."
+    )
+    retest_note = models.CharField(max_length=300, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -69,6 +85,82 @@ class Finding(models.Model):
         if self.resolved_at is None:
             return None
         return self.resolved_at - self.first_seen
+
+
+class ResponseTargets(models.Model):
+    """How many days an organization gives itself to fix each priority: its SLA.
+
+    The defaults reuse the 3, 14 and 60-day buckets of CISA's BOD 26-04 timelines (ADR 0003);
+    Monitor has no deadline unless the organization sets one.
+    """
+
+    DEFAULTS = {"immediate": 3, "urgent": 14, "planned": 60, "monitor": None}
+    _days = [MinValueValidator(1), MaxValueValidator(730)]
+
+    organization = models.OneToOneField(
+        Organization, on_delete=models.CASCADE, related_name="response_targets"
+    )
+    immediate_days = models.PositiveSmallIntegerField(default=3, validators=_days)
+    urgent_days = models.PositiveSmallIntegerField(default=14, validators=_days)
+    planned_days = models.PositiveSmallIntegerField(default=60, validators=_days)
+    monitor_days = models.PositiveSmallIntegerField(null=True, blank=True, validators=_days)
+    updated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name_plural = "response targets"
+
+    def __str__(self) -> str:
+        return f"Response targets of {self.organization}"
+
+    def days(self) -> dict[str, int | None]:
+        return {
+            "immediate": self.immediate_days,
+            "urgent": self.urgent_days,
+            "planned": self.planned_days,
+            "monitor": self.monitor_days,
+        }
+
+
+class RiskAcceptance(models.Model):
+    """A request to live with a finding until a date. A second administrator must approve it."""
+
+    class Status(models.TextChoices):
+        PENDING = "pending", "Waiting for a second administrator"
+        APPROVED = "approved", "Approved"
+        REJECTED = "rejected", "Rejected"
+        WITHDRAWN = "withdrawn", "Withdrawn"
+        EXPIRED = "expired", "Expired"
+        ENDED = "ended", "Ended early"
+
+    finding = models.ForeignKey(Finding, on_delete=models.CASCADE, related_name="acceptances")
+    reason = models.TextField()
+    expires_on = models.DateField(help_text="The finding reopens the day after.")
+    requested_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    requested_at = models.DateTimeField(auto_now_add=True)
+    decided_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    decided_at = models.DateTimeField(null=True, blank=True)
+    decision_note = models.TextField(blank=True)
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING)
+
+    class Meta:
+        ordering = ["-requested_at", "-pk"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["finding"],
+                condition=models.Q(status="pending"),
+                name="one_pending_acceptance_per_finding",
+            )
+        ]
+
+    def __str__(self) -> str:
+        return f"Risk acceptance of {self.finding} until {self.expires_on}"
 
 
 class PlanStep(models.Model):

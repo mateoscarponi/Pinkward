@@ -9,7 +9,7 @@
       <span class="badge badge-{{ finding.priority }}">{{ finding.get_priority_display }}</span>
       <code>{{ finding.asset.endpoint }}</code>
       <span>{{ finding.get_status_display }}</span>
-      {% if finding.decision.response_days %}<span>Act within {{ finding.decision.response_days }} days</span>{% endif %}
+      {% if deadline.state == "within" or deadline.state == "due_soon" or deadline.state == "overdue" %}<span class="badge badge-{{ deadline.badge }}">{{ deadline.label }}</span><span>{{ deadline.text }}</span>{% endif %}
     </p>
   </div>
   {% if can_edit %}
@@ -100,7 +100,7 @@
         <label for="id_action">Action</label>
         <select name="action" id="id_action">
           <option value="report_fixed">Report as fixed</option>
-          {% if can_admin %}<option value="accept_risk">Accept the risk (explain why)</option><option value="reopen">Reopen</option>{% endif %}
+          {% if can_admin %}<option value="reopen">Reopen</option>{% endif %}
         </select>
         <label for="id_note">Note</label>
         <textarea name="note" id="id_note" rows="2" maxlength="2000"></textarea>
@@ -108,7 +108,74 @@
       </form>
     {% endif %}
 
-    {% if fingerprint %}
+    <section class="card" aria-labelledby="deadline-title">
+      <h3 id="deadline-title">Deadline <span class="badge badge-{{ deadline.badge }}">{{ deadline.label }}</span></h3>
+      {% if deadline.state == "paused" %}
+        <p class="small">No deadline runs while the risk is accepted; the acceptance has its own end date.</p>
+      {% elif deadline.state == "closed" %}
+        <p class="small">Closed{% if finding.due_at %}; its deadline was {{ finding.due_at|date:"Y-m-d" }}{% endif %}.</p>
+      {% elif deadline.state == "none" %}
+        <p class="small">{{ finding.get_priority_display }} findings have no deadline.</p>
+      {% else %}
+        <p class="small">{{ deadline.text }}. {{ finding.get_priority_display }} findings get {% for priority, days in targets.items %}{% if priority == finding.priority %}{{ days }} days{% endif %}{% endfor %}, counted from {% if finding.reopened_count %}the last reopening{% else %}when it was first seen{% endif %}.</p>
+      {% endif %}
+      {% if finding.retest_note %}<p class="small muted">{{ finding.retest_note }}</p>{% endif %}
+      <p class="small"><a href="{% url 'remediation:targets' organization.slug %}">Response targets</a></p>
+    </section>
+
+    <section class="card" aria-labelledby="acceptance-title">
+      <h3 id="acceptance-title">Risk acceptance</h3>
+      {% if current %}
+        <p class="small"><span class="badge badge-neutral">Accepted until {{ current.expires_on|date:"Y-m-d" }}</span></p>
+        <p class="small">{{ current.reason }}</p>
+        <p class="small muted">{% if current.requested_by %}Asked by {{ current.requested_by.first_name|default:current.requested_by.username }}, approved by {{ current.decided_by.first_name|default:current.decided_by.username }}.{% else %}Accepted before acceptances needed a second person and an end date.{% endif %}
+          It reopens the day after it ends, with a retest.</p>
+      {% elif pending %}
+        <p class="small"><span class="badge badge-warn">Waiting for a second administrator</span></p>
+        <p class="small">Until {{ pending.expires_on|date:"Y-m-d" }}: {{ pending.reason }}</p>
+        <p class="small muted">Asked by {{ pending.requested_by.first_name|default:pending.requested_by.username }} on {{ pending.requested_at|date:"Y-m-d" }}.</p>
+        {% if can_decide %}
+          <form method="post" action="{% url 'remediation:accept_decide' organization.slug finding.pk pending.pk %}">
+            {% csrf_token %}
+            <label for="id_decision_note">Note (optional)</label>
+            <input type="text" name="note" id="id_decision_note" maxlength="2000">
+            <div class="inline-controls">
+              <button type="submit" name="decision" value="approve">Approve</button>
+              <button type="submit" name="decision" value="reject" class="secondary">Reject</button>
+            </div>
+          </form>
+        {% elif own_request %}
+          <p class="small">Nobody approves their own request: another administrator must decide.</p>
+          <form method="post" action="{% url 'remediation:accept_withdraw' organization.slug finding.pk pending.pk %}">
+            {% csrf_token %}<button type="submit" class="secondary small">Withdraw the request</button>
+          </form>
+        {% else %}
+          <p class="small">An administrator other than the person who asked must decide.</p>
+        {% endif %}
+      {% elif can_edit and finding.status == "open" or can_edit and finding.status == "mitigated" %}
+        <p class="small muted">Live with this risk for a while: give a reason and an end date. A second administrator must approve it.</p>
+        <form method="post" action="{% url 'remediation:accept' organization.slug finding.pk %}">
+          {% csrf_token %}
+          <label for="id_reason">Reason</label>
+          <textarea name="reason" id="id_reason" rows="3" minlength="20" maxlength="2000" required></textarea>
+          <label for="id_expires_on">Until</label>
+          <input type="date" name="expires_on" id="id_expires_on" required>
+          <button type="submit" class="secondary">Ask to accept the risk</button>
+        </form>
+      {% else %}
+        <p class="small muted">Not accepted.</p>
+      {% endif %}
+      {% if acceptances %}
+        <details class="history">
+          <summary>History ({{ acceptances|length }})</summary>
+          <ul class="small plain">
+            {% for item in acceptances %}<li>{{ item.requested_at|date:"Y-m-d" }}: until {{ item.expires_on|date:"Y-m-d" }} · {{ item.get_status_display }}{% if item.decided_by %} by {{ item.decided_by.first_name|default:item.decided_by.username }}{% endif %}</li>{% endfor %}
+          </ul>
+        </details>
+      {% endif %}
+    </section>
+
+    {% if fingerprint.technique_links %}
       <section class="card">
         <h3>What an attacker could do (MITRE ATT&amp;CK)</h3>
         <p class="small">Techniques: {% for id, url in fingerprint.technique_links %}<a href="{{ url }}" rel="noopener noreferrer"><code>{{ id }}</code></a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>

@@ -409,6 +409,18 @@ section.message { display: block; }
 .change-card h2 { margin: 0 0 4px; font-size: 0.95rem; }
 .change-card p { margin: 0.2rem 0; }
 
+/* Deadlines and risk acceptance ----------------------------------------------------------------- */
+.filter-bar { flex-wrap: wrap; margin: -6px 0 16px; }
+.count-fail { background: color-mix(in srgb, var(--red) 16%, transparent); color: var(--red); }
+.count-warn { background: color-mix(in srgb, var(--amber) 16%, transparent); color: var(--amber); }
+.segmented .count { margin-left: 6px; }
+.tile.tile-alert { border-color: color-mix(in srgb, var(--red) 45%, var(--line)); }
+.tile.tile-alert .stat { color: var(--red); }
+.card > ul { padding-left: 1.1rem; margin: 4px 0 8px; }
+details.history { margin-top: 10px; }
+details.history > summary { cursor: pointer; color: var(--text-2); font-size: 13px; }
+details.history ul { margin-top: 6px; }
+
 /* Executive report ----------------------------------------------------------------------------- */
 .report-score { display: flex; gap: 28px; align-items: center; flex-wrap: wrap; }
 .report-score .stat { font-size: 3rem; margin: 0; }

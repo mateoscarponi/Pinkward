@@ -10,7 +10,8 @@ from core.audit import record
 from knowledge.registry import definition, get_knowledge_base
 from vulns.models import EpssScore, KevEntry
 
-from . import prioritization
+from . import prioritization, sla
+from .lifecycle import end_acceptances
 from .models import Finding, PlanStep
 
 DECOY_NOTE = "Marked as a decoy by the owner."
@@ -27,8 +28,15 @@ def _candidate_cves(asset, fingerprint, reported: list[str]) -> list[str]:
     return cves + [cve for cve in reported if cve not in cves]
 
 
-def assess(finding: Finding, asset, fingerprint, reported_cves: list[str] | None = None) -> None:
-    """(Re)compute the priority and CVE context of *finding* in place."""
+def assess(
+    finding: Finding,
+    asset,
+    fingerprint,
+    reported_cves: list[str] | None = None,
+    *,
+    targets: dict | None = None,
+) -> None:
+    """(Re)compute the priority, CVE context and deadline of *finding* in place."""
     if reported_cves is None:
         reported_cves = [c["id"] for c in finding.cves if c.get("reported")]
     cve_ids = _candidate_cves(asset, fingerprint, list(reported_cves))
@@ -74,6 +82,7 @@ def assess(finding: Finding, asset, fingerprint, reported_cves: list[str] | None
         for cve in cve_ids
     ]
     finding.epss_max = max((score.epss for score in epss.values()), default=None)
+    sla.refresh(finding, targets)  # a new priority moves the deadline
 
 
 def record_observation(asset, observation) -> str | None:
@@ -91,6 +100,7 @@ def record_observation(asset, observation) -> str | None:
             "title": fingerprint.name,
             "first_seen": observation.observed_at,
             "last_seen": observation.observed_at,
+            "opened_at": observation.observed_at,
         },
     )
     outcome = "opened" if created else "updated"
@@ -99,6 +109,8 @@ def record_observation(asset, observation) -> str | None:
         finding.resolved_at = None
         finding.resolution = ""
         finding.reopened_count += 1
+        finding.opened_at = observation.observed_at  # a fresh deadline from now on
+        finding.overdue_since = None
         outcome = "reopened"
     finding.last_seen = max(finding.last_seen, observation.observed_at)
     assess(finding, asset, fingerprint, reported_cves=list(observation.cves))
@@ -135,6 +147,7 @@ def resolve_unseen(organization, scopes, seen_asset_ids, *, source: str, as_of) 
 
 
 def reprioritize(queryset=None) -> int:
+    targets: dict[int, dict] = {}
     findings = (
         queryset
         if queryset is not None
@@ -146,7 +159,10 @@ def reprioritize(queryset=None) -> int:
         fingerprint = definition(finding.fingerprint_id)
         if fingerprint is None:
             continue
-        assess(finding, finding.asset, fingerprint)
+        organization = finding.asset.organization
+        if organization.pk not in targets:
+            targets[organization.pk] = sla.targets_for(organization)
+        assess(finding, finding.asset, fingerprint, targets=targets[organization.pk])
         finding.save()
         updated += 1
     return updated
@@ -181,24 +197,28 @@ def report_fixed(finding: Finding, *, user, note: str = "", request=None) -> Non
     )
 
 
-def accept_risk(finding: Finding, *, user, justification: str, request=None) -> None:
-    justification = justification.strip()
-    if len(justification) < 20:
-        raise ValidationError("Explain why the risk is accepted (at least 20 characters).")
-    finding.status = Finding.Status.ACCEPTED
-    finding.status_note = justification[:2000]
-    finding.save(update_fields=["status", "status_note", "updated_at"])
-    record(
-        "finding.risk_accepted", request=request, organization=finding.organization, target=finding
-    )
+# Accepting a risk takes two people: see remediation.lifecycle.
 
 
 def reopen(finding: Finding, *, user, request=None) -> None:
+    was = finding.status
     finding.status = Finding.Status.OPEN
     finding.resolved_at = None
     finding.resolution = ""
-    finding.save(update_fields=["status", "resolved_at", "resolution", "updated_at"])
-    record("finding.reopened", request=request, organization=finding.organization, target=finding)
+    if was != Finding.Status.MITIGATED:
+        finding.opened_at = timezone.now()  # a fresh deadline from now on
+        finding.overdue_since = None
+    sla.refresh(finding)
+    finding.save()
+    if was == Finding.Status.ACCEPTED:
+        end_acceptances(finding, note="Reopened by an administrator before the acceptance ended.")
+    record(
+        "finding.reopened",
+        request=request,
+        organization=finding.organization,
+        target=finding,
+        previous_status=was,
+    )
 
 
 @transaction.atomic
@@ -213,7 +233,7 @@ def update_asset_context(
     asset.save(update_fields=["criticality", "exposure_control", "is_decoy"])
     if stopped_being_decoy:
         asset.findings.filter(status=Finding.Status.ACCEPTED, status_note=DECOY_NOTE).update(
-            status=Finding.Status.OPEN, status_note=""
+            status=Finding.Status.OPEN, status_note="", opened_at=timezone.now(), overdue_since=None
         )
     active = asset.findings.filter(status__in=Finding.ACTIVE_STATUSES)
     if became_decoy:

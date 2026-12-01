@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Response targets · {{ organization.name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'remediation:list' organization.slug %}">Findings</a></p>
+    <h1>Response targets</h1>
+    <p class="sub">How many days each priority has to be fixed: your service-level targets. A deadline counts from when a finding is first seen, or from when it was last reopened.</p>
+  </div>
+</header>
+
+<ul class="cards">
+  <li><a class="tile" href="{% url 'remediation:list' organization.slug %}?status=overdue"><span class="tile-label">Overdue</span><span class="stat">{{ counts.overdue }}</span><span class="tile-foot">Open past their deadline</span></a></li>
+  <li><a class="tile" href="{% url 'remediation:list' organization.slug %}?status=due_soon"><span class="tile-label">Due soon</span><span class="stat">{{ counts.due_soon }}</span><span class="tile-foot">In the last quarter of their time</span></a></li>
+</ul>
+
+<div class="grid-2">
+  <section>
+    <div class="panel-head"><h2>Targets</h2></div>
+    {% if form %}
+      <form method="post" class="card form-card">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for field in form %}
+          <div>
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {{ field.errors }}
+          </div>
+        {% endfor %}
+        <button type="submit">Save targets</button>
+      </form>
+    {% else %}
+      <div class="card">
+        <dl class="kv">
+          {% for priority, days in targets.items %}<dt>{{ priority|capfirst }}</dt><dd>{% if days %}{{ days }} days{% else %}No deadline{% endif %}</dd>{% endfor %}
+        </dl>
+        <p class="muted small">Administrators can change them.</p>
+      </div>
+    {% endif %}
+  </section>
+  <section>
+    <div class="panel-head"><h2>What happens at a deadline</h2></div>
+    <div class="card">
+      <ul class="small">
+        <li>The finding shows as overdue here, on the overview and in the list.</li>
+        <li>A retest is scheduled. Network services are retested through the egress guard at the next moment your rules of engagement allow; changes found by surface monitoring are checked by the next monitoring run.</li>
+        <li>A fix reported but not confirmed by then goes back to open.</li>
+        <li>An accepted risk has no deadline. The day after its acceptance ends, the finding reopens with a new deadline and a retest.</li>
+      </ul>
+      <p class="muted small">The defaults (3, 14 and 60 days) reuse the timelines of CISA's BOD 26-04. A higher priority never gets more time than a lower one.</p>
+    </div>
+  </section>
+</div>
+{% endblock %}

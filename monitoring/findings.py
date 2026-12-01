@@ -72,6 +72,7 @@ def open_for(organization, change: Change, *, when, snapshot_id=None) -> str | N
             "title": kind.name,
             "first_seen": when,
             "last_seen": when,
+            "opened_at": when,
         },
     )
     outcome = "opened" if created else "updated"
@@ -81,6 +82,8 @@ def open_for(organization, change: Change, *, when, snapshot_id=None) -> str | N
         finding.resolution = ""
         finding.verified_fixed_at = None
         finding.reopened_count += 1
+        finding.opened_at = when  # a fresh deadline from now on
+        finding.overdue_since = None
         outcome = "reopened"
     elif not created and finding.status == Finding.Status.MITIGATED:
         # Reported as fixed, but the same kind of change happened again.

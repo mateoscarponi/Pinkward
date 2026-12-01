@@ -56,6 +56,13 @@
     </a>
   </li>
   <li>
+    <a class="tile{% if deadlines.overdue %} tile-alert{% endif %}" href="{% url 'remediation:list' organization.slug %}?status=overdue">
+      <span class="tile-label">Overdue</span>
+      <span class="stat">{{ deadlines.overdue }}</span>
+      <span class="tile-foot">{% if deadlines.due_soon %}<span class="badge badge-warn">{{ deadlines.due_soon }} due soon</span>{% elif deadlines.overdue %}Past their deadline{% else %}All within their deadline{% endif %}</span>
+    </a>
+  </li>
+  <li>
     <a class="tile" href="{% url 'reports:executive' organization.slug %}">
       <span class="tile-label">Security score</span>
       <span class="stat">{{ score.score }}<small> / 100</small></span>

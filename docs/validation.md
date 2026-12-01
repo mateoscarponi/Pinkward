@@ -10,7 +10,7 @@ on PostgreSQL 17 with Python 3.12 and 3.13.
 
 | Check | Result |
 |-------|--------|
-| Automated tests | 453 passed locally (2026-11-30, with surface monitoring); green on PostgreSQL in CI |
+| Automated tests | 478 passed locally (2026-12-01, with the remediation lifecycle); green on PostgreSQL in CI |
 | Line and branch coverage | 94% (CI minimum: 80%) |
 | `manage.py check --deploy` with production settings | No issues (one documented, silenced warning: HSTS preload is an operator decision) |
 | Pending migrations | None |
@@ -58,6 +58,8 @@ proves it. Abuse cases refer to [`threat-model.md`](threat-model.md).
 | 29 | Turn surface monitoring into findings, or checks, on names you do not own (ADR 0007) | Names outside the verified scopes stay candidates: listed for the owner, never checked, tested or turned into findings | `test_a_new_host_outside_the_verified_scopes_stays_a_candidate` |
 | 30 | Make one failed lookup report the whole surface as gone, or a check that could not run read as worse | Names gone only after two missed runs; certificate-log outages keep their names; empty MX or NS answers need confirming; "could not check" keeps the previous verdict | `test_a_certificate_log_outage_never_reports_names_as_gone`, `test_a_host_counts_as_gone_after_two_misses_and_its_finding_closes`, `test_a_check_that_could_not_run_keeps_its_verdict_and_explanation` |
 | 31 | Mix the synthetic training data with live answers about the real `example.com` | Training organizations answer discovery and posture checks from recordings; a test blocks every socket while they run | `test_training_organizations_never_reach_the_internet` |
+| 32 | Hide a finding by accepting its risk alone, or for ever | A second administrator must approve; the requester cannot, even by posting the form; at most 365 days, then it reopens with a retest | `test_nobody_can_approve_their_own_risk_acceptance`, `test_an_ended_acceptance_reopens_the_finding_and_schedules_a_retest` |
+| 33 | Let a reported fix sit unconfirmed past its deadline | It goes back to open, once, and a retest is scheduled within the rules of engagement | `test_a_missed_deadline_reopens_an_unconfirmed_fix_and_schedules_one_retest`, `test_retests_wait_for_the_testing_window` |
 
 ### Found by the local mode review
 

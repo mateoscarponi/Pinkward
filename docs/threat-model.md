@@ -68,6 +68,8 @@ flowchart LR
 | External data (KEV, EPSS, RDAP) | **T**ampering in transit | TLS verification always on; no `verify=False` anywhere | code review + CodeQL |
 | Whole app | **D**enial of service | Upload size limits, request timeouts, bounded Celery task time | settings |
 | Audit log | **R**epudiation; tampering by administrators | Append-only in the admin interface; retention-based purge only | `tests/test_audit.py` |
+| Risk acceptance | **E**levation and **R**epudiation: one person hides a finding by accepting its risk, for ever | A second administrator must approve; nobody approves their own request; at most 365 days; the finding reopens with a retest when it ends; every step audited | `tests/test_remediation_lifecycle.py` |
+| Response deadlines | **D**enial of service: missed deadlines trigger a burst of tests | One action per missed deadline; retests only within signed rules and their window, through the egress guard; none for training data | `tests/test_remediation_lifecycle.py` |
 
 ## Abuse cases
 

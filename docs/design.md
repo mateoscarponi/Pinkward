@@ -60,7 +60,7 @@ front-end dependencies, so a strict Content-Security-Policy is possible.
 
 | App | Responsibility | Iteration |
 |-----|----------------|-----------|
-| `core` | Security headers, rate limiting, audit log, SSRF-safe HTTP client, shared utilities | 1–2 |
+| `core` | Security headers, rate limiting, tamper-evident audit log, SSRF-safe HTTP client, shared utilities | 1–2, 14 |
 | `orgs` | Organizations (tenants), memberships, roles, tenant isolation | 1 |
 | `scopes` | Networks and domains an organization claims, and proofs of control | 2 |
 | `knowledge` | Fingerprint knowledge base, organized in packs, loader and validator | 3, 6 |
@@ -346,6 +346,14 @@ resolved, median time to fix, median time to detect), the five findings to fix f
 framework view. Exports: findings and posture checks as CSV (cells that start like spreadsheet
 formulas are neutralised) and the whole report as JSON.
 
+**Evidence pack.** A ZIP built with the standard library: `report.html` and `report.json`, the two
+CSV exports, one JSON file per CSF 2.0 subcategory (`evidence/nist-csf-2.0/`) and per CIS control
+(`evidence/cis-controls-v8/`) listing every piece of evidence for and against it (findings,
+verified fixes, posture checks, drills, signed rules of engagement, the inventory),
+`audit/chain.json` with the verification of the organization's audit chain, `manifest.json` with
+the SHA-256 and size of every file and the chain's head, and `SHA256SUMS` for `sha256sum -c`. The
+framework view's counts are computed from the same evidence, so the page and the pack agree.
+
 **Framework mapping.** Each finding, posture check, retest, drill and signed testing policy is
 evidence for or against an outcome of **NIST CSF 2.0** (CSWP 29, February 2024) and a **CIS
 Controls v8** control:
@@ -372,6 +380,31 @@ The mapping is also visible item by item:
 
 The report also lists the latest daily snapshots with each part of the score (exposure, posture
 checks, detection and open Immediate and Urgent findings), and the JSON history includes those parts.
+
+## Audit log (`core.audit_chain`)
+
+Implements [ADR 0008](adr/0008-tamper-evident-audit-log.md). Every audit event belongs to a hash
+chain: one per organization and one for the platform. An event stores its position, the hash of
+the event before it and the SHA-256 of its canonical content (position, time, action, actor,
+target, address, details and previous hash, as sorted JSON), computed from what the database
+stored. A head row per chain holds the newest position and hash; appends lock it.
+
+| Tampering | How it shows |
+|-----------|--------------|
+| An event is edited | Its content no longer matches its hash |
+| An event is deleted | A gap in the positions |
+| Events are reordered or one is inserted | The link to the previous hash is wrong |
+| The newest events are deleted | The head is ahead of the last event |
+| Old events are deleted outside the purge | The first event left has no anchor |
+
+The daily retention purge removes a chain's oldest events and appends an `audit.anchor` event with
+the last removed position and its hash, so the rest still verifies.
+`manage.py verify_audit_chain` walks every chain and fails on a break; the *Audit log* page shows
+the organization's chain as intact, or the first event that breaks it, with its head hash and,
+for administrators, the latest events (addresses are never shown).
+
+The head hash leaves the database in every evidence pack (see *Reports*): someone who can rewrite
+the whole table could recompute a chain, but no longer match the heads already handed out.
 
 ## Knowledge base (`knowledge`)
 
@@ -565,7 +598,7 @@ each level sends, matching `validation.engine`.
 | A06 Insecure design | Threat model and abuse cases; scope lock; egress guard and testing levels (ADR 0006) |
 | A07 Authentication failures | Rate-limited login; strong password validators; short sessions; MFA via an SSO/reverse proxy recommended |
 | A08 Software or data integrity | Celery JSON only; signed releases on the roadmap |
-| A09 Logging and alerting | Append-only audit log for authentication, proofs, imports, notice transitions and sensitive views |
+| A09 Logging and alerting | Tamper-evident audit log (a SHA-256 chain per organization, ADR 0008) for authentication, proofs, imports, notice transitions, risk acceptances and sensitive views |
 | A10 Exceptional conditions | Bounded timeouts and sizes on all I/O; importers report rejected rows instead of failing silently |
 
 ## Deployment
@@ -585,3 +618,4 @@ Valkey requires a password. Containers run as a non-root user.
 | [0005](adr/0005-supply-chain.md) | Supply-chain controls |
 | [0006](adr/0006-owner-authorized-active-validation.md) | Owner-authorized active validation |
 | [0007](adr/0007-surface-monitoring.md) | Surface monitoring with dated photos |
+| [0008](adr/0008-tamper-evident-audit-log.md) | Tamper-evident audit log and evidence packs |

@@ -6,6 +6,26 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added (tamper-evident audit log and evidence packs)
+
+- Every audit event joins a hash chain, one per organization and one for the platform: it stores
+  its position, the hash of the event before it and the SHA-256 of its own content. An edited,
+  deleted or reordered event breaks the chain at that event. Existing events were chained by a
+  migration.
+- `manage.py verify_audit_chain` walks every chain and says where one breaks; the new *Audit log*
+  page shows the organization's chain as intact or broken at a given event, with its head hash.
+- The daily audit purge leaves an anchor event with the last removed position and its hash, so the
+  remaining chain still verifies.
+- Evidence pack (ZIP) on the report: the report in HTML and JSON, the CSV exports, the evidence for
+  and against every NIST CSF 2.0 subcategory and CIS v8 control, the audit chain's verification,
+  and a manifest and `SHA256SUMS` with the SHA-256 of every file.
+- ADR 0008.
+
+### Changed (tamper-evident audit log)
+
+- The syslog receiver handles messages one at a time, in order.
+- The framework view's counts come from the same item-by-item evidence as the pack.
+
 ### Added (remediation lifecycle)
 
 - Response targets (SLA) per priority, set by each organization (3, 14 and 60 days by default,

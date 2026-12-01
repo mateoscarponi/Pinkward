@@ -56,7 +56,11 @@ language, close it and prove that it stays closed.
 - **Speaks to management and auditors.** A posture score with its trend, a printable executive
   report, evidence mapped to the Cybersecurity Framework 2.0 of the US National Institute of
   Standards and Technology (NIST CSF 2.0) and to the CIS Controls v8 of the Center for Internet
-  Security, and CSV and JSON exports.
+  Security, and CSV and JSON exports. One click downloads an evidence pack: the report, the
+  evidence behind every outcome and control, and a manifest with the SHA-256 of each file.
+- **Keeps a log nobody can quietly rewrite.** Every audit event carries the hash of the one before
+  it, per organization, so a changed, deleted or reordered event shows; the retention purge leaves
+  an anchor, and `manage.py verify_audit_chain` and the *Audit log* page say where a chain breaks.
 - **Coordinates notices.** CERTs can find the authoritative contact (the `security.txt` file of a
   web site, or the `abuse` contact in RDAP, the public registry of who holds each address block),
   draft a short notice, have a second person approve it, and track the outcome.
@@ -108,6 +112,7 @@ flowchart LR
 | Posture checks: email authentication, TLS, HTTP headers, DNSSEC, dangling DNS records | Done |
 | Surface monitoring: dated photos, weekly comparison and findings for important changes | Done |
 | Remediation lifecycle: deadlines per priority, two-person risk acceptance, automatic reopening and retests | Done |
+| Tamper-evident audit log (SHA-256 chain per organization) and evidence packs with a hash manifest | Done |
 | Active validation with testing levels, egress guard and retest | Done |
 | Detection drills and detection coverage by ATT&CK technique | Done |
 | Executive reports mapped to NIST CSF 2.0 and CIS Controls v8 | Done |

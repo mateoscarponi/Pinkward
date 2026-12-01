@@ -29,6 +29,11 @@ language, close it and prove that it stays closed.
   starts by itself: it lists your host names, mail servers, aliases and address blocks from
   certificate logs, DNS (including your SPF mail policy) and registry records. Anything outside
   your verified scopes waits as a candidate until you prove it is yours.
+- **Watches it change.** Every discovery and posture run leaves a dated photo of the surface, and
+  a weekly run compares them: new host names, DNS changes, new mail or name servers, certificates
+  that expire within 30 days and checks that got worse. The overview says what changed since last
+  week, each change in plain words with its first fix; the important ones open a finding with the
+  usual priority model and close by themselves when the cause is gone.
 - **Checks the basics every company needs.** Mail authentication (SPF, DKIM, DMARC, MTA-STS),
   TLS versions, cipher suites and certificates, web security headers, `security.txt`, DNSSEC and aliases that point nowhere, each with a
   plain-language result and the first fix.
@@ -97,6 +102,7 @@ flowchart LR
 | Broader scope: knowledge packs for any organization, generalized assets, ADR 0006 | Done |
 | Surface discovery from a verified domain (certificate transparency, DNS, RDAP) | Done |
 | Posture checks: email authentication, TLS, HTTP headers, DNSSEC, dangling DNS records | Done |
+| Surface monitoring: dated photos, weekly comparison and findings for important changes | Done |
 | Active validation with testing levels, egress guard and retest | Done |
 | Detection drills and detection coverage by ATT&CK technique | Done |
 | Executive reports mapped to NIST CSF 2.0 and CIS Controls v8 | Done |
@@ -141,8 +147,10 @@ python manage.py runlocal          # http://localhost:8765/
 
 The first run creates the database, both training scenarios and two local administrators: some
 steps, such as approving a notice or level 3 testing, need a second person, and the header
-switches between them. Test runs and discovery work in the background, and the periodic jobs
-(KEV and EPSS, posture checks, the score history) run inside the server. Settings refuse local
+switches between them. Test runs, discovery and monitoring work in the background, and the
+periodic jobs (KEV and EPSS, posture checks, the score history, the weekly monitoring) run inside
+the server. Saltmarsh Logistics comes with a week of surface monitoring, so the overview already
+shows what changed since last week. Settings refuse local
 mode outside development or with any host name but this computer's, and it answers only requests
 from this computer.
 

@@ -73,6 +73,7 @@ front-end dependencies, so a strict Content-Security-Policy is possible.
 | `validation` | Testing policies, egress guard, levels 1–3, retest, emergency stop | 9 |
 | `drills` | Detection drills, alert confirmation webhook, coverage by technique | 10 |
 | `reports` | Posture score history, executive report, NIST CSF 2.0 and CIS v8 mapping, exports | 11 |
+| `monitoring` | Dated photos of the surface, the changes between them, weekly monitoring and its findings | 12 |
 | `detection` | Suricata and Sigma rule generation | 5 |
 | `intel` | Decoy event import and STIX 2.1 export | 5 |
 
@@ -163,9 +164,9 @@ smaller, IPv6 /48 or smaller). Verified blocks are what allow port tests at leve
 
 **From domain to surface in minutes.** The first time a domain scope becomes verified, a signal
 queues its discovery as a background task, after the database commit, so the owner who has just
-published the TXT record sees the surface without another click. A weekly task re-runs discovery
-for every verified domain. The dashboard shows the three steps (add the domain, publish the
-record, see the surface) until they are done.
+published the TXT record sees the surface without another click. Surface monitoring re-runs
+discovery for every verified domain each week (see below). The dashboard shows the three steps
+(add the domain, publish the record, see the surface) until they are done.
 
 ## Posture checks (`posture`)
 
@@ -203,6 +204,66 @@ failure in one organization does not stop the others. The network checks run bef
 transaction opens, and the results are then saved together. The page and the score show only
 confirmed assets in a scope that is still verified, the same rule as every other view: a lapsed
 scope keeps its history but stops counting.
+
+## Surface monitoring (`monitoring`)
+
+Implements [ADR 0007](adr/0007-surface-monitoring.md). Discovery and the posture checks each take
+a photo of the surface; monitoring keeps the photos and says what changed between them.
+
+**Photos.** After every discovery run and every posture run, a `SurfaceSnapshot` stores what the
+latest run of each source saw, per organization: for each verified domain, its names (with their
+sources, addresses and alias targets, and whether they are inside a verified scope), its addresses
+and its mail and name servers; and the latest status of every posture check, with certificate
+expiry dates. A photo is the previous one with the observed part replaced, so each one is complete
+and any two can be compared. A domain whose scope lapsed is dropped from the next photo.
+
+Public sources fail now and then, so a photo keeps what it could not observe:
+
+| Situation | What the photo does |
+|-----------|---------------------|
+| Certificate logs did not answer | Names found only there stay |
+| A name is missing from one discovery | It stays; it is gone after two misses in a row |
+| A name was not resolved (the 200-name limit) | It keeps the addresses it had |
+| An MX or NS answer is empty | The previous servers stay until a second run confirms it |
+| A check could not run | Its previous verdict stays as its *settled* status |
+
+**Comparison.** `monitoring.compare` is a pure function of two photos. It reports, each in plain
+language with a first fix:
+
+| Change | Finding (priority from ADR 0003) |
+|--------|----------------------------------|
+| New host name inside a verified scope | *New host name*: none + open + not automatable + low = Monitor |
+| New name outside the verified scopes | None: it stays a candidate, never checked, tested or turned into a finding |
+| Name gone, or pointing elsewhere (alias target if it has one, addresses otherwise) | None: reported, and an open *New host name* finding closes |
+| New name servers, or mail servers replaced | *Name servers changed*, *Mail servers changed*: public (R11.9) + open + high = Urgent |
+| Certificate expiring within 30 days | *Certificate expires soon*: none + open + medium = Planned |
+| Check that got worse (pass, needs attention, fails) | *DMARC got worse* and so on, with inputs per check; a dangling alias is Urgent |
+| Check fixed, certificate renewed | None: the matching finding closes as *verified fixed* |
+
+A TLS check that fails only because of its certificate's date is reported as the certificate, not
+twice. The first photo of a domain, or of the checks, is a baseline: verifying a domain never
+reports its surface as new.
+
+**Findings.** The change types, their model inputs, plans and ATT&CK mappings are data in
+`knowledge/changes.yaml`, validated strictly at start-up and in CI like the fingerprints. A finding
+refers to its type with a key such as `change:new-host` or `change:check-regressed:dmarc` and
+stores what changed (`Finding.change`); its page shows it. A finding closes by itself when its
+cause is gone, or, for changes only the owner can judge (a new host, new servers), at the next
+photo after the owner reported it as fixed. A cause that comes back reopens the finding. Findings
+count in the score and the reports, but not in the public statistics.
+
+**Schedule and pages.** The weekly beat entry `monitoring.run_scheduled_monitoring` starts one
+`MonitoringRun` per organization with a verified domain: discovery of each domain, then the
+posture checks, then the comparison with the photo taken before the run. Analysts start the same
+run from the *Changes* page, which compares the latest photo with the one 7, 30 or 90 days older
+and lists the photos and runs. The dashboard shows *What changed since* the photo of a week ago.
+Photos are kept `SURFACE_SNAPSHOT_RETENTION_DAYS` days (180; 0 keeps all), the latest always.
+
+**Training data.** Organizations created by `load_training_data` are marked as training: their
+discovery and posture checks answer from recordings (`inventory/training.py`) instead of the
+internet, so synthetic data never mix with live answers about the real `example.com`. The
+logistics scenario can carry a week of monitoring (`--history`), recorded through the same
+pipeline; local mode adds it.
 
 ## Active validation (`validation`)
 
@@ -346,7 +407,9 @@ references: [{title: ..., url: ...}]
 ```
 
 The knowledge base contains **no** search queries, exploit steps or credential lists.
-[ADR 0004](adr/0004-knowledge-base-format.md) explains the format.
+[ADR 0004](adr/0004-knowledge-base-format.md) explains the format. Next to the fingerprints,
+`knowledge/changes.yaml` describes the surface changes that open a finding (see *Surface
+monitoring*), with the same strict validation.
 
 **Classification confidence:**
 - *High*: the source reports the protocol by name, or vendor/product match.
@@ -480,3 +543,4 @@ Valkey requires a password. Containers run as a non-root user.
 | [0004](adr/0004-knowledge-base-format.md) | YAML knowledge base with strict validation |
 | [0005](adr/0005-supply-chain.md) | Supply-chain controls |
 | [0006](adr/0006-owner-authorized-active-validation.md) | Owner-authorized active validation |
+| [0007](adr/0007-surface-monitoring.md) | Surface monitoring with dated photos |

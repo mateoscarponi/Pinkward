@@ -42,7 +42,13 @@ def test_purge_removes_only_expired_events():
     AuditEvent.objects.filter(pk=old.pk).update(created_at=timezone.now() - timedelta(days=400))
     recent = record("recent.event")
     call_command("purge_audit_events", days=180)
-    assert list(AuditEvent.objects.values_list("pk", flat=True)) == [recent.pk]
+    assert not AuditEvent.objects.filter(pk=old.pk).exists()
+    assert AuditEvent.objects.filter(pk=recent.pk).exists()
+    # The purge leaves an anchor, so the remaining chain still verifies (ADR 0008).
+    assert set(AuditEvent.objects.values_list("action", flat=True)) == {
+        "recent.event",
+        "audit.anchor",
+    }
 
 
 def test_audit_log_is_read_only_in_admin(make_user):

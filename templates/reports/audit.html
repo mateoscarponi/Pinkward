@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Audit log · {{ organization.name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">Reporting</p>
+    <h1>Audit log</h1>
+    <p class="sub">Every security-relevant action is written to a hash chain: each event carries the SHA-256 of its content and of the event before it, so a change, a deletion or a reordering shows.</p>
+  </div>
+  <div class="actions">
+    <a class="button secondary" href="{% url 'reports:evidence' organization.slug %}">Evidence pack (ZIP)</a>
+  </div>
+</header>
+
+{% if report.ok %}
+  <section class="card chain-card chain-ok" aria-labelledby="chain-title">
+    <h2 id="chain-title"><span class="badge badge-ok">Chain intact</span></h2>
+    {% if report.events %}
+      <p>All {{ report.events }} event{{ report.events|pluralize }} of {{ organization.name }}, from #{{ report.first }} to #{{ report.last }}, follow each other and match their hashes.</p>
+    {% else %}
+      <p>No event has been written for {{ organization.name }} yet.</p>
+    {% endif %}
+  </section>
+{% else %}
+  <section class="card chain-card chain-broken" aria-labelledby="chain-title">
+    <h2 id="chain-title"><span class="badge badge-fail">Chain broken at event #{{ report.broken_at }}</span></h2>
+    <p>{{ report.reason }}</p>
+    {% if report.events %}<p class="small muted">The {{ report.events }} event{{ report.events|pluralize }} before it {% if report.events == 1 %}is{% else %}are{% endif %} intact{% if report.first %}, from #{{ report.first }}{% endif %}.</p>{% endif %}
+    <p class="small">Find out who had access to the database at the time; keep the evidence packs handed out before, whose manifests record the chain's head.</p>
+  </section>
+{% endif %}
+
+<div class="grid-2">
+  <section>
+    <div class="panel-head"><h2>Chain</h2></div>
+    <div class="card">
+      <dl class="kv">
+        <dt>Events checked</dt><dd>{{ report.events }}</dd>
+        <dt>Positions</dt><dd>{% if report.first %}#{{ report.first }} to #{{ report.last }}{% else %}—{% endif %}</dd>
+        <dt>{% if report.ok %}Head hash{% else %}Last intact hash{% endif %}</dt><dd><code class="wrap">{{ report.head_hash|default:"—" }}</code></dd>
+        <dt>Last purge</dt><dd>{% if report.anchor %}events up to #{{ report.anchor.purged_through }} were removed after {{ report.anchor.retention_days }} days; anchor at #{{ report.anchor.sequence }}{% else %}none{% endif %}</dd>
+      </dl>
+    </div>
+  </section>
+  <section>
+    <div class="panel-head"><h2>How to check it yourself</h2></div>
+    <div class="card">
+      <ul class="small">
+        <li>An operator runs <code>python manage.py verify_audit_chain</code>: it walks every chain and names the first event that breaks.</li>
+        <li>Each evidence pack records the head hash in its <code>manifest.json</code>. If the log is ever rewritten, the chain no longer leads to the head you were given.</li>
+        <li>The retention purge removes the oldest events and leaves an anchor that records the last removed position and its hash, so what remains still verifies.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+{% if is_admin and recent %}
+  <div class="panel-head"><h2>Latest events</h2></div>
+  <div class="table-wrap">
+    <table>
+      <caption class="visually-hidden">The latest events of this organization's audit chain</caption>
+      <thead><tr><th scope="col" class="num">#</th><th scope="col">When (UTC)</th><th scope="col">Action</th><th scope="col">By</th><th scope="col">Hash</th></tr></thead>
+      <tbody>
+        {% for event in recent %}
+          <tr>
+            <td class="num">{{ event.sequence }}</td>
+            <td class="nowrap">{{ event.created_at|date:"Y-m-d H:i:s" }}</td>
+            <td><code>{{ event.action }}</code></td>
+            <td>{% if event.actor %}{{ event.actor.first_name|default:event.actor.username }}{% else %}<span class="muted">platform</span>{% endif %}</td>
+            <td><code title="{{ event.hash }}">{{ event.hash|slice:":12" }}…</code></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="section-note">Addresses are kept in the log but never shown here.</p>
+{% endif %}
+{% endblock %}

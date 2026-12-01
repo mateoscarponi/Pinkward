@@ -41,7 +41,13 @@ SECTIONS = (
     (
         "Reporting",
         (
-            ("Report", "reports:executive", "reports", ()),
+            (
+                "Report",
+                "reports:executive",
+                "reports",
+                ("executive", "findings_csv", "checks_csv", "json", "evidence"),
+            ),
+            ("Audit log", "reports:audit", "reports", ("audit",)),
             ("Metrics", "metrics:organization", "metrics", ()),
         ),
     ),

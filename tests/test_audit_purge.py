@@ -34,7 +34,9 @@ def test_the_scheduled_purge_applies_the_retention_period(settings):
     _event(400)
     recent = _event(10)
     assert purge_audit_events() == 1
-    assert list(AuditEvent.objects.values_list("pk", flat=True)) == [recent.pk]
+    assert list(AuditEvent.objects.exclude(action="audit.anchor").values_list("pk", flat=True)) == [
+        recent.pk
+    ]
 
 
 @pytest.mark.parametrize("days", [0, -5])

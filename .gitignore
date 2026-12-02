@@ -8,7 +8,7 @@ venv/
 # Django
 *.sqlite3
 staticfiles/
-media/
+/media/
 celerybeat-schedule*
 
 # Local configuration and secrets
@@ -29,3 +29,6 @@ sbom*.json
 .vscode/
 .DS_Store
 Thumbs.db
+
+# First-run tutorial: the recording tools (see tutorial/README.md).
+.venv-tutorial/

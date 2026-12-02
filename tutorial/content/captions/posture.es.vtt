@@ -1,0 +1,21 @@
+WEBVTT
+
+1
+00:00:00.667 --> 00:00:06.788
+La postura revisa lo básico que toda empresa necesita, leyendo solo lo que tu dominio publica.
+
+2
+00:00:06.788 --> 00:00:12.364
+El puntaje es la proporción de chequeos aprobados. Las advertencias cuentan la mitad.
+
+3
+00:00:12.364 --> 00:00:17.565
+Cada fila dice qué se revisó, el resultado, qué significa y el primer arreglo.
+
+4
+00:00:17.565 --> 00:00:22.963
+Correo: SPF, DKIM, DMARC y MTA-STS. Web: TLS, cabeceras y security.txt.
+
+5
+00:00:22.963 --> 00:00:30.381
+Los chequeos corren todos los días. Correlos ahora después de cambiar algo.

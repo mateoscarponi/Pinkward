@@ -1,0 +1,11 @@
+A detection drill checks that your alarms ring, like a fire drill.
+
+A synthetic log event sends no traffic: one log line for your system to catch.
+
+When the alert arrives, confirm it. Breakwater measures the time to detect.
+
+Coverage by attacker technique shows what is tested, missed or untested.
+
+Detection rules for your own addresses: Suricata for sensors, Sigma for logs.
+
+A decoy is a fake system inside your network: any touch is an alert.

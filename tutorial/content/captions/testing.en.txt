@@ -1,0 +1,13 @@
+Active testing: each scope starts passive and needs signed rules to go further.
+
+Four levels, from passive to one login attempt with a credential you supply.
+
+Rules of engagement: level, window, rate and who can stop the tests.
+
+Changing anything signs the rules again. Level 3 also needs a second administrator.
+
+Tests run only inside the signed window. Outside it, nothing is sent.
+
+The emergency stop ends every test at once.
+
+Nothing is sent until you resume.

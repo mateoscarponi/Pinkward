@@ -1,0 +1,21 @@
+WEBVTT
+
+1
+00:00:00.685 --> 00:00:08.308
+Cada hallazgo dice por qué está donde está. Este gateway VPN es el número 2.
+
+2
+00:00:08.308 --> 00:00:13.612
+Cuatro datos suman un puntaje sobre 7: explotación, exposición, automatización e impacto humano.
+
+3
+00:00:13.612 --> 00:00:19.139
+Su falla está en el catálogo de fallas explotadas de CISA, KEV: dos puntos más.
+
+4
+00:00:19.139 --> 00:00:24.714
+EPSS, la probabilidad de explotación, solo ordena hallazgos de la misma prioridad.
+
+5
+00:00:24.714 --> 00:00:29.888
+Un panel de administración en el mismo host forma una cadena: juntos son peores.

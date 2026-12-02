@@ -1,0 +1,7 @@
+IT says Remote Desktop is no longer reachable from the internet. Prove it.
+
+Retest connects to that one service, through the egress guard, at the allowed level.
+
+The port no longer answers: Verified fixed, with the date, the level and the evidence.
+
+The finding is resolved, and the chains it was part of stop raising other findings.

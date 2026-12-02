@@ -1,0 +1,29 @@
+WEBVTT
+
+1
+00:00:00.660 --> 00:00:06.868
+Active testing: each scope starts passive and needs signed rules to go further.
+
+2
+00:00:06.868 --> 00:00:13.590
+Four levels, from passive to one login attempt with a credential you supply.
+
+3
+00:00:13.590 --> 00:00:18.969
+Rules of engagement: level, window, rate and who can stop the tests.
+
+4
+00:00:18.969 --> 00:00:24.475
+Changing anything signs the rules again. Level 3 also needs a second administrator.
+
+5
+00:00:24.475 --> 00:00:29.466
+Tests run only inside the signed window. Outside it, nothing is sent.
+
+6
+00:00:29.466 --> 00:00:35.861
+The emergency stop ends every test at once.
+
+7
+00:00:35.861 --> 00:00:40.892
+Nothing is sent until you resume.

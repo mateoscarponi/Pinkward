@@ -1,0 +1,13 @@
+This is Breakwater on your own computer, with two practice organizations.
+
+Saltmarsh Logistics is a fictional company. Its addresses exist only in examples.
+
+The sidebar is the map: what is exposed, testing, what to do, and reports.
+
+Five numbers: open findings, overdue, the security score, services and verified scopes.
+
+Fix first lists the five most urgent problems, in the recommended order.
+
+Some steps need a second person. Locally, this button switches administrator.
+
+Now you are Second admin. Switch back the same way.

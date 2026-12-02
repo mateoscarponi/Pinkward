@@ -7,6 +7,7 @@ def platform(request):
     context = {
         "platform_name": settings.PLATFORM_NAME,
         "local_mode": settings.LOCAL_MODE,
+        "tutorial_url": settings.TUTORIAL_URL,
         "org_menu": navigation.organization_menu(request),
         "open_findings_count": navigation.open_findings(request),
         # Called by the template only where the switcher is shown.

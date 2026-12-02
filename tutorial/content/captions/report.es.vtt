@@ -1,0 +1,25 @@
+WEBVTT
+
+1
+00:00:00.664 --> 00:00:06.839
+El reporte ejecutivo se imprime como PDF: el puntaje, su tendencia y los riesgos principales.
+
+2
+00:00:06.839 --> 00:00:13.734
+La exposición pesa 50, los chequeos básicos 30 y la detección 20.
+
+3
+00:00:13.734 --> 00:00:20.325
+Cada hallazgo, chequeo y prueba es evidencia para NIST CSF 2.0 y los CIS Controls.
+
+4
+00:00:20.325 --> 00:00:27.180
+Exportá CSV o JSON, o bajá el paquete de evidencia: cada archivo con su SHA-256.
+
+5
+00:00:27.180 --> 00:00:32.916
+El log de auditoría es una cadena de hashes: un evento editado o borrado se nota.
+
+6
+00:00:32.916 --> 00:00:38.864
+Las métricas cuentan arreglos y riesgos aceptados por separado. Aceptar nunca es arreglar.

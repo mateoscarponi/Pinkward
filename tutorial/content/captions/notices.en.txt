@@ -1,0 +1,11 @@
+A notice is a short message to whoever is responsible for an exposed system.
+
+Pick the finding and an authoritative contact. Here, a reserved example address.
+
+The message comes from a fixed template: what was seen, why it matters, what to do.
+
+Submit it. A different administrator must approve it.
+
+As Second admin: approve, send back to draft, or cancel.
+
+Send it. Here email only prints on this computer. The timeline records every step.

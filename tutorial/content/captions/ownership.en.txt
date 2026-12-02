@@ -1,0 +1,13 @@
+Scopes are the networks and domains you control. Breakwater only looks at verified ones.
+
+Administrators add a network or a domain here. It starts as Not verified.
+
+Open a scope to prove you control it.
+
+Choose DNS TXT record and create the challenge.
+
+Publish this value as a TXT record at the name shown. Only your DNS operator can.
+
+Then Check now. A verified domain starts discovery by itself.
+
+No DNS access? A staff member can attest, and a second person must approve.

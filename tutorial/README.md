@@ -48,5 +48,5 @@ Playwright's Chromium. The preview server starts from a new database every time;
 videos that start a test or a retest need the training testing window, 08:00–18:00 UTC. The scripts
 only use the training organization and never press anything that would contact a real domain.
 
-Each video is about 200 KB, so they are kept in the repository with their posters, captions and
-transcripts. A video that has not been recorded yet shows its poster and how to record it.
+Each video weighs 2–5 MB (about 50 MB in all); they are kept in the repository with their
+posters, captions and transcripts. A video that has not been recorded yet shows its poster and how to record it.

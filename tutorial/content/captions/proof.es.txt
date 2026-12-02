@@ -1,0 +1,7 @@
+IT dice que el Escritorio remoto ya no es accesible desde internet. Demostralo.
+
+El retest se conecta solo a ese servicio, a través del egress guard, al nivel permitido.
+
+El puerto ya no responde: Verified fixed, con la fecha, el nivel y la evidencia.
+
+El hallazgo queda resuelto, y las cadenas de las que era parte dejan de subir a otros.

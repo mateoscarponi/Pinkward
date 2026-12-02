@@ -1,0 +1,17 @@
+WEBVTT
+
+1
+00:00:00.661 --> 00:00:06.868
+IT dice que el Escritorio remoto ya no es accesible desde internet. Demostralo.
+
+2
+00:00:06.868 --> 00:00:11.555
+El retest se conecta solo a ese servicio, a través del egress guard, al nivel permitido.
+
+3
+00:00:11.555 --> 00:00:20.537
+El puerto ya no responde: Verified fixed, con la fecha, el nivel y la evidencia.
+
+4
+00:00:20.537 --> 00:00:24.965
+El hallazgo queda resuelto, y las cadenas de las que era parte dejan de subir a otros.

@@ -8,7 +8,7 @@ venv/
 # Django
 *.sqlite3
 staticfiles/
-media/
+/media/
 celerybeat-schedule*
 
 # Local configuration and secrets

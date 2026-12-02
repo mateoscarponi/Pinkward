@@ -90,7 +90,7 @@ check.
    `scripts/record/`) against a throwaway Breakwater (`scripts/preview_server.py`), so they can be
    made again whenever the app changes. Captions are written by hand in each script and timed by the
    recording itself.
-5. **Light media, committed.** A video of mostly still screens weighs about 200 KB in WebM (VP8),
+5. **Media committed.** A one-minute WebM (VP8) video of the app weighs 2–5 MB,
    so videos, posters, captions and screenshots are all in the repository and the tutorial works
    from a fresh clone. If a video is missing, the player shows its poster and how to record it.
 6. **No narration.** Captions are on by default instead; a voice would need extra software and would

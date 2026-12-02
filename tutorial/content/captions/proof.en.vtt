@@ -1,0 +1,17 @@
+WEBVTT
+
+1
+00:00:00.661 --> 00:00:06.868
+IT says Remote Desktop is no longer reachable from the internet. Prove it.
+
+2
+00:00:06.868 --> 00:00:11.555
+Retest connects to that one service, through the egress guard, at the allowed level.
+
+3
+00:00:11.555 --> 00:00:20.537
+The port no longer answers: Verified fixed, with the date, the level and the evidence.
+
+4
+00:00:20.537 --> 00:00:24.965
+The finding is resolved, and the chains it was part of stop raising other findings.

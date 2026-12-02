@@ -1,0 +1,21 @@
+WEBVTT
+
+1
+00:00:00.667 --> 00:00:06.788
+Posture checks the basics every company needs, reading only what your domain publishes.
+
+2
+00:00:06.788 --> 00:00:12.364
+The score is the share of checks passed. Warnings count half.
+
+3
+00:00:12.364 --> 00:00:17.565
+Each row says what was checked, the result, what it means and the first fix.
+
+4
+00:00:17.565 --> 00:00:22.963
+Mail: SPF, DKIM, DMARC and MTA-STS. Web: TLS, headers and security.txt.
+
+5
+00:00:22.963 --> 00:00:30.381
+Checks run every day. Run them now after you change a setting.

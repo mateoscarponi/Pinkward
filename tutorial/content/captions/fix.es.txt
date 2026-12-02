@@ -1,0 +1,13 @@
+Findings es tu lista de tareas. Empezá por los vencidos.
+
+Cada hallazgo tiene un plan en lenguaje simple. Sacar la exposición siempre va primero.
+
+Report as fixed espera que un retest o una foto lo confirme.
+
+El plazo cuenta desde que se vio por primera vez, más el objetivo de su prioridad.
+
+¿Todavía no se puede arreglar? Pedí aceptar el riesgo: un motivo y una fecha de fin.
+
+Nadie aprueba su propio pedido. Decide el segundo administrador.
+
+Objetivos de respuesta: 3, 14 y 60 días por defecto. Los fijás vos.

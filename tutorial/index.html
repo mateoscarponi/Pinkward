@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="dark light">
+  <title>Learn Breakwater</title>
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/tutorial.css">
+  <script type="module" src="assets/js/main.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <a class="brand" href="#/" aria-label="Learn Breakwater, home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path class="bm-wave" d="M2 22c3.6 0 4.4-3.6 8-3.6s4.4 3.6 8 3.6 4.4-3.6 8-3.6"/><rect class="bm-wall" x="21" y="5" width="5" height="22" rx="1.6"/></svg>
+      <span>Breakwater</span><span class="brand-sub" data-i18n="brandSub">Learn</span>
+    </a>
+    <nav class="topnav" aria-label="Tutorial">
+      <a href="#/map" data-i18n="navMap">Map</a>
+      <a href="#/glossary" data-i18n="navGlossary">Glossary</a>
+      <a href="#/cheatsheet" data-i18n="navCheat">Cheat sheet</a>
+    </nav>
+    <form class="search" role="search" id="search-form">
+      <label class="visually-hidden" for="search-input" data-i18n="searchLabel">Search the tutorial</label>
+      <input id="search-input" type="search" autocomplete="off" placeholder="How do I accept a risk?" data-i18n-placeholder="searchPlaceholder">
+      <div class="search-results" id="search-results" role="listbox" hidden></div>
+    </form>
+    <div class="top-actions">
+      <button type="button" class="lang" id="lang-toggle" aria-label="Language">EN · ES</button>
+      <button type="button" class="ghost" id="settings-open" data-i18n="settings">Settings</button>
+    </div>
+  </header>
+  <main id="main" tabindex="-1"></main>
+  <div class="live visually-hidden" aria-live="polite" id="live"></div>
+  <dialog id="settings" aria-labelledby="settings-title">
+    <form method="dialog" class="settings-form">
+      <h2 id="settings-title" data-i18n="settings">Settings</h2>
+      <label for="base-url" data-i18n="baseLabel">Address of your Breakwater</label>
+      <input id="base-url" type="url" spellcheck="false">
+      <p class="help" data-i18n="baseHelp">"Try it in Breakwater" buttons open this address. Run it with python manage.py runlocal.</p>
+      <div class="row">
+        <button type="button" class="ghost danger" id="reset-progress" data-i18n="reset">Reset my progress</button>
+        <button value="save" id="settings-save" data-i18n="save">Save</button>
+      </div>
+    </form>
+  </dialog>
+  <div class="glossary-pop" id="glossary-pop" role="tooltip" hidden></div>
+</body>
+</html>

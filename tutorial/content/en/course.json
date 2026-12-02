@@ -1,0 +1,932 @@
+{
+  "stages": [
+    {"id": "know", "title": "Get to know it", "modules": ["welcome"]},
+    {"id": "prove", "title": "Prove it's yours", "modules": ["ownership"]},
+    {"id": "see", "title": "See what attackers see", "modules": ["surface", "posture", "data"]},
+    {"id": "understand", "title": "Understand what matters", "modules": ["priorities"]},
+    {"id": "fix", "title": "Fix it", "modules": ["fix", "notices"]},
+    {"id": "verify", "title": "Prove it's fixed", "modules": ["testing", "proof"]},
+    {"id": "show", "title": "Show management and auditors", "modules": ["report"]},
+    {"id": "keep", "title": "Keep it that way", "modules": ["changes", "drills", "safe"]}
+  ],
+  "paths": [
+    {"id": "tour", "title": "Quick tour", "minutes": 5, "text": "The essentials in eight slides: what Breakwater does and the one loop you will repeat every week.", "modules": ["tour"]},
+    {"id": "full", "title": "Full course", "minutes": 60, "text": "Fourteen short modules that follow the real flow of the product, each with a video, a guided practice and a quiz.", "modules": ["welcome", "ownership", "surface", "posture", "data", "priorities", "fix", "notices", "testing", "proof", "report", "changes", "drills", "safe"]},
+    {"id": "owner", "title": "For owners and managers", "minutes": 30, "text": "What to look at, what to decide and what to ask your team for. No configuration.", "modules": ["welcome", "ownership", "priorities", "fix", "proof", "report", "safe"]},
+    {"id": "it", "title": "For IT people", "minutes": 50, "text": "Every screen you will use to find, fix, test and prove, in the order you will use them.", "modules": ["welcome", "ownership", "surface", "posture", "data", "priorities", "fix", "testing", "proof", "changes", "drills"]},
+    {"id": "cert", "title": "For CERTs and providers", "minutes": 35, "text": "Working for an organization: attestations, imported reports, notices and evidence.", "modules": ["welcome", "ownership", "data", "priorities", "notices", "report", "safe"]}
+  ],
+  "modules": [
+    {
+      "id": "tour",
+      "title": "Quick tour",
+      "short": "Tour",
+      "summary": "Breakwater in five minutes: see what attackers see, fix what matters first, prove it's fixed.",
+      "minutes": 5,
+      "hidden": true,
+      "try": {"path": "/orgs/saltmarsh-logistics-training/", "task": "Open the overview of Saltmarsh Logistics and find the finding at the top of Fix first."},
+      "slides": [
+        {"ref": "welcome/what"},
+        {"ref": "ownership/why"},
+        {"ref": "surface/page"},
+        {"ref": "priorities/why"},
+        {"ref": "fix/plan"},
+        {"ref": "proof/retest"},
+        {"ref": "report/evidence"},
+        {"ref": "changes/weekly"}
+      ],
+      "quiz": [
+        {"q": "Before Breakwater shows or tests anything about a domain, what must happen?", "options": [
+          {"text": "You prove that you control it.", "correct": true, "why": "Right. Detailed data and every test are limited to scopes you have proven you control."},
+          {"text": "You pay for a scan.", "why": "No. Breakwater is free and self-hosted; what it needs is proof of ownership."},
+          {"text": "Nothing: it scans the whole internet.", "why": "Never. Searching the whole internet is one of the things Breakwater refuses to do."}
+        ]},
+        {"q": "What turns \"we fixed it\" into evidence?", "options": [
+          {"text": "A retest that marks the finding Verified fixed.", "correct": true, "why": "Right. The retest connects to that one service and records what it found."},
+          {"text": "Closing the finding by hand.", "why": "Reporting a fix only moves it to \"awaiting confirmation\" until something confirms it."},
+          {"text": "Deleting the finding.", "why": "Findings are never deleted; they are resolved with evidence."}
+        ]}
+      ]
+    },
+    {
+      "id": "welcome",
+      "title": "Meet Breakwater",
+      "short": "Welcome",
+      "summary": "What it is, the problem it solves, and how to move around the app.",
+      "minutes": 4,
+      "covers": ["GS-1", "GS-2", "GS-3", "GS-4", "GS-5", "GS-6", "GS-7", "GS-8", "GS-9", "GS-10", "OR-1", "OR-2", "OR-3", "OR-4", "OR-5"],
+      "video": "welcome",
+      "try": {"path": "/orgs/saltmarsh-logistics-training/", "task": "Open the overview, read the five tiles, then press \"Act as Second admin\" and back."},
+      "slides": [
+        {"id": "what", "type": "text", "title": "See what attackers see. Test it safely. Prove it's fixed.",
+         "objective": "Say in one sentence what Breakwater is for.",
+         "body": ["Most break-ins start with something the internet could reach and should not have: a remote-access gateway with a known flaw, a database without a password, a forgotten administration page.", "Breakwater finds that [[exposure]] for your own systems, explains each problem in plain words with a plan, and proves when it is gone."],
+         "analogy": "Think of a building inspector who walks around your building with you, notes every door left open, tells you which ones matter most, and comes back to check that you closed them.",
+         "action": "Read, then press Next.",
+         "result": "You know the loop you will repeat: see, fix what matters first, prove it.",
+         "mistake": "Thinking it is a tool for attacking. It only looks at what you prove is yours, and it cannot break anything."},
+        {"id": "local", "type": "text", "title": "Your own copy, on this computer",
+         "objective": "Know what local mode is and why nothing here is real.",
+         "body": ["In [[local mode]], Breakwater runs on this computer only, with no sign-in. The first start creates two practice companies with invented data.", "This course uses Saltmarsh Logistics, a fictional transport company. Its addresses are [[documentation addresses]]: they exist only in examples, so no real system is ever touched."],
+         "analogy": "A flight simulator: the controls are real, the sky is not.",
+         "action": "Keep Breakwater open in another tab while you learn.",
+         "result": "Every \"Try it in Breakwater\" button opens the same screen in your copy.",
+         "mistake": "Testing your real company in local mode before reading the module on proving ownership."},
+        {"id": "overview", "type": "spotlight", "title": "The overview, region by region", "capture": "overview",
+         "objective": "Read the overview in thirty seconds.",
+         "steps": [
+           {"mark": "sidebar", "title": "The sidebar is the map", "text": "Five groups, in the order you work: Exposure (what is out there), Testing, Response (what to do), Reporting. The number next to Findings is how many are open."},
+           {"mark": "tiles", "title": "Five numbers", "text": "Open findings by priority, how many are past their deadline, the security score, the exposed services and how many scopes are verified."},
+           {"mark": "fixfirst", "title": "Fix first", "text": "The five most urgent problems, in the order Breakwater recommends. Start every week here."},
+           {"mark": "actions", "title": "Two shortcuts", "text": "Report opens the printable summary for management; Review findings opens your to-do list."},
+           {"mark": "switcher", "title": "Several organizations", "text": "A CERT or a provider can look after many organizations. Switch between them here."}
+         ],
+         "action": "Use Next to walk through the five regions.",
+         "result": "You can find what is late and what to do first.",
+         "mistake": "Reading the score before Fix first. The score summarizes; Fix first tells you what to do."},
+        {"id": "second", "type": "hotspots", "title": "Two people, one computer", "capture": "overview",
+         "objective": "Use \"Act as\" to play the second person in approvals.",
+         "body": ["Some decisions are safer with two people: approving a notice, allowing level 3 tests, accepting a risk. Locally there are two administrators, \"Local admin\" and \"Second admin\"."],
+         "hotspots": [
+           {"mark": "actas", "title": "Act as Second admin", "text": "Switches who you are. The page reloads with \"You are now Second admin.\"", "next": "Approve what the other administrator asked for, then switch back."},
+           {"mark": "score", "title": "Security score", "text": "A number from 0 to 100 that mixes exposure, basic checks and detection.", "next": "The Report module explains how it is calculated."}
+         ],
+         "analogy": "Like a bank that needs two signatures on a large cheque.",
+         "action": "Tap each pulsing dot.",
+         "result": "You know where the switch is and what it does.",
+         "mistake": "Approving your own request: Breakwater refuses it, even locally."},
+        {"id": "roles", "type": "compare", "title": "Who can do what",
+         "objective": "Choose the right role for each person.",
+         "options": [
+           {"title": "Viewer", "good": "Reads everything of the organization.", "risk": "Cannot act, even on urgent findings.", "when": "Managers and auditors who only need to see."},
+           {"title": "Analyst", "good": "Imports data, runs checks, edits plans, drafts notices, asks to accept risks.", "risk": "Cannot approve or start active tests.", "when": "The person doing the day-to-day work."},
+           {"title": "Administrator", "good": "Manages scopes, signs testing rules, approves, starts tests.", "risk": "Two-person rules still apply to their own requests.", "when": "At least two trusted people per organization."}
+         ],
+         "action": "Compare the three roles.",
+         "result": "You can tell the operator which role each colleague needs.",
+         "mistake": "Making everyone an administrator. Approvals only mean something if few people can give them."}
+      ],
+      "quiz": [
+        {"q": "Why does Breakwater have two local administrators?", "options": [
+          {"text": "So one person can play the second approver for notices, level 3 and risk acceptance.", "correct": true, "why": "Right. Those steps need two different people, so locally you switch with \"Act as\"."},
+          {"text": "One is for day and one for night.", "why": "No; the two exist only for two-person approvals."},
+          {"text": "One of them can test real systems.", "why": "No. Both use the same training data."}
+        ]},
+        {"q": "Where do you start a normal week?", "options": [
+          {"text": "Overview › Fix first.", "correct": true, "why": "Right: the five most urgent findings, in the recommended order."},
+          {"text": "The Admin page.", "why": "Admin is for the person who runs the installation."},
+          {"text": "Public statistics.", "why": "Those are anonymous totals from many organizations."}
+        ]}
+      ]
+    },
+    {
+      "id": "ownership",
+      "title": "Prove it's yours",
+      "short": "Ownership",
+      "summary": "Scopes, the four ways to prove control, candidates and the scope lock.",
+      "minutes": 5,
+      "covers": ["SC-1", "SC-2", "SC-3", "SC-4", "SC-5", "SC-6", "SC-7", "SC-8", "SC-9"],
+      "video": "ownership",
+      "sim": "verify",
+      "try": {"path": "/orgs/saltmarsh-logistics-training/scopes/", "task": "Open example.com, choose \"DNS TXT record\" and press Create challenge. Read the record, but do not press Check now."},
+      "slides": [
+        {"id": "why", "type": "text", "title": "First, prove it's yours",
+         "objective": "Explain why ownership comes before anything else.",
+         "body": ["A [[scope]] is a network or a domain your organization controls. Breakwater collects, shows and tests data only for scopes with a valid proof.", "Anything else is discarded before it is stored. That protects other people, and it protects you from testing something that is not yours."],
+         "analogy": "Verifying a scope is like showing the deed of your house before anyone checks the locks.",
+         "action": "Read, then press Next.",
+         "result": "You understand why the Scopes page comes first.",
+         "mistake": "Adding a range \"just in case\". Only claim what you can prove."},
+        {"id": "list", "type": "spotlight", "title": "The Scopes page", "capture": "scopes",
+         "objective": "Add a scope and read its status.",
+         "steps": [
+           {"mark": "table", "title": "Your scopes", "text": "Each network or domain with its status: Verified, Not verified, Renewal needed or Lapsed, and until when the proof is valid."},
+           {"mark": "add", "title": "Add a scope", "text": "Choose Network (CIDR) for an address block or Domain for a name such as plant.example.org. Administrators only."}
+         ],
+         "action": "Walk through the two regions.",
+         "result": "You can add a scope; it starts as Not verified.",
+         "mistake": "Expecting data right after adding a scope. Nothing appears until it is verified."},
+        {"id": "methods", "type": "compare", "title": "Four ways to prove control",
+         "objective": "Pick the proof method that fits who you can ask.",
+         "options": [
+           {"title": "DNS TXT record", "good": "One record at your DNS provider; verified in minutes; discovery then starts by itself.", "risk": "You need someone who can edit DNS.", "when": "Every domain you control. The usual choice."},
+           {"title": "HTTPS file", "good": "A small text file on your web site.", "risk": "Only proves the web site's domain; the site must serve HTTPS.", "when": "Your web team is reachable and your DNS team is not."},
+           {"title": "Reverse DNS record", "good": "Proves an address block, which port tests need.", "risk": "Your internet provider must have delegated reverse DNS to you.", "when": "Networks you own, from a /20 to a single address."},
+           {"title": "Attestation", "good": "A staff member checks outside the platform (an ISP ticket, a CERT mandate) and approves. Valid a year.", "risk": "Needs a second person, and it is a human judgement: it must be checked carefully.", "when": "CERTs and providers acting for an organization, or when no record can be published."}
+         ],
+         "action": "Compare the four cards.",
+         "result": "You know which method to ask for.",
+         "mistake": "Approving an attestation without checking. A wrong attestation would send tests to someone else's systems."},
+        {"id": "dns", "type": "spotlight", "title": "A DNS challenge", "capture": "scope-dns",
+         "objective": "Publish a DNS TXT record correctly.",
+         "steps": [
+           {"mark": "record", "title": "The record to publish", "text": "Copy the value exposure-ownership=… and publish it as a [[TXT record]] at the name shown, _exposure-ownership.example.com. The challenge expires after seven days."},
+           {"mark": "check", "title": "Check now", "text": "After publishing, press Check now. Breakwater looks the record up; when it matches, the scope is verified for 90 days and is re-checked by itself before it expires."},
+           {"mark": "start", "title": "Start another proof", "text": "You can add a second proof at any time, for example an attestation as a backup."}
+         ],
+         "action": "Read the three regions.",
+         "result": "You know what to send your DNS provider.",
+         "mistake": "Publishing the value at the domain itself instead of at _exposure-ownership."},
+        {"id": "sim", "type": "sim", "sim": "verify", "title": "Practice: verify a domain",
+         "objective": "Complete a DNS proof from start to finish.",
+         "action": "Follow the steps; each one is checked before you move on.",
+         "result": "example.com shows as Verified, and discovery starts.",
+         "mistake": "Pressing Check now before the record is published: it just fails and tells you why."},
+        {"id": "candidates", "type": "hotspots", "title": "Candidates and the scope lock", "capture": "surface-candidates",
+         "objective": "Decide what to do with names that are found but not verified.",
+         "body": ["Discovery can find names outside your verified scopes, such as a status page at a provider. They wait as [[candidate|candidates]]: listed, never checked or tested."],
+         "hotspots": [
+           {"mark": "candidates", "title": "To verify", "text": "Each candidate comes with the scope that would promote it, and a Verify button.", "next": "If it is yours, verify it; if it belongs to a provider, there is nothing to do."},
+           {"mark": "runs", "title": "Recent discoveries", "text": "When each discovery ran and what it found.", "next": "A run that did not finish is retried next week, or now with Discover again."}
+         ],
+         "action": "Tap each pulsing dot.",
+         "result": "You can tell your systems from your providers'.",
+         "mistake": "Verifying a provider's network to \"see more\". You would be claiming someone else's systems."},
+        {"id": "lapse", "type": "text", "title": "When a proof runs out",
+         "objective": "Know what happens when ownership is no longer proven.",
+         "body": ["Automatic proofs are re-checked before they expire. An attestation warns during its last 30 days, on the scope and on the overview.", "If a proof lapses, the scope's data are hidden and nothing new is collected or tested until it is verified again. Every lapse is written to the audit log."],
+         "analogy": "A parking permit: when it expires, you lose the space until you renew it.",
+         "action": "Read, then take the quiz.",
+         "result": "A \"Renewal needed\" badge no longer surprises you.",
+         "mistake": "Ignoring the warning: the data disappear the day after."}
+      ],
+      "quiz": [
+        {"q": "Your web team can upload a file but nobody can edit DNS. Which proof fits?", "options": [
+          {"text": "HTTPS file.", "correct": true, "why": "Right. A text file served over HTTPS at the address Breakwater gives you."},
+          {"text": "DNS TXT record.", "why": "That needs someone who can edit DNS."},
+          {"text": "Reverse DNS record.", "why": "That proves address blocks, not a web site's domain."}
+        ]},
+        {"q": "Discovery found a name at a hosting provider. What happens to it?", "options": [
+          {"text": "It waits as a candidate and is never tested until you prove it is yours.", "correct": true, "why": "Right. Candidates are listed only."},
+          {"text": "It is tested at level 2.", "why": "Nothing outside a verified scope is ever tested."},
+          {"text": "It is deleted.", "why": "It stays listed so you can decide."}
+        ]},
+        {"q": "What does the scope lock do with a row about someone else's address in an imported file?", "options": [
+          {"text": "Discards it before storing anything and only counts it.", "correct": true, "why": "Right. You see it as \"Outside scope (discarded)\"."},
+          {"text": "Stores it but hides it.", "why": "It is never stored."},
+          {"text": "Sends a notice to its owner.", "why": "Notices are always written and approved by people."}
+        ]}
+      ]
+    },
+    {
+      "id": "surface",
+      "title": "See what attackers see",
+      "short": "Attack surface",
+      "summary": "Discovery from public records: certificate logs, DNS with SPF, and RDAP.",
+      "minutes": 4,
+      "covers": ["DI-1", "DI-2", "DI-3", "DI-4", "DI-5", "DI-6", "IM-3"],
+      "video": "surface",
+      "try": {"path": "/orgs/saltmarsh-logistics-training/inventory/surface/", "task": "Find which address vpn.example.com points to, and which name is waiting to be verified."},
+      "slides": [
+        {"id": "page", "type": "spotlight", "title": "Your attack surface", "capture": "surface",
+         "objective": "Read the list of names and addresses found from your domain.",
+         "body": ["Your [[attack surface]] is everything of yours the internet can reach. Breakwater builds the list from public records only: nothing on this page was scanned."],
+         "steps": [
+           {"mark": "confirmed", "title": "Confirmed", "text": "Names and addresses inside a verified scope: the domain, mail servers, host names from certificates and the addresses they point to."},
+           {"mark": "discover", "title": "Discover again now", "text": "Discovery runs by itself when a domain is first verified and every week. This button runs it now."}
+         ],
+         "analogy": "Like looking up your own business in the phone book, the land registry and the post office, and writing down every listing.",
+         "action": "Walk through the two regions.",
+         "result": "You see the names an attacker can find in a few minutes.",
+         "mistake": "Thinking \"nothing was scanned\" means nothing is exposed. Public records are the attacker's first step."},
+        {"id": "sources", "type": "compare", "title": "Where the names come from",
+         "objective": "Explain each public source in one sentence.",
+         "options": [
+           {"title": "Certificate logs", "good": "Every HTTPS certificate is published in public logs, so they list the names you use.", "risk": "They show names, not whether a server is still running.", "when": "Shown as \"Found as: Certificate\"."},
+           {"title": "DNS and SPF", "good": "Mail and name servers, aliases, addresses, and who may send mail as you (your [[SPF]] policy).", "risk": "Mail providers in SPF are third parties: listed, never tested.", "when": "\"Mail server\", \"Address\", \"Alias target\"."},
+           {"title": "RDAP", "good": "The public registry of who holds each address block.", "risk": "It only suggests which block to verify; it proves nothing.", "when": "The Address blocks section."}
+         ],
+         "action": "Compare the three sources.",
+         "result": "You can answer \"how did Breakwater find this?\"",
+         "mistake": "Deleting DNS records of a provider you still use because they \"look unknown\". Check first."},
+        {"id": "services", "type": "spotlight", "title": "Exposed services", "capture": "services",
+         "objective": "Find the list of services the internet can reach.",
+         "steps": [
+           {"mark": "table", "title": "Services", "text": "Each [[endpoint]] (address, port and protocol), what kind of service it is according to the knowledge base, the device and when it was last seen. Open one to see what each source reported."}
+         ],
+         "action": "Read the table.",
+         "result": "You know where services come from: imports, the search engine and tests.",
+         "mistake": "Expecting discovery to fill this list. Discovery finds names; services come from data and tests (next modules)."}
+      ],
+      "quiz": [
+        {"q": "Does the Attack surface page scan your systems?", "options": [
+          {"text": "No, it reads public records only.", "correct": true, "why": "Right: certificate logs, DNS and RDAP."},
+          {"text": "Yes, every port.", "why": "Port tests are active testing, with signed rules (module 9)."},
+          {"text": "Only at night.", "why": "It never scans."}
+        ]},
+        {"q": "Your SPF lists a mail-sending company. What does Breakwater do with it?", "options": [
+          {"text": "Lists it under Mail providers and never tests it.", "correct": true, "why": "Right. It is a third party."},
+          {"text": "Tests it at level 1.", "why": "Third parties are never tested."},
+          {"text": "Opens an urgent finding.", "why": "Using a mail provider is normal."}
+        ]}
+      ]
+    },
+    {
+      "id": "posture",
+      "title": "Check the basics",
+      "short": "Posture",
+      "summary": "Mail authentication, encryption, web headers, security.txt, DNSSEC and dangling aliases.",
+      "minutes": 4,
+      "covers": ["PO-1", "PO-2", "PO-3"],
+      "video": "posture",
+      "try": {"path": "/orgs/saltmarsh-logistics-training/posture/", "task": "Find the only failing check and read its first fix."},
+      "slides": [
+        {"id": "page", "type": "spotlight", "title": "The posture page", "capture": "posture",
+         "objective": "Read a check and its first fix.",
+         "steps": [
+           {"mark": "tiles", "title": "Score and counts", "text": "The posture score is the share of checks passed; a warning counts half. Then how many fail, need attention and pass."},
+           {"mark": "table", "title": "One row per check", "text": "What was checked, the result, what it means in plain words, the first fix and the framework it belongs to."},
+           {"mark": "run", "title": "Run checks now", "text": "Checks run every day by themselves. Run them now after you change a setting."}
+         ],
+         "action": "Walk through the three regions.",
+         "result": "You can hand the first fixes to IT or to your web provider.",
+         "mistake": "Treating \"Needs attention\" as fine. It is the most common weak spot."},
+        {"id": "checks", "type": "text", "title": "The checks, in plain words",
+         "objective": "Know what each check protects.",
+         "body": ["Mail: [[SPF]] says who may send mail for you, [[DKIM]] signs it, [[DMARC]] tells receivers what to do with forgeries, and [[MTA-STS]] keeps mail to you encrypted.", "Web: [[TLS]] versions and certificates, [[HTTP security headers]], and [[security.txt]], the file that tells people how to report a problem.", "DNS: [[DNSSEC]] signs your answers, and the dangling-alias check finds names that point to something that no longer exists, which someone else could claim ([[subdomain takeover]])."],
+         "analogy": "Like the checklist of a car inspection: lights, brakes, tyres. Boring, and the cause of most accidents.",
+         "action": "Hover or tap the underlined words.",
+         "result": "You can explain each check to a colleague.",
+         "mistake": "Moving DMARC straight to reject before checking that your own mail passes."},
+        {"id": "results", "type": "compare", "title": "Five possible results",
+         "objective": "Know what to do with each result.",
+         "options": [
+           {"title": "Pass", "good": "Nothing to do.", "risk": "It can get worse later; monitoring tells you.", "when": "Green."},
+           {"title": "Needs attention", "good": "Works, but weaker than recommended.", "risk": "Counts half in the score.", "when": "Plan it this month."},
+           {"title": "Fail", "good": "Comes with a first fix.", "risk": "A real gap, such as a certificate about to expire.", "when": "Fix this week."},
+           {"title": "Information / Could not check", "good": "Optional items, or a check that could not run.", "risk": "\"Could not check\" still gives a fix: often the site does not load over HTTPS.", "when": "Read, then run again."}
+         ],
+         "action": "Compare the results.",
+         "result": "You can order the posture work.",
+         "mistake": "Ignoring \"Could not check\": it usually hides a real problem."}
+      ],
+      "quiz": [
+        {"q": "Which record tells receivers what to do with forged mail in your name?", "options": [
+          {"text": "DMARC.", "correct": true, "why": "Right. p=none only watches; quarantine and reject act."},
+          {"text": "security.txt.", "why": "That tells people how to report problems to you."},
+          {"text": "DNSSEC.", "why": "That signs DNS answers."}
+        ]},
+        {"q": "How is the posture score calculated?", "options": [
+          {"text": "Share of checks passed, warnings counting half.", "correct": true, "why": "Right; information and errors are not counted."},
+          {"text": "Number of failing checks times ten.", "why": "No."},
+          {"text": "From the number of open findings.", "why": "That is the exposure part of the security score."}
+        ]}
+      ]
+    },
+    {
+      "id": "data",
+      "title": "Bring in what others already see",
+      "short": "Data and Shodan",
+      "summary": "Imports from reports and your inventory, and the search-engine connector.",
+      "minutes": 5,
+      "covers": ["IM-1", "IM-2", "IM-4", "IM-5", "SE-1", "SE-2", "SE-3", "SE-4", "SC-8"],
+      "video": "data",
+      "try": {"path": "/orgs/saltmarsh-logistics-training/inventory/imports/", "task": "Press Query now and read how many services were not in your inventory."},
+      "slides": [
+        {"id": "imports", "type": "spotlight", "title": "Imports", "capture": "imports",
+         "objective": "Import a report without storing anyone else's data.",
+         "steps": [
+           {"mark": "upload", "title": "Upload a file", "text": "A report from [[Shadowserver]], a non-profit that scans the internet and tells network owners what it sees, or your own inventory as a CSV. Tick \"complete snapshot\" if the file lists everything: missing services are then marked resolved."},
+           {"mark": "shodan", "title": "What the internet sees", "text": "The search-engine connector. Next slide."}
+         ],
+         "action": "Walk through the two regions.",
+         "result": "You know where reports go.",
+         "mistake": "Ticking \"complete snapshot\" on a partial file: services missing from it would be marked as fixed."},
+        {"id": "lock", "type": "text", "title": "The scope lock at work",
+         "objective": "Read an import summary.",
+         "body": ["After each import, a summary shows rows read, kept, discarded because they were outside your verified scopes, invalid, and the findings opened, reopened and resolved.", "Discarded rows are never stored, only counted. A mixed or malicious file cannot be used to keep other people's data."],
+         "analogy": "A mail room that opens only the letters addressed to you and shreds the rest unread.",
+         "action": "Read, then press Next.",
+         "result": "You trust that only your data are stored.",
+         "mistake": "Worrying about a high \"Outside scope\" count. It means the lock did its job."},
+        {"id": "shodan", "type": "hotspots", "title": "What the internet sees, without sending a packet", "capture": "imports",
+         "objective": "Use the search-engine connector safely.",
+         "body": ["[[Shodan]] is a search engine that has already scanned the internet. Asking it about your addresses sends nothing to your systems: you see yourself the way an attacker does."],
+         "hotspots": [
+           {"mark": "shodan", "title": "Query now", "text": "Breakwater asks about one address at a time, only addresses of your verified scopes, never a search. It runs every day by itself.", "next": "New services appear in Imports and Services; services nobody else knew about open a \"Not in your inventory\" finding."}
+         ],
+         "analogy": "Asking the neighbours what they can see of your house from the street, instead of walking around it yourself.",
+         "action": "Tap the pulsing dot.",
+         "result": "You know the connector cannot be used to look at anyone else.",
+         "mistake": "Putting the API key in the database or a shared file. It lives only in the environment (the .env file on this computer)."},
+        {"id": "context", "type": "spotlight", "title": "Tell Breakwater what only you know", "capture": "service-redis",
+         "objective": "Change a priority with facts.",
+         "steps": [
+           {"mark": "seen", "title": "What the internet saw", "text": "Every observation of this service: when, which source, and a short excerpt of what it answered."},
+           {"mark": "context", "title": "Context", "text": "Criticality (this Redis holds customer sessions: High), a compensating control such as an address allowlist, or \"this is a decoy\". Saving re-prioritises the findings."}
+         ],
+         "action": "Walk through the two regions.",
+         "result": "Priorities reflect what the service is worth to you.",
+         "mistake": "Marking something \"controlled\" without a real control: the priority drops and the risk stays."}
+      ],
+      "quiz": [
+        {"q": "Does \"Query now\" send anything to your systems?", "options": [
+          {"text": "No. It asks a search engine about one verified address at a time.", "correct": true, "why": "Right. The engine already scanned the internet."},
+          {"text": "Yes, a port scan.", "why": "That would be active testing."},
+          {"text": "Only to your web site.", "why": "Nothing is sent to your systems."}
+        ]},
+        {"q": "A service appears only in the search engine. What does Breakwater open?", "options": [
+          {"text": "A \"Not in your inventory\" finding.", "correct": true, "why": "Right. It closes when another source sees the service."},
+          {"text": "Nothing.", "why": "Forgotten services are exactly what you want to know about."},
+          {"text": "A notice to the internet provider.", "why": "Notices are always written and approved by people."}
+        ]}
+      ]
+    },
+    {
+      "id": "priorities",
+      "title": "Understand what matters",
+      "short": "Priorities",
+      "summary": "Knowledge packs, CISA KEV, FIRST EPSS, points per input and exposure chains.",
+      "minutes": 6,
+      "covers": ["KP-1", "KP-2", "KP-3", "PR-1", "PR-2", "PR-3", "PR-4", "PR-5", "PR-6"],
+      "video": "priorities",
+      "sim": "why",
+      "try": {"path": "/orgs/saltmarsh-logistics-training/findings/", "task": "Open \"VPN or remote-access gateway\" and read why it stands where it does."},
+      "slides": [
+        {"id": "why", "type": "spotlight", "title": "Why it stands here", "capture": "finding-vpn-why",
+         "objective": "Explain a finding's priority with its own numbers.",
+         "steps": [
+           {"mark": "position", "title": "Its place in the list", "text": "Number 2 of 14: by priority, then by the chance of exploitation, then by score, then the oldest first. The same order everywhere."},
+           {"mark": "breakdown", "title": "Points per input", "text": "Four inputs add up to a score from 0 to 7: is it exploited (0–2), is it open to the internet (0–1), can abuse be automated (0–1), and the human impact (0–3). Here the flaw is in [[KEV]], so exploitation is worth 2."},
+           {"mark": "chain", "title": "Exposure chain", "text": "The same address also exposes an administration panel. Together they are worse than each alone, so a rule would raise it; it is already Immediate."}
+         ],
+         "analogy": "A hospital triage card: each sign adds points, and the card says which ones.",
+         "action": "Walk through the three regions.",
+         "result": "You can defend the order of your to-do list.",
+         "mistake": "Arguing with the priority without changing the facts. Change the context (module 5) if the facts are wrong."},
+        {"id": "levels", "type": "compare", "title": "Four priorities",
+         "objective": "Know what each priority asks of you.",
+         "options": [
+           {"title": "Immediate", "good": "6 points or more, or actively exploited, open and high impact.", "risk": "Being attacked now, somewhere.", "when": "3 days by default."},
+           {"title": "Urgent", "good": "4 or 5 points.", "risk": "Easy to abuse.", "when": "14 days."},
+           {"title": "Planned", "good": "2 or 3 points, or exploited elsewhere but low here.", "risk": "Real, not pressing.", "when": "60 days."},
+           {"title": "Monitor", "good": "0 or 1 point.", "risk": "Keep an eye on it.", "when": "No deadline unless you set one."}
+         ],
+         "action": "Compare the four priorities.",
+         "result": "You can tell a manager what \"Urgent\" means.",
+         "mistake": "Fixing Planned items first because they are easy, while an Immediate waits."},
+        {"id": "kev", "type": "text", "title": "Two public lists behind the priorities",
+         "objective": "Explain KEV and EPSS without jargon.",
+         "body": ["[[KEV]] is the catalog of the US cyber agency (CISA) of flaws that attackers are using right now. A flaw in KEV makes exploitation \"active\": up to two more points.", "[[EPSS]], published by FIRST, is the chance that a flaw will be exploited in the next 30 days. It never adds points: it only orders findings that share a priority.", "Both are downloaded every day. The Findings page warns if one is more than three days old."],
+         "analogy": "KEV is the police list of burglars active in your area; EPSS is the weather forecast for burglaries.",
+         "action": "Hover the underlined terms.",
+         "result": "You know where the word \"exploited\" comes from.",
+         "mistake": "Reading a high EPSS as \"we were hacked\". It is a probability, not an event."},
+        {"id": "packs", "type": "text", "title": "Knowledge packs",
+         "objective": "Know where the plain-language explanations come from.",
+         "body": ["Every kind of service has an entry in the knowledge base: what it is, why its exposure matters, how to fix it (removing the exposure always comes first), what an attacker could do and public references.", "Entries are grouped in packs: web, email, remote access, data stores, cloud, cameras, industrial and building systems, and medical equipment.", "Industrial, building and medical equipment is [[protected equipment]]: it stays passive unless you plan a maintenance window, because a scan can crash a controller or a medical device."],
+         "analogy": "A field guide written by the people who operate each kind of machine.",
+         "action": "Read, then press Next.",
+         "result": "You trust the plan on each finding.",
+         "mistake": "Assuming a camera or a thermostat \"is not IT\". Attackers do not care."},
+        {"id": "sim", "type": "sim", "sim": "why", "title": "Practice: read why a finding is critical",
+         "objective": "Find each input of a priority on the page.",
+         "action": "Answer each question by clicking the right place.",
+         "result": "You read a breakdown without help.",
+         "mistake": "Confusing the score (out of 7) with the security score (out of 100)."}
+      ],
+      "quiz": [
+        {"q": "What does EPSS change?", "options": [
+          {"text": "The order among findings with the same priority.", "correct": true, "why": "Right. It never adds points."},
+          {"text": "It adds up to 3 points.", "why": "Only KEV raises exploitation."},
+          {"text": "The deadline.", "why": "Deadlines come from the priority."}
+        ]},
+        {"q": "Remote access next to a building controller on the same address. What happens?", "options": [
+          {"text": "An exposure chain raises the priority one level.", "correct": true, "why": "Right. One stolen password would reach the building."},
+          {"text": "Nothing; each is scored alone.", "why": "Chains look at what else is open on the same host."},
+          {"text": "Both are closed automatically.", "why": "Chains only raise priorities."}
+        ]},
+        {"q": "Why do factory, building and medical devices stay passive by default?", "options": [
+          {"text": "A test could crash them.", "correct": true, "why": "Right. They need a maintenance window."},
+          {"text": "They are never exposed.", "why": "They are often exposed."},
+          {"text": "They have no flaws.", "why": "Several are in KEV."}
+        ]}
+      ]
+    },
+    {
+      "id": "fix",
+      "title": "Fix it, on time",
+      "short": "Remediation",
+      "summary": "Plans, response targets, deadlines, accepting a risk with two people, reopening.",
+      "minutes": 6,
+      "covers": ["RE-1", "RE-2", "RE-3", "RE-4", "RE-5", "RE-6", "RE-7", "RE-8", "RE-9"],
+      "video": "fix",
+      "sim": "accept",
+      "try": {"path": "/orgs/saltmarsh-logistics-training/findings/?status=overdue", "task": "Open an overdue finding, mark its first step as done, then look at Response targets."},
+      "slides": [
+        {"id": "list", "type": "spotlight", "title": "Your to-do list", "capture": "findings",
+         "objective": "Filter findings by what needs action.",
+         "steps": [
+           {"mark": "filters", "title": "Filters", "text": "Open, Overdue, Due soon, Waiting for approval, Accepted and Resolved. Overdue is the place to start."},
+           {"mark": "deadline", "title": "Deadline", "text": "Within target, due soon (the last quarter of the time) or overdue, with the date."}
+         ],
+         "action": "Walk through the regions.",
+         "result": "You know what is late.",
+         "mistake": "Only looking at Open. Waiting for approval needs someone too."},
+        {"id": "plan", "type": "spotlight", "title": "The plan on each finding", "capture": "finding-vpn",
+         "objective": "Work through a plan.",
+         "steps": [
+           {"mark": "head", "title": "What, where, how late", "text": "Priority, the address, the status and the deadline."},
+           {"mark": "plan", "title": "Steps in plain language", "text": "Ordered: removing the exposure always comes first. Mark each step as done; it is recorded."},
+           {"mark": "actions", "title": "Retest and notices", "text": "Retest this finding proves the fix (module 10). Prepare a notice writes to whoever is responsible (module 8)."}
+         ],
+         "action": "Walk through the regions.",
+         "result": "You can follow a plan step by step.",
+         "mistake": "Jumping to \"patch it\" while the service stays open to the internet. Close it first."},
+        {"id": "deadlines", "type": "spotlight", "title": "Status, deadline and acceptance", "capture": "finding-vpn-aside",
+         "objective": "Use the three cards on the side.",
+         "steps": [
+           {"mark": "status", "title": "Update status", "text": "Report as fixed moves it to \"awaiting confirmation\": a retest, a snapshot or monitoring must confirm it. Administrators can reopen."},
+           {"mark": "deadline", "title": "Deadline", "text": "Counted from when it was first seen, or last reopened, plus the target for its priority."},
+           {"mark": "acceptance", "title": "Risk acceptance", "text": "Live with a risk for a while: a reason, an end date and a second administrator."}
+         ],
+         "action": "Walk through the regions.",
+         "result": "You know what each card does.",
+         "mistake": "Reporting as fixed and forgetting it: if nothing confirms it by the deadline, it reopens."},
+        {"id": "accept", "type": "compare", "title": "Fix it or accept the risk?",
+         "objective": "Choose deliberately between fixing and accepting.",
+         "options": [
+           {"title": "Fix it", "good": "The risk is gone; a retest proves it and counts in the metrics as fixed.", "risk": "Takes work, sometimes a vendor or a budget.", "when": "Always the first choice, especially for Immediate and Urgent."},
+           {"title": "Accept the risk", "good": "A written, dated decision: a reason (at least 20 characters), an end date (at most a year), approved by a second administrator. No deadline runs meanwhile.", "risk": "The exposure stays. It never counts as fixed, and it reopens by itself the day after the end date, with a retest.", "when": "You truly cannot fix it yet, for example until a migration ends."}
+         ],
+         "analogy": "Accepting a risk is like signing a waiver: allowed, written down, dated and countersigned.",
+         "action": "Compare the two choices.",
+         "result": "You can justify the choice to an auditor.",
+         "mistake": "Accepting without an end date in mind. Breakwater requires one."},
+        {"id": "sim", "type": "sim", "sim": "accept", "title": "Practice: accept a risk with two people",
+         "objective": "Ask for an acceptance and approve it as the second administrator.",
+         "action": "Follow the steps; each one is checked.",
+         "result": "The finding shows \"Accepted until …\".",
+         "mistake": "Trying to approve your own request."},
+        {"id": "targets", "type": "spotlight", "title": "Response targets", "capture": "targets",
+         "objective": "Set how many days each priority gets.",
+         "steps": [
+           {"mark": "form", "title": "Days per priority", "text": "3, 14 and 60 days by default, the timelines CISA asks of US agencies. A higher priority never gets more time than a lower one."},
+           {"mark": "rules", "title": "What happens at a deadline", "text": "It shows as overdue, a retest is scheduled, an unconfirmed fix goes back to open, and an ended acceptance reopens."}
+         ],
+         "action": "Walk through the regions.",
+         "result": "Deadlines match what your organization can do.",
+         "mistake": "Setting targets you never meet. Overdue everywhere stops meaning anything."}
+      ],
+      "quiz": [
+        {"q": "What does \"Report as fixed\" do?", "options": [
+          {"text": "Moves it to awaiting confirmation until a retest, snapshot or monitoring confirms it.", "correct": true, "why": "Right. If nothing confirms it by the deadline, it reopens."},
+          {"text": "Closes it for good.", "why": "Only evidence closes it."},
+          {"text": "Deletes it.", "why": "Findings are never deleted."}
+        ]},
+        {"q": "Who can approve your request to accept a risk?", "options": [
+          {"text": "Another administrator.", "correct": true, "why": "Right. Nobody approves their own request."},
+          {"text": "You, after 24 hours.", "why": "Never."},
+          {"text": "Any viewer.", "why": "Viewers cannot approve."}
+        ]},
+        {"q": "What happens the day after an acceptance ends?", "options": [
+          {"text": "The finding reopens with a new deadline and a retest.", "correct": true, "why": "Right."},
+          {"text": "It stays accepted.", "why": "Acceptances always end."},
+          {"text": "It becomes resolved.", "why": "Accepting is never fixing."}
+        ]}
+      ]
+    },
+    {
+      "id": "notices",
+      "title": "Tell the right people",
+      "short": "Notices",
+      "summary": "Authoritative contacts, a fixed template, two-person approval and outcomes.",
+      "minutes": 4,
+      "covers": ["NO-1", "NO-2", "NO-3", "NO-4", "NO-5"],
+      "video": "notices",
+      "try": {"path": "/orgs/saltmarsh-logistics-training/notices/new", "task": "Create a draft for the RDP finding to security@example.com (entered manually), submit it, and approve it as Second admin."},
+      "slides": [
+        {"id": "why", "type": "text", "title": "Why notices exist",
+         "objective": "Know when to send a notice.",
+         "body": ["Sometimes the system is not yours to fix: a provider runs it, or, for a [[CERT]], it belongs to an organization you look after.", "A notice is a short, specific message to the person responsible, from an authoritative contact: the [[security.txt]] of the site, or the abuse contact of the address block in [[RDAP]]."],
+         "analogy": "Like telling a neighbour their window is open: you say what you saw, why it matters and what to do, and nothing else.",
+         "action": "Read, then press Next.",
+         "result": "You know who notices are for.",
+         "mistake": "Writing to a generic address you guessed. Prefer an authoritative contact."},
+        {"id": "form", "type": "spotlight", "title": "A new notice", "capture": "notice-new",
+         "objective": "Fill in a notice.",
+         "steps": [
+           {"mark": "form", "title": "The form", "text": "Choose the findings, the recipient and where the contact came from, and the [[TLP]] label that says how far it may be shared. The message comes from a fixed template: who writes and why, what was seen, why it matters, the first steps, how to confirm the fix. Never attack details."}
+         ],
+         "action": "Read the region.",
+         "result": "You can draft a notice.",
+         "mistake": "Pasting technical details that would help an attacker. The template leaves them out on purpose."},
+        {"id": "flow", "type": "hotspots", "title": "Two people approve every notice", "capture": "notice-approve",
+         "objective": "Move a notice from draft to sent.",
+         "body": ["Draft → Waiting for approval → Approved → Sent → Acknowledged → Closed. A different administrator approves; you can send it back to draft or cancel before sending."],
+         "hotspots": [
+           {"mark": "actions", "title": "Approve or send back", "text": "Seen as the second administrator: approve, send back to draft, or cancel.", "next": "After approval, Send; then record the acknowledgement when they answer."},
+           {"mark": "timeline", "title": "Timeline", "text": "Who did each step and when.", "next": "The notice closes by itself as remediated when its findings are resolved, or as \"no response\" after 90 days."}
+         ],
+         "action": "Tap each pulsing dot.",
+         "result": "You know every state of a notice.",
+         "mistake": "Sending without a second look. Approval exists because a notice leaves your organization."},
+        {"id": "metrics", "type": "text", "title": "Measuring the outcome",
+         "objective": "Read what happened to notices and fixes.",
+         "body": ["The Metrics page counts notices by channel (sent, acknowledged, remediated), and how fast exposure goes away: fixed, accepted (never counted as fixed), fixed within target, within 30 and 90 days.", "If your organization opts in, anonymous totals by country, sector and category join the public statistics, monthly. Any group smaller than ten findings or three organizations is hidden."],
+         "analogy": "A clinic counting how many patients got better, not how many letters it sent.",
+         "action": "Read, then take the quiz.",
+         "result": "You can report outcomes, not activity.",
+         "mistake": "Counting accepted risks as progress."}
+      ],
+      "quiz": [
+        {"q": "Who approves a notice?", "options": [
+          {"text": "An administrator other than the author.", "correct": true, "why": "Right."},
+          {"text": "The author.", "why": "Never their own."},
+          {"text": "The recipient.", "why": "The recipient only receives it."}
+        ]},
+        {"q": "What does the TLP label tell the recipient?", "options": [
+          {"text": "How widely they may share the message.", "correct": true, "why": "Right. The default, AMBER+STRICT, means only inside their organization."},
+          {"text": "How urgent it is.", "why": "Urgency comes from the findings."},
+          {"text": "Which language it is in.", "why": "No."}
+        ]}
+      ]
+    },
+    {
+      "id": "testing",
+      "title": "Test it safely",
+      "short": "Active testing",
+      "summary": "Levels 0–3, signed rules of engagement, the egress guard, protected equipment and the emergency stop.",
+      "minutes": 7,
+      "covers": ["AV-1", "AV-2", "AV-3", "AV-4", "AV-5", "AV-6", "AV-7", "AV-8", "AV-9", "AV-10", "AV-11"],
+      "video": "testing",
+      "try": {"path": "/orgs/saltmarsh-logistics-training/testing/", "task": "Open \"Rules and tests\" for 192.0.2.0/24 and read the window. Between 08:00 and 18:00 UTC, run a test at level 2 and watch the probe log."},
+      "slides": [
+        {"id": "levels", "type": "compare", "title": "Four levels of testing",
+         "objective": "Choose the level a scope needs.",
+         "options": [
+           {"title": "0 · Passive", "good": "Imports, public records and posture checks. Nothing extra is sent.", "risk": "Cannot confirm a weakness or prove a fix with a test.", "when": "Every scope starts here."},
+           {"title": "1 · Safe active", "good": "A connection to known service ports, a banner read, a TLS handshake, one web request.", "risk": "Visible in your logs; harmless.", "when": "To see which services really answer."},
+           {"title": "2 · Non-intrusive checks", "good": "Read-only requests that confirm a weakness without changing anything.", "risk": "Still read-only; can trigger alerts.", "when": "To confirm findings and retest fixes."},
+           {"title": "3 · Controlled simulation", "good": "One login attempt with a credential you supply, and one request to the usual administration-panel locations.", "risk": "Needs a second administrator; never a list of passwords.", "when": "To rule out a known default password on your own system."}
+         ],
+         "analogy": "Checking a door: look at it (0), knock (1), turn the handle gently (2), try the one key you were given (3). Never break it.",
+         "action": "Compare the four levels.",
+         "result": "You can sign the level you need and no more.",
+         "mistake": "Signing level 3 \"just in case\". Each level is a permission."},
+        {"id": "page", "type": "spotlight", "title": "Active testing", "capture": "testing",
+         "objective": "Read what each scope is allowed to do now.",
+         "steps": [
+           {"mark": "stop", "title": "Emergency stop", "text": "Stop all tests now ends every running test at once; nothing is sent until you resume."},
+           {"mark": "scopes", "title": "Signed level and level allowed now", "text": "A scope is at level 0 until its rules are signed; level 3 counts as 2 until a second administrator approves."},
+           {"mark": "levels", "title": "What each level does", "text": "The same table as the previous slide, always one click away."}
+         ],
+         "action": "Walk through the regions.",
+         "result": "You know where the stop button is.",
+         "mistake": "Looking for a stop button inside a test. It is here, for the whole organization."},
+        {"id": "rules", "type": "spotlight", "title": "Rules of engagement", "capture": "rules",
+         "objective": "Sign rules that protect you.",
+         "steps": [
+           {"mark": "sign", "title": "Sign the rules", "text": "The level, what may be tested and who to call, a daily window in UTC, a maximum rate, and any exception for protected equipment with a maintenance window. Changing anything signs again."},
+           {"mark": "force", "title": "In force", "text": "What applies now: level, window, rate and the contact who can stop the tests."},
+           {"mark": "run", "title": "Printable document and Run a test", "text": "Print the rules as your written authorization. Run a test uses the level allowed now, only inside the window."}
+         ],
+         "analogy": "A work permit on a construction site: what, where, when, who is in charge, and the limits.",
+         "action": "Walk through the regions.",
+         "result": "You can sign rules a lawyer would recognise.",
+         "mistake": "Leaving the window empty. Pick hours when someone can press stop."},
+        {"id": "guard", "type": "text", "title": "The egress guard",
+         "objective": "Explain why a test cannot leave your scope.",
+         "body": ["Before every single connection, the [[egress guard]] checks: testing is not stopped; the address is public; a host name still points to that address; the address is inside a verified scope allowed at this level; the window is open; protected equipment has a maintenance window; the rate is respected.", "Every decision, including refusals, is written to the probe log first. A provider's shared address only gets web checks on your verified names; port tests need the address block itself verified."],
+         "analogy": "A security guard at the only door out, who checks every parcel against the signed list before it leaves.",
+         "action": "Read, then press Next.",
+         "result": "You can explain to IT why tests are safe.",
+         "mistake": "Thinking a refused probe is an error. It is the guard doing its job, and it is logged."},
+        {"id": "window", "type": "hotspots", "title": "Outside the window, nothing is sent", "capture": "level3-approve",
+         "objective": "Recognise the window and level 3 messages.",
+         "body": ["The training company's rules allow tests from 08:00 to 18:00 UTC. Outside that window, Breakwater refuses to start and says why."],
+         "hotspots": [
+           {"mark": "meta", "title": "Allowed now", "text": "The level that applies right now, who signed, and whether level 3 is waiting.", "next": "Level 3 needs a second administrator before it is allowed."},
+           {"mark": "approve", "title": "Approve level 3", "text": "Seen by the other administrator: one click to approve level 3.", "next": "The Controlled simulation card appears: one login attempt, used once and never stored."}
+         ],
+         "action": "Tap each pulsing dot.",
+         "result": "A refusal no longer looks like a bug.",
+         "mistake": "Changing the window to test at night without telling whoever must be on call."}
+      ],
+      "quiz": [
+        {"q": "Which level needs a second administrator?", "options": [
+          {"text": "Level 3.", "correct": true, "why": "Right. Until then it counts as level 2."},
+          {"text": "Level 1.", "why": "Levels 1 and 2 need signed rules only."},
+          {"text": "Level 0.", "why": "Level 0 only needs a verified scope."}
+        ]},
+        {"q": "A building controller sits in a scope signed at level 2, with no maintenance window. What does a test do to it?", "options": [
+          {"text": "Nothing: the guard refuses, and the refusal is logged.", "correct": true, "why": "Right. Protected equipment stays passive."},
+          {"text": "Tests it gently.", "why": "Not without a maintenance window."},
+          {"text": "Tests it at level 1.", "why": "No level applies without the exception."}
+        ]},
+        {"q": "Something goes wrong during a test. What do you press?", "options": [
+          {"text": "Stop all tests now, on Active testing.", "correct": true, "why": "Right. Every test ends at once."},
+          {"text": "The browser's back button.", "why": "Tests run in the background."},
+          {"text": "Nothing; wait.", "why": "Use the emergency stop."}
+        ]}
+      ]
+    },
+    {
+      "id": "proof",
+      "title": "Prove it's fixed",
+      "short": "Retest",
+      "summary": "One-click retests, Verified fixed, and how monitoring confirms changes.",
+      "minutes": 3,
+      "covers": ["AV-12", "RE-7"],
+      "video": "proof",
+      "sim": "retest",
+      "try": {"path": "/orgs/saltmarsh-logistics-training/findings/", "task": "Between 08:00 and 18:00 UTC, open \"Remote Desktop (RDP)\" and press Retest this finding."},
+      "slides": [
+        {"id": "retest", "type": "spotlight", "title": "Retest: from promise to evidence", "capture": "retest-fixed",
+         "objective": "Use a retest to close a finding with evidence.",
+         "steps": [
+           {"mark": "head", "title": "Retest this finding", "text": "Connects to that one service, at the level your rules allow, and repeats the check that confirmed the issue."},
+           {"mark": "banner", "title": "Verified fixed", "text": "If the issue is gone, the finding is resolved with the date, the level and what the port answered. If not: Still present, and a reported fix goes back to open."}
+         ],
+         "analogy": "Like the inspector coming back to try the door you said you locked.",
+         "action": "Walk through the regions.",
+         "result": "\"Fixed\" means a test said so.",
+         "mistake": "Retesting before the change is live: it says Still present, honestly."},
+        {"id": "sim", "type": "sim", "sim": "retest", "title": "Practice: retest a finding",
+         "objective": "Run a retest and read the result.",
+         "action": "Follow the steps.",
+         "result": "The finding shows Verified fixed.",
+         "mistake": "Expecting a retest outside the testing window: it is refused and says why."},
+        {"id": "other", "type": "text", "title": "Other ways a fix is confirmed",
+         "objective": "Know every source of confirmation.",
+         "body": ["A finding opened by monitoring (a certificate, a check that got worse) is confirmed by the next monitoring run: it closes as verified fixed when the cause is gone.", "A complete snapshot import marks missing services as resolved. When a deadline passes, Breakwater schedules a retest at the next moment your rules allow, or tells you why it cannot."],
+         "analogy": "Several witnesses can confirm the door is locked; Breakwater writes down which one did.",
+         "action": "Read, then take the quiz.",
+         "result": "You know when to retest and when to wait.",
+         "mistake": "Waiting for a retest on a scope without signed rules: it says no retest can be scheduled."}
+      ],
+      "quiz": [
+        {"q": "What does a retest touch?", "options": [
+          {"text": "Only that one service, through the egress guard.", "correct": true, "why": "Right."},
+          {"text": "The whole address block.", "why": "Only the finding's service."},
+          {"text": "Every scope of the organization.", "why": "No."}
+        ]},
+        {"q": "A retest still finds the problem on a finding you reported fixed. What happens?", "options": [
+          {"text": "It goes back to open.", "correct": true, "why": "Right, with \"Still present\"."},
+          {"text": "It stays fixed.", "why": "Evidence wins over the report."},
+          {"text": "It is accepted.", "why": "Acceptance needs a request and a second administrator."}
+        ]}
+      ]
+    },
+    {
+      "id": "report",
+      "title": "Show management and auditors",
+      "short": "Reports and audit",
+      "summary": "Score and trend, the executive report, NIST CSF 2.0 and CIS v8, exports, evidence pack and the audit chain.",
+      "minutes": 6,
+      "covers": ["RP-1", "RP-2", "RP-3", "RP-4", "AU-1", "AU-2", "AU-3", "AU-4", "AU-5", "ME-1", "ME-2"],
+      "video": "report",
+      "sim": "evidence",
+      "try": {"path": "/orgs/saltmarsh-logistics-training/reports/", "task": "Download the evidence pack, then open the Audit log and read whether the chain is intact."},
+      "slides": [
+        {"id": "page", "type": "spotlight", "title": "The executive report", "capture": "report",
+         "objective": "Print a report for management.",
+         "steps": [
+           {"mark": "score", "title": "Score and its parts", "text": "0 to 100: exposure (weight 50), basic checks (30) and detection (20). Exposure starts at 100 and loses 25 points per open Immediate finding, 10 per Urgent, 3 per Planned, 1 per Monitor."},
+           {"mark": "exports", "title": "Exports and the evidence pack", "text": "Findings and checks as spreadsheets (CSV), the full report as JSON, and the evidence pack as a ZIP. Print the page to save it as PDF."}
+         ],
+         "action": "Walk through the regions.",
+         "result": "You can hand a one-page summary to a manager.",
+         "mistake": "Comparing scores of different organizations. Compare a score with its own trend."},
+        {"id": "frameworks", "type": "spotlight", "title": "Frameworks auditors know", "capture": "report-frameworks",
+         "objective": "Read the NIST CSF 2.0 and CIS Controls v8 view.",
+         "steps": [
+           {"mark": "csf", "title": "Gaps and met, per outcome", "text": "Each finding, check, retest, drill and signed rule is evidence for or against an outcome of [[NIST CSF 2.0]] and a control of [[CIS Controls v8]]. Recover has no automated evidence, and the report says so."}
+         ],
+         "action": "Read the region.",
+         "result": "You can talk to an auditor in their terms.",
+         "mistake": "Calling it a full assessment. It shows evidence; an assessment needs people."},
+        {"id": "evidence", "type": "text", "title": "The evidence pack",
+         "objective": "Know what is inside the ZIP and why it can be trusted.",
+         "body": ["One ZIP with the report (HTML and JSON), the two CSV files, one file per framework outcome with the evidence for and against it, the audit chain's verification, a manifest with the [[SHA-256]] fingerprint of every file, and a SHA256SUMS file anyone can check.", "If a single character of a file changes, its fingerprint no longer matches."],
+         "analogy": "A sealed envelope with a list of its contents, each item stamped.",
+         "action": "Read, then try the practice.",
+         "result": "You can hand an auditor one file.",
+         "mistake": "Editing the report after downloading it. The fingerprints will show."},
+        {"id": "sim", "type": "sim", "sim": "evidence", "title": "Practice: download and check the evidence pack",
+         "objective": "Download the pack and check one fingerprint.",
+         "action": "Follow the steps.",
+         "result": "You see why a changed file is detected.",
+         "mistake": "Checking only that the ZIP opens. Check the fingerprints."},
+        {"id": "audit", "type": "spotlight", "title": "A log nobody can quietly rewrite", "capture": "audit",
+         "objective": "Read the audit log's verdict.",
+         "steps": [
+           {"mark": "status", "title": "Chain intact", "text": "Every event carries the fingerprint of the one before it, per organization. An edited, deleted or reordered event breaks the chain, and this page names the first broken event. The head fingerprint also travels in every evidence pack."}
+         ],
+         "analogy": "A notebook with numbered pages where each page repeats a code from the previous one: tearing out a page shows.",
+         "action": "Read the region.",
+         "result": "You can show an auditor that the history was not changed.",
+         "mistake": "Expecting old events forever. The retention purge removes old ones and leaves an anchor, so the rest still checks."}
+      ],
+      "quiz": [
+        {"q": "What lets an auditor check that no file of the evidence pack changed?", "options": [
+          {"text": "The SHA-256 fingerprints in the manifest and SHA256SUMS.", "correct": true, "why": "Right."},
+          {"text": "The ZIP's file name.", "why": "Names prove nothing."},
+          {"text": "The date of the download.", "why": "No."}
+        ]},
+        {"q": "Someone deletes an event from the audit log. What shows?", "options": [
+          {"text": "A gap in the chain, named on the Audit log page.", "correct": true, "why": "Right; verify_audit_chain finds it too."},
+          {"text": "Nothing.", "why": "That is what the chain prevents."},
+          {"text": "The whole log is erased.", "why": "No; the break is pointed out."}
+        ]}
+      ]
+    },
+    {
+      "id": "changes",
+      "title": "Watch it change",
+      "short": "Monitoring",
+      "summary": "Dated photos, the weekly comparison and findings that open and close by themselves.",
+      "minutes": 4,
+      "covers": ["MO-1", "MO-2", "MO-3", "MO-4", "MO-5"],
+      "video": "changes",
+      "try": {"path": "/orgs/saltmarsh-logistics-training/changes/", "task": "Compare with 30 days and find which name changed where it points."},
+      "slides": [
+        {"id": "weekly", "type": "spotlight", "title": "What changed since last week", "capture": "changes",
+         "objective": "Review the week's changes in two minutes.",
+         "steps": [
+           {"mark": "list", "title": "Each change", "text": "A label (new host, DNS change, certificate, got worse, fixed, candidate), what changed in plain words, its first fix, and the finding it opened."},
+           {"mark": "period", "title": "Compare with", "text": "7, 30 or 90 days ago."},
+           {"mark": "run", "title": "Run monitoring now", "text": "Monitoring runs every week by itself: discovery, then the checks, then the comparison."}
+         ],
+         "analogy": "Before-and-after photos of your shop front: you notice the new door nobody told you about.",
+         "action": "Walk through the regions.",
+         "result": "You catch surprises early.",
+         "mistake": "Ignoring \"New name servers\". If you did not make that change, act now."},
+        {"id": "rules", "type": "text", "title": "Findings that open and close by themselves",
+         "objective": "Know which changes become findings.",
+         "body": ["A new host name, new name or mail servers, a certificate that expires within 30 days, and a check that got worse open a finding, with the usual priorities. Names outside your verified scopes stay candidates.", "When the cause is gone (the host disappeared, the certificate was renewed, the check passes again) the finding closes as verified fixed. If it comes back, the finding reopens.", "So that one failed lookup never reports half your surface as gone, a name counts as gone only after two discoveries in a row miss it."],
+         "analogy": "A smoke alarm that also tells you when the smoke has cleared.",
+         "action": "Read, then press Next.",
+         "result": "You trust the changes list.",
+         "mistake": "Closing monitoring findings by hand. Fix the cause; they close themselves."},
+        {"id": "overview", "type": "spotlight", "title": "The same changes on the overview", "capture": "overview-changes",
+         "objective": "Use the overview as the weekly summary.",
+         "steps": [
+           {"mark": "changes", "title": "What changed since", "text": "The first five changes, with a link to all of them."},
+           {"mark": "testing", "title": "Testing", "text": "Whether testing is allowed or stopped, and the last run."}
+         ],
+         "action": "Walk through the regions.",
+         "result": "One page covers your Monday review.",
+         "mistake": "Only reading the score. Changes explain why it moved."}
+      ],
+      "quiz": [
+        {"q": "Your certificate expires in 12 days. What does Breakwater do?", "options": [
+          {"text": "Opens a Planned finding that closes by itself once it is renewed.", "correct": true, "why": "Right."},
+          {"text": "Renews it.", "why": "Breakwater never changes your systems."},
+          {"text": "Nothing until it expires.", "why": "It warns 30 days ahead."}
+        ]},
+        {"q": "A name is missing from one discovery. Is it reported as gone?", "options": [
+          {"text": "Not yet: only after two discoveries in a row miss it.", "correct": true, "why": "Right."},
+          {"text": "Yes, at once.", "why": "One failed lookup is not enough."},
+          {"text": "Never.", "why": "After two misses, yes."}
+        ]}
+      ]
+    },
+    {
+      "id": "drills",
+      "title": "Check that the alarms ring",
+      "short": "Detection",
+      "summary": "Detection drills, coverage by technique, Suricata and Sigma rules, decoys and STIX.",
+      "minutes": 5,
+      "covers": ["DR-1", "DR-2", "DR-3", "DR-4", "DR-5", "DE-1", "DE-2", "DE-3"],
+      "video": "drills",
+      "try": {"path": "/orgs/saltmarsh-logistics-training/drills/", "task": "Launch a synthetic log event for Redis, then press Alert received."},
+      "slides": [
+        {"id": "page", "type": "spotlight", "title": "Detection drills", "capture": "drills",
+         "objective": "Run a drill and read coverage.",
+         "steps": [
+           {"mark": "tiles", "title": "Coverage", "text": "The share of attacker techniques with a detected drill in the last 90 days, how many are covered, and the median time to detect."},
+           {"mark": "launch", "title": "Launch a drill", "text": "For each exposed service with a rule: a synthetic log event (no traffic: one log line to feed your system) or a benign connection (one marker line through the egress guard)."}
+         ],
+         "analogy": "A fire drill: you set off a harmless test and time how long it takes for the alarm to ring.",
+         "action": "Walk through the regions.",
+         "result": "You can prove your alarms work.",
+         "mistake": "Never confirming a drill. After 24 hours it counts as missed."},
+        {"id": "modes", "type": "compare", "title": "Synthetic log line or benign connection?",
+         "objective": "Pick the drill mode.",
+         "options": [
+           {"title": "Synthetic log event", "good": "Sends nothing. You get one firewall log line with a token to inject into your [[SIEM]].", "risk": "Tests your rules, not your sensors.", "when": "Analysts; no network sensor."},
+           {"title": "Benign connection", "good": "One real connection with a marker line, through the egress guard.", "risk": "Administrators only; protected equipment only gets an empty connection.", "when": "You run a network sensor such as Suricata."}
+         ],
+         "action": "Compare the two modes.",
+         "result": "You know which drill to run.",
+         "mistake": "Running drills on a scope without signed rules: both modes need level 1."},
+        {"id": "rules", "type": "spotlight", "title": "Rules while the exposure is still there", "capture": "detection",
+         "objective": "Download detection rules for your own ranges.",
+         "steps": [
+           {"mark": "download", "title": "Download bundle", "text": "[[Suricata]] rules for a network sensor, [[Sigma]] rules for firewall logs, and the address groups of your verified scopes."},
+           {"mark": "table", "title": "Per service", "text": "Which services have rules and which decoy template suits them. Rules watch an exposure; removing it is still the fix."}
+         ],
+         "action": "Walk through the regions.",
+         "result": "Your security team gets rules made for your addresses.",
+         "mistake": "Treating rules as the fix."},
+        {"id": "decoys", "type": "hotspots", "title": "Decoys and shared indicators", "capture": "decoys",
+         "objective": "Know what a decoy is for.",
+         "body": ["A [[decoy]] is a fake system placed inside your network. Nobody has a reason to touch it, so any interaction is a strong alert."],
+         "hotspots": [
+           {"mark": "intro", "title": "Decoys page", "text": "Mark a service as a decoy on its page, import the decoy's logs, and share the addresses that touched it as a [[STIX]] bundle with a TLP label.", "next": "Decoys are left out of findings, notices and metrics. Exposure data are never exported."}
+         ],
+         "action": "Tap the pulsing dot.",
+         "result": "You know how decoys feed your defence.",
+         "mistake": "Putting a decoy on the internet. Decoys go inside."}
+      ],
+      "quiz": [
+        {"q": "Which drill sends no traffic at all?", "options": [
+          {"text": "The synthetic log event.", "correct": true, "why": "Right."},
+          {"text": "The benign connection.", "why": "That sends one marker line."},
+          {"text": "Both.", "why": "Only the synthetic one."}
+        ]},
+        {"q": "A drill is not confirmed in 24 hours. What happens?", "options": [
+          {"text": "It counts as missed, and a late alert never turns it into a detection.", "correct": true, "why": "Right."},
+          {"text": "It counts as detected.", "why": "No."},
+          {"text": "It is deleted.", "why": "It stays as missed."}
+        ]}
+      ]
+    },
+    {
+      "id": "safe",
+      "title": "Safe by design, every week",
+      "short": "Safety and routine",
+      "summary": "What Breakwater will never do, the jobs that run by themselves, and your weekly routine.",
+      "minutes": 4,
+      "covers": ["SD-1", "SD-2", "OP-1", "OP-2", "OP-3", "OP-4", "OP-5"],
+      "video": "safe",
+      "try": {"path": "/orgs/saltmarsh-logistics-training/testing/scopes/1/rules", "task": "Read section 5 of the printable rules: the limits that no signature can change."},
+      "slides": [
+        {"id": "never", "type": "text", "title": "What Breakwater will never do",
+         "objective": "List the hard limits.",
+         "body": ["Nothing outside a verified scope, ever. No searching the whole internet, a country, a sector or a vendor. No [[denial of service]], no [[brute force]], no exploits, no changes to the tested system. No patient data, no public lists of exposed systems.", "Level 3 tests and notices to others always need a second person. These limits are not settings: no signature can change them."],
+         "analogy": "A locksmith's code: open only your own doors, never force one, and always with a witness for the delicate ones.",
+         "action": "Read, then press Next.",
+         "result": "You can reassure a manager, a lawyer or a provider.",
+         "mistake": "Asking for a \"stronger\" test. Breakwater confirms risk without causing harm; that is the point."},
+        {"id": "jobs", "type": "text", "title": "What runs by itself",
+         "objective": "Know the automatic rhythm.",
+         "body": ["Every hour: deadlines are enforced and unconfirmed drills expire. Every six hours: ownership proofs are re-checked. Every day: posture checks, KEV and EPSS, notice outcomes, the search engine, the score history and the retention purges. Every week: surface monitoring.", "Locally, the daily jobs run once when Breakwater starts."],
+         "analogy": "The building's night watch: rounds happen whether or not you remember.",
+         "action": "Read, then press Next.",
+         "result": "You know what you do not have to do.",
+         "mistake": "Running every job by hand. Use the buttons only after a change."},
+        {"id": "routine", "type": "text", "title": "Your weekly routine",
+         "objective": "Leave with a habit.",
+         "body": ["Monday: Overview › What changed and Fix first. Then Findings › Overdue: move each one forward, or accept it with a reason and a date.", "When you fix something: retest it. Once a month: print the report and download the evidence pack. Twice a year: run drills and review your response targets."],
+         "analogy": "Like brushing your teeth: short, regular, and much cheaper than the dentist.",
+         "action": "Print the cheat sheet from the menu.",
+         "result": "You have a routine that keeps you safe.",
+         "mistake": "Doing a big clean-up once a year. Exposure changes every week."}
+      ],
+      "quiz": [
+        {"q": "Can an administrator sign rules that allow brute force?", "options": [
+          {"text": "No. It is a hard limit no signature changes.", "correct": true, "why": "Right."},
+          {"text": "Yes, at level 3.", "why": "Level 3 is one attempt with one credential."},
+          {"text": "Yes, with two administrators.", "why": "Never."}
+        ]},
+        {"q": "How often does surface monitoring run by itself?", "options": [
+          {"text": "Every week.", "correct": true, "why": "Right."},
+          {"text": "Every hour.", "why": "Deadlines run hourly; monitoring weekly."},
+          {"text": "Only when you press the button.", "why": "It also runs every week."}
+        ]}
+      ]
+    }
+  ]
+}

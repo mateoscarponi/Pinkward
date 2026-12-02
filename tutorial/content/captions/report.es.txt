@@ -1,0 +1,11 @@
+El reporte ejecutivo se imprime como PDF: el puntaje, su tendencia y los riesgos principales.
+
+La exposición pesa 50, los chequeos básicos 30 y la detección 20.
+
+Cada hallazgo, chequeo y prueba es evidencia para NIST CSF 2.0 y los CIS Controls.
+
+Exportá CSV o JSON, o bajá el paquete de evidencia: cada archivo con su SHA-256.
+
+El log de auditoría es una cadena de hashes: un evento editado o borrado se nota.
+
+Las métricas cuentan arreglos y riesgos aceptados por separado. Aceptar nunca es arreglar.

@@ -1,0 +1,13 @@
+Este es Breakwater en tu propia computadora, con dos organizaciones de práctica.
+
+Saltmarsh Logistics es una empresa ficticia. Sus direcciones solo existen en ejemplos.
+
+La barra lateral es el mapa: qué está expuesto, pruebas, qué hacer y reportes.
+
+Cinco números: hallazgos abiertos, vencidos, el puntaje, servicios y scopes verificados.
+
+Fix first muestra los cinco problemas más urgentes, en el orden recomendado.
+
+Algunos pasos necesitan una segunda persona. Localmente, este botón cambia de administrador.
+
+Ahora sos Second admin. Volvé de la misma forma.

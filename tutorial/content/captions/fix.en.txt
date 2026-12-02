@@ -1,0 +1,13 @@
+Findings is your to-do list. Start with the overdue ones.
+
+Each finding has a plan in plain language. Removing the exposure always comes first.
+
+Report as fixed waits for a retest or a snapshot to confirm it.
+
+The deadline counts from when it was first seen, plus the target for its priority.
+
+Can't fix it yet? Ask to accept the risk: a reason and an end date.
+
+Nobody approves their own request. The second administrator decides.
+
+Response targets: 3, 14 and 60 days by default. You set them.

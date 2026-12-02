@@ -1,0 +1,2 @@
+# Tools to take the tutorial's screenshots and record its videos (not needed to run it).
+playwright==1.49.1

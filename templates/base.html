@@ -30,6 +30,7 @@
     {% endif %}
     <nav class="topnav" aria-label="Account">
       <ul>
+        {% if tutorial_url %}<li class="hide-sm"><a href="{{ tutorial_url }}" target="_blank" rel="noopener noreferrer" title="A hands-on tour of every screen, with training data">Learn</a></li>{% endif %}
         <li class="hide-sm"><a href="{% url 'public_stats' %}">Public statistics</a></li>
         {% if user.is_authenticated %}
           {% if user.is_staff %}<li class="hide-sm"><a href="{% url 'staff:attestations' %}">Attestations</a></li>{% endif %}

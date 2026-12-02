@@ -29,3 +29,6 @@ sbom*.json
 .vscode/
 .DS_Store
 Thumbs.db
+
+# First-run tutorial: the recording tools (see tutorial/README.md).
+.venv-tutorial/

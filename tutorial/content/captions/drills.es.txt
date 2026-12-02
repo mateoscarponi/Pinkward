@@ -1,0 +1,11 @@
+Un simulacro de detección revisa que tus alarmas suenen, como un simulacro de incendio.
+
+Un evento de log sintético no manda tráfico: una línea de log para que tu sistema la detecte.
+
+Cuando llega la alerta, confirmala. Breakwater mide el tiempo de detección.
+
+La cobertura por técnica de ataque muestra qué está probado, fallado o sin probar.
+
+Reglas de detección para tus direcciones: Suricata para sensores, Sigma para logs.
+
+Un señuelo es un sistema falso dentro de tu red: cualquier contacto es una alerta.

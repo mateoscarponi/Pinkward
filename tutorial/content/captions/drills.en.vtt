@@ -1,0 +1,25 @@
+WEBVTT
+
+1
+00:00:00.660 --> 00:00:06.888
+A detection drill checks that your alarms ring, like a fire drill.
+
+2
+00:00:06.888 --> 00:00:11.947
+A synthetic log event sends no traffic: one log line for your system to catch.
+
+3
+00:00:11.947 --> 00:00:19.123
+When the alert arrives, confirm it. Breakwater measures the time to detect.
+
+4
+00:00:19.123 --> 00:00:26.126
+Coverage by attacker technique shows what is tested, missed or untested.
+
+5
+00:00:26.126 --> 00:00:32.133
+Detection rules for your own addresses: Suricata for sensors, Sigma for logs.
+
+6
+00:00:32.133 --> 00:00:38.217
+A decoy is a fake system inside your network: any touch is an alert.

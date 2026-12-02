@@ -1,0 +1,9 @@
+Cada hallazgo dice por qué está donde está. Este gateway VPN es el número 2.
+
+Cuatro datos suman un puntaje sobre 7: explotación, exposición, automatización e impacto humano.
+
+Su falla está en el catálogo de fallas explotadas de CISA, KEV: dos puntos más.
+
+EPSS, la probabilidad de explotación, solo ordena hallazgos de la misma prioridad.
+
+Un panel de administración en el mismo host forma una cadena: juntos son peores.

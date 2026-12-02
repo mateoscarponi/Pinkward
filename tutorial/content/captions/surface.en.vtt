@@ -1,0 +1,21 @@
+WEBVTT
+
+1
+00:00:00.670 --> 00:00:06.765
+The attack surface: everything found from your verified domain, from public records only.
+
+2
+00:00:06.765 --> 00:00:11.938
+Confirmed names: host names from certificate logs, mail servers and their addresses.
+
+3
+00:00:11.938 --> 00:00:18.715
+Names outside your scopes wait as candidates. They are never tested.
+
+4
+00:00:18.715 --> 00:00:25.331
+Discovery runs when a domain is verified and every week, or now with this button.
+
+5
+00:00:25.331 --> 00:00:31.331
+Services lists what the internet can reach: address, port and kind of service.

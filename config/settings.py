@@ -390,6 +390,9 @@ PLATFORM_URL = env_str("PLATFORM_URL", "")
 
 # --- Platform --------------------------------------------------------------------------------
 PLATFORM_NAME = env_str("PLATFORM_NAME", "Breakwater")
+# The first-run tutorial (tutorial/, served by tutorial/serve.py). The header links to it when set;
+# in local mode it defaults to the tutorial's own port on this computer.
+TUTORIAL_URL = env_str("TUTORIAL_URL", "http://localhost:8768/" if LOCAL_MODE else "")
 # Sent with every outbound request so operators can identify the traffic. No personal data.
 # Every outbound request, test probes included, names the platform, so an owner reading their
 # logs recognises their own tests.

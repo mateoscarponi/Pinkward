@@ -1,0 +1,11 @@
+Every discovery and check leaves a dated photo. Changes compares them.
+
+Each change in plain words, with its first fix and the finding it opened.
+
+A certificate about to expire opens a finding that closes by itself once renewed.
+
+Compare with 7, 30 or 90 days ago.
+
+Monitoring runs every week by itself: discovery, then checks, then the comparison.
+
+The overview shows the same changes every Monday.

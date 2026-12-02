@@ -1,0 +1,71 @@
+{
+  "verify": {
+    "title": "Verificar un dominio",
+    "intro": "Saltmarsh Logistics quiere que Breakwater mire example.com. Vos podés editar su DNS.",
+    "steps": [
+      {"type": "choice", "text": "¿Qué método de prueba conviene más?", "options": [
+        {"text": "Registro DNS TXT", "correct": true, "why": "Exacto: podés editar el DNS y se verifica en minutos."},
+        {"text": "Atestación de un miembro del staff", "why": "Es posible, pero necesita otra persona; con acceso al DNS, un registro es más rápido."},
+        {"text": "Registro de DNS inverso", "why": "Ese prueba bloques de direcciones, no dominios."}
+      ]},
+      {"type": "click", "capture": "scope-dns", "target": "record", "text": "Apretaste Create challenge. Hacé clic en el recuadro que dice qué publicar.", "hint": "Buscá \"Publish a TXT record with this value\"."},
+      {"type": "dns", "text": "Esta es una copia de práctica del panel de un proveedor de DNS. Publicá el registro: nombre, tipo y valor.", "name": "_exposure-ownership", "value": "exposure-ownership=training-token-4f9c2a"},
+      {"type": "click", "capture": "scope-dns", "target": "check", "text": "El registro está publicado. Hacé clic en el botón que le pide a Breakwater que lo busque.", "hint": "Está justo debajo del registro."},
+      {"type": "done", "capture": "scopes", "target": "table", "text": "example.com aparece como Verified. La prueba vale 90 días y se vuelve a revisar sola; el descubrimiento de la superficie arranca por su cuenta."}
+    ]
+  },
+  "why": {
+    "title": "Leer por qué un hallazgo es crítico",
+    "intro": "El gateway VPN de Saltmarsh Logistics es Immediate. Averiguá por qué, en su página.",
+    "steps": [
+      {"type": "click", "capture": "finding-vpn-why", "target": "position", "text": "¿Dónde dice la página en qué lugar está este hallazgo entre todos los abiertos?", "hint": "Justo debajo del título \"Why it stands here\"."},
+      {"type": "click", "capture": "finding-vpn-why", "target": "breakdown", "text": "¿Dónde ves cuántos puntos suma cada dato?", "hint": "La tabla con Input, Value, Points y Why."},
+      {"type": "choice", "text": "La explotación vale 2 de 2. ¿De dónde salen esos puntos?", "options": [
+        {"text": "Su falla, CVE-2024-21762, está en el catálogo KEV de CISA.", "correct": true, "why": "Exacto: \"KEV adds 2\"."},
+        {"text": "Su EPSS es 0,857.", "why": "EPSS nunca suma puntos; solo ordena hallazgos de la misma prioridad."},
+        {"text": "Alguien lo cargó a mano.", "why": "No: sale de datos públicos."}
+      ]},
+      {"type": "click", "capture": "finding-vpn-why", "target": "chain", "text": "¿Qué parte muestra otro hallazgo en el mismo host que empeora este?", "hint": "Buscá \"Exposure chain\"."},
+      {"type": "done", "capture": "finding-vpn-why", "target": "breakdown", "text": "7 de 7: explotado, abierto, automatizable e impacto humano muy alto en una empresa de transporte. Y un panel en el mismo host. Immediate, con 3 días."}
+    ]
+  },
+  "accept": {
+    "title": "Aceptar un riesgo con dos personas",
+    "intro": "El correo POP3 tiene que seguir hasta la migración a un servicio nuevo en enero. Sos Local admin.",
+    "steps": [
+      {"type": "click", "capture": "finding-vpn-aside", "target": "acceptance", "text": "En la página del hallazgo, hacé clic en la tarjeta donde se pide aceptar un riesgo.", "hint": "Está a la derecha, con el título \"Risk acceptance\"."},
+      {"type": "accept", "text": "Escribí el motivo (al menos 20 caracteres) y elegí una fecha de fin (a no más de un año). Esta copia los valida como Breakwater."},
+      {"type": "choice", "text": "Tu pedido está esperando. ¿Lo podés aprobar vos?", "options": [
+        {"text": "No: tiene que decidir otro administrador.", "correct": true, "why": "Exacto. Nadie aprueba su propio pedido."},
+        {"text": "Sí, después de un día.", "why": "Nunca."}
+      ]},
+      {"type": "click", "capture": "overview", "target": "actas", "text": "Convertite en el segundo administrador.", "hint": "Arriba a la derecha: \"Act as Second admin\"."},
+      {"type": "click", "capture": "acceptance-pending", "target": "acceptance", "text": "Como Second admin, encontrá dónde se aprueba el pedido.", "hint": "La tarjeta \"Risk acceptance\" ahora muestra Approve y Reject."},
+      {"type": "done", "capture": "acceptance-pending", "target": "acceptance", "text": "\"Risk accepted until …\": mientras tanto no corre ningún plazo, nunca cuenta como arreglado y se reabre solo el día después de que vence, con un retest."}
+    ]
+  },
+  "retest": {
+    "title": "Hacer un retest",
+    "intro": "IT dice que el Escritorio remoto ya no es accesible desde internet. Demostralo.",
+    "steps": [
+      {"type": "click", "capture": "finding-vpn", "target": "actions", "text": "En un hallazgo sobre un servicio de red, hacé clic en el botón que lo vuelve a probar.", "hint": "Arriba a la derecha: \"Retest this finding\"."},
+      {"type": "choice", "text": "¿Qué va a tocar el retest?", "options": [
+        {"text": "Solo 192.0.2.30, puerto 3389, a través del egress guard.", "correct": true, "why": "Exacto: un servicio, al nivel que permiten tus reglas, dentro de la ventana."},
+        {"text": "Todas las direcciones de la red de la oficina.", "why": "Eso sería una prueba completa; un retest es un servicio."},
+        {"text": "Nada: solo lee el inventario.", "why": "Se conecta, con cuidado."}
+      ]},
+      {"type": "probe", "text": "Mirá la sonda que el guard permitió.", "line": ["192.0.2.30:3389", "tcp", "nivel 2", "Sin respuesta"]},
+      {"type": "done", "capture": "retest-fixed", "target": "head", "text": "Verified fixed: el retest ya no encuentra el problema. La evidencia (fecha, nivel, qué respondió el puerto) queda guardada y cuenta en los reportes."}
+    ]
+  },
+  "evidence": {
+    "title": "Bajar y revisar el paquete de evidencia",
+    "intro": "Tu auditor pide pruebas de lo que se encontró y se arregló.",
+    "steps": [
+      {"type": "click", "capture": "report", "target": "exports", "text": "En el reporte, hacé clic donde se baja el paquete de evidencia.", "hint": "Los botones de arriba a la derecha: \"Evidence pack (ZIP)\"."},
+      {"type": "files", "text": "Adentro del ZIP. Abrí el archivo que lista la huella de todos los demás.", "files": ["report.html", "report.json", "findings.csv", "checks.csv", "evidence/nist-csf-2.0/ID.RA-01.json", "evidence/cis-controls-v8/control-07.json", "audit/chain.json", "manifest.json", "SHA256SUMS"], "answer": "manifest.json"},
+      {"type": "hash", "text": "Este es un archivo corto del paquete y el SHA-256 que guardó el manifest. Cambiá un carácter y mirá la huella.", "content": "{\"organization\": \"Saltmarsh Logistics (training)\", \"open_findings\": 14, \"verified_fixed\": 1}"},
+      {"type": "done", "capture": "audit", "target": "status", "text": "Cualquier cambio se nota. La huella de la cabeza de la cadena de auditoría también está en el manifest, así que la historia no se puede reescribir sin que se vea."}
+    ]
+  }
+}

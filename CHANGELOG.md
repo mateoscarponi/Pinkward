@@ -6,6 +6,25 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed (one light palette and a simpler tutorial)
+
+- One light look for the application, the tutorial and the landing page, described in
+  `docs/colors.md`: warm paper surfaces, graphite text, one harbour-blue accent for what can be
+  clicked, and five tones that always mean the same thing (red act now, amber soon, blue planned or
+  running, grey keep an eye on it, green done). The dark theme is gone; every page declares
+  `color-scheme: light`, and the favicons use the same blue and graphite.
+- The same status has the same badge everywhere: a dot, a word and its tone, never colour alone.
+- The tutorial says less per slide, in plain words for people who do not work in security: a title,
+  one or two short sentences, at most one tip or warning, and at most four steps per screenshot. A
+  new slide explains the five colours.
+- Three learning paths: a five-minute tour, the essentials for an owner, and the full course. Every
+  module ends with "Your turn", one task in your own copy, before a two-question quiz with three
+  answers per question. The glossary defines every term in one or two plain sentences.
+- Screenshots and videos taken again in the light theme, with shorter captions in English and
+  Spanish; the recordings' cursor and highlight use the accent blue.
+- The landing page's contrast test checks the light tokens, including each tone's text on its own
+  background.
+
 ### Added (search-engine connector)
 
 - A search-engine connector in `intel/`: a connector interface and a first adapter, Shodan. It asks

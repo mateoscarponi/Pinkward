@@ -4,22 +4,22 @@ from _shared import ORG, Beat, record
 
 BEATS = [
     Beat(
-        "Every discovery and check leaves a dated photo. Changes compares them.",
-        "Cada descubrimiento y chequeo deja una foto fechada. Changes las compara.",
+        "Every search and check saves a dated snapshot. Changes compares them.",
+        "Cada búsqueda y chequeo guarda una foto con fecha. Changes las compara.",
         [("goto", f"{ORG}/changes/"), ("point", "header.page-head")],
-        chapter=("Photos", "Fotos"),
+        chapter=("Snapshots", "Fotos"),
         poster=True,
     ),
     Beat(
-        "Each change in plain words, with its first fix and the finding it opened.",
-        "Cada cambio en palabras simples, con su primer arreglo y el hallazgo que abrió.",
+        "Each change in plain words, with what to do first.",
+        "Cada cambio en palabras simples, con qué hacer primero.",
         [("point", "ul.changes li >> nth=0")],
         hold=4,
         chapter=("What changed", "Qué cambió"),
     ),
     Beat(
-        "A certificate about to expire opens a finding that closes by itself once renewed.",
-        "Un certificado por vencer abre un hallazgo que se cierra solo cuando se renueva.",
+        "A certificate about to expire opens a finding. It closes itself once renewed.",
+        "Un certificado por vencer abre un hallazgo. Se cierra solo cuando se renueva.",
         [("point", "ul.changes li >> nth=1")],
     ),
     Beat(
@@ -28,8 +28,8 @@ BEATS = [
         [("click", "nav.segmented a >> nth=1")],
     ),
     Beat(
-        "Monitoring runs every week by itself: discovery, then checks, then the comparison.",
-        "El monitoreo corre solo cada semana: descubrimiento, chequeos y comparación.",
+        "All of this runs by itself every week.",
+        "Todo esto corre solo cada semana.",
         [("point", "header .actions")],
         chapter=("Every week", "Cada semana"),
     ),

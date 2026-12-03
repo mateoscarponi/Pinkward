@@ -12,27 +12,27 @@ SETUP, OPEN_REDIS = remember("redis", _redis)
 
 BEATS = [
     Beat(
-        "Import a Shadowserver report or your own inventory. Rows outside your scopes are discarded.",
-        "Importá un reporte de Shadowserver o tu inventario. Las filas fuera de tus scopes se descartan.",
+        "Bring in a report or your own list. Anything outside your scopes is dropped.",
+        "Traé un reporte o tu propia lista. Lo que esté fuera de tus scopes se descarta.",
         [("goto", f"{ORG}/inventory/imports/"), ("point", "form.card")],
         chapter=("Imports", "Importaciones"),
         poster=True,
     ),
     Beat(
-        "A search engine already scanned the internet. Asking it sends nothing to your systems.",
-        "Un buscador ya escaneó internet. Preguntarle no manda nada a tus sistemas.",
+        "Shodan has already scanned the internet. Asking it sends nothing to your systems.",
+        "Shodan ya escaneó internet. Preguntarle no le manda nada a tus sistemas.",
         [("point", "section.search-card")],
         hold=4,
         chapter=("What the internet sees", "Lo que ve internet"),
     ),
     Beat(
-        "One verified address at a time. Training data use recorded answers.",
-        "Una dirección verificada por vez. Los datos de práctica usan respuestas grabadas.",
+        "It asks about one of your addresses at a time. Practice data uses saved answers.",
+        "Pregunta por una de tus direcciones a la vez. Los datos de práctica usan respuestas guardadas.",
         [("click", "section.search-card button")],
     ),
     Beat(
-        "On a service, see what each source saw, and tell Breakwater what only you know.",
-        "En un servicio, mirá qué vio cada fuente y contale a Breakwater lo que solo vos sabés.",
+        "On each service: what each source saw, and what only you know.",
+        "En cada servicio: qué vio cada fuente y lo que solo vos sabés.",
         [
             OPEN_REDIS,
             ("scroll", "text=What the internet saw"),
@@ -41,8 +41,8 @@ BEATS = [
         chapter=("Context", "Contexto"),
     ),
     Beat(
-        "Criticality, a compensating control or a decoy change the priority.",
-        "La criticidad, un control compensatorio o un señuelo cambian la prioridad.",
+        "How important it is, or whether something else protects it, changes the priority.",
+        "Qué tan importante es, o si algo más lo protege, cambia la prioridad.",
         [("point", "form.card")],
         hold=3.6,
     ),

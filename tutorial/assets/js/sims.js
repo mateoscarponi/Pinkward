@@ -31,6 +31,7 @@ export function renderSim(box, sim, ctx) {
       choice, click, dns, accept, probe, files, hash, done,
     }[step.type];
     kind(step);
+    root.classList.toggle("solo", !left.childNodes.length);
     const first = panel.querySelector("button, input, textarea");
     if (first && index > 0) first.focus({ preventScroll: true });
   }
@@ -46,7 +47,6 @@ export function renderSim(box, sim, ctx) {
       });
       panel.append(b);
     });
-    left.append(ctx.notes);
   }
 
   function click(step) {
@@ -137,7 +137,7 @@ export function renderSim(box, sim, ctx) {
       b.addEventListener("click", () => {
         panel.querySelectorAll(".feedback, button.sim-next").forEach((n) => n.remove());
         const ok = f === step.answer;
-        panel.append(feedback(ok, ok ? (lang === "es" ? "Exacto: manifest.json guarda tamaño y SHA-256 de cada archivo, y la cabeza de la cadena de auditoría." : "Exactly: manifest.json holds the size and SHA-256 of every file, and the audit chain's head.") : (lang === "es" ? "Ese es parte del contenido. Buscá el que lista los demás." : "That one is part of the content. Look for the one that lists the others.")));
+        panel.append(feedback(ok, ok ? (lang === "es" ? "Exacto: manifest.json lista cada archivo con su huella." : "Right: manifest.json lists every file with its fingerprint.") : (lang === "es" ? "Ese es parte del contenido. Buscá el que lista a los demás." : "That one is part of the content. Look for the one that lists the others.")));
         if (ok) { const n = nextButton(); n.classList.add("sim-next"); panel.append(n); n.focus(); }
       });
       list.append(el("li", {}, [b]));
@@ -163,7 +163,7 @@ export function renderSim(box, sim, ctx) {
       current.className = `hash ${same ? "match" : "diff"}`;
       verdict.textContent = same ? t("matches") : t("differs");
       if (!same && !panel.querySelector(".sim-next")) {
-        panel.append(feedback(true, lang === "es" ? "Un solo carácter cambió toda la huella: el auditor lo detecta con sha256sum -c." : "One character changed the whole fingerprint: an auditor catches it with sha256sum -c."));
+        panel.append(feedback(true, lang === "es" ? "Un solo carácter cambió toda la huella. Así un auditor detecta un archivo editado." : "One character changed the whole fingerprint. That is how an auditor spots an edited file."));
         const n = nextButton(); n.classList.add("sim-next"); panel.append(n);
       }
     };

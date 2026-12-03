@@ -37,26 +37,26 @@ BEATS = [
         poster=True,
     ),
     Beat(
-        "Each finding has a plan in plain language. Removing the exposure always comes first.",
-        "Cada hallazgo tiene un plan en lenguaje simple. Sacar la exposición siempre va primero.",
+        "Each finding comes with a step-by-step plan. The first step always closes the opening.",
+        "Cada hallazgo trae un plan paso a paso. El primer paso siempre cierra lo que quedó abierto.",
         [OPEN_VPN, ("point", "ol.steps")],
         hold=3.8,
         chapter=("The plan", "El plan"),
     ),
     Beat(
-        "Report as fixed waits for a retest or a snapshot to confirm it.",
-        "Report as fixed espera que un retest o una foto lo confirme.",
+        "Report as fixed: Breakwater checks it again before closing it.",
+        "Report as fixed: Breakwater lo vuelve a revisar antes de cerrarlo.",
         [("scroll", "aside"), ("point", "aside form.card")],
     ),
     Beat(
-        "The deadline counts from when it was first seen, plus the target for its priority.",
-        "El plazo cuenta desde que se vio por primera vez, más el objetivo de su prioridad.",
+        "The deadline: the day it was first seen, plus the days its priority allows.",
+        "El plazo: el día en que se vio por primera vez, más los días que da su prioridad.",
         [("point", "#deadline-title")],
         chapter=("Deadlines", "Plazos"),
     ),
     Beat(
-        "Can't fix it yet? Ask to accept the risk: a reason and an end date.",
-        "¿Todavía no se puede arreglar? Pedí aceptar el riesgo: un motivo y una fecha de fin.",
+        "Can't fix it yet? Ask to accept the risk, with a reason and an end date.",
+        "¿Todavía no se puede arreglar? Pedí aceptar el riesgo, con un motivo y una fecha de fin.",
         [
             OPEN_POP,
             ("scroll", "#acceptance-title"),
@@ -77,10 +77,10 @@ BEATS = [
         hold=3.6,
     ),
     Beat(
-        "Response targets: 3, 14 and 60 days by default. You set them.",
-        "Objetivos de respuesta: 3, 14 y 60 días por defecto. Los fijás vos.",
+        "Days to fix: 3, 14 and 60 by default. You can change them.",
+        "Días para arreglar: 3, 14 y 60 por defecto. Los podés cambiar.",
         [("goto", f"{ORG}/findings/targets"), ("point", "form.card")],
-        chapter=("Targets", "Objetivos"),
+        chapter=("Days to fix", "Días para arreglar"),
     ),
 ]
 

@@ -1,17 +1,17 @@
 WEBVTT
 
 1
-00:00:00.661 --> 00:00:06.868
-IT says Remote Desktop is no longer reachable from the internet. Prove it.
+00:00:00.671 --> 00:00:06.847
+IT says Remote Desktop is closed now. Prove it.
 
 2
-00:00:06.868 --> 00:00:11.555
-Retest connects to that one service, through the egress guard, at the allowed level.
+00:00:06.847 --> 00:00:11.439
+Retest checks that one service again, within your signed rules.
 
 3
-00:00:11.555 --> 00:00:20.537
-The port no longer answers: Verified fixed, with the date, the level and the evidence.
+00:00:11.439 --> 00:00:20.653
+No answer: it's Verified fixed, and the proof is saved.
 
 4
-00:00:20.537 --> 00:00:24.965
-The finding is resolved, and the chains it was part of stop raising other findings.
+00:00:20.653 --> 00:00:25.131
+It's closed, and the problems it made worse go back down.

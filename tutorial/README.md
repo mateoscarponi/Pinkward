@@ -35,7 +35,7 @@ Everything on screen comes from the real app, so it can be regenerated whenever 
 ```bash
 python -m venv .venv-tutorial
 .venv-tutorial/Scripts/pip install --require-hashes -r tutorial/scripts/requirements.txt   # Windows
-python -m playwright install chromium ffmpeg        # or use an installed Edge/Chrome, see below
+python -m playwright install chromium ffmpeg        # or use an installed Chrome, see below
 
 python tutorial/scripts/preview_server.py           # a throwaway Breakwater on port 8767
 .venv-tutorial/Scripts/python tutorial/scripts/capture/capture.py
@@ -43,9 +43,11 @@ python tutorial/scripts/preview_server.py           # a throwaway Breakwater on 
 python tutorial/scripts/build_docs.py               # check content, write CURRICULUM and COVERAGE
 ```
 
-Set `PLAYWRIGHT_CHANNEL=msedge` (or `chrome`) to record with an installed browser instead of
-Playwright's Chromium. The preview server starts from a new database every time; screenshots and
-videos that start a test or a retest need the training testing window, 08:00–18:00 UTC. The scripts
+Set `PLAYWRIGHT_CHANNEL=chrome` (or `msedge`) to record with an installed browser instead of
+Playwright's Chromium. Screenshots and videos use the app's light theme. The preview server starts
+from a new database every time: restart it between the screenshots and the videos, so each run
+finds the state it expects. Screenshots and videos that start a test or a retest need the training
+testing window, 08:00–18:00 UTC. The scripts
 only use the training organization and never press anything that would contact a real domain.
 
 Each video weighs 2–5 MB (about 50 MB in all); they are kept in the repository with their

@@ -1,13 +1,13 @@
-Pruebas activas: cada scope empieza pasivo y necesita reglas firmadas para ir más allá.
+Pruebas: Breakwater solo mira, salvo que firmes reglas que permitan más.
 
-Cuatro niveles, de pasivo a un intento de login con una credencial que das vos.
+Cuatro niveles, de solo mirar (0) a un intento de login (3).
 
-Reglas de enfrentamiento: nivel, ventana, ritmo y quién puede frenar las pruebas.
+Las reglas dicen hasta dónde, cuándo, qué tan rápido y quién puede frenar.
 
-Cambiar algo vuelve a firmar las reglas. El nivel 3 además necesita un segundo administrador.
+Cualquier cambio obliga a firmar de nuevo. El nivel 3 además necesita un segundo administrador.
 
-Las pruebas corren solo dentro de la ventana firmada. Fuera de ella, no se manda nada.
+Las pruebas solo corren en el horario acordado. Fuera de él, no se manda nada.
 
-La parada de emergencia termina todas las pruebas de una vez.
+La parada de emergencia frena todas las pruebas de una vez.
 
 No se manda nada hasta que reanudes.

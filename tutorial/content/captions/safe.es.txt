@@ -1,7 +1,7 @@
 Las reglas firmadas terminan con límites que ninguna firma puede cambiar.
 
-Nada fuera de un scope verificado. Ni denegación de servicio, ni fuerza bruta, ni exploits.
+Solo tus scopes probados. Nada de saturar, adivinar contraseñas ni forzar la entrada.
 
-Cada sonda queda registrada, incluso las rechazadas, y la parada de emergencia está a un clic.
+Cada conexión queda registrada, y la parada de emergencia está siempre a un clic.
 
-Tu semana: qué cambió, Fix first, y después avanzá cada hallazgo vencido.
+Tu semana: mirá qué cambió y después avanzá con Fix first.

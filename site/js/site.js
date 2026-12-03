@@ -165,13 +165,13 @@
             var amp = 1 + 1.6 * Math.exp(-Math.pow(near / 0.03, 2));
             y = yBase - v * amp * lift;
             if (v > 0.5) {
-              ctx.fillStyle = "rgba(255,181,71," + Math.min(1, alpha * (0.55 + (v - 0.5) * 1.6)).toFixed(3) + ")";
+              ctx.fillStyle = "rgba(224,162,58," + Math.min(1, alpha * (0.6 + (v - 0.5) * 1.6)).toFixed(3) + ")";
             } else {
-              ctx.fillStyle = "rgba(150,172,210," + (alpha * (0.42 + 0.25 * (v + 1))).toFixed(3) + ")";
+              ctx.fillStyle = "rgba(107,111,118," + (alpha * (0.34 + 0.2 * (v + 1))).toFixed(3) + ")";
             }
           } else {
             y = yBase - v * 0.12 * lift;
-            ctx.fillStyle = "rgba(63,224,197," + (alpha * 0.62).toFixed(3) + ")";
+            ctx.fillStyle = "rgba(48,113,161," + (alpha * 0.5).toFixed(3) + ")";
           }
           ctx.fillRect(x - size / 2, y - size / 2, size, size);
         }
@@ -179,14 +179,14 @@
       var x0 = wallAt(0) * W;
       var x1 = wallAt(1) * W;
       var gradient = ctx.createLinearGradient(0, top, 0, H * BOTTOM);
-      gradient.addColorStop(0, "rgba(63,224,197,0)");
-      gradient.addColorStop(0.35, "rgba(63,224,197,0.6)");
-      gradient.addColorStop(1, "rgba(63,224,197,1)");
+      gradient.addColorStop(0, "rgba(30,87,128,0)");
+      gradient.addColorStop(0.35, "rgba(30,87,128,0.55)");
+      gradient.addColorStop(1, "rgba(30,87,128,0.95)");
       ctx.beginPath();
       ctx.moveTo(x0, top);
       ctx.lineTo(x1, H * BOTTOM);
       ctx.lineWidth = 14;
-      ctx.strokeStyle = "rgba(63,224,197,0.07)";
+      ctx.strokeStyle = "rgba(30,87,128,0.07)";
       ctx.stroke();
       ctx.lineWidth = 2;
       ctx.strokeStyle = gradient;

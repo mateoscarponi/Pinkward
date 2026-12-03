@@ -1,9 +1,9 @@
-Every finding says why it stands where it does. This VPN gateway is number 2.
+Every finding explains its place in the list. This VPN gateway is number 2.
 
-Four inputs add up to a score out of 7: exploitation, exposure, automation and human impact.
+Four questions add points, up to 7. More points, sooner to fix.
 
-Its flaw is in CISA's catalog of exploited flaws, KEV: two more points.
+Attackers are using its flaw right now (the KEV list): 2 points.
 
-EPSS, the chance of exploitation, only orders findings with the same priority.
+EPSS adds no points. It only sorts findings of the same priority.
 
-An admin panel on the same host makes a chain: together they are worse.
+An admin panel on the same address makes it worse. That's an exposure chain.

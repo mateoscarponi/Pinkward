@@ -1,13 +1,13 @@
-This is Breakwater on your own computer, with two practice organizations.
+Breakwater runs on your computer. It comes with two practice organizations.
 
-Saltmarsh Logistics is a fictional company. Its addresses exist only in examples.
+Saltmarsh Logistics is made up. Its addresses are examples, so nothing real is touched.
 
-The sidebar is the map: what is exposed, testing, what to do, and reports.
+The menu on the left has every section: what's exposed, tests, to-dos and reports.
 
-Five numbers: open findings, overdue, the security score, services and verified scopes.
+These five numbers tell you how you're doing at a glance.
 
-Fix first lists the five most urgent problems, in the recommended order.
+Fix first: the five problems to fix first, in order.
 
-Some steps need a second person. Locally, this button switches administrator.
+Some decisions need a second person. This button switches between the two admins.
 
-Now you are Second admin. Switch back the same way.
+Now you are Second admin. Press it again to switch back.

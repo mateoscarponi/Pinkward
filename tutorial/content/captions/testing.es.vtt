@@ -1,29 +1,29 @@
 WEBVTT
 
 1
-00:00:00.660 --> 00:00:06.868
-Pruebas activas: cada scope empieza pasivo y necesita reglas firmadas para ir más allá.
+00:00:00.681 --> 00:00:06.859
+Pruebas: Breakwater solo mira, salvo que firmes reglas que permitan más.
 
 2
-00:00:06.868 --> 00:00:13.590
-Cuatro niveles, de pasivo a un intento de login con una credencial que das vos.
+00:00:06.859 --> 00:00:13.655
+Cuatro niveles, de solo mirar (0) a un intento de login (3).
 
 3
-00:00:13.590 --> 00:00:18.969
-Reglas de enfrentamiento: nivel, ventana, ritmo y quién puede frenar las pruebas.
+00:00:13.655 --> 00:00:18.847
+Las reglas dicen hasta dónde, cuándo, qué tan rápido y quién puede frenar.
 
 4
-00:00:18.969 --> 00:00:24.475
-Cambiar algo vuelve a firmar las reglas. El nivel 3 además necesita un segundo administrador.
+00:00:18.847 --> 00:00:24.222
+Cualquier cambio obliga a firmar de nuevo. El nivel 3 además necesita un segundo administrador.
 
 5
-00:00:24.475 --> 00:00:29.466
-Las pruebas corren solo dentro de la ventana firmada. Fuera de ella, no se manda nada.
+00:00:24.222 --> 00:00:29.863
+Las pruebas solo corren en el horario acordado. Fuera de él, no se manda nada.
 
 6
-00:00:29.466 --> 00:00:35.861
-La parada de emergencia termina todas las pruebas de una vez.
+00:00:29.863 --> 00:00:36.646
+La parada de emergencia frena todas las pruebas de una vez.
 
 7
-00:00:35.861 --> 00:00:40.892
+00:00:36.646 --> 00:00:42.129
 No se manda nada hasta que reanudes.

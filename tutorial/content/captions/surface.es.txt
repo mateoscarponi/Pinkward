@@ -1,9 +1,9 @@
-La superficie de ataque: todo lo encontrado desde tu dominio verificado, solo con registros públicos.
+Superficie de ataque: todo lo tuyo que se ve desde internet, encontrado en registros públicos.
 
-Nombres confirmados: de los registros de certificados, servidores de correo y sus direcciones.
+Confirmados: nombres dentro de tus scopes probados, con sus direcciones.
 
-Los nombres fuera de tus scopes esperan como candidatos. Nunca se prueban.
+Los nombres fuera de tus scopes esperan acá como candidatos. Nunca se prueban.
 
-El descubrimiento corre al verificar un dominio y cada semana, o ahora con este botón.
+La búsqueda corre sola cada semana. Este botón la corre ahora.
 
-Services lista lo que internet puede alcanzar: dirección, puerto y tipo de servicio.
+Services: cada puerta abierta a internet, con su dirección y puerto.

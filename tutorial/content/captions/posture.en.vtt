@@ -1,21 +1,21 @@
 WEBVTT
 
 1
-00:00:00.667 --> 00:00:06.788
-Posture checks the basics every company needs, reading only what your domain publishes.
+00:00:00.645 --> 00:00:06.900
+Posture checks the basics every company needs. It only reads public settings.
 
 2
-00:00:06.788 --> 00:00:12.364
-The score is the share of checks passed. Warnings count half.
+00:00:06.900 --> 00:00:12.342
+The score is the share of checks passed. A warning counts half.
 
 3
-00:00:12.364 --> 00:00:17.565
-Each row says what was checked, the result, what it means and the first fix.
+00:00:12.342 --> 00:00:17.615
+Each row: what was checked, the result, and the first thing to fix.
 
 4
-00:00:17.565 --> 00:00:22.963
-Mail: SPF, DKIM, DMARC and MTA-STS. Web: TLS, headers and security.txt.
+00:00:17.615 --> 00:00:23.002
+Some checks are about your email, others about your websites.
 
 5
-00:00:22.963 --> 00:00:30.381
-Checks run every day. Run them now after you change a setting.
+00:00:23.002 --> 00:00:30.953
+Checks run every day. Changed something? Run them now.

@@ -1,29 +1,29 @@
 WEBVTT
 
 1
-00:00:00.661 --> 00:00:07.682
+00:00:00.649 --> 00:00:07.607
 Findings is your to-do list. Start with the overdue ones.
 
 2
-00:00:07.682 --> 00:00:13.104
-Each finding has a plan in plain language. Removing the exposure always comes first.
+00:00:07.607 --> 00:00:12.995
+Each finding comes with a step-by-step plan. The first step always closes the opening.
 
 3
-00:00:13.104 --> 00:00:19.640
-Report as fixed waits for a retest or a snapshot to confirm it.
+00:00:12.995 --> 00:00:19.600
+Report as fixed: Breakwater checks it again before closing it.
 
 4
-00:00:19.640 --> 00:00:25.067
-The deadline counts from when it was first seen, plus the target for its priority.
+00:00:19.600 --> 00:00:24.928
+The deadline: the day it was first seen, plus the days its priority allows.
 
 5
-00:00:25.067 --> 00:00:37.339
-Can't fix it yet? Ask to accept the risk: a reason and an end date.
+00:00:24.928 --> 00:00:36.903
+Can't fix it yet? Ask to accept the risk, with a reason and an end date.
 
 6
-00:00:37.339 --> 00:00:46.249
+00:00:36.903 --> 00:00:45.530
 Nobody approves their own request. The second administrator decides.
 
 7
-00:00:46.249 --> 00:00:52.375
-Response targets: 3, 14 and 60 days by default. You set them.
+00:00:45.530 --> 00:00:51.481
+Days to fix: 3, 14 and 60 by default. You can change them.

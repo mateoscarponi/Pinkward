@@ -1,71 +1,71 @@
 {
   "verify": {
-    "title": "Verify a domain",
-    "intro": "Saltmarsh Logistics wants Breakwater to look at example.com. You can edit its DNS.",
+    "title": "Prove a domain",
+    "intro": "Saltmarsh Logistics wants Breakwater to look at example.com, and you can edit its DNS.",
     "steps": [
-      {"type": "choice", "text": "Which proof method fits best?", "options": [
-        {"text": "DNS TXT record", "correct": true, "why": "Right: you can edit DNS, and it is verified in minutes."},
-        {"text": "Attestation by a staff member", "why": "Possible, but it needs another person; with DNS access, a record is faster."},
-        {"text": "Reverse DNS record", "why": "That proves address blocks, not domains."}
+      {"type": "choice", "text": "Which proof fits best?", "options": [
+        {"text": "DNS TXT record", "correct": true, "why": "Right: you can edit DNS, and it's verified in minutes."},
+        {"text": "Attestation by a staff member", "why": "Possible, but it needs a second person. With DNS access, a record is faster."},
+        {"text": "Reverse DNS record", "why": "That proves blocks of addresses, not domains."}
       ]},
-      {"type": "click", "capture": "scope-dns", "target": "record", "text": "You pressed Create challenge. Click the box that tells you what to publish.", "hint": "Look for \"Publish a TXT record with this value\"."},
-      {"type": "dns", "text": "This is a practice copy of a DNS provider's panel. Publish the record: name, type and value.", "name": "_exposure-ownership", "value": "exposure-ownership=training-token-4f9c2a"},
-      {"type": "click", "capture": "scope-dns", "target": "check", "text": "The record is published. Click the button that asks Breakwater to look it up.", "hint": "It is just below the record."},
-      {"type": "done", "capture": "scopes", "target": "table", "text": "example.com shows Verified. The proof is valid for 90 days and re-checked by itself; discovery of the surface starts on its own."}
+      {"type": "click", "capture": "scope-dns", "target": "record", "text": "You pressed Create challenge. Click the box that says what to publish.", "hint": "Look for \"Publish a TXT record with this value\"."},
+      {"type": "dns", "text": "This is a practice copy of a DNS provider's panel. Fill in the name, the type and the value.", "name": "_exposure-ownership", "value": "exposure-ownership=training-token-4f9c2a"},
+      {"type": "click", "capture": "scope-dns", "target": "check", "text": "The record is live. Click the button that asks Breakwater to look it up.", "hint": "It's just below the record."},
+      {"type": "done", "capture": "scopes", "target": "table", "text": "example.com shows Verified. The proof lasts 90 days and renews by itself, and discovery starts on its own."}
     ]
   },
   "why": {
-    "title": "Read why a finding is critical",
-    "intro": "The VPN gateway of Saltmarsh Logistics is Immediate. Find out why, on its page.",
+    "title": "Read a priority",
+    "intro": "The VPN gateway of Saltmarsh Logistics is Immediate. Find out why, on its own page.",
     "steps": [
-      {"type": "click", "capture": "finding-vpn-why", "target": "position", "text": "Where does the page say where this finding stands among all open findings?", "hint": "Just below the heading \"Why it stands here\"."},
-      {"type": "click", "capture": "finding-vpn-why", "target": "breakdown", "text": "Where can you see how many points each input adds?", "hint": "The table with Input, Value, Points and Why."},
-      {"type": "choice", "text": "Exploitation is worth 2 out of 2. Where do those points come from?", "options": [
-        {"text": "Its flaw, CVE-2024-21762, is in CISA's KEV catalog.", "correct": true, "why": "Right: \"KEV adds 2\"."},
-        {"text": "Its EPSS is 0.857.", "why": "EPSS never adds points; it only orders findings of the same priority."},
-        {"text": "Someone typed it by hand.", "why": "No: it comes from public data."}
+      {"type": "click", "capture": "finding-vpn-why", "target": "position", "text": "Where does the page say where this finding stands in the list?", "hint": "Just below the heading \"Why it stands here\"."},
+      {"type": "click", "capture": "finding-vpn-why", "target": "breakdown", "text": "Where can you see how many points each question adds?", "hint": "The table with Input, Value, Points and Why."},
+      {"type": "choice", "text": "The row \"Exploitation evidence\" (is it under attack?) gets 2 of 2 points. Where do they come from?", "options": [
+        {"text": "Its flaw is on the KEV list of flaws under attack.", "correct": true, "why": "Right: \"KEV adds 2\"."},
+        {"text": "Its EPSS is 0.857.", "why": "EPSS never adds points. It only sorts findings of the same priority."},
+        {"text": "Someone typed it in by hand.", "why": "No: it comes from public data."}
       ]},
-      {"type": "click", "capture": "finding-vpn-why", "target": "chain", "text": "Which part shows another finding on the same host that makes this one worse?", "hint": "Look for \"Exposure chain\"."},
-      {"type": "done", "capture": "finding-vpn-why", "target": "breakdown", "text": "7 out of 7: exploited, open, automatable and very high human impact in a transport company. And a panel on the same host. Immediate, with 3 days."}
+      {"type": "click", "capture": "finding-vpn-why", "target": "chain", "text": "Which part shows another problem on the same address that makes this one worse?", "hint": "Look for \"Exposure chain\"."},
+      {"type": "done", "capture": "finding-vpn-why", "target": "breakdown", "text": "7 out of 7: under attack, open, easy to automate and very high impact for a transport company, with an admin panel on the same address. Immediate: 3 days."}
     ]
   },
   "accept": {
     "title": "Accept a risk with two people",
-    "intro": "POP3 mail must stay on until the move to a new mail service in January. You are Local admin.",
+    "intro": "Old-style mail (POP3) has to stay on until the move to a new mail service in January. You are Local admin.",
     "steps": [
-      {"type": "click", "capture": "finding-vpn-aside", "target": "acceptance", "text": "On the finding's page, click the card where you ask to accept a risk.", "hint": "It is on the right, titled \"Risk acceptance\"."},
-      {"type": "accept", "text": "Write the reason (at least 20 characters) and choose an end date (at most a year away). This copy checks them like Breakwater does."},
+      {"type": "click", "capture": "finding-vpn-aside", "target": "acceptance", "text": "On the finding's page, click the card where you ask to accept a risk.", "hint": "On the right, titled \"Risk acceptance\"."},
+      {"type": "accept", "text": "Write the reason (at least 20 characters) and pick an end date (at most a year away). This copy checks them just like Breakwater."},
       {"type": "choice", "text": "Your request is waiting. Can you approve it yourself?", "options": [
-        {"text": "No: another administrator must decide.", "correct": true, "why": "Right. Nobody approves their own request."},
+        {"text": "No: another administrator has to decide.", "correct": true, "why": "Right. Nobody approves their own request."},
         {"text": "Yes, after a day.", "why": "Never."}
       ]},
-      {"type": "click", "capture": "overview", "target": "actas", "text": "Become the second administrator.", "hint": "Top right: \"Act as Second admin\"."},
+      {"type": "click", "capture": "overview", "target": "actas", "text": "Switch to the second administrator.", "hint": "Top right: \"Act as Second admin\"."},
       {"type": "click", "capture": "acceptance-pending", "target": "acceptance", "text": "As Second admin, find where you approve the request.", "hint": "The \"Risk acceptance\" card now shows Approve and Reject."},
-      {"type": "done", "capture": "acceptance-pending", "target": "acceptance", "text": "\"Risk accepted until …\": no deadline runs meanwhile, it never counts as fixed, and it reopens by itself the day after it ends, with a retest."}
+      {"type": "done", "capture": "acceptance-pending", "target": "acceptance", "text": "\"Risk accepted until …\". No deadline runs meanwhile, it never counts as fixed, and it opens again by itself the day after it ends."}
     ]
   },
   "retest": {
     "title": "Retest a finding",
-    "intro": "IT says Remote Desktop is no longer reachable from the internet. Prove it.",
+    "intro": "IT says Remote Desktop is no longer open to the internet. Prove it.",
     "steps": [
       {"type": "click", "capture": "finding-vpn", "target": "actions", "text": "On a finding about a network service, click the button that tests it again.", "hint": "Top right: \"Retest this finding\"."},
       {"type": "choice", "text": "What will the retest touch?", "options": [
         {"text": "Only 192.0.2.30, port 3389, through the egress guard.", "correct": true, "why": "Right: one service, at the level your rules allow, inside the window."},
-        {"text": "Every address of the office network.", "why": "That would be a full test; a retest is one service."},
-        {"text": "Nothing: it only reads the inventory.", "why": "It connects, carefully."}
+        {"text": "Every address of the office network.", "why": "That would be a full test. A retest touches one service."},
+        {"text": "Nothing: it only reads the inventory.", "why": "It does connect, carefully."}
       ]},
-      {"type": "probe", "text": "Watch the probe the guard allowed.", "line": ["192.0.2.30:3389", "tcp", "level 2", "No answer"]},
-      {"type": "done", "capture": "retest-fixed", "target": "head", "text": "Verified fixed: the retest no longer finds the issue. The evidence (date, level, what the port answered) is stored and counts in reports."}
+      {"type": "probe", "text": "Here is the connection the guard allowed.", "line": ["192.0.2.30:3389", "tcp", "level 2", "No answer"]},
+      {"type": "done", "capture": "retest-fixed", "target": "head", "text": "Verified fixed: the problem is gone. The proof (date, level and what the port answered) is saved and shows in reports."}
     ]
   },
   "evidence": {
-    "title": "Download and check the evidence pack",
+    "title": "Check the evidence pack",
     "intro": "Your auditor asks for proof of what was found and fixed.",
     "steps": [
-      {"type": "click", "capture": "report", "target": "exports", "text": "On the report, click where the evidence pack is downloaded.", "hint": "The buttons at the top right: \"Evidence pack (ZIP)\"."},
-      {"type": "files", "text": "Inside the ZIP. Open the file that lists the fingerprint of every other file.", "files": ["report.html", "report.json", "findings.csv", "checks.csv", "evidence/nist-csf-2.0/ID.RA-01.json", "evidence/cis-controls-v8/control-07.json", "audit/chain.json", "manifest.json", "SHA256SUMS"], "answer": "manifest.json"},
-      {"type": "hash", "text": "This is a short file from the pack and the SHA-256 the manifest recorded. Change one character and watch the fingerprint.", "content": "{\"organization\": \"Saltmarsh Logistics (training)\", \"open_findings\": 14, \"verified_fixed\": 1}"},
-      {"type": "done", "capture": "audit", "target": "status", "text": "Any change shows. The audit chain's head fingerprint is in the manifest too, so the history cannot be rewritten without it showing."}
+      {"type": "click", "capture": "report", "target": "exports", "text": "On the report, click where you download the evidence pack.", "hint": "The buttons at the top right: \"Evidence pack (ZIP)\"."},
+      {"type": "files", "text": "This is what's inside the ZIP. Open the file that lists the fingerprint of every other file.", "files": ["report.html", "report.json", "findings.csv", "checks.csv", "evidence/nist-csf-2.0/ID.RA-01.json", "evidence/cis-controls-v8/control-07.json", "audit/chain.json", "manifest.json", "SHA256SUMS"], "answer": "manifest.json"},
+      {"type": "hash", "text": "A short file from the pack, and the fingerprint the manifest saved. Change one character and watch.", "content": "{\"organization\": \"Saltmarsh Logistics (training)\", \"open_findings\": 14, \"verified_fixed\": 1}"},
+      {"type": "done", "capture": "audit", "target": "status", "text": "Any change shows. The audit log's latest fingerprint is in the manifest too, so nobody can rewrite the history without it showing."}
     ]
   }
 }

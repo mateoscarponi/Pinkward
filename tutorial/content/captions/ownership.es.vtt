@@ -1,29 +1,29 @@
 WEBVTT
 
 1
-00:00:00.670 --> 00:00:06.941
-Los scopes son las redes y dominios que controlás. Breakwater solo mira los verificados.
+00:00:00.676 --> 00:00:06.834
+Los scopes son los dominios y redes que son tuyos. Breakwater solo mira los que dicen Verified.
 
 2
-00:00:06.941 --> 00:00:12.437
-Los administradores agregan una red o un dominio acá. Empieza como No verificado.
+00:00:06.834 --> 00:00:12.294
+Agregá un dominio o una red acá. Empieza como Not verified.
 
 3
-00:00:12.437 --> 00:00:18.198
-Abrí un scope para probar que lo controlás.
+00:00:12.294 --> 00:00:18.549
+Abrilo para probar que es tuyo.
 
 4
-00:00:18.198 --> 00:00:24.941
-Elegí DNS TXT record y creá el desafío.
+00:00:18.549 --> 00:00:25.852
+Elegí DNS TXT record y apretá Create challenge.
 
 5
-00:00:24.941 --> 00:00:30.001
-Publicá este valor como registro TXT en el nombre indicado. Solo tu operador de DNS puede.
+00:00:25.852 --> 00:00:30.896
+Publicá este registro en tu DNS, o pedíselo a quien lo maneja.
 
 6
-00:00:30.001 --> 00:00:35.398
-Después, Check now. Un dominio verificado arranca el descubrimiento solo.
+00:00:30.896 --> 00:00:36.335
+Después apretá Check now. Cuando queda Verified, Breakwater empieza a buscar solo.
 
 7
-00:00:35.398 --> 00:00:41.435
-¿Sin acceso al DNS? Un miembro del staff puede atestar, y una segunda persona aprueba.
+00:00:36.335 --> 00:00:42.286
+¿Sin acceso al DNS? Alguien del staff puede confirmarlo, y una segunda persona lo aprueba.

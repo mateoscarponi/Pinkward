@@ -8,7 +8,7 @@ the real layout every time the screenshots are taken again.
 Run against a throwaway Breakwater with a fresh database (see ``../preview_server.py``) during the
 training testing window (08:00-18:00 UTC), because two shots start a test and a retest:
 
-    python tutorial/scripts/capture/capture.py --channel msedge
+    python tutorial/scripts/capture/capture.py --channel chrome
 """
 
 from __future__ import annotations
@@ -322,7 +322,7 @@ def main() -> int:
     manifest = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
     with sync_playwright() as playwright:
         browser = launch(playwright, args)
-        context = browser.new_context(viewport=VIEWPORT, color_scheme="dark")
+        context = browser.new_context(viewport=VIEWPORT, color_scheme="light")
         page = context.new_page()
         for shot in SHOTS:
             if args.only and shot.name not in args.only:

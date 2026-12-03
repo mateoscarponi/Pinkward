@@ -3,871 +3,615 @@
     {"id": "know", "title": "Conocerlo", "modules": ["welcome"]},
     {"id": "prove", "title": "Probar que es tuyo", "modules": ["ownership"]},
     {"id": "see", "title": "Ver lo que ve un atacante", "modules": ["surface", "posture", "data"]},
-    {"id": "understand", "title": "Entender qué importa", "modules": ["priorities"]},
+    {"id": "understand", "title": "Saber qué importa", "modules": ["priorities"]},
     {"id": "fix", "title": "Arreglarlo", "modules": ["fix", "notices"]},
     {"id": "verify", "title": "Probar que se arregló", "modules": ["testing", "proof"]},
-    {"id": "show", "title": "Mostrarlo a gerencia y auditores", "modules": ["report"]},
+    {"id": "show", "title": "Mostrar tu avance", "modules": ["report"]},
     {"id": "keep", "title": "Mantenerlo así", "modules": ["changes", "drills", "safe"]}
   ],
   "paths": [
-    {"id": "tour", "title": "Tour rápido", "minutes": 5, "text": "Lo esencial en ocho slides: qué hace Breakwater y el ciclo que vas a repetir cada semana.", "modules": ["tour"]},
-    {"id": "full", "title": "Curso completo", "minutes": 60, "text": "Catorce módulos cortos que siguen el flujo real del producto, cada uno con video, práctica guiada y quiz.", "modules": ["welcome", "ownership", "surface", "posture", "data", "priorities", "fix", "notices", "testing", "proof", "report", "changes", "drills", "safe"]},
-    {"id": "owner", "title": "Para dueños y gerentes", "minutes": 30, "text": "Qué mirar, qué decidir y qué pedirle a tu equipo. Sin configuración.", "modules": ["welcome", "ownership", "priorities", "fix", "proof", "report", "safe"]},
-    {"id": "it", "title": "Para gente de IT", "minutes": 50, "text": "Cada pantalla que vas a usar para encontrar, arreglar, probar y demostrar, en el orden en que la vas a usar.", "modules": ["welcome", "ownership", "surface", "posture", "data", "priorities", "fix", "testing", "proof", "changes", "drills"]},
-    {"id": "cert", "title": "Para CERTs y proveedores", "minutes": 35, "text": "Trabajar para una organización: atestaciones, reportes importados, avisos y evidencia.", "modules": ["welcome", "ownership", "data", "priorities", "notices", "report", "safe"]}
+    {"id": "tour", "title": "Tour rápido", "minutes": 5, "text": "Qué hace Breakwater y la rutina que vas a repetir cada semana.", "modules": ["tour"]},
+    {"id": "owner", "title": "Para dueños y gerentes", "minutes": 30, "text": "Qué mirar y qué decidir. Sin configurar nada.", "modules": ["welcome", "ownership", "priorities", "fix", "proof", "report", "safe"]},
+    {"id": "full", "title": "Curso completo", "minutes": 55, "text": "Cada pantalla, en el orden en que la vas a usar.", "modules": ["welcome", "ownership", "surface", "posture", "data", "priorities", "fix", "notices", "testing", "proof", "report", "changes", "drills", "safe"]}
   ],
   "modules": [
     {
-      "id": "tour", "title": "Tour rápido", "short": "Tour",
-      "summary": "Breakwater en cinco minutos: ver lo que ve un atacante, arreglar primero lo importante, demostrar que se arregló.",
-      "minutes": 5, "hidden": true,
-      "try": {"path": "/orgs/saltmarsh-logistics-training/", "task": "Abrí el resumen de Saltmarsh Logistics y encontrá el hallazgo que encabeza Fix first."},
+      "id": "tour",
+      "title": "Tour rápido",
+      "short": "Tour",
+      "summary": "Breakwater en cinco minutos: mirá lo que ve un atacante, arreglá primero lo importante y demostrá que se arregló.",
+      "minutes": 5,
+      "hidden": true,
+      "try": {"path": "/orgs/saltmarsh-logistics-training/", "task": "Abrí la vista general de Saltmarsh Logistics y encontrá el hallazgo que está primero en Fix first."},
       "slides": [
-        {"ref": "welcome/what"}, {"ref": "ownership/why"}, {"ref": "surface/page"}, {"ref": "priorities/why"},
-        {"ref": "fix/plan"}, {"ref": "proof/retest"}, {"ref": "report/evidence"}, {"ref": "changes/weekly"}
+        {"ref": "welcome/what"},
+        {"ref": "welcome/colors"},
+        {"ref": "ownership/why"},
+        {"ref": "surface/page"},
+        {"ref": "priorities/why"},
+        {"ref": "fix/plan"},
+        {"ref": "proof/retest"},
+        {"ref": "report/page"},
+        {"ref": "changes/weekly"}
       ],
       "quiz": [
-        {"q": "Antes de que Breakwater muestre o pruebe algo de un dominio, ¿qué tiene que pasar?", "options": [
-          {"text": "Que pruebes que lo controlás.", "correct": true, "why": "Exacto. Los datos detallados y todas las pruebas se limitan a scopes que probaste controlar."},
-          {"text": "Que pagues un escaneo.", "why": "No. Breakwater es gratuito y lo instalás vos; lo que necesita es la prueba de propiedad."},
+        {"q": "Antes de que Breakwater mire un dominio, ¿qué tiene que pasar?", "options": [
+          {"text": "Probás que es tuyo.", "correct": true, "why": "Exacto. Breakwater solo mira lo que probaste que controlás."},
+          {"text": "Pagás un escaneo.", "why": "No. Breakwater es gratis y lo corrés vos. Necesita una prueba, no plata."},
           {"text": "Nada: escanea todo internet.", "why": "Nunca. Buscar en todo internet es una de las cosas que Breakwater se niega a hacer."}
         ]},
-        {"q": "¿Qué convierte \"ya lo arreglamos\" en evidencia?", "options": [
-          {"text": "Un retest que deja el hallazgo como Verified fixed.", "correct": true, "why": "Exacto. El retest se conecta a ese único servicio y registra lo que encontró."},
-          {"text": "Cerrar el hallazgo a mano.", "why": "Reportar un arreglo solo lo pasa a \"esperando confirmación\" hasta que algo lo confirme."},
-          {"text": "Borrar el hallazgo.", "why": "Los hallazgos nunca se borran; se resuelven con evidencia."}
+        {"q": "¿Qué convierte un \"ya lo arreglamos\" en una prueba?", "options": [
+          {"text": "Un retest que lo marca Verified fixed.", "correct": true, "why": "Exacto. El retest vuelve a mirar ese servicio y guarda la respuesta."},
+          {"text": "Cerrarlo a mano.", "why": "Report as fixed solo espera a que algo lo confirme."},
+          {"text": "Borrarlo.", "why": "Los hallazgos nunca se borran. Se cierran con pruebas."}
         ]}
       ]
     },
     {
-      "id": "welcome", "title": "Conocé Breakwater", "short": "Bienvenida",
-      "summary": "Qué es, qué problema resuelve y cómo moverte por la app.", "minutes": 4,
+      "id": "welcome",
+      "title": "Conocé Breakwater",
+      "short": "Bienvenida",
+      "summary": "Qué hace Breakwater, qué significan los colores y cómo moverte.",
+      "minutes": 4,
       "covers": ["GS-1", "GS-2", "GS-3", "GS-4", "GS-5", "GS-6", "GS-7", "GS-8", "GS-9", "GS-10", "OR-1", "OR-2", "OR-3", "OR-4", "OR-5"],
       "video": "welcome",
-      "try": {"path": "/orgs/saltmarsh-logistics-training/", "task": "Abrí el resumen, leé los cinco recuadros y apretá \"Act as Second admin\" y volvé."},
+      "try": {"path": "/orgs/saltmarsh-logistics-training/", "task": "Abrí la vista general y leé los cinco números de arriba. Después apretá \"Act as Second admin\" y volvé."},
       "slides": [
-        {"id": "what", "type": "text", "title": "Ver lo que ve un atacante. Probarlo con seguridad. Demostrar que se arregló.",
-         "objective": "Decir en una frase para qué sirve Breakwater.",
-         "body": ["La mayoría de los ataques empieza por algo que internet podía alcanzar y no debía: un gateway de acceso remoto con una falla conocida, una base de datos sin contraseña, una página de administración olvidada.", "Breakwater encuentra esa [[exposure|exposición]] en tus propios sistemas, explica cada problema en palabras simples con un plan y demuestra cuándo desapareció."],
-         "analogy": "Pensá en un inspector que recorre tu edificio con vos, anota cada puerta abierta, te dice cuáles importan más y vuelve a comprobar que las cerraste.",
-         "action": "Leé y apretá Siguiente.",
-         "result": "Conocés el ciclo que vas a repetir: ver, arreglar primero lo importante, demostrarlo.",
-         "mistake": "Pensar que es una herramienta para atacar. Solo mira lo que probás que es tuyo, y no puede romper nada."},
-        {"id": "local", "type": "text", "title": "Tu propia copia, en esta computadora",
-         "objective": "Saber qué es el modo local y por qué nada de esto es real.",
-         "body": ["En [[local mode|modo local]], Breakwater corre solo en esta computadora, sin login. El primer arranque crea dos empresas de práctica con datos inventados.", "Este curso usa Saltmarsh Logistics, una empresa de transporte ficticia. Sus direcciones son [[documentation addresses|direcciones de documentación]]: solo existen en ejemplos, así que nunca se toca un sistema real."],
-         "analogy": "Un simulador de vuelo: los controles son reales, el cielo no.",
-         "action": "Dejá Breakwater abierto en otra pestaña mientras aprendés.",
-         "result": "Cada botón \"Probalo en Breakwater\" abre la misma pantalla en tu copia.",
-         "mistake": "Probar tu empresa real en modo local antes de leer el módulo sobre probar la propiedad."},
-        {"id": "overview", "type": "spotlight", "title": "El resumen, zona por zona", "capture": "overview",
-         "objective": "Leer el resumen en treinta segundos.",
-         "steps": [
-           {"mark": "sidebar", "title": "La barra lateral es el mapa", "text": "Cinco grupos, en el orden en que trabajás: Exposure (qué hay afuera), Testing, Response (qué hacer), Reporting. El número junto a Findings son los abiertos."},
-           {"mark": "tiles", "title": "Cinco números", "text": "Hallazgos abiertos por prioridad, cuántos vencieron, el puntaje de seguridad, los servicios expuestos y cuántos scopes están verificados."},
-           {"mark": "fixfirst", "title": "Fix first", "text": "Los cinco problemas más urgentes, en el orden que recomienda Breakwater. Empezá cada semana acá."},
-           {"mark": "actions", "title": "Dos atajos", "text": "Report abre el resumen imprimible para gerencia; Review findings abre tu lista de tareas."},
-           {"mark": "switcher", "title": "Varias organizaciones", "text": "Un CERT o un proveedor puede cuidar muchas organizaciones. Cambiás entre ellas acá."}
-         ],
-         "action": "Usá Siguiente para recorrer las cinco zonas.",
-         "result": "Encontrás qué está vencido y qué hacer primero.",
-         "mistake": "Leer el puntaje antes que Fix first. El puntaje resume; Fix first te dice qué hacer."},
-        {"id": "second", "type": "hotspots", "title": "Dos personas, una computadora", "capture": "overview",
-         "objective": "Usar \"Act as\" para hacer de segunda persona en las aprobaciones.",
-         "body": ["Algunas decisiones son más seguras con dos personas: aprobar un aviso, permitir pruebas de nivel 3, aceptar un riesgo. En local hay dos administradores, \"Local admin\" y \"Second admin\"."],
-         "hotspots": [
-           {"mark": "actas", "title": "Act as Second admin", "text": "Cambia quién sos. La página se recarga con \"You are now Second admin.\"", "next": "Aprobá lo que pidió el otro administrador y volvé."},
-           {"mark": "score", "title": "Puntaje de seguridad", "text": "Un número de 0 a 100 que combina exposición, chequeos básicos y detección.", "next": "El módulo de reportes explica cómo se calcula."}
-         ],
-         "analogy": "Como un banco que pide dos firmas para un cheque grande.",
-         "action": "Tocá cada punto que late.",
-         "result": "Sabés dónde está el cambio de usuario y qué hace.",
-         "mistake": "Aprobar tu propio pedido: Breakwater lo rechaza, incluso en local."},
-        {"id": "roles", "type": "compare", "title": "Quién puede hacer qué",
-         "objective": "Elegir el rol correcto para cada persona.",
-         "options": [
-           {"title": "Viewer", "good": "Lee todo lo de la organización.", "risk": "No puede actuar, ni siquiera ante hallazgos urgentes.", "when": "Gerentes y auditores que solo necesitan ver."},
-           {"title": "Analyst", "good": "Importa datos, corre chequeos, edita planes, redacta avisos, pide aceptar riesgos.", "risk": "No puede aprobar ni iniciar pruebas activas.", "when": "Quien hace el trabajo del día a día."},
-           {"title": "Administrator", "good": "Gestiona scopes, firma reglas de prueba, aprueba, inicia pruebas.", "risk": "Las reglas de dos personas también valen para sus propios pedidos.", "when": "Al menos dos personas de confianza por organización."}
-         ],
-         "action": "Compará los tres roles.",
-         "result": "Le podés decir al operador qué rol necesita cada colega.",
-         "mistake": "Hacer administradores a todos. Las aprobaciones solo valen si pocos pueden darlas."}
+        {"id": "what", "type": "text", "title": "Mirá lo que ve un atacante. Arreglalo. Demostralo.", "lead": "La mayoría de los ataques empieza por algo que quedó abierto a internet. Breakwater encuentra esas aberturas en tus propios sistemas y te ayuda a cerrarlas.", "points": [
+          {"label": "Ver", "text": "Lo que cualquiera en internet puede encontrar sobre vos."},
+          {"label": "Arreglar", "text": "Un plan en palabras simples para cada problema, primero lo más urgente."},
+          {"label": "Demostrar", "text": "Una nueva revisión que confirma que el problema ya no está."}
+        ]},
+        {"id": "local", "type": "text", "title": "Tu propia copia, con datos de práctica", "lead": "En [[local mode|modo local]], Breakwater corre solo en esta computadora y no tenés que iniciar sesión. Trae dos organizaciones inventadas para practicar.", "tip": "Este curso usa Saltmarsh Logistics, una empresa de transporte ficticia. Sus direcciones están [[documentation addresses|reservadas para ejemplos]], así que nada de lo que hagas acá llega a un sistema real."},
+        {"id": "overview", "type": "spotlight", "title": "La vista general de un vistazo", "capture": "overview", "lead": "Es la primera página de cada organización. Importan tres lugares.", "steps": [
+          {"mark": "sidebar", "title": "El menú", "text": "Todas las secciones, en el orden en que trabajás. El número al lado de Findings cuenta los problemas abiertos."},
+          {"mark": "tiles", "title": "Cinco números", "text": "Hallazgos abiertos, vencidos, el puntaje de seguridad, servicios expuestos y scopes probados."},
+          {"mark": "fixfirst", "title": "Fix first", "text": "Los cinco [[finding|hallazgos]] más urgentes, en el orden para resolverlos. Empezá cada semana acá."}
+        ], "tip": "¿Cuidás varias organizaciones? Cambiá entre ellas con el nombre de arriba."},
+        {"id": "colors", "type": "text", "title": "Qué significan los colores", "lead": "Breakwater usa cinco colores, y cada uno significa siempre lo mismo.", "points": [
+          {"label": "Actuá ya", "tone": "red", "text": "Prioridad Immediate, un chequeo que falló, un plazo vencido."},
+          {"label": "Pronto", "tone": "amber", "text": "Prioridad Urgent, una advertencia, un plazo que se acerca."},
+          {"label": "Planificado", "tone": "blue", "text": "Trabajo planificado, algo en curso, información."},
+          {"label": "A la vista", "tone": "gray", "text": "Monitor: por ahora no hay nada que hacer."},
+          {"label": "Listo", "tone": "green", "text": "Un chequeo aprobado o un arreglo comprobado."}
+        ]},
+        {"id": "second", "type": "spotlight", "title": "Dos personas, una computadora", "capture": "overview", "lead": "Algunas decisiones necesitan dos personas, como un cheque que lleva dos firmas. En esta computadora hacés de las dos.", "steps": [
+          {"mark": "actas", "title": "Act as Second admin", "text": "Cambia quién sos. Aprobá lo que pidió el otro administrador y después volvé."}
+        ], "warn": "No podés aprobar tu propio pedido. Breakwater se niega, incluso acá."},
+        {"id": "roles", "type": "compare", "title": "Quién puede hacer qué", "lead": "Cada persona tiene uno de tres roles. Dale a cada una el rol más chico que le sirva.", "options": [
+          {"title": "Viewer", "text": "Ve todo, no cambia nada.", "when": "Solo necesitás mirar, como un gerente o un auditor."},
+          {"title": "Analyst", "text": "Hace el trabajo diario: importa datos, actualiza planes, redacta avisos.", "when": "Te ocupás de los arreglos día a día."},
+          {"title": "Administrator", "text": "Agrega scopes, firma las reglas de prueba y aprueba pedidos.", "when": "Sos una de las dos personas de confianza a cargo."}
+        ], "tip": "Que haya pocos administradores. Una aprobación solo vale si pocos pueden darla."}
       ],
       "quiz": [
-        {"q": "¿Por qué Breakwater tiene dos administradores locales?", "options": [
-          {"text": "Para que una persona haga de segunda aprobadora en avisos, nivel 3 y aceptación de riesgos.", "correct": true, "why": "Exacto. Esos pasos necesitan dos personas distintas, así que en local cambiás con \"Act as\"."},
-          {"text": "Uno es para el día y otro para la noche.", "why": "No; los dos existen solo para las aprobaciones de dos personas."},
-          {"text": "Uno de ellos puede probar sistemas reales.", "why": "No. Los dos usan los mismos datos de práctica."}
-        ]},
         {"q": "¿Dónde empezás una semana normal?", "options": [
-          {"text": "Overview › Fix first.", "correct": true, "why": "Exacto: los cinco hallazgos más urgentes, en el orden recomendado."},
+          {"text": "Vista general › Fix first.", "correct": true, "why": "Exacto: los cinco hallazgos más urgentes, en el orden para arreglarlos."},
           {"text": "La página Admin.", "why": "Admin es para quien administra la instalación."},
           {"text": "Public statistics.", "why": "Son totales anónimos de muchas organizaciones."}
+        ]},
+        {"q": "Una etiqueta es roja. ¿Qué significa?", "options": [
+          {"text": "Actuá ya.", "correct": true, "why": "Exacto. El rojo siempre significa actuar ya: Immediate, un chequeo que falló o un plazo vencido."},
+          {"text": "Ya está listo.", "why": "Listo es verde."},
+          {"text": "Por ahora, nada.", "why": "Eso es gris: Monitor."}
         ]}
       ]
     },
     {
-      "id": "ownership", "title": "Probá que es tuyo", "short": "Propiedad",
-      "summary": "Scopes, las cuatro formas de probar control, candidatos y el scope lock.", "minutes": 5,
+      "id": "ownership",
+      "title": "Probá que es tuyo",
+      "short": "Propiedad",
+      "summary": "Por qué Breakwater solo mira lo tuyo, y cuatro formas de probarlo.",
+      "minutes": 5,
       "covers": ["SC-1", "SC-2", "SC-3", "SC-4", "SC-5", "SC-6", "SC-7", "SC-8", "SC-9"],
-      "video": "ownership", "sim": "verify",
+      "video": "ownership",
+      "sim": "verify",
       "try": {"path": "/orgs/saltmarsh-logistics-training/scopes/", "task": "Abrí example.com, elegí \"DNS TXT record\" y apretá Create challenge. Leé el registro, pero no aprietes Check now."},
       "slides": [
-        {"id": "why", "type": "text", "title": "Primero, probá que es tuyo",
-         "objective": "Explicar por qué la propiedad va antes que todo.",
-         "body": ["Un [[scope]] es una red o un dominio que controla tu organización. Breakwater junta, muestra y prueba datos solo de scopes con una prueba válida.", "Todo lo demás se descarta antes de guardarse. Eso protege a otras personas, y te protege de probar algo que no es tuyo."],
-         "analogy": "Verificar un scope es como mostrar la escritura de tu casa antes de que alguien revise las cerraduras.",
-         "action": "Leé y apretá Siguiente.",
-         "result": "Entendés por qué la página Scopes va primero.",
-         "mistake": "Agregar un rango \"por las dudas\". Reclamá solo lo que podés probar."},
-        {"id": "list", "type": "spotlight", "title": "La página Scopes", "capture": "scopes",
-         "objective": "Agregar un scope y leer su estado.",
-         "steps": [
-           {"mark": "table", "title": "Tus scopes", "text": "Cada red o dominio con su estado: Verified, Not verified, Renewal needed o Lapsed, y hasta cuándo vale la prueba."},
-           {"mark": "add", "title": "Agregar un scope", "text": "Elegí Network (CIDR) para un bloque de direcciones o Domain para un nombre como planta.example.org. Solo administradores."}
-         ],
-         "action": "Recorré las dos zonas.",
-         "result": "Podés agregar un scope; empieza como Not verified.",
-         "mistake": "Esperar datos apenas agregás un scope. No aparece nada hasta que se verifica."},
-        {"id": "methods", "type": "compare", "title": "Cuatro formas de probar control",
-         "objective": "Elegir el método según a quién le podés pedir.",
-         "options": [
-           {"title": "Registro DNS TXT", "good": "Un registro en tu proveedor de DNS; se verifica en minutos; después el descubrimiento arranca solo.", "risk": "Necesitás a alguien que pueda editar el DNS.", "when": "Cada dominio que controlás. La opción habitual."},
-           {"title": "Archivo HTTPS", "good": "Un archivo de texto chico en tu sitio web.", "risk": "Solo prueba el dominio del sitio; el sitio tiene que servir HTTPS.", "when": "Tu equipo web responde y el de DNS no."},
-           {"title": "Registro de DNS inverso", "good": "Prueba un bloque de direcciones, que es lo que piden las pruebas de puertos.", "risk": "Tu proveedor de internet tiene que haberte delegado el DNS inverso.", "when": "Redes propias, de un /20 a una sola dirección."},
-           {"title": "Atestación", "good": "Un miembro del staff verifica fuera de la plataforma (un ticket del ISP, un mandato de CERT) y aprueba. Vale un año.", "risk": "Necesita una segunda persona, y es un juicio humano: hay que verificar con cuidado.", "when": "CERTs y proveedores que actúan por una organización, o cuando no se puede publicar ningún registro."}
-         ],
-         "action": "Compará las cuatro tarjetas.",
-         "result": "Sabés qué método pedir.",
-         "mistake": "Aprobar una atestación sin verificar. Una atestación equivocada mandaría pruebas a sistemas ajenos."},
-        {"id": "dns", "type": "spotlight", "title": "Un desafío DNS", "capture": "scope-dns",
-         "objective": "Publicar bien un registro DNS TXT.",
-         "steps": [
-           {"mark": "record", "title": "El registro a publicar", "text": "Copiá el valor exposure-ownership=… y publicalo como [[TXT record|registro TXT]] en el nombre indicado, _exposure-ownership.example.com. El desafío vence a los siete días."},
-           {"mark": "check", "title": "Check now", "text": "Después de publicarlo, apretá Check now. Breakwater busca el registro; si coincide, el scope queda verificado por 90 días y se vuelve a revisar solo antes de vencer."},
-           {"mark": "start", "title": "Empezar otra prueba", "text": "Podés sumar una segunda prueba en cualquier momento, por ejemplo una atestación de respaldo."}
-         ],
-         "action": "Leé las tres zonas.",
-         "result": "Sabés qué mandarle a tu proveedor de DNS.",
-         "mistake": "Publicar el valor en el dominio mismo en lugar de en _exposure-ownership."},
-        {"id": "sim", "type": "sim", "sim": "verify", "title": "Práctica: verificar un dominio",
-         "objective": "Completar una prueba DNS de principio a fin.",
-         "action": "Seguí los pasos; cada uno se valida antes de avanzar.",
-         "result": "example.com aparece como Verified y arranca el descubrimiento.",
-         "mistake": "Apretar Check now antes de publicar el registro: simplemente falla y te dice por qué."},
-        {"id": "candidates", "type": "hotspots", "title": "Candidatos y el scope lock", "capture": "surface-candidates",
-         "objective": "Decidir qué hacer con nombres encontrados pero no verificados.",
-         "body": ["El descubrimiento puede encontrar nombres fuera de tus scopes verificados, como una página de estado en un proveedor. Esperan como [[candidate|candidatos]]: se listan, nunca se revisan ni se prueban."],
-         "hotspots": [
-           {"mark": "candidates", "title": "To verify", "text": "Cada candidato viene con el scope que lo promovería y un botón Verify.", "next": "Si es tuyo, verificalo; si es de un proveedor, no hay nada que hacer."},
-           {"mark": "runs", "title": "Descubrimientos recientes", "text": "Cuándo corrió cada descubrimiento y qué encontró.", "next": "Uno que no terminó se reintenta la semana siguiente, o ya mismo con Discover again."}
-         ],
-         "action": "Tocá cada punto que late.",
-         "result": "Distinguís tus sistemas de los de tus proveedores.",
-         "mistake": "Verificar la red de un proveedor para \"ver más\". Estarías reclamando sistemas ajenos."},
-        {"id": "lapse", "type": "text", "title": "Cuando una prueba vence",
-         "objective": "Saber qué pasa cuando la propiedad ya no está probada.",
-         "body": ["Las pruebas automáticas se vuelven a revisar antes de vencer. Una atestación avisa durante sus últimos 30 días, en el scope y en el resumen.", "Si una prueba vence, los datos del scope se ocultan y no se junta ni se prueba nada nuevo hasta que se verifique otra vez. Cada vencimiento queda en el log de auditoría."],
-         "analogy": "Un permiso de estacionamiento: cuando vence, perdés el lugar hasta renovarlo.",
-         "action": "Leé y hacé el quiz.",
-         "result": "Un \"Renewal needed\" ya no te sorprende.",
-         "mistake": "Ignorar el aviso: los datos desaparecen al día siguiente."}
+        {"id": "why", "type": "text", "title": "Primero, probá que es tuyo", "lead": "Breakwater solo mira los dominios y las redes que probaste que son tuyos, como mostrar la escritura antes de que alguien revise las cerraduras.", "body": ["Cada uno es un [[scope]]. Todo lo que queda fuera de tus scopes se descarta antes de guardarse. Eso protege a otras personas, y te protege a vos."]},
+        {"id": "list", "type": "spotlight", "title": "La página Scopes", "capture": "scopes", "lead": "Agregá acá tus dominios y redes, y después probá cada uno.", "steps": [
+          {"mark": "table", "title": "Tus scopes", "text": "Cada uno muestra su estado: Verified, Not verified, Renewal needed o Lapsed."},
+          {"mark": "add", "title": "Agregar un scope", "text": "Elegí Domain para un nombre como example.com, o Network (CIDR) para un bloque de direcciones."}
+        ], "tip": "Un scope nuevo empieza como Not verified. No se junta nada hasta que lo pruebes."},
+        {"id": "methods", "type": "compare", "title": "Cuatro formas de probarlo", "lead": "Elegí la que coincida con quién te puede ayudar.", "options": [
+          {"title": "DNS TXT record", "text": "Agregás una línea en tu proveedor de DNS. Se verifica en minutos.", "when": "Alguien puede editar tu DNS.", "best": true},
+          {"title": "HTTPS file", "text": "Ponés un archivo de texto chico en tu sitio web.", "when": "Tu equipo web puede ayudar, pero el de DNS no."},
+          {"title": "Reverse DNS record", "text": "Prueba un bloque de direcciones, que es lo que necesitan las pruebas de red.", "when": "Manejás el [[reverse DNS|DNS inverso]] de tus direcciones."},
+          {"title": "Attestation", "text": "Alguien del staff lo comprueba de otra forma y una segunda persona lo aprueba. Vale un año.", "when": "Un CERT o un proveedor actúa por una organización."}
+        ], "warn": "Una atestación es un juicio humano. Revisala con cuidado: un error apuntaría las pruebas a otra persona."},
+        {"id": "dns", "type": "spotlight", "title": "Probar un dominio con DNS", "capture": "scope-dns", "lead": "Breakwater te da una línea de texto. Publicala en tu proveedor de DNS y pedile a Breakwater que la busque.", "steps": [
+          {"mark": "record", "title": "El registro a publicar", "text": "Copiá el valor y publicalo como [[TXT record|registro TXT]] en el nombre que se muestra. Tenés siete días."},
+          {"mark": "check", "title": "Check now", "text": "Apretalo cuando el registro ya esté publicado. Si coincide, el scope queda verificado por 90 días y se renueva solo."}
+        ], "warn": "Publicalo exactamente en el nombre que se muestra, _exposure-ownership, no en el dominio mismo."},
+        {"id": "sim", "type": "sim", "sim": "verify", "title": "Práctica: probar un dominio"},
+        {"id": "candidates", "type": "hotspots", "title": "Nombres esperando una decisión", "capture": "surface-candidates", "lead": "Breakwater puede encontrar nombres fuera de tus scopes, como una página de estado en un proveedor. Quedan como [[candidate|candidatos]]: listados, nunca probados.", "hotspots": [
+          {"mark": "candidates", "title": "Para verificar", "text": "Si un nombre es tuyo, apretá Verify. Si es de un proveedor, dejalo."},
+          {"mark": "runs", "title": "Descubrimientos recientes", "text": "Cuándo corrió cada búsqueda y qué encontró. Una búsqueda que no terminó se vuelve a intentar."}
+        ]},
+        {"id": "lapse", "type": "text", "title": "Cuando una prueba vence", "lead": "Las pruebas se renuevan solas. Si una vence, los datos de ese scope se ocultan y no se junta nada hasta que lo vuelvas a probar.", "tip": "Una atestación te avisa durante sus últimos 30 días, en el scope y en la vista general."}
       ],
       "quiz": [
-        {"q": "Tu equipo web puede subir un archivo pero nadie puede editar el DNS. ¿Qué prueba conviene?", "options": [
-          {"text": "Archivo HTTPS.", "correct": true, "why": "Exacto. Un archivo de texto servido por HTTPS en la dirección que te da Breakwater."},
-          {"text": "Registro DNS TXT.", "why": "Eso necesita a alguien que pueda editar el DNS."},
-          {"text": "Registro de DNS inverso.", "why": "Eso prueba bloques de direcciones, no el dominio de un sitio."}
+        {"q": "Tu equipo web puede subir un archivo, pero nadie puede editar el DNS. ¿Qué prueba conviene?", "options": [
+          {"text": "HTTPS file.", "correct": true, "why": "Exacto: un archivo de texto chico en tu sitio web."},
+          {"text": "DNS TXT record.", "why": "Eso necesita a alguien que pueda editar el DNS."},
+          {"text": "Reverse DNS record.", "why": "Eso prueba bloques de direcciones, no un sitio web."}
         ]},
-        {"q": "El descubrimiento encontró un nombre en un proveedor de hosting. ¿Qué pasa con él?", "options": [
-          {"text": "Espera como candidato y nunca se prueba hasta que pruebes que es tuyo.", "correct": true, "why": "Exacto. Los candidatos solo se listan."},
-          {"text": "Se prueba al nivel 2.", "why": "Nada fuera de un scope verificado se prueba nunca."},
+        {"q": "Breakwater encontró un nombre en un proveedor de hosting. ¿Qué pasa con él?", "options": [
+          {"text": "Queda como candidato y nunca se prueba.", "correct": true, "why": "Exacto. Solo se revisan o prueban los scopes probados."},
+          {"text": "Se prueba enseguida.", "why": "Nada fuera de un scope probado se prueba nunca."},
           {"text": "Se borra.", "why": "Queda listado para que decidas."}
-        ]},
-        {"q": "¿Qué hace el scope lock con una fila de un archivo importado sobre una dirección ajena?", "options": [
-          {"text": "La descarta antes de guardar nada y solo la cuenta.", "correct": true, "why": "Exacto. La ves como \"Outside scope (discarded)\"."},
-          {"text": "La guarda pero la oculta.", "why": "Nunca se guarda."},
-          {"text": "Le manda un aviso al dueño.", "why": "Los avisos siempre los escriben y aprueban personas."}
         ]}
       ]
     },
     {
-      "id": "surface", "title": "Mirá lo que ve un atacante", "short": "Superficie",
-      "summary": "Descubrimiento con registros públicos: registros de certificados, DNS con SPF y RDAP.", "minutes": 4,
+      "id": "surface",
+      "title": "Mirá lo que ve un atacante",
+      "short": "Superficie de ataque",
+      "summary": "Los nombres y las direcciones que cualquiera puede encontrar sobre vos.",
+      "minutes": 3,
       "covers": ["DI-1", "DI-2", "DI-3", "DI-4", "DI-5", "DI-6", "IM-3"],
       "video": "surface",
-      "try": {"path": "/orgs/saltmarsh-logistics-training/inventory/surface/", "task": "Encontrá a qué dirección apunta vpn.example.com y qué nombre espera verificación."},
+      "try": {"path": "/orgs/saltmarsh-logistics-training/inventory/surface/", "task": "Encontrá a qué dirección apunta vpn.example.com, y qué nombre está esperando que lo verifiques."},
       "slides": [
-        {"id": "page", "type": "spotlight", "title": "Tu superficie de ataque", "capture": "surface",
-         "objective": "Leer la lista de nombres y direcciones encontrados desde tu dominio.",
-         "body": ["Tu [[attack surface|superficie de ataque]] es todo lo tuyo que internet puede alcanzar. Breakwater arma la lista solo con registros públicos: nada de esta página se escaneó."],
-         "steps": [
-           {"mark": "confirmed", "title": "Confirmed", "text": "Nombres y direcciones dentro de un scope verificado: el dominio, los servidores de correo, los nombres de los certificados y las direcciones a las que apuntan."},
-           {"mark": "discover", "title": "Discover again now", "text": "El descubrimiento corre solo cuando se verifica un dominio y cada semana. Este botón lo corre ya."}
-         ],
-         "analogy": "Como buscar tu propio negocio en la guía, el registro de la propiedad y el correo, y anotar cada aparición.",
-         "action": "Recorré las dos zonas.",
-         "result": "Ves los nombres que un atacante encuentra en pocos minutos.",
-         "mistake": "Creer que \"nada se escaneó\" significa que nada está expuesto. Los registros públicos son el primer paso del atacante."},
-        {"id": "sources", "type": "compare", "title": "De dónde salen los nombres",
-         "objective": "Explicar cada fuente pública en una frase.",
-         "options": [
-           {"title": "Registros de certificados", "good": "Cada certificado HTTPS se publica en registros públicos, así que listan los nombres que usás.", "risk": "Muestran nombres, no si un servidor sigue funcionando.", "when": "Aparece como \"Found as: Certificate\"."},
-           {"title": "DNS y SPF", "good": "Servidores de correo y de nombres, alias, direcciones, y quién puede mandar correo en tu nombre (tu política [[SPF]]).", "risk": "Los proveedores de correo del SPF son terceros: se listan, nunca se prueban.", "when": "\"Mail server\", \"Address\", \"Alias target\"."},
-           {"title": "RDAP", "good": "El registro público de quién tiene cada bloque de direcciones.", "risk": "Solo sugiere qué bloque verificar; no prueba nada.", "when": "La sección Address blocks."}
-         ],
-         "action": "Compará las tres fuentes.",
-         "result": "Podés responder \"¿cómo encontró esto Breakwater?\"",
-         "mistake": "Borrar registros DNS de un proveedor que todavía usás porque \"parecen desconocidos\". Verificá primero."},
-        {"id": "services", "type": "spotlight", "title": "Servicios expuestos", "capture": "services",
-         "objective": "Encontrar la lista de servicios que internet puede alcanzar.",
-         "steps": [
-           {"mark": "table", "title": "Servicios", "text": "Cada [[endpoint]] (dirección, puerto y protocolo), qué tipo de servicio es según la base de conocimiento, el equipo y cuándo se vio por última vez. Abrí uno para ver qué reportó cada fuente."}
-         ],
-         "action": "Leé la tabla.",
-         "result": "Sabés de dónde vienen los servicios: importaciones, el buscador y las pruebas.",
-         "mistake": "Esperar que el descubrimiento llene esta lista. El descubrimiento encuentra nombres; los servicios vienen de datos y pruebas (próximos módulos)."}
+        {"id": "page", "type": "spotlight", "title": "Tu superficie de ataque", "capture": "surface", "lead": "Tu [[attack surface|superficie de ataque]] es todo lo tuyo que internet puede alcanzar. Esta lista sale solo de registros públicos: no se escaneó nada.", "steps": [
+          {"mark": "confirmed", "title": "Confirmed", "text": "Nombres y direcciones dentro de tus scopes probados: sitios web, servidores de correo y a dónde apuntan."},
+          {"mark": "discover", "title": "Discover again now", "text": "El descubrimiento corre solo cada semana. Este botón lo corre ahora."}
+        ], "tip": "Los atacantes empiezan por estos mismos registros públicos. La idea es verlos antes."},
+        {"id": "sources", "type": "compare", "title": "De dónde salen los nombres", "lead": "Tres fuentes públicas. La columna \"Found as\" dice cuál.", "options": [
+          {"title": "Registros de certificados", "text": "Cada certificado de un sitio web se publica, así que los registros listan los nombres que usás."},
+          {"title": "DNS", "text": "La guía telefónica de internet: tus servidores de correo, alias y direcciones."},
+          {"title": "RDAP", "text": "El registro público de quién tiene cada bloque de direcciones."}
+        ], "tip": "Las empresas de correo que figuran en tu registro [[SPF]] son de otros. Se listan, nunca se prueban."},
+        {"id": "services", "type": "spotlight", "title": "Servicios expuestos", "capture": "services", "lead": "Cada fila es un programa que internet puede alcanzar, como un sitio web o una base de datos.", "steps": [
+          {"mark": "table", "title": "Services", "text": "La dirección y el [[port|puerto]], qué tipo de servicio es y cuándo se vio por última vez. Abrí una fila para ver qué reportó cada fuente."}
+        ], "tip": "El descubrimiento encuentra nombres. Los servicios llegan por importaciones y pruebas, en los próximos módulos."}
       ],
       "quiz": [
         {"q": "¿La página Attack surface escanea tus sistemas?", "options": [
           {"text": "No, solo lee registros públicos.", "correct": true, "why": "Exacto: registros de certificados, DNS y RDAP."},
-          {"text": "Sí, todos los puertos.", "why": "Las pruebas de puertos son pruebas activas, con reglas firmadas (módulo 9)."},
+          {"text": "Sí, todos los puertos.", "why": "Probar puertos es una prueba activa y necesita reglas firmadas."},
           {"text": "Solo de noche.", "why": "Nunca escanea."}
         ]},
-        {"q": "Tu SPF lista una empresa que manda correos. ¿Qué hace Breakwater con ella?", "options": [
-          {"text": "La lista en Mail providers y nunca la prueba.", "correct": true, "why": "Exacto. Es un tercero."},
-          {"text": "La prueba al nivel 1.", "why": "Los terceros nunca se prueban."},
+        {"q": "Tu registro SPF menciona una empresa que envía correo. ¿Qué hace Breakwater con ella?", "options": [
+          {"text": "La lista y nunca la prueba.", "correct": true, "why": "Exacto. Es de otros."},
+          {"text": "La prueba.", "why": "Los sistemas de otras empresas nunca se prueban."},
           {"text": "Abre un hallazgo urgente.", "why": "Usar un proveedor de correo es normal."}
         ]}
       ]
     },
     {
-      "id": "posture", "title": "Revisá lo básico", "short": "Postura",
-      "summary": "Autenticación de correo, cifrado, cabeceras web, security.txt, DNSSEC y alias colgados.", "minutes": 4,
+      "id": "posture",
+      "title": "Revisá lo básico",
+      "short": "Postura",
+      "summary": "Chequeos diarios de tu correo, tus sitios y tu DNS, cada uno con un primer arreglo.",
+      "minutes": 3,
       "covers": ["PO-1", "PO-2", "PO-3"],
       "video": "posture",
       "try": {"path": "/orgs/saltmarsh-logistics-training/posture/", "task": "Encontrá el único chequeo que falla y leé su primer arreglo."},
       "slides": [
-        {"id": "page", "type": "spotlight", "title": "La página de postura", "capture": "posture",
-         "objective": "Leer un chequeo y su primer arreglo.",
-         "steps": [
-           {"mark": "tiles", "title": "Puntaje y conteos", "text": "El puntaje de postura es la proporción de chequeos aprobados; una advertencia cuenta la mitad. Después, cuántos fallan, necesitan atención y pasan."},
-           {"mark": "table", "title": "Una fila por chequeo", "text": "Qué se revisó, el resultado, qué significa en palabras simples, el primer arreglo y el marco al que pertenece."},
-           {"mark": "run", "title": "Run checks now", "text": "Los chequeos corren solos todos los días. Correlos ya después de cambiar una configuración."}
-         ],
-         "action": "Recorré las tres zonas.",
-         "result": "Podés pasarle los primeros arreglos a IT o a tu proveedor web.",
-         "mistake": "Tomar \"Needs attention\" como algo que está bien. Es el punto débil más común."},
-        {"id": "checks", "type": "text", "title": "Los chequeos, en palabras simples",
-         "objective": "Saber qué protege cada chequeo.",
-         "body": ["Correo: [[SPF]] dice quién puede mandar correo por vos, [[DKIM]] lo firma, [[DMARC]] le dice a quien recibe qué hacer con las falsificaciones y [[MTA-STS]] mantiene cifrado el correo que te mandan.", "Web: versiones y certificados [[TLS]], [[HTTP security headers|cabeceras de seguridad HTTP]] y [[security.txt]], el archivo que dice cómo reportar un problema.", "DNS: [[DNSSEC]] firma tus respuestas, y el chequeo de alias colgados encuentra nombres que apuntan a algo que ya no existe y que otro podría reclamar ([[subdomain takeover|toma de subdominio]])."],
-         "analogy": "Como la lista de la VTV: luces, frenos, cubiertas. Aburrida, y la causa de la mayoría de los accidentes.",
-         "action": "Pasá el mouse o tocá las palabras subrayadas.",
-         "result": "Le podés explicar cada chequeo a un colega.",
-         "mistake": "Pasar DMARC directo a reject sin comprobar que tu propio correo pasa."},
-        {"id": "results", "type": "compare", "title": "Cinco resultados posibles",
-         "objective": "Saber qué hacer con cada resultado.",
-         "options": [
-           {"title": "Pass", "good": "Nada que hacer.", "risk": "Puede empeorar más adelante; el monitoreo te avisa.", "when": "Verde."},
-           {"title": "Needs attention", "good": "Funciona, pero más débil de lo recomendado.", "risk": "Cuenta la mitad en el puntaje.", "when": "Planealo este mes."},
-           {"title": "Fail", "good": "Viene con un primer arreglo.", "risk": "Un hueco real, como un certificado a punto de vencer.", "when": "Arreglalo esta semana."},
-           {"title": "Information / Could not check", "good": "Elementos opcionales, o un chequeo que no pudo correr.", "risk": "\"Could not check\" igual da un arreglo: muchas veces el sitio no carga por HTTPS.", "when": "Leé y volvé a correrlo."}
-         ],
-         "action": "Compará los resultados.",
-         "result": "Podés ordenar el trabajo de postura.",
-         "mistake": "Ignorar \"Could not check\": suele esconder un problema real."}
+        {"id": "page", "type": "spotlight", "title": "La página Posture", "capture": "posture", "lead": "Breakwater revisa lo básico todos los días. Cada fila dice qué encontró y lo primero que hay que arreglar.", "steps": [
+          {"mark": "tiles", "title": "Puntaje y conteos", "text": "La proporción de chequeos aprobados. Una advertencia cuenta la mitad."},
+          {"mark": "table", "title": "Una fila por chequeo", "text": "El resultado, qué significa en palabras simples y el primer arreglo."},
+          {"mark": "run", "title": "Run checks now", "text": "Usalo después de cambiar una configuración."}
+        ]},
+        {"id": "checks", "type": "text", "title": "Qué se revisa", "lead": "Configuraciones de todos los días, en tres grupos. Tocá una palabra subrayada para saber más.", "points": [
+          {"label": "Correo", "text": "Quién puede mandar correo en tu nombre ([[SPF]]), firmas en tu correo ([[DKIM]]) y qué hacer con las falsificaciones ([[DMARC]])."},
+          {"label": "Sitios web", "text": "Cifrado ([[TLS]]), protecciones del navegador ([[HTTP security headers|cabeceras de seguridad HTTP]]) y cómo reportar un problema ([[security.txt]])."},
+          {"label": "DNS", "text": "Respuestas firmadas ([[DNSSEC]]) y nombres que apuntan a la nada, que otra persona podría reclamar ([[dangling alias|alias colgado]])."}
+        ], "warn": "No pases DMARC directo a reject. Primero comprobá que tu propio correo pasa."},
+        {"id": "results", "type": "text", "title": "Qué significa cada resultado", "lead": "Cada chequeo termina con uno de cinco resultados. El color te dice qué tan pronto actuar.", "points": [
+          {"label": "Fail", "tone": "red", "text": "Un hueco real. Arreglalo esta semana."},
+          {"label": "Needs attention", "tone": "amber", "text": "Funciona, pero más débil de lo que debería. Planificalo este mes."},
+          {"label": "Information", "tone": "blue", "text": "Extras opcionales."},
+          {"label": "Could not check", "tone": "gray", "text": "El chequeo no pudo correr, muchas veces porque un sitio no carga por HTTPS. Leé el arreglo y volvé a correrlo."},
+          {"label": "Pass", "tone": "green", "text": "Nada que hacer."}
+        ]}
       ],
       "quiz": [
-        {"q": "¿Qué registro le dice a quien recibe qué hacer con correo falsificado en tu nombre?", "options": [
-          {"text": "DMARC.", "correct": true, "why": "Exacto. p=none solo observa; quarantine y reject actúan."},
+        {"q": "¿Qué registro les dice a otros qué hacer con el correo falso enviado en tu nombre?", "options": [
+          {"text": "DMARC.", "correct": true, "why": "Exacto. Puede observar, poner en cuarentena o rechazar las falsificaciones."},
           {"text": "security.txt.", "why": "Ese dice cómo reportarte problemas."},
-          {"text": "DNSSEC.", "why": "Ese firma las respuestas DNS."}
+          {"text": "DNSSEC.", "why": "Ese firma tus respuestas DNS."}
         ]},
-        {"q": "¿Cómo se calcula el puntaje de postura?", "options": [
-          {"text": "La proporción de chequeos aprobados, con las advertencias contando la mitad.", "correct": true, "why": "Exacto; la información y los errores no cuentan."},
-          {"text": "La cantidad de chequeos que fallan por diez.", "why": "No."},
-          {"text": "Con la cantidad de hallazgos abiertos.", "why": "Esa es la parte de exposición del puntaje de seguridad."}
+        {"q": "Un chequeo muestra Needs attention, en ámbar. ¿Qué hacés?", "options": [
+          {"text": "Planificás un arreglo este mes.", "correct": true, "why": "Exacto. Ámbar significa pronto, no ya."},
+          {"text": "Nada: aprobó.", "why": "Solo el verde significa aprobado."},
+          {"text": "Dejás todo: falló.", "why": "Un chequeo que falló es rojo. Ámbar significa más débil, no roto."}
         ]}
       ]
     },
     {
-      "id": "data", "title": "Traé lo que otros ya ven", "short": "Datos y Shodan",
-      "summary": "Importaciones de reportes y de tu inventario, y el conector con el buscador.", "minutes": 5,
+      "id": "data",
+      "title": "Traé lo que otros ven",
+      "short": "Datos y Shodan",
+      "summary": "Los reportes que ya recibís, y lo que un buscador ve de vos.",
+      "minutes": 4,
       "covers": ["IM-1", "IM-2", "IM-4", "IM-5", "SE-1", "SE-2", "SE-3", "SE-4", "SC-8"],
       "video": "data",
       "try": {"path": "/orgs/saltmarsh-logistics-training/inventory/imports/", "task": "Apretá Query now y leé cuántos servicios no estaban en tu inventario."},
       "slides": [
-        {"id": "imports", "type": "spotlight", "title": "Importaciones", "capture": "imports",
-         "objective": "Importar un reporte sin guardar datos ajenos.",
-         "steps": [
-           {"mark": "upload", "title": "Subir un archivo", "text": "Un reporte de [[Shadowserver]], una organización sin fines de lucro que escanea internet y les cuenta a los dueños de redes lo que ve, o tu propio inventario en CSV. Marcá \"complete snapshot\" si el archivo lista todo: los servicios que falten quedan como resueltos."},
-           {"mark": "shodan", "title": "Lo que ve internet", "text": "El conector con el buscador. Siguiente slide."}
-         ],
-         "action": "Recorré las dos zonas.",
-         "result": "Sabés adónde van los reportes.",
-         "mistake": "Marcar \"complete snapshot\" en un archivo parcial: los servicios que no estén quedarían como arreglados."},
-        {"id": "lock", "type": "text", "title": "El scope lock en acción",
-         "objective": "Leer el resumen de una importación.",
-         "body": ["Después de cada importación, un resumen muestra filas leídas, guardadas, descartadas por estar fuera de tus scopes verificados, inválidas, y los hallazgos abiertos, reabiertos y resueltos.", "Las filas descartadas nunca se guardan, solo se cuentan. Un archivo mezclado o malicioso no sirve para quedarse con datos ajenos."],
-         "analogy": "Una sala de correo que abre solo las cartas dirigidas a vos y tritura el resto sin leerlas.",
-         "action": "Leé y apretá Siguiente.",
-         "result": "Confiás en que solo se guardan tus datos.",
-         "mistake": "Preocuparte por un número alto en \"Outside scope\". Quiere decir que el lock hizo su trabajo."},
-        {"id": "shodan", "type": "hotspots", "title": "Lo que ve internet, sin mandar un paquete", "capture": "imports",
-         "objective": "Usar el conector con el buscador de forma segura.",
-         "body": ["[[Shodan]] es un buscador que ya escaneó internet. Preguntarle por tus direcciones no le manda nada a tus sistemas: te ves como te ve un atacante."],
-         "hotspots": [
-           {"mark": "shodan", "title": "Query now", "text": "Breakwater pregunta por una dirección por vez, solo direcciones de tus scopes verificados, nunca una búsqueda. Corre solo todos los días.", "next": "Los servicios nuevos aparecen en Imports y Services; los que nadie conocía abren un hallazgo \"Not in your inventory\"."}
-         ],
-         "analogy": "Preguntarles a los vecinos qué ven de tu casa desde la calle, en lugar de rodearla vos.",
-         "action": "Tocá el punto que late.",
-         "result": "Sabés que el conector no se puede usar para mirar a nadie más.",
-         "mistake": "Guardar la clave de la API en la base o en un archivo compartido. Vive solo en el entorno (el archivo .env de esta computadora)."},
-        {"id": "context", "type": "spotlight", "title": "Contale a Breakwater lo que solo vos sabés", "capture": "service-redis",
-         "objective": "Cambiar una prioridad con hechos.",
-         "steps": [
-           {"mark": "seen", "title": "What the internet saw", "text": "Cada observación de este servicio: cuándo, qué fuente y un fragmento corto de lo que respondió."},
-           {"mark": "context", "title": "Contexto", "text": "La criticidad (este Redis guarda sesiones de clientes: High), un control compensatorio como una lista de direcciones permitidas, o \"esto es un señuelo\". Al guardar se vuelven a priorizar los hallazgos."}
-         ],
-         "action": "Recorré las dos zonas.",
-         "result": "Las prioridades reflejan cuánto vale el servicio para vos.",
-         "mistake": "Marcar algo como \"controlado\" sin un control real: la prioridad baja y el riesgo queda."}
+        {"id": "imports", "type": "spotlight", "title": "Importaciones", "capture": "imports", "lead": "Subí un reporte que ya recibís, o tu propia lista de sistemas. Breakwater guarda solo lo que está dentro de tus scopes.", "steps": [
+          {"mark": "upload", "title": "Subir un archivo", "text": "Un reporte gratis de [[Shadowserver]], o tu propio inventario como archivo CSV."}
+        ], "warn": "Marcá \"complete snapshot\" solo si el archivo lista todo. Lo que falte se marca como arreglado."},
+        {"id": "lock", "type": "text", "title": "Solo se guardan tus datos", "lead": "Breakwater funciona como una sala de correo que solo abre las cartas dirigidas a vos.", "body": ["Después de cada importación, un resumen muestra qué se guardó y qué se descartó. Las filas sobre direcciones de otros se cuentan, nunca se guardan: eso es el [[scope lock]]."]},
+        {"id": "shodan", "type": "spotlight", "title": "Mirá lo que ve un buscador", "capture": "imports", "lead": "[[Shodan]] ya escaneó internet. Preguntarle por tus direcciones no le manda nada a tus sistemas.", "steps": [
+          {"mark": "shodan", "title": "Query now", "text": "Pregunta por tus direcciones probadas, de a una, nunca una búsqueda. También corre solo todos los días."}
+        ], "tip": "Un servicio que solo conoce el buscador abre un hallazgo \"Not in your inventory\"."},
+        {"id": "context", "type": "spotlight", "title": "Sumá lo que solo vos sabés", "capture": "service-redis", "lead": "Contale a Breakwater cuánto te importa un servicio. Las prioridades se actualizan al guardar.", "steps": [
+          {"mark": "seen", "title": "Lo que vio internet", "text": "Cada vez que una fuente vio este servicio, y qué respondió."},
+          {"mark": "context", "title": "Context", "text": "Qué tan crítico es, una protección que ya existe, o \"esto es un señuelo\"."}
+        ], "warn": "Registrá solo una protección que exista de verdad. La prioridad baja, pero el riesgo no."}
       ],
       "quiz": [
         {"q": "¿\"Query now\" le manda algo a tus sistemas?", "options": [
-          {"text": "No. Le pregunta a un buscador por una dirección verificada por vez.", "correct": true, "why": "Exacto. El buscador ya escaneó internet."},
-          {"text": "Sí, un escaneo de puertos.", "why": "Eso sería una prueba activa."},
+          {"text": "No. Le pregunta a un buscador por tus direcciones probadas.", "correct": true, "why": "Exacto. El buscador ya escaneó internet."},
+          {"text": "Sí, escanea todos los puertos.", "why": "Eso sería una prueba activa."},
           {"text": "Solo a tu sitio web.", "why": "No se manda nada a tus sistemas."}
         ]},
-        {"q": "Un servicio aparece solo en el buscador. ¿Qué abre Breakwater?", "options": [
-          {"text": "Un hallazgo \"Not in your inventory\".", "correct": true, "why": "Exacto. Se cierra cuando otra fuente ve el servicio."},
-          {"text": "Nada.", "why": "Los servicios olvidados son justo lo que querés saber."},
-          {"text": "Un aviso al proveedor de internet.", "why": "Los avisos siempre los escriben y aprueban personas."}
+        {"q": "Un archivo importado trae direcciones de otra persona. ¿Qué pasa con esas filas?", "options": [
+          {"text": "Se cuentan y se descartan.", "correct": true, "why": "Exacto. Aparecen como \"Outside scope\" y nunca se guardan."},
+          {"text": "Se guardan, pero ocultas.", "why": "Nunca se guardan."},
+          {"text": "Su dueño recibe un aviso.", "why": "Los avisos siempre los escriben y aprueban personas."}
         ]}
       ]
     },
     {
-      "id": "priorities", "title": "Entendé qué importa", "short": "Prioridades",
-      "summary": "Paquetes de conocimiento, KEV de CISA, EPSS de FIRST, puntos por dato y cadenas de exposición.", "minutes": 6,
+      "id": "priorities",
+      "title": "Sabé qué arreglar primero",
+      "short": "Prioridades",
+      "summary": "Cómo decide Breakwater qué va primero, y cómo leer el motivo.",
+      "minutes": 5,
       "covers": ["KP-1", "KP-2", "KP-3", "PR-1", "PR-2", "PR-3", "PR-4", "PR-5", "PR-6"],
-      "video": "priorities", "sim": "why",
+      "video": "priorities",
+      "sim": "why",
       "try": {"path": "/orgs/saltmarsh-logistics-training/findings/", "task": "Abrí \"VPN or remote-access gateway\" y leé por qué está donde está."},
       "slides": [
-        {"id": "why", "type": "spotlight", "title": "Por qué está acá", "capture": "finding-vpn-why",
-         "objective": "Explicar la prioridad de un hallazgo con sus propios números.",
-         "steps": [
-           {"mark": "position", "title": "Su lugar en la lista", "text": "Número 2 de 14: por prioridad, después por la probabilidad de explotación, después por puntaje, después el más viejo primero. El mismo orden en todas partes."},
-           {"mark": "breakdown", "title": "Puntos por dato", "text": "Cuatro datos suman un puntaje de 0 a 7: ¿se explota? (0–2), ¿está abierto a internet? (0–1), ¿se puede automatizar el abuso? (0–1) y el impacto humano (0–3). Acá la falla está en [[KEV]], así que la explotación vale 2."},
-           {"mark": "chain", "title": "Cadena de exposición", "text": "La misma dirección también expone un panel de administración. Juntos son peores que cada uno solo, así que una regla lo subiría; ya es Immediate."}
-         ],
-         "analogy": "Una tarjeta de triage en una guardia: cada síntoma suma puntos, y la tarjeta dice cuáles.",
-         "action": "Recorré las tres zonas.",
-         "result": "Podés defender el orden de tu lista de tareas.",
-         "mistake": "Discutir la prioridad sin cambiar los hechos. Si los hechos están mal, cambiá el contexto (módulo 5)."},
-        {"id": "levels", "type": "compare", "title": "Cuatro prioridades",
-         "objective": "Saber qué te pide cada prioridad.",
-         "options": [
-           {"title": "Immediate", "good": "6 puntos o más, o explotada activamente, abierta y con impacto alto.", "risk": "Se está atacando ahora, en algún lado.", "when": "3 días por defecto."},
-           {"title": "Urgent", "good": "4 o 5 puntos.", "risk": "Fácil de abusar.", "when": "14 días."},
-           {"title": "Planned", "good": "2 o 3 puntos, o explotada en otros lados pero baja acá.", "risk": "Real, no apremiante.", "when": "60 días."},
-           {"title": "Monitor", "good": "0 o 1 punto.", "risk": "Hay que tenerla a la vista.", "when": "Sin plazo salvo que fijes uno."}
-         ],
-         "action": "Compará las cuatro prioridades.",
-         "result": "Le podés explicar a un gerente qué significa \"Urgent\".",
-         "mistake": "Arreglar primero los Planned porque son fáciles, mientras un Immediate espera."},
-        {"id": "kev", "type": "text", "title": "Dos listas públicas detrás de las prioridades",
-         "objective": "Explicar KEV y EPSS sin jerga.",
-         "body": ["[[KEV]] es el catálogo de la agencia de ciberseguridad de EE. UU. (CISA) con las fallas que los atacantes usan ahora mismo. Una falla en KEV vuelve \"activa\" la explotación: hasta dos puntos más.", "[[EPSS]], que publica FIRST, es la probabilidad de que una falla se explote en los próximos 30 días. Nunca suma puntos: solo ordena hallazgos que comparten prioridad.", "Las dos se descargan todos los días. La página Findings avisa si alguna tiene más de tres días."],
-         "analogy": "KEV es la lista policial de ladrones activos en tu zona; EPSS es el pronóstico de robos.",
-         "action": "Pasá el mouse por los términos subrayados.",
-         "result": "Sabés de dónde sale la palabra \"explotada\".",
-         "mistake": "Leer un EPSS alto como \"nos hackearon\". Es una probabilidad, no un hecho."},
-        {"id": "packs", "type": "text", "title": "Paquetes de conocimiento",
-         "objective": "Saber de dónde salen las explicaciones simples.",
-         "body": ["Cada tipo de servicio tiene una entrada en la base de conocimiento: qué es, por qué importa su exposición, cómo arreglarlo (sacar la exposición siempre va primero), qué podría hacer un atacante y referencias públicas.", "Las entradas se agrupan en paquetes: web, correo, acceso remoto, almacenes de datos, nube, cámaras, sistemas industriales y de edificios, y equipos médicos.", "Los equipos industriales, de edificios y médicos son [[protected equipment|equipos protegidos]]: quedan pasivos salvo que planees una ventana de mantenimiento, porque un escaneo puede tirar un controlador o un equipo médico."],
-         "analogy": "Una guía de campo escrita por quienes operan cada tipo de máquina.",
-         "action": "Leé y apretá Siguiente.",
-         "result": "Confiás en el plan de cada hallazgo.",
-         "mistake": "Suponer que una cámara o un termostato \"no es IT\". A los atacantes no les importa."},
-        {"id": "sim", "type": "sim", "sim": "why", "title": "Práctica: leer por qué un hallazgo es crítico",
-         "objective": "Encontrar cada dato de una prioridad en la página.",
-         "action": "Respondé cada pregunta haciendo clic en el lugar correcto.",
-         "result": "Leés un desglose sin ayuda.",
-         "mistake": "Confundir el puntaje (sobre 7) con el puntaje de seguridad (sobre 100)."}
+        {"id": "why", "type": "spotlight", "title": "Por qué está acá", "capture": "finding-vpn-why", "lead": "Cada hallazgo explica su propia prioridad, como la tarjeta de triage de una guardia.", "steps": [
+          {"mark": "position", "title": "Su lugar en la lista", "text": "Número 2 de 14. El mismo orden aparece en todas las páginas."},
+          {"mark": "breakdown", "title": "Cuatro preguntas, un puntaje", "text": "Una fila por pregunta: ¿lo están atacando en algún lado?, ¿está abierto a internet?, ¿se puede automatizar?, ¿cuánto daño podría sufrir la gente? Los puntos suman hasta 7."},
+          {"mark": "chain", "title": "Cadena de exposición", "text": "Un panel de administración en la misma dirección lo empeora. Los problemas que se suman suben de prioridad."}
+        ]},
+        {"id": "levels", "type": "text", "title": "Cuatro prioridades", "lead": "El puntaje define la prioridad, y la prioridad define el plazo.", "points": [
+          {"label": "Immediate", "tone": "red", "text": "6 puntos o más, o bajo ataque, abierto y de alto impacto. 3 días."},
+          {"label": "Urgent", "tone": "amber", "text": "4 o 5 puntos. 14 días."},
+          {"label": "Planned", "tone": "blue", "text": "2 o 3 puntos. 60 días."},
+          {"label": "Monitor", "tone": "gray", "text": "0 o 1 punto. Sin plazo."}
+        ], "tip": "Esos son los plazos por defecto. Los podés cambiar en Response targets."},
+        {"id": "kev", "type": "text", "title": "Dos listas públicas", "lead": "Todos los días, Breakwater baja dos listas gratuitas que dicen qué fallas usan los atacantes.", "points": [
+          {"label": "Bajo ataque hoy", "text": "[[KEV]], de la agencia de ciberseguridad de EE. UU., lista las fallas que los atacantes usan hoy. Puede sumar 2 puntos."},
+          {"label": "Probable pronto", "text": "[[EPSS]] da la probabilidad de un ataque en los próximos 30 días. No suma puntos: solo ordena hallazgos de la misma prioridad."}
+        ], "tip": "Un EPSS alto es un pronóstico, no una señal de que te hackearon."},
+        {"id": "packs", "type": "text", "title": "De dónde salen los consejos", "lead": "Cada tipo de servicio tiene una entrada en palabras simples: qué es, por qué importa y cómo arreglarlo.", "body": ["Las entradas vienen en [[knowledge pack|paquetes]]: web, correo, acceso remoto, bases de datos, nube, cámaras, sistemas de fábricas y edificios, y equipos médicos."], "warn": "Los equipos de fábricas, edificios y medicina son [[protected equipment|equipos protegidos]]. Nunca se prueban sin una ventana de mantenimiento planificada, porque una prueba podría hacerlos fallar."},
+        {"id": "sim", "type": "sim", "sim": "why", "title": "Práctica: leer una prioridad"}
       ],
       "quiz": [
-        {"q": "¿Qué cambia EPSS?", "options": [
-          {"text": "El orden entre hallazgos con la misma prioridad.", "correct": true, "why": "Exacto. Nunca suma puntos."},
-          {"text": "Suma hasta 3 puntos.", "why": "Solo KEV sube la explotación."},
+        {"q": "¿Qué cambia el EPSS?", "options": [
+          {"text": "El orden de los hallazgos con la misma prioridad.", "correct": true, "why": "Exacto. Nunca suma puntos."},
+          {"text": "Suma 3 puntos.", "why": "Solo KEV suma puntos por ataques."},
           {"text": "El plazo.", "why": "Los plazos salen de la prioridad."}
         ]},
-        {"q": "Acceso remoto junto a un controlador de edificio en la misma dirección. ¿Qué pasa?", "options": [
-          {"text": "Una cadena de exposición sube la prioridad un nivel.", "correct": true, "why": "Exacto. Una contraseña robada llegaría al edificio."},
-          {"text": "Nada; cada uno se puntúa solo.", "why": "Las cadenas miran qué más está abierto en el mismo host."},
-          {"text": "Los dos se cierran automáticamente.", "why": "Las cadenas solo suben prioridades."}
-        ]},
-        {"q": "¿Por qué los equipos de fábricas, edificios y medicina quedan pasivos por defecto?", "options": [
-          {"text": "Una prueba podría tirarlos abajo.", "correct": true, "why": "Exacto. Necesitan una ventana de mantenimiento."},
-          {"text": "Nunca están expuestos.", "why": "Muchas veces lo están."},
-          {"text": "No tienen fallas.", "why": "Varios están en KEV."}
+        {"q": "¿Por qué los equipos de fábricas, edificios y medicina quedan quietos por defecto?", "options": [
+          {"text": "Una prueba podría hacer que dejen de funcionar.", "correct": true, "why": "Exacto. Necesitan una ventana de mantenimiento planificada."},
+          {"text": "Nunca están en internet.", "why": "Muchas veces lo están."},
+          {"text": "No tienen fallas.", "why": "Varios están en la lista KEV."}
         ]}
       ]
     },
     {
-      "id": "fix", "title": "Arreglalo a tiempo", "short": "Remediación",
-      "summary": "Planes, objetivos de respuesta, plazos, aceptar un riesgo con dos personas, reapertura.", "minutes": 6,
+      "id": "fix",
+      "title": "Arreglalo a tiempo",
+      "short": "Remediación",
+      "summary": "Planes, plazos y qué hacer cuando todavía no podés arreglar algo.",
+      "minutes": 5,
       "covers": ["RE-1", "RE-2", "RE-3", "RE-4", "RE-5", "RE-6", "RE-7", "RE-8", "RE-9"],
-      "video": "fix", "sim": "accept",
-      "try": {"path": "/orgs/saltmarsh-logistics-training/findings/?status=overdue", "task": "Abrí un hallazgo vencido, marcá su primer paso como hecho y mirá Response targets."},
+      "video": "fix",
+      "sim": "accept",
+      "try": {"path": "/orgs/saltmarsh-logistics-training/findings/?status=overdue", "task": "Abrí un hallazgo vencido y marcá su primer paso como hecho. Después mirá Response targets."},
       "slides": [
-        {"id": "list", "type": "spotlight", "title": "Tu lista de tareas", "capture": "findings",
-         "objective": "Filtrar hallazgos según lo que necesita acción.",
-         "steps": [
-           {"mark": "filters", "title": "Filtros", "text": "Open, Overdue, Due soon, Waiting for approval, Accepted y Resolved. Overdue es el lugar para empezar."},
-           {"mark": "deadline", "title": "Plazo", "text": "Dentro del objetivo, por vencer (el último cuarto del tiempo) o vencido, con la fecha."}
-         ],
-         "action": "Recorré las zonas.",
-         "result": "Sabés qué está atrasado.",
-         "mistake": "Mirar solo Open. Waiting for approval también necesita a alguien."},
-        {"id": "plan", "type": "spotlight", "title": "El plan de cada hallazgo", "capture": "finding-vpn",
-         "objective": "Avanzar con un plan.",
-         "steps": [
-           {"mark": "head", "title": "Qué, dónde, cuánto atraso", "text": "La prioridad, la dirección, el estado y el plazo."},
-           {"mark": "plan", "title": "Pasos en lenguaje simple", "text": "En orden: sacar la exposición siempre va primero. Marcá cada paso como hecho; queda registrado."},
-           {"mark": "actions", "title": "Retest y avisos", "text": "Retest this finding demuestra el arreglo (módulo 10). Prepare a notice le escribe a quien es responsable (módulo 8)."}
-         ],
-         "action": "Recorré las zonas.",
-         "result": "Podés seguir un plan paso a paso.",
-         "mistake": "Saltar a \"parchealo\" mientras el servicio sigue abierto a internet. Primero cerralo."},
-        {"id": "deadlines", "type": "spotlight", "title": "Estado, plazo y aceptación", "capture": "finding-vpn-aside",
-         "objective": "Usar las tres tarjetas del costado.",
-         "steps": [
-           {"mark": "status", "title": "Update status", "text": "Report as fixed lo pasa a \"esperando confirmación\": tiene que confirmarlo un retest, una foto o el monitoreo. Los administradores pueden reabrirlo."},
-           {"mark": "deadline", "title": "Plazo", "text": "Cuenta desde que se vio por primera vez, o desde la última reapertura, más el objetivo de su prioridad."},
-           {"mark": "acceptance", "title": "Aceptación de riesgo", "text": "Convivir con un riesgo un tiempo: un motivo, una fecha de fin y un segundo administrador."}
-         ],
-         "action": "Recorré las zonas.",
-         "result": "Sabés qué hace cada tarjeta.",
-         "mistake": "Reportarlo como arreglado y olvidarte: si nada lo confirma antes del plazo, se reabre."},
-        {"id": "accept", "type": "compare", "title": "¿Arreglarlo o aceptar el riesgo?",
-         "objective": "Elegir a conciencia entre arreglar y aceptar.",
-         "options": [
-           {"title": "Arreglarlo", "good": "El riesgo desaparece; un retest lo demuestra y en las métricas cuenta como arreglado.", "risk": "Lleva trabajo, a veces un proveedor o presupuesto.", "when": "Siempre la primera opción, sobre todo para Immediate y Urgent."},
-           {"title": "Aceptar el riesgo", "good": "Una decisión escrita y fechada: un motivo (al menos 20 caracteres), una fecha de fin (hasta un año) y la aprobación de un segundo administrador. Mientras tanto no corre plazo.", "risk": "La exposición sigue. Nunca cuenta como arreglado, y se reabre sola el día después de la fecha de fin, con un retest.", "when": "De verdad todavía no se puede arreglar, por ejemplo hasta que termine una migración."}
-         ],
-         "analogy": "Aceptar un riesgo es como firmar un deslinde: está permitido, por escrito, con fecha y con una segunda firma.",
-         "action": "Compará las dos opciones.",
-         "result": "Podés justificar la elección ante un auditor.",
-         "mistake": "Aceptar sin pensar en una fecha de fin. Breakwater la exige."},
-        {"id": "sim", "type": "sim", "sim": "accept", "title": "Práctica: aceptar un riesgo con dos personas",
-         "objective": "Pedir una aceptación y aprobarla como segundo administrador.",
-         "action": "Seguí los pasos; cada uno se valida.",
-         "result": "El hallazgo muestra \"Accepted until …\".",
-         "mistake": "Intentar aprobar tu propio pedido."},
-        {"id": "targets", "type": "spotlight", "title": "Objetivos de respuesta", "capture": "targets",
-         "objective": "Fijar cuántos días tiene cada prioridad.",
-         "steps": [
-           {"mark": "form", "title": "Días por prioridad", "text": "3, 14 y 60 días por defecto, los plazos que CISA les pide a las agencias de EE. UU. Una prioridad más alta nunca tiene más tiempo que una más baja."},
-           {"mark": "rules", "title": "Qué pasa al vencer", "text": "Aparece como vencido, se agenda un retest, un arreglo sin confirmar vuelve a abierto y una aceptación terminada se reabre."}
-         ],
-         "action": "Recorré las zonas.",
-         "result": "Los plazos coinciden con lo que tu organización puede hacer.",
-         "mistake": "Fijar objetivos que nunca cumplís. Si todo está vencido, \"vencido\" deja de significar algo."}
+        {"id": "list", "type": "spotlight", "title": "Tu lista de pendientes", "capture": "findings", "lead": "La página Findings lista todos los problemas. Los filtros muestran lo que te necesita ahora.", "steps": [
+          {"mark": "filters", "title": "Filtros", "text": "Empezá por Overdue. Waiting for approval también necesita a alguien."},
+          {"mark": "deadline", "title": "Plazo", "text": "Dentro del objetivo, por vencer o vencido, con la fecha."}
+        ]},
+        {"id": "plan", "type": "spotlight", "title": "Un plan en cada hallazgo", "capture": "finding-vpn", "lead": "Cada hallazgo trae pasos en palabras simples. El primer paso siempre cierra la abertura.", "steps": [
+          {"mark": "head", "title": "Qué y dónde", "text": "La prioridad, la dirección, el estado y el plazo."},
+          {"mark": "plan", "title": "Los pasos", "text": "Marcá cada paso como hecho. Breakwater lo deja registrado."},
+          {"mark": "actions", "title": "Retest y avisos", "text": "Retest this finding comprueba el arreglo. Prepare a notice le escribe a quien maneja el sistema."}
+        ], "tip": "Primero cerrá la abertura, después aplicá el parche. Un parche puede esperar un día; una puerta abierta, no."},
+        {"id": "deadlines", "type": "spotlight", "title": "Estado, plazo y excepciones", "capture": "finding-vpn-aside", "lead": "Tres tarjetas a la derecha de cada hallazgo.", "steps": [
+          {"mark": "status", "title": "Update status", "text": "Report as fixed espera a que un retest o el monitoreo lo confirmen."},
+          {"mark": "deadline", "title": "Deadline", "text": "Desde el día en que se vio por primera vez, más los días de su prioridad."},
+          {"mark": "acceptance", "title": "Risk acceptance", "text": "Convivir un tiempo con un riesgo: un motivo, una fecha de fin y un segundo administrador."}
+        ], "warn": "Si nada confirma un arreglo informado antes del plazo, el hallazgo se vuelve a abrir."},
+        {"id": "accept", "type": "compare", "title": "¿Arreglarlo o aceptar el riesgo?", "lead": "Arreglar siempre va primero. Aceptar es una excepción firmada y con fecha.", "options": [
+          {"title": "Arreglarlo", "text": "El riesgo desaparece. Un retest lo prueba y cuenta como arreglado.", "when": "Siempre, empezando por Immediate y Urgent.", "best": true},
+          {"title": "Aceptar el riesgo", "text": "Un motivo, una fecha de fin dentro de un año y un segundo administrador. Nunca cuenta como arreglado y se vuelve a abrir cuando termina.", "when": "De verdad todavía no lo podés arreglar, por ejemplo hasta que termine una migración."}
+        ]},
+        {"id": "sim", "type": "sim", "sim": "accept", "title": "Práctica: aceptar un riesgo entre dos personas"},
+        {"id": "targets", "type": "spotlight", "title": "Objetivos de respuesta", "capture": "targets", "lead": "Elegí cuántos días tiene cada prioridad. Por defecto son 3, 14 y 60.", "steps": [
+          {"mark": "form", "title": "Días por prioridad", "text": "Una prioridad más alta nunca tiene más días que una más baja."},
+          {"mark": "rules", "title": "Al llegar el plazo", "text": "Aparece como vencido, se programa un retest y los arreglos sin confirmar se vuelven a abrir."}
+        ], "tip": "Elegí objetivos que tu equipo pueda cumplir. Si todo está vencido, \"vencido\" deja de significar algo."}
       ],
       "quiz": [
         {"q": "¿Qué hace \"Report as fixed\"?", "options": [
-          {"text": "Lo pasa a esperando confirmación hasta que lo confirme un retest, una foto o el monitoreo.", "correct": true, "why": "Exacto. Si nada lo confirma antes del plazo, se reabre."},
-          {"text": "Lo cierra para siempre.", "why": "Solo la evidencia lo cierra."},
-          {"text": "Lo borra.", "why": "Los hallazgos nunca se borran."}
+          {"text": "Espera a que una prueba confirme el arreglo.", "correct": true, "why": "Exacto. Si nada lo confirma antes del plazo, se vuelve a abrir."},
+          {"text": "Cierra el hallazgo para siempre.", "why": "Solo una prueba lo cierra."},
+          {"text": "Borra el hallazgo.", "why": "Los hallazgos nunca se borran."}
         ]},
         {"q": "¿Quién puede aprobar tu pedido de aceptar un riesgo?", "options": [
           {"text": "Otro administrador.", "correct": true, "why": "Exacto. Nadie aprueba su propio pedido."},
-          {"text": "Vos, después de 24 horas.", "why": "Nunca."},
-          {"text": "Cualquier viewer.", "why": "Los viewers no pueden aprobar."}
-        ]},
-        {"q": "¿Qué pasa el día después de que termina una aceptación?", "options": [
-          {"text": "El hallazgo se reabre con un plazo nuevo y un retest.", "correct": true, "why": "Exacto."},
-          {"text": "Sigue aceptado.", "why": "Las aceptaciones siempre terminan."},
-          {"text": "Queda resuelto.", "why": "Aceptar nunca es arreglar."}
+          {"text": "Vos, un día después.", "why": "Nunca."},
+          {"text": "Cualquier viewer.", "why": "Los viewers no pueden aprobar nada."}
         ]}
       ]
     },
     {
-      "id": "notices", "title": "Avisale a quien corresponde", "short": "Avisos",
-      "summary": "Contactos autorizados, una plantilla fija, aprobación de dos personas y resultados.", "minutes": 4,
+      "id": "notices",
+      "title": "Avisale a quien corresponde",
+      "short": "Avisos",
+      "summary": "Mensajes cortos y aprobados para quien puede arreglar un sistema que no es tuyo.",
+      "minutes": 3,
       "covers": ["NO-1", "NO-2", "NO-3", "NO-4", "NO-5"],
       "video": "notices",
-      "try": {"path": "/orgs/saltmarsh-logistics-training/notices/new", "task": "Creá un borrador para el hallazgo RDP a security@example.com (cargado a mano), envialo a aprobación y aprobalo como Second admin."},
+      "try": {"path": "/orgs/saltmarsh-logistics-training/notices/new", "task": "Empezá un aviso para el hallazgo de RDP, escribí security@example.com como destinatario, mandalo a aprobación y aprobalo como Second admin."},
       "slides": [
-        {"id": "why", "type": "text", "title": "Para qué existen los avisos",
-         "objective": "Saber cuándo mandar un aviso.",
-         "body": ["A veces el sistema no es tuyo para arreglarlo: lo maneja un proveedor o, si sos un [[CERT]], es de una organización que cuidás.", "Un aviso es un mensaje corto y específico para la persona responsable, a un contacto autorizado: el [[security.txt]] del sitio o el contacto de abuso del bloque de direcciones en [[RDAP]]."],
-         "analogy": "Como avisarle a un vecino que dejó la ventana abierta: decís qué viste, por qué importa y qué hacer, y nada más.",
-         "action": "Leé y apretá Siguiente.",
-         "result": "Sabés para quién son los avisos.",
-         "mistake": "Escribir a una dirección genérica que adivinaste. Preferí un contacto autorizado."},
-        {"id": "form", "type": "spotlight", "title": "Un aviso nuevo", "capture": "notice-new",
-         "objective": "Completar un aviso.",
-         "steps": [
-           {"mark": "form", "title": "El formulario", "text": "Elegí los hallazgos, el destinatario y de dónde salió el contacto, y la etiqueta [[TLP]] que dice cuánto se puede compartir. El mensaje sale de una plantilla fija: quién escribe y por qué, qué se vio, por qué importa, los primeros pasos y cómo confirmar el arreglo. Nunca detalles de ataque."}
-         ],
-         "action": "Leé la zona.",
-         "result": "Podés redactar un aviso.",
-         "mistake": "Pegar detalles técnicos que le servirían a un atacante. La plantilla los deja afuera a propósito."},
-        {"id": "flow", "type": "hotspots", "title": "Dos personas aprueban cada aviso", "capture": "notice-approve",
-         "objective": "Llevar un aviso de borrador a enviado.",
-         "body": ["Draft → Waiting for approval → Approved → Sent → Acknowledged → Closed. Lo aprueba otro administrador; antes de enviarlo podés devolverlo a borrador o cancelarlo."],
-         "hotspots": [
-           {"mark": "actions", "title": "Aprobar o devolver", "text": "Visto como segundo administrador: aprobar, devolver a borrador o cancelar.", "next": "Después de aprobarlo, Send; cuando respondan, registrá la confirmación."},
-           {"mark": "timeline", "title": "Línea de tiempo", "text": "Quién hizo cada paso y cuándo.", "next": "El aviso se cierra solo como remediado cuando sus hallazgos se resuelven, o como \"sin respuesta\" a los 90 días."}
-         ],
-         "action": "Tocá cada punto que late.",
-         "result": "Conocés cada estado de un aviso.",
-         "mistake": "Enviar sin una segunda mirada. La aprobación existe porque el aviso sale de tu organización."},
-        {"id": "metrics", "type": "text", "title": "Medir el resultado",
-         "objective": "Leer qué pasó con avisos y arreglos.",
-         "body": ["La página Metrics cuenta los avisos por canal (enviados, confirmados, remediados) y qué tan rápido desaparece la exposición: arreglados, aceptados (nunca cuentan como arreglados), arreglados dentro del objetivo, a 30 y a 90 días.", "Si tu organización acepta, totales anónimos por país, sector y categoría se suman a las estadísticas públicas, por mes. Cualquier grupo de menos de diez hallazgos o tres organizaciones se oculta."],
-         "analogy": "Una clínica que cuenta cuántos pacientes mejoraron, no cuántas cartas mandó.",
-         "action": "Leé y hacé el quiz.",
-         "result": "Podés reportar resultados, no actividad.",
-         "mistake": "Contar los riesgos aceptados como avance."}
+        {"id": "why", "type": "text", "title": "Cuando el arreglo no depende de vos", "lead": "A veces el sistema lo maneja otro: un proveedor, o una organización que cuidás. Un [[notice|aviso]] le cuenta qué viste y qué hacer.", "tip": "Escribile a un contacto oficial, como el [[security.txt]] del sitio o el contacto de abuso en [[RDAP]]. Prepare a notice lo encuentra por vos."},
+        {"id": "form", "type": "spotlight", "title": "Escribir un aviso", "capture": "notice-new", "lead": "Elegí los hallazgos y el destinatario. Breakwater escribe el mensaje con una plantilla fija.", "steps": [
+          {"mark": "form", "title": "El formulario", "text": "Los hallazgos, el destinatario, de dónde salió el contacto y una etiqueta [[TLP]] que dice cuánto se puede compartir."}
+        ], "tip": "La plantilla deja afuera los detalles de ataque a propósito."},
+        {"id": "flow", "type": "hotspots", "title": "Dos personas aprueban cada aviso", "capture": "notice-approve", "lead": "Un aviso sale de tu organización, así que un segundo administrador lo aprueba antes de enviarlo.", "hotspots": [
+          {"mark": "actions", "title": "Aprobar o devolver", "text": "El segundo administrador lo aprueba, lo devuelve a borrador o lo cancela. Después, apretá Send."},
+          {"mark": "timeline", "title": "Historial", "text": "Quién hizo qué, y cuándo. Se cierra solo cuando el problema se arregla, o a los 90 días sin respuesta."}
+        ]},
+        {"id": "metrics", "type": "text", "title": "Medí qué cambió", "lead": "La página Metrics cuenta resultados, no esfuerzo: cuántos avisos terminaron en un arreglo, y qué tan rápido desaparecen los problemas.", "body": ["Si tu organización acepta, los totales anónimos se suman a las estadísticas públicas una vez por mes. Los grupos chicos siempre se ocultan."], "tip": "Los riesgos aceptados nunca cuentan como arreglados."}
       ],
       "quiz": [
         {"q": "¿Quién aprueba un aviso?", "options": [
-          {"text": "Un administrador distinto del autor.", "correct": true, "why": "Exacto."},
-          {"text": "El autor.", "why": "Nunca el propio."},
+          {"text": "Un administrador distinto del autor.", "correct": true, "why": "Exacto. Nadie aprueba el suyo."},
+          {"text": "El autor.", "why": "Nunca el suyo."},
           {"text": "El destinatario.", "why": "El destinatario solo lo recibe."}
         ]},
-        {"q": "¿Qué le dice la etiqueta TLP a quien recibe el aviso?", "options": [
-          {"text": "Cuánto puede compartir el mensaje.", "correct": true, "why": "Exacto. La predeterminada, AMBER+STRICT, significa solo dentro de su organización."},
+        {"q": "¿Qué le dice la etiqueta TLP a quien lo recibe?", "options": [
+          {"text": "Cuánto lo puede compartir.", "correct": true, "why": "Exacto. La opción por defecto significa solo dentro de su organización."},
           {"text": "Qué tan urgente es.", "why": "La urgencia sale de los hallazgos."},
           {"text": "En qué idioma está.", "why": "No."}
         ]}
       ]
     },
     {
-      "id": "testing", "title": "Probalo con seguridad", "short": "Pruebas activas",
-      "summary": "Niveles 0–3, reglas de enfrentamiento firmadas, el egress guard, equipos protegidos y la parada de emergencia.", "minutes": 7,
+      "id": "testing",
+      "title": "Probalo con seguridad",
+      "short": "Pruebas activas",
+      "summary": "Cuatro niveles de prueba cuidadosos, reglas firmadas y un botón para frenar.",
+      "minutes": 5,
       "covers": ["AV-1", "AV-2", "AV-3", "AV-4", "AV-5", "AV-6", "AV-7", "AV-8", "AV-9", "AV-10", "AV-11"],
       "video": "testing",
       "try": {"path": "/orgs/saltmarsh-logistics-training/testing/", "task": "Abrí \"Rules and tests\" de 192.0.2.0/24 y leé la ventana. Entre las 08:00 y las 18:00 UTC, corré una prueba de nivel 2 y mirá el registro de sondas."},
       "slides": [
-        {"id": "levels", "type": "compare", "title": "Cuatro niveles de prueba",
-         "objective": "Elegir el nivel que necesita un scope.",
-         "options": [
-           {"title": "0 · Pasivo", "good": "Importaciones, registros públicos y chequeos de postura. No se manda nada extra.", "risk": "No puede confirmar una debilidad ni demostrar un arreglo con una prueba.", "when": "Todo scope empieza acá."},
-           {"title": "1 · Activo seguro", "good": "Una conexión a puertos de servicios conocidos, leer el banner, un saludo TLS, un pedido web.", "risk": "Se ve en tus logs; es inofensivo.", "when": "Para ver qué servicios responden de verdad."},
-           {"title": "2 · Chequeos no intrusivos", "good": "Pedidos de solo lectura que confirman una debilidad sin cambiar nada.", "risk": "Siguen siendo de solo lectura; pueden disparar alertas.", "when": "Para confirmar hallazgos y hacer retests."},
-           {"title": "3 · Simulación controlada", "good": "Un intento de login con una credencial que das vos, y un pedido a las ubicaciones habituales de paneles de administración.", "risk": "Necesita un segundo administrador; nunca una lista de contraseñas.", "when": "Para descartar una contraseña por defecto conocida en tu propio sistema."}
-         ],
-         "analogy": "Revisar una puerta: mirarla (0), golpear (1), girar el picaporte con suavidad (2), probar la única llave que te dieron (3). Nunca romperla.",
-         "action": "Compará los cuatro niveles.",
-         "result": "Podés firmar el nivel que necesitás y nada más.",
-         "mistake": "Firmar el nivel 3 \"por las dudas\". Cada nivel es un permiso."},
-        {"id": "page", "type": "spotlight", "title": "Pruebas activas", "capture": "testing",
-         "objective": "Leer qué tiene permitido cada scope ahora.",
-         "steps": [
-           {"mark": "stop", "title": "Parada de emergencia", "text": "Stop all tests now termina todas las pruebas en curso de una vez; no se manda nada hasta que reanudes."},
-           {"mark": "scopes", "title": "Nivel firmado y nivel permitido ahora", "text": "Un scope está en nivel 0 hasta que se firman sus reglas; el nivel 3 cuenta como 2 hasta que lo aprueba un segundo administrador."},
-           {"mark": "levels", "title": "Qué hace cada nivel", "text": "La misma tabla de la slide anterior, siempre a un clic."}
-         ],
-         "action": "Recorré las zonas.",
-         "result": "Sabés dónde está el botón de parada.",
-         "mistake": "Buscar un botón de parada adentro de una prueba. Está acá, para toda la organización."},
-        {"id": "rules", "type": "spotlight", "title": "Reglas de enfrentamiento", "capture": "rules",
-         "objective": "Firmar reglas que te protejan.",
-         "steps": [
-           {"mark": "sign", "title": "Firmar las reglas", "text": "El nivel, qué se puede probar y a quién llamar, una ventana diaria en UTC, un ritmo máximo y cualquier excepción para equipos protegidos con una ventana de mantenimiento. Cambiar algo vuelve a firmar."},
-           {"mark": "force", "title": "En vigor", "text": "Lo que se aplica ahora: nivel, ventana, ritmo y el contacto que puede frenar las pruebas."},
-           {"mark": "run", "title": "Documento imprimible y Run a test", "text": "Imprimí las reglas como tu autorización escrita. Run a test usa el nivel permitido ahora, solo dentro de la ventana."}
-         ],
-         "analogy": "Un permiso de obra: qué, dónde, cuándo, quién está a cargo y los límites.",
-         "action": "Recorré las zonas.",
-         "result": "Podés firmar reglas que un abogado reconocería.",
-         "mistake": "Dejar la ventana vacía. Elegí horas en las que alguien pueda apretar la parada."},
-        {"id": "guard", "type": "text", "title": "El egress guard",
-         "objective": "Explicar por qué una prueba no puede salir de tu scope.",
-         "body": ["Antes de cada conexión, el [[egress guard]] revisa: las pruebas no están frenadas; la dirección es pública; un nombre sigue apuntando a esa dirección; la dirección está dentro de un scope verificado permitido en este nivel; la ventana está abierta; los equipos protegidos tienen ventana de mantenimiento; se respeta el ritmo.", "Cada decisión, incluidos los rechazos, se escribe primero en el registro de sondas. La dirección compartida de un proveedor solo recibe chequeos web sobre tus nombres verificados; las pruebas de puertos necesitan el bloque de direcciones verificado."],
-         "analogy": "Un guardia en la única puerta de salida, que revisa cada paquete contra la lista firmada antes de que salga.",
-         "action": "Leé y apretá Siguiente.",
-         "result": "Le podés explicar a IT por qué las pruebas son seguras.",
-         "mistake": "Creer que una sonda rechazada es un error. Es el guard haciendo su trabajo, y queda registrado."},
-        {"id": "window", "type": "hotspots", "title": "Fuera de la ventana, no se manda nada", "capture": "level3-approve",
-         "objective": "Reconocer los mensajes de la ventana y del nivel 3.",
-         "body": ["Las reglas de la empresa de práctica permiten pruebas de 08:00 a 18:00 UTC. Fuera de esa ventana, Breakwater se niega a arrancar y dice por qué."],
-         "hotspots": [
-           {"mark": "meta", "title": "Allowed now", "text": "El nivel que se aplica ahora, quién firmó y si el nivel 3 está esperando.", "next": "El nivel 3 necesita un segundo administrador antes de permitirse."},
-           {"mark": "approve", "title": "Aprobar el nivel 3", "text": "Lo ve el otro administrador: un clic para aprobar el nivel 3.", "next": "Aparece la tarjeta Controlled simulation: un intento de login, usado una vez y nunca guardado."}
-         ],
-         "action": "Tocá cada punto que late.",
-         "result": "Un rechazo ya no parece un error.",
-         "mistake": "Cambiar la ventana para probar de noche sin avisarle a quien tiene que estar de guardia."}
+        {"id": "levels", "type": "compare", "title": "Cuatro niveles de prueba", "lead": "Como revisar una puerta: mirarla, golpear, probar el picaporte con cuidado o probar la única llave que te dieron. Nunca romperla.", "options": [
+          {"title": "0 · Passive", "text": "Registros públicos e importaciones. No se manda nada extra.", "when": "Siempre: todo scope empieza acá."},
+          {"title": "1 · Safe active", "text": "Golpea en puertos conocidos y lee el saludo.", "when": "Querés ver qué servicios responden de verdad."},
+          {"title": "2 · Non-intrusive checks", "text": "Pedidos de solo lectura que confirman una debilidad.", "when": "Querés confirmar hallazgos y volver a probar arreglos."},
+          {"title": "3 · Controlled simulation", "text": "Un intento de login con una contraseña que das vos. Necesita un segundo administrador.", "when": "Querés descartar una contraseña por defecto en tu propio sistema."}
+        ], "warn": "Cada nivel es un permiso. Firmá el más bajo que necesites."},
+        {"id": "page", "type": "spotlight", "title": "La página Active testing", "capture": "testing", "lead": "Lo que puede hacer cada scope ahora mismo, y el botón que frena todo.", "steps": [
+          {"mark": "stop", "title": "Parada de emergencia", "text": "Stop all tests now termina todas las pruebas de una vez. No se manda nada hasta que reanudes."},
+          {"mark": "scopes", "title": "Nivel permitido ahora", "text": "Nivel 0 hasta que se firmen las reglas. El nivel 3 cuenta como 2 hasta que lo apruebe un segundo administrador."}
+        ]},
+        {"id": "rules", "type": "spotlight", "title": "Primero, firmá las reglas", "capture": "rules", "lead": "Las [[rules of engagement|reglas de enfrentamiento]] son tu permiso escrito para probar, como un permiso de obra.", "steps": [
+          {"mark": "sign", "title": "Firmar las reglas", "text": "El nivel, una franja horaria diaria (UTC), un límite de velocidad y a quién llamar. Cualquier cambio obliga a firmar de nuevo."},
+          {"mark": "force", "title": "Vigentes", "text": "Lo que aplica ahora mismo, y quién puede frenar las pruebas."},
+          {"mark": "run", "title": "Imprimir y correr", "text": "Imprimí las reglas como tu permiso escrito. Run a test solo funciona dentro de la ventana."}
+        ], "tip": "Elegí horarios en los que alguien pueda apretar el botón para frenar."},
+        {"id": "guard", "type": "text", "title": "Un guardia revisa cada conexión", "lead": "Antes de cada conexión, el [[egress guard]] revisa las reglas. Si algo no cierra, la rechaza y anota por qué.", "points": [
+          {"label": "Dónde", "text": "Solo direcciones de tus scopes probados, al nivel firmado. Una dirección compartida de un proveedor solo recibe chequeos web."},
+          {"label": "Cuándo", "text": "Las pruebas no están frenadas y la ventana está abierta."},
+          {"label": "Cómo", "text": "Dentro del límite de velocidad. Los equipos protegidos necesitan una ventana de mantenimiento."}
+        ], "tip": "Un rechazo no es un error. Es el guardia haciendo su trabajo, y queda en el registro de sondas."},
+        {"id": "window", "type": "hotspots", "title": "Fuera de la ventana, no se manda nada", "capture": "level3-approve", "lead": "La empresa de práctica permite pruebas de 08:00 a 18:00 UTC. Fuera de ese horario, Breakwater se niega y dice por qué.", "hotspots": [
+          {"mark": "meta", "title": "Permitido ahora", "text": "El nivel que aplica ahora mismo, quién firmó y si el nivel 3 está esperando."},
+          {"mark": "approve", "title": "Aprobar el nivel 3", "text": "El otro administrador lo aprueba con un clic."}
+        ]}
       ],
       "quiz": [
         {"q": "¿Qué nivel necesita un segundo administrador?", "options": [
           {"text": "El nivel 3.", "correct": true, "why": "Exacto. Hasta entonces cuenta como nivel 2."},
           {"text": "El nivel 1.", "why": "Los niveles 1 y 2 solo necesitan reglas firmadas."},
-          {"text": "El nivel 0.", "why": "El nivel 0 solo necesita un scope verificado."}
-        ]},
-        {"q": "Un controlador de edificio está en un scope firmado en nivel 2, sin ventana de mantenimiento. ¿Qué le hace una prueba?", "options": [
-          {"text": "Nada: el guard lo rechaza, y el rechazo queda registrado.", "correct": true, "why": "Exacto. Los equipos protegidos quedan pasivos."},
-          {"text": "Lo prueba con suavidad.", "why": "No sin una ventana de mantenimiento."},
-          {"text": "Lo prueba en nivel 1.", "why": "Ningún nivel aplica sin la excepción."}
+          {"text": "El nivel 0.", "why": "El nivel 0 solo necesita un scope probado."}
         ]},
         {"q": "Algo sale mal durante una prueba. ¿Qué apretás?", "options": [
           {"text": "Stop all tests now, en Active testing.", "correct": true, "why": "Exacto. Todas las pruebas terminan de una vez."},
-          {"text": "El botón Atrás del navegador.", "why": "Las pruebas corren en segundo plano."},
-          {"text": "Nada; esperar.", "why": "Usá la parada de emergencia."}
+          {"text": "El botón Atrás del navegador.", "why": "Las pruebas siguen corriendo de fondo."},
+          {"text": "Nada: espero.", "why": "Usá la parada de emergencia."}
         ]}
       ]
     },
     {
-      "id": "proof", "title": "Demostrá que se arregló", "short": "Retest",
-      "summary": "Retests en un clic, Verified fixed, y cómo el monitoreo confirma cambios.", "minutes": 3,
+      "id": "proof",
+      "title": "Demostrá que se arregló",
+      "short": "Retest",
+      "summary": "Volvé a probar un hallazgo con un clic y guardá la prueba.",
+      "minutes": 3,
       "covers": ["AV-12", "RE-7"],
-      "video": "proof", "sim": "retest",
+      "video": "proof",
+      "sim": "retest",
       "try": {"path": "/orgs/saltmarsh-logistics-training/findings/", "task": "Entre las 08:00 y las 18:00 UTC, abrí \"Remote Desktop (RDP)\" y apretá Retest this finding."},
       "slides": [
-        {"id": "retest", "type": "spotlight", "title": "Retest: de promesa a evidencia", "capture": "retest-fixed",
-         "objective": "Usar un retest para cerrar un hallazgo con evidencia.",
-         "steps": [
-           {"mark": "head", "title": "Retest this finding", "text": "Se conecta solo a ese servicio, al nivel que permiten tus reglas, y repite el chequeo que confirmó el problema."},
-           {"mark": "banner", "title": "Verified fixed", "text": "Si el problema ya no está, el hallazgo queda resuelto con la fecha, el nivel y lo que respondió el puerto. Si sigue: Still present, y un arreglo reportado vuelve a abierto."}
-         ],
-         "analogy": "Como el inspector que vuelve a probar la puerta que dijiste que cerraste.",
-         "action": "Recorré las zonas.",
-         "result": "\"Arreglado\" significa que una prueba lo dijo.",
-         "mistake": "Hacer el retest antes de que el cambio esté aplicado: dice Still present, con honestidad."},
-        {"id": "sim", "type": "sim", "sim": "retest", "title": "Práctica: hacer un retest",
-         "objective": "Correr un retest y leer el resultado.",
-         "action": "Seguí los pasos.",
-         "result": "El hallazgo muestra Verified fixed.",
-         "mistake": "Esperar un retest fuera de la ventana de pruebas: se rechaza y dice por qué."},
-        {"id": "other", "type": "text", "title": "Otras formas de confirmar un arreglo",
-         "objective": "Conocer cada fuente de confirmación.",
-         "body": ["Un hallazgo abierto por el monitoreo (un certificado, un chequeo que empeoró) lo confirma la siguiente corrida del monitoreo: se cierra como verified fixed cuando la causa desaparece.", "Una importación marcada como foto completa deja resueltos los servicios que faltan. Cuando vence un plazo, Breakwater agenda un retest en el próximo momento que permitan tus reglas, o te dice por qué no puede."],
-         "analogy": "Varios testigos pueden confirmar que la puerta está cerrada; Breakwater anota cuál fue.",
-         "action": "Leé y hacé el quiz.",
-         "result": "Sabés cuándo hacer un retest y cuándo esperar.",
-         "mistake": "Esperar un retest en un scope sin reglas firmadas: avisa que no se puede agendar."}
+        {"id": "retest", "type": "spotlight", "title": "De \"ya lo arreglamos\" a una prueba", "capture": "retest-fixed", "lead": "Un retest vuelve a mirar ese servicio. Si el problema ya no está, el hallazgo queda Verified fixed.", "steps": [
+          {"mark": "head", "title": "Retest this finding", "text": "Repite la revisión que encontró el problema, dentro de tus reglas firmadas."},
+          {"mark": "banner", "title": "Verified fixed", "text": "Se guarda con la fecha, el nivel y lo que respondió el puerto."}
+        ], "tip": "¿Sigue ahí? El retest dice Still present, y un arreglo informado se vuelve a abrir."},
+        {"id": "sim", "type": "sim", "sim": "retest", "title": "Práctica: volver a probar un hallazgo"},
+        {"id": "other", "type": "text", "title": "Otras formas de confirmar un arreglo", "lead": "No siempre tenés que apretar Retest.", "points": [
+          {"label": "Monitoreo", "text": "Los problemas que encontró se cierran solos cuando la causa desaparece."},
+          {"label": "Una importación completa", "text": "Un complete snapshot marca como arreglados los servicios que ya no están."},
+          {"label": "Plazos", "text": "Cuando vence un plazo, se programa un retest para el próximo horario permitido."}
+        ]}
       ],
       "quiz": [
         {"q": "¿Qué toca un retest?", "options": [
-          {"text": "Solo ese servicio, a través del egress guard.", "correct": true, "why": "Exacto."},
+          {"text": "Solo ese servicio.", "correct": true, "why": "Exacto, y solo a través del egress guard."},
           {"text": "Todo el bloque de direcciones.", "why": "Solo el servicio del hallazgo."},
           {"text": "Todos los scopes de la organización.", "why": "No."}
         ]},
-        {"q": "Un retest todavía encuentra el problema en un hallazgo que reportaste como arreglado. ¿Qué pasa?", "options": [
-          {"text": "Vuelve a abierto.", "correct": true, "why": "Exacto, con \"Still present\"."},
-          {"text": "Sigue arreglado.", "why": "La evidencia le gana al reporte."},
-          {"text": "Queda aceptado.", "why": "Aceptar necesita un pedido y un segundo administrador."}
+        {"q": "Un retest todavía encuentra el problema que informaste como arreglado. ¿Qué pasa?", "options": [
+          {"text": "El hallazgo se vuelve a abrir.", "correct": true, "why": "Exacto, marcado Still present."},
+          {"text": "Sigue arreglado.", "why": "La prueba le gana al informe."},
+          {"text": "Pasa a aceptado.", "why": "Aceptar necesita un pedido y un segundo administrador."}
         ]}
       ]
     },
     {
-      "id": "report", "title": "Mostralo a gerencia y auditores", "short": "Reportes y auditoría",
-      "summary": "Puntaje y tendencia, el reporte ejecutivo, NIST CSF 2.0 y CIS v8, exportaciones, paquete de evidencia y la cadena de auditoría.", "minutes": 6,
+      "id": "report",
+      "title": "Mostrá tu avance",
+      "short": "Reportes y auditoría",
+      "summary": "El puntaje, un reporte para la gerencia y pruebas que un auditor puede comprobar.",
+      "minutes": 4,
       "covers": ["RP-1", "RP-2", "RP-3", "RP-4", "AU-1", "AU-2", "AU-3", "AU-4", "AU-5", "ME-1", "ME-2"],
-      "video": "report", "sim": "evidence",
-      "try": {"path": "/orgs/saltmarsh-logistics-training/reports/", "task": "Bajá el paquete de evidencia, después abrí Audit log y leé si la cadena está intacta."},
+      "video": "report",
+      "sim": "evidence",
+      "try": {"path": "/orgs/saltmarsh-logistics-training/reports/", "task": "Descargá el paquete de evidencia. Después abrí el Audit log y fijate que la cadena esté intacta."},
       "slides": [
-        {"id": "page", "type": "spotlight", "title": "El reporte ejecutivo", "capture": "report",
-         "objective": "Imprimir un reporte para gerencia.",
-         "steps": [
-           {"mark": "score", "title": "El puntaje y sus partes", "text": "De 0 a 100: exposición (peso 50), chequeos básicos (30) y detección (20). La exposición arranca en 100 y pierde 25 puntos por cada hallazgo Immediate abierto, 10 por Urgent, 3 por Planned y 1 por Monitor."},
-           {"mark": "exports", "title": "Exportaciones y paquete de evidencia", "text": "Hallazgos y chequeos como planillas (CSV), el reporte completo como JSON y el paquete de evidencia como ZIP. Imprimí la página para guardarla como PDF."}
-         ],
-         "action": "Recorré las zonas.",
-         "result": "Le podés dar un resumen de una página a un gerente.",
-         "mistake": "Comparar puntajes de organizaciones distintas. Compará un puntaje con su propia tendencia."},
-        {"id": "frameworks", "type": "spotlight", "title": "Marcos que conocen los auditores", "capture": "report-frameworks",
-         "objective": "Leer la vista de NIST CSF 2.0 y CIS Controls v8.",
-         "steps": [
-           {"mark": "csf", "title": "Huecos y cumplidos, por resultado", "text": "Cada hallazgo, chequeo, retest, simulacro y regla firmada es evidencia a favor o en contra de un resultado de [[NIST CSF 2.0]] y un control de [[CIS Controls v8]]. Recuperar no tiene evidencia automática, y el reporte lo dice."}
-         ],
-         "action": "Leé la zona.",
-         "result": "Podés hablar con un auditor en sus términos.",
-         "mistake": "Llamarlo evaluación completa. Muestra evidencia; una evaluación necesita personas."},
-        {"id": "evidence", "type": "text", "title": "El paquete de evidencia",
-         "objective": "Saber qué hay en el ZIP y por qué se puede confiar en él.",
-         "body": ["Un ZIP con el reporte (HTML y JSON), los dos CSV, un archivo por resultado de cada marco con la evidencia a favor y en contra, la verificación de la cadena de auditoría, un manifest con la huella [[SHA-256]] de cada archivo y un SHA256SUMS que cualquiera puede verificar.", "Si cambia un solo carácter de un archivo, su huella deja de coincidir."],
-         "analogy": "Un sobre cerrado con la lista de su contenido, cada cosa sellada.",
-         "action": "Leé y hacé la práctica.",
-         "result": "Le podés dar un solo archivo a un auditor.",
-         "mistake": "Editar el reporte después de bajarlo. Las huellas lo van a mostrar."},
-        {"id": "sim", "type": "sim", "sim": "evidence", "title": "Práctica: bajar y revisar el paquete de evidencia",
-         "objective": "Bajar el paquete y verificar una huella.",
-         "action": "Seguí los pasos.",
-         "result": "Ves por qué se detecta un archivo cambiado.",
-         "mistake": "Comprobar solo que el ZIP abre. Verificá las huellas."},
-        {"id": "audit", "type": "spotlight", "title": "Un log que nadie puede reescribir en silencio", "capture": "audit",
-         "objective": "Leer el veredicto del log de auditoría.",
-         "steps": [
-           {"mark": "status", "title": "Chain intact", "text": "Cada evento lleva la huella del anterior, por organización. Un evento editado, borrado o reordenado rompe la cadena, y esta página nombra el primer evento roto. La huella de la cabeza también viaja en cada paquete de evidencia."}
-         ],
-         "analogy": "Un cuaderno con páginas numeradas donde cada página repite un código de la anterior: arrancar una página se nota.",
-         "action": "Leé la zona.",
-         "result": "Le podés mostrar a un auditor que la historia no se cambió.",
-         "mistake": "Esperar eventos viejos para siempre. La purga de retención borra los viejos y deja un ancla, así que el resto se sigue verificando."}
+        {"id": "page", "type": "spotlight", "title": "El reporte para la gerencia", "capture": "report", "lead": "Una página que muestra dónde estás y cómo va cambiando. Imprimila o guardala como PDF.", "steps": [
+          {"mark": "score", "title": "Puntaje de seguridad", "text": "De 0 a 100. La mitad sale de los hallazgos abiertos, el resto de los chequeos básicos y los simulacros de alarma."},
+          {"mark": "exports", "title": "Exportaciones", "text": "Planillas (CSV), todos los datos (JSON) y el paquete de evidencia (ZIP)."}
+        ], "tip": "Compará un puntaje con su propia tendencia, no con otras organizaciones."},
+        {"id": "frameworks", "type": "spotlight", "title": "En el idioma de los auditores", "capture": "report-frameworks", "lead": "La misma evidencia, ordenada según dos listas que los auditores conocen: [[NIST CSF 2.0]] y [[CIS Controls v8]].", "steps": [
+          {"mark": "csf", "title": "Faltantes y cumplidos", "text": "Cada hallazgo, chequeo, retest y simulacro suma a favor o en contra de un punto."}
+        ], "tip": "Esto muestra evidencia. Una evaluación completa sigue necesitando personas."},
+        {"id": "evidence", "type": "text", "title": "El paquete de evidencia", "lead": "Un solo ZIP para tu auditor: el reporte, la evidencia de cada punto de la lista y una lista de huellas.", "body": ["Cada archivo tiene una huella [[SHA-256]]. Cambiás un carácter y la huella ya no coincide."]},
+        {"id": "sim", "type": "sim", "sim": "evidence", "title": "Práctica: revisar el paquete de evidencia"},
+        {"id": "audit", "type": "spotlight", "title": "Una historia que nadie puede reescribir", "capture": "audit", "lead": "Cada evento del [[audit log|log de auditoría]] está unido al anterior, como las páginas numeradas de un cuaderno.", "steps": [
+          {"mark": "status", "title": "Chain intact", "text": "Si se edita, borra o mueve un evento, la cadena se rompe y esta página nombra el primer evento roto."}
+        ], "tip": "Los eventos viejos se borran después de un tiempo, pero queda una marca para que el resto se siga comprobando."}
       ],
       "quiz": [
-        {"q": "¿Qué le permite a un auditor comprobar que ningún archivo del paquete cambió?", "options": [
-          {"text": "Las huellas SHA-256 del manifest y de SHA256SUMS.", "correct": true, "why": "Exacto."},
-          {"text": "El nombre del ZIP.", "why": "Los nombres no prueban nada."},
-          {"text": "La fecha de descarga.", "why": "No."}
+        {"q": "¿Cómo puede un auditor comprobar que ningún archivo del paquete cambió?", "options": [
+          {"text": "Con las huellas SHA-256 del paquete.", "correct": true, "why": "Exacto. Un carácter distinto cambia la huella."},
+          {"text": "Por el nombre del ZIP.", "why": "Los nombres no prueban nada."},
+          {"text": "Por la fecha de descarga.", "why": "No."}
         ]},
         {"q": "Alguien borra un evento del log de auditoría. ¿Qué se ve?", "options": [
-          {"text": "Un hueco en la cadena, nombrado en la página Audit log.", "correct": true, "why": "Exacto; verify_audit_chain también lo encuentra."},
-          {"text": "Nada.", "why": "Eso es justo lo que impide la cadena."},
-          {"text": "Se borra todo el log.", "why": "No; se señala el corte."}
+          {"text": "Un corte en la cadena, señalado en la página Audit log.", "correct": true, "why": "Exacto."},
+          {"text": "Nada.", "why": "Justamente eso es lo que impide la cadena."},
+          {"text": "Se borra todo el log.", "why": "No. Se señala el corte."}
         ]}
       ]
     },
     {
-      "id": "changes", "title": "Mirá cómo cambia", "short": "Monitoreo",
-      "summary": "Fotos fechadas, la comparación semanal y hallazgos que se abren y se cierran solos.", "minutes": 4,
+      "id": "changes",
+      "title": "Mirá los cambios",
+      "short": "Monitoreo",
+      "summary": "Una comparación semanal que detecta sorpresas y cierra sola los problemas resueltos.",
+      "minutes": 3,
       "covers": ["MO-1", "MO-2", "MO-3", "MO-4", "MO-5"],
       "video": "changes",
-      "try": {"path": "/orgs/saltmarsh-logistics-training/changes/", "task": "Compará con 30 días y encontrá qué nombre cambió a dónde apunta."},
+      "try": {"path": "/orgs/saltmarsh-logistics-training/changes/", "task": "Compará con 30 días atrás y encontrá qué nombre ahora apunta a otro lado."},
       "slides": [
-        {"id": "weekly", "type": "spotlight", "title": "Qué cambió desde la semana pasada", "capture": "changes",
-         "objective": "Revisar los cambios de la semana en dos minutos.",
-         "steps": [
-           {"mark": "list", "title": "Cada cambio", "text": "Una etiqueta (host nuevo, cambio de DNS, certificado, empeoró, arreglado, candidato), qué cambió en palabras simples, su primer arreglo y el hallazgo que abrió."},
-           {"mark": "period", "title": "Comparar con", "text": "Hace 7, 30 o 90 días."},
-           {"mark": "run", "title": "Run monitoring now", "text": "El monitoreo corre solo cada semana: descubrimiento, después los chequeos, después la comparación."}
-         ],
-         "analogy": "Fotos de antes y después de la vidriera de tu local: notás la puerta nueva que nadie te contó.",
-         "action": "Recorré las zonas.",
-         "result": "Detectás sorpresas temprano.",
-         "mistake": "Ignorar \"New name servers\". Si no hiciste ese cambio, actuá ya."},
-        {"id": "rules", "type": "text", "title": "Hallazgos que se abren y se cierran solos",
-         "objective": "Saber qué cambios se vuelven hallazgos.",
-         "body": ["Un host nuevo, servidores de nombres o de correo nuevos, un certificado que vence en menos de 30 días y un chequeo que empeoró abren un hallazgo, con las prioridades de siempre. Los nombres fuera de tus scopes verificados siguen como candidatos.", "Cuando la causa desaparece (el host ya no está, el certificado se renovó, el chequeo vuelve a pasar) el hallazgo se cierra como verified fixed. Si vuelve, el hallazgo se reabre.", "Para que una consulta fallida nunca reporte media superficie como desaparecida, un nombre cuenta como desaparecido solo después de que dos descubrimientos seguidos no lo ven."],
-         "analogy": "Un detector de humo que además te avisa cuando el humo se fue.",
-         "action": "Leé y apretá Siguiente.",
-         "result": "Confiás en la lista de cambios.",
-         "mistake": "Cerrar a mano los hallazgos del monitoreo. Arreglá la causa; se cierran solos."},
-        {"id": "overview", "type": "spotlight", "title": "Los mismos cambios en el resumen", "capture": "overview-changes",
-         "objective": "Usar el resumen como repaso semanal.",
-         "steps": [
-           {"mark": "changes", "title": "What changed since", "text": "Los primeros cinco cambios, con un enlace a todos."},
-           {"mark": "testing", "title": "Testing", "text": "Si las pruebas están permitidas o frenadas, y la última corrida."}
-         ],
-         "action": "Recorré las zonas.",
-         "result": "Una página cubre tu repaso del lunes.",
-         "mistake": "Leer solo el puntaje. Los cambios explican por qué se movió."}
+        {"id": "weekly", "type": "spotlight", "title": "Qué cambió desde la semana pasada", "capture": "changes", "lead": "Como fotos del antes y el después de la vidriera de tu local: ves la puerta nueva de la que nadie te avisó.", "steps": [
+          {"mark": "list", "title": "Cada cambio", "text": "Qué cambió en palabras simples, su primer arreglo y el hallazgo que abrió."},
+          {"mark": "period", "title": "Compare with", "text": "Hace 7, 30 o 90 días."},
+          {"mark": "run", "title": "Run monitoring now", "text": "También corre solo cada semana."}
+        ], "warn": "¿Aparece \"New name servers\" y nadie de tu equipo los cambió? Actuá ya."},
+        {"id": "rules", "type": "text", "title": "Problemas que se abren y se cierran solos", "lead": "Algunos cambios abren un hallazgo. Cuando la causa desaparece, el hallazgo se cierra como Verified fixed.", "points": [
+          {"label": "Se abre", "text": "Un host name nuevo, servidores de correo o de nombres nuevos, un certificado que vence en menos de 30 días, un chequeo que empeoró."},
+          {"label": "Se cierra", "text": "El host ya no está, el certificado se renovó, el chequeo vuelve a aprobar."}
+        ], "tip": "Un nombre solo cuenta como desaparecido cuando dos búsquedas seguidas no lo encuentran."},
+        {"id": "overview", "type": "spotlight", "title": "Los mismos cambios en la vista general", "capture": "overview-changes", "lead": "Tu resumen del lunes entra en una página.", "steps": [
+          {"mark": "changes", "title": "What changed since", "text": "Los primeros cinco cambios, con un enlace a todos."},
+          {"mark": "testing", "title": "Testing", "text": "Si las pruebas están permitidas o frenadas, y la última corrida."}
+        ]}
       ],
       "quiz": [
         {"q": "Tu certificado vence en 12 días. ¿Qué hace Breakwater?", "options": [
-          {"text": "Abre un hallazgo Planned que se cierra solo cuando se renueva.", "correct": true, "why": "Exacto."},
-          {"text": "Lo renueva.", "why": "Breakwater nunca cambia tus sistemas."},
-          {"text": "Nada hasta que vence.", "why": "Avisa 30 días antes."}
+          {"text": "Abre un hallazgo que se cierra cuando lo renovás.", "correct": true, "why": "Exacto. Avisa con 30 días de anticipación."},
+          {"text": "Lo renueva por vos.", "why": "Breakwater nunca cambia tus sistemas."},
+          {"text": "Nada hasta que vence.", "why": "Avisa con 30 días de anticipación."}
         ]},
-        {"q": "Un nombre falta en un descubrimiento. ¿Se reporta como desaparecido?", "options": [
-          {"text": "Todavía no: solo después de que dos descubrimientos seguidos no lo ven.", "correct": true, "why": "Exacto."},
-          {"text": "Sí, enseguida.", "why": "Una consulta fallida no alcanza."},
-          {"text": "Nunca.", "why": "Después de dos faltas, sí."}
+        {"q": "Falta un nombre en una búsqueda. ¿Se informa como desaparecido?", "options": [
+          {"text": "Todavía no: solo cuando dos búsquedas seguidas no lo encuentran.", "correct": true, "why": "Exacto."},
+          {"text": "Sí, enseguida.", "why": "Una búsqueda fallida no alcanza."},
+          {"text": "Nunca.", "why": "Después de dos ausencias, sí."}
         ]}
       ]
     },
     {
-      "id": "drills", "title": "Comprobá que suenen las alarmas", "short": "Detección",
-      "summary": "Simulacros de detección, cobertura por técnica, reglas Suricata y Sigma, señuelos y STIX.", "minutes": 5,
+      "id": "drills",
+      "title": "Comprobá que suenen las alarmas",
+      "short": "Detección",
+      "summary": "Simulacros inofensivos para comprobar que tus alarmas funcionan, y reglas listas para usar.",
+      "minutes": 4,
       "covers": ["DR-1", "DR-2", "DR-3", "DR-4", "DR-5", "DE-1", "DE-2", "DE-3"],
       "video": "drills",
-      "try": {"path": "/orgs/saltmarsh-logistics-training/drills/", "task": "Lanzá un evento de log sintético para Redis y después apretá Alert received."},
+      "try": {"path": "/orgs/saltmarsh-logistics-training/drills/", "task": "Lanzá un synthetic log event para Redis y después apretá Alert received."},
       "slides": [
-        {"id": "page", "type": "spotlight", "title": "Simulacros de detección", "capture": "drills",
-         "objective": "Correr un simulacro y leer la cobertura.",
-         "steps": [
-           {"mark": "tiles", "title": "Cobertura", "text": "La proporción de técnicas de ataque con un simulacro detectado en los últimos 90 días, cuántas están cubiertas y la mediana del tiempo de detección."},
-           {"mark": "launch", "title": "Lanzar un simulacro", "text": "Para cada servicio expuesto con una regla: un evento de log sintético (sin tráfico: una línea de log para tu sistema) o una conexión inofensiva (una línea marcadora a través del egress guard)."}
-         ],
-         "analogy": "Un simulacro de incendio: disparás una prueba inofensiva y medís cuánto tarda en sonar la alarma.",
-         "action": "Recorré las zonas.",
-         "result": "Podés demostrar que tus alarmas funcionan.",
-         "mistake": "No confirmar nunca un simulacro. A las 24 horas cuenta como fallado."},
-        {"id": "modes", "type": "compare", "title": "¿Línea de log sintética o conexión inofensiva?",
-         "objective": "Elegir el modo del simulacro.",
-         "options": [
-           {"title": "Evento de log sintético", "good": "No manda nada. Recibís una línea de log de firewall con un token para cargar en tu [[SIEM]].", "risk": "Prueba tus reglas, no tus sensores.", "when": "Analistas; sin sensor de red."},
-           {"title": "Conexión inofensiva", "good": "Una conexión real con una línea marcadora, a través del egress guard.", "risk": "Solo administradores; los equipos protegidos solo reciben una conexión vacía.", "when": "Tenés un sensor de red como Suricata."}
-         ],
-         "action": "Compará los dos modos.",
-         "result": "Sabés qué simulacro correr.",
-         "mistake": "Correr simulacros en un scope sin reglas firmadas: los dos modos necesitan nivel 1."},
-        {"id": "rules", "type": "spotlight", "title": "Reglas mientras la exposición sigue ahí", "capture": "detection",
-         "objective": "Bajar reglas de detección para tus propios rangos.",
-         "steps": [
-           {"mark": "download", "title": "Download bundle", "text": "Reglas [[Suricata]] para un sensor de red, reglas [[Sigma]] para logs de firewall y los grupos de direcciones de tus scopes verificados."},
-           {"mark": "table", "title": "Por servicio", "text": "Qué servicios tienen reglas y qué plantilla de señuelo les conviene. Las reglas vigilan una exposición; sacarla sigue siendo el arreglo."}
-         ],
-         "action": "Recorré las zonas.",
-         "result": "Tu equipo de seguridad recibe reglas hechas para tus direcciones.",
-         "mistake": "Tomar las reglas como el arreglo."},
-        {"id": "decoys", "type": "hotspots", "title": "Señuelos e indicadores compartidos", "capture": "decoys",
-         "objective": "Saber para qué sirve un señuelo.",
-         "body": ["Un [[decoy|señuelo]] es un sistema falso dentro de tu red. Nadie tiene motivo para tocarlo, así que cualquier interacción es una alerta fuerte."],
-         "hotspots": [
-           {"mark": "intro", "title": "Página Decoys", "text": "Marcá un servicio como señuelo en su página, importá los logs del señuelo y compartí las direcciones que lo tocaron como un paquete [[STIX]] con una etiqueta TLP.", "next": "Los señuelos quedan fuera de hallazgos, avisos y métricas. Los datos de exposición nunca se exportan."}
-         ],
-         "action": "Tocá el punto que late.",
-         "result": "Sabés cómo los señuelos alimentan tu defensa.",
-         "mistake": "Poner un señuelo en internet. Los señuelos van adentro."}
+        {"id": "page", "type": "spotlight", "title": "Simulacros de detección", "capture": "drills", "lead": "Como un simulacro de incendio: disparás una prueba inofensiva y medís cuánto tarda en sonar la alarma.", "steps": [
+          {"mark": "tiles", "title": "Cobertura", "text": "Cuántas técnicas de ataque detectaron tus alarmas en los últimos 90 días, y qué tan rápido."},
+          {"mark": "launch", "title": "Lanzar un simulacro", "text": "Elegí un servicio y un tipo de simulacro. Apretá Alert received cuando suene tu alarma."}
+        ], "warn": "Confirmalo dentro de las 24 horas, o el simulacro cuenta como no detectado."},
+        {"id": "modes", "type": "compare", "title": "Dos tipos de simulacro", "lead": "Los dos son inofensivos. Elegí el que coincida con cómo funcionan tus alarmas.", "options": [
+          {"title": "Synthetic log event", "text": "No manda nada. Recibís una línea de log para cargar en tu [[SIEM]].", "when": "Tus alarmas leen logs."},
+          {"title": "Benign connection", "text": "Una conexión real e inofensiva, revisada por el egress guard.", "when": "Usás un sensor de red como [[Suricata]]."}
+        ]},
+        {"id": "rules", "type": "spotlight", "title": "Reglas de alarma listas", "capture": "detection", "lead": "Descargá reglas hechas para tus propias direcciones, para vigilar una exposición hasta que se arregle.", "steps": [
+          {"mark": "download", "title": "Download bundle", "text": "Reglas para un sensor de red ([[Suricata]]) y para logs ([[Sigma]])."},
+          {"mark": "table", "title": "Por servicio", "text": "Qué servicios tienen reglas, y qué señuelo le conviene a cada uno."}
+        ], "tip": "Las reglas vigilan un problema. Sacar la exposición sigue siendo el arreglo."},
+        {"id": "decoys", "type": "spotlight", "title": "Señuelos", "capture": "decoys", "lead": "Un [[decoy|señuelo]] es un sistema falso adentro de tu red. Nadie debería tocarlo, así que cualquier visita es una alarma fuerte.", "steps": [
+          {"mark": "intro", "title": "La página Decoys", "text": "Marcá un servicio como señuelo, importá sus logs y compartí quién lo tocó con otros equipos ([[STIX]])."}
+        ], "warn": "Los señuelos van adentro de tu red, nunca en internet."}
       ],
       "quiz": [
         {"q": "¿Qué simulacro no manda nada de tráfico?", "options": [
-          {"text": "El evento de log sintético.", "correct": true, "why": "Exacto."},
-          {"text": "La conexión inofensiva.", "why": "Esa manda una línea marcadora."},
+          {"text": "El synthetic log event.", "correct": true, "why": "Exacto. Es una línea de log que cargás en tu propio sistema."},
+          {"text": "La benign connection.", "why": "Esa hace una conexión inofensiva."},
           {"text": "Los dos.", "why": "Solo el sintético."}
         ]},
         {"q": "Un simulacro no se confirma en 24 horas. ¿Qué pasa?", "options": [
-          {"text": "Cuenta como fallado, y una alerta tardía nunca lo convierte en detectado.", "correct": true, "why": "Exacto."},
+          {"text": "Cuenta como no detectado.", "correct": true, "why": "Exacto. Una alarma tardía no cambia eso."},
           {"text": "Cuenta como detectado.", "why": "No."},
-          {"text": "Se borra.", "why": "Queda como fallado."}
+          {"text": "Se borra.", "why": "Queda como no detectado."}
         ]}
       ]
     },
     {
-      "id": "safe", "title": "Seguro por diseño, cada semana", "short": "Seguridad y rutina",
-      "summary": "Lo que Breakwater nunca va a hacer, los trabajos que corren solos y tu rutina semanal.", "minutes": 4,
+      "id": "safe",
+      "title": "Seguro por diseño",
+      "short": "Seguridad y rutina",
+      "summary": "Lo que Breakwater nunca va a hacer, lo que corre solo y tu rutina semanal.",
+      "minutes": 3,
       "covers": ["SD-1", "SD-2", "OP-1", "OP-2", "OP-3", "OP-4", "OP-5"],
       "video": "safe",
       "try": {"path": "/orgs/saltmarsh-logistics-training/testing/scopes/1/rules", "task": "Leé la sección 5 de las reglas imprimibles: los límites que ninguna firma puede cambiar."},
       "slides": [
-        {"id": "never", "type": "text", "title": "Lo que Breakwater nunca va a hacer",
-         "objective": "Enumerar los límites que no se negocian.",
-         "body": ["Nada fuera de un scope verificado, nunca. Ninguna búsqueda en todo internet, un país, un sector o una marca. Nada de [[denial of service|denegación de servicio]], nada de [[brute force|fuerza bruta]], ni exploits, ni cambios en el sistema probado. Nada de datos de pacientes ni listas públicas de sistemas expuestos.", "Las pruebas de nivel 3 y los avisos a terceros siempre necesitan una segunda persona. Estos límites no son ajustes: ninguna firma los cambia."],
-         "analogy": "El código de un cerrajero: abrir solo tus propias puertas, nunca forzar una, y siempre con un testigo para las delicadas.",
-         "action": "Leé y apretá Siguiente.",
-         "result": "Podés tranquilizar a un gerente, un abogado o un proveedor.",
-         "mistake": "Pedir una prueba \"más fuerte\". Breakwater confirma el riesgo sin causar daño; esa es la idea."},
-        {"id": "jobs", "type": "text", "title": "Lo que corre solo",
-         "objective": "Conocer el ritmo automático.",
-         "body": ["Cada hora: se aplican los plazos y vencen los simulacros sin confirmar. Cada seis horas: se revisan las pruebas de propiedad. Cada día: chequeos de postura, KEV y EPSS, resultados de avisos, el buscador, la historia del puntaje y las purgas de retención. Cada semana: el monitoreo de la superficie.", "En local, los trabajos diarios corren una vez cuando arranca Breakwater."],
-         "analogy": "La ronda del sereno: pasa aunque vos no te acuerdes.",
-         "action": "Leé y apretá Siguiente.",
-         "result": "Sabés qué no tenés que hacer vos.",
-         "mistake": "Correr cada trabajo a mano. Usá los botones solo después de un cambio."},
-        {"id": "routine", "type": "text", "title": "Tu rutina semanal",
-         "objective": "Llevarte un hábito.",
-         "body": ["Lunes: Overview › What changed y Fix first. Después Findings › Overdue: avanzá cada uno, o aceptalo con un motivo y una fecha.", "Cuando arreglás algo: hacé el retest. Una vez por mes: imprimí el reporte y bajá el paquete de evidencia. Dos veces por año: corré simulacros y revisá tus objetivos de respuesta."],
-         "analogy": "Como lavarte los dientes: corto, regular y mucho más barato que el dentista.",
-         "action": "Imprimí el resumen desde el menú.",
-         "result": "Tenés una rutina que te mantiene seguro.",
-         "mistake": "Hacer una gran limpieza una vez por año. La exposición cambia cada semana."}
+        {"id": "never", "type": "text", "title": "Lo que Breakwater nunca va a hacer", "lead": "Estos límites no son opciones. Ninguna firma los puede cambiar.", "points": [
+          {"label": "Solo tus scopes", "text": "Nada de buscar en internet, en un país, en un sector o en una marca."},
+          {"label": "Sin daño", "text": "Sin [[denial of service|denegación de servicio]], sin adivinar contraseñas ([[brute force|fuerza bruta]]), sin ataques y sin cambios en tus sistemas."},
+          {"label": "Nunca solo", "text": "Las pruebas de nivel 3 y los avisos siempre necesitan una segunda persona."},
+          {"label": "Sin listas de expuestos", "text": "Sin datos de pacientes y sin listas públicas de sistemas expuestos."}
+        ]},
+        {"id": "jobs", "type": "text", "title": "Lo que corre solo", "lead": "No tenés que apretar nada. Breakwater lleva su propio ritmo.", "points": [
+          {"label": "Cada hora", "text": "Se revisan los plazos."},
+          {"label": "Cada 6 horas", "text": "Se vuelven a comprobar las pruebas de propiedad."},
+          {"label": "Cada día", "text": "Los chequeos básicos, las listas de ataques, el buscador y el puntaje."},
+          {"label": "Cada semana", "text": "Tu superficie de ataque se compara con la semana anterior."}
+        ], "tip": "En esta computadora, los trabajos diarios corren una vez cuando arranca Breakwater."},
+        {"id": "routine", "type": "text", "title": "Tu rutina semanal", "lead": "Diez minutos por semana te mantienen adelante.", "points": [
+          {"label": "Lunes", "text": "Vista general: What changed y Fix first. Después Findings › Overdue."},
+          {"label": "Después de un arreglo", "text": "Apretá Retest this finding."},
+          {"label": "Cada mes", "text": "Imprimí el reporte y descargá el paquete de evidencia."},
+          {"label": "Dos veces por año", "text": "Corré simulacros y revisá tus objetivos de respuesta."}
+        ], "tip": "El Resumen del menú de arriba pone todo esto en una página imprimible."}
       ],
       "quiz": [
-        {"q": "¿Un administrador puede firmar reglas que permitan fuerza bruta?", "options": [
-          {"text": "No. Es un límite que ninguna firma cambia.", "correct": true, "why": "Exacto."},
-          {"text": "Sí, en nivel 3.", "why": "El nivel 3 es un intento con una credencial."},
+        {"q": "¿Un administrador puede firmar reglas que permitan adivinar contraseñas?", "options": [
+          {"text": "No. Ninguna firma puede cambiar ese límite.", "correct": true, "why": "Exacto."},
+          {"text": "Sí, en el nivel 3.", "why": "El nivel 3 es un intento con una contraseña que das vos."},
           {"text": "Sí, con dos administradores.", "why": "Nunca."}
         ]},
         {"q": "¿Cada cuánto corre solo el monitoreo de la superficie?", "options": [
           {"text": "Cada semana.", "correct": true, "why": "Exacto."},
-          {"text": "Cada hora.", "why": "Los plazos corren cada hora; el monitoreo, cada semana."},
+          {"text": "Cada hora.", "why": "Los plazos se revisan cada hora; el monitoreo corre cada semana."},
           {"text": "Solo cuando apretás el botón.", "why": "También corre cada semana."}
         ]}
       ]

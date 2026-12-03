@@ -1,12 +1,12 @@
-Active testing: each scope starts passive and needs signed rules to go further.
+Testing: Breakwater only looks, unless you sign rules that allow more.
 
-Four levels, from passive to one login attempt with a credential you supply.
+Four levels, from just looking (0) to one login attempt (3).
 
-Rules of engagement: level, window, rate and who can stop the tests.
+The rules say how far, when, how fast, and who can stop it.
 
-Changing anything signs the rules again. Level 3 also needs a second administrator.
+Any change means signing again. Level 3 also needs a second admin.
 
-Tests run only inside the signed window. Outside it, nothing is sent.
+Tests only run in the agreed hours. Outside them, nothing is sent.
 
 The emergency stop ends every test at once.
 

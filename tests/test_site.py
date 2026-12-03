@@ -134,16 +134,20 @@ def _contrast(a: str, b: str) -> float:
 
 
 def test_text_colours_meet_wcag_aa():
-    """The page is dark by design: check every text colour against every surface it sits on."""
+    """The page uses the light Paper palette: every text colour on every surface it sits on."""
     css = (SITE / "css" / "site.css").read_text(encoding="utf-8")
     root = re.search(r":root\s*\{(.*?)\}", css, re.S).group(1)
     colours = _variables(css, root)
-    assert "color-scheme: dark" in root
+    assert "color-scheme: light" in root
     surfaces = ("bg", "bg-alt", "panel", "panel-2", "well")
-    for fg in ("text", "text-2", "text-3", "accent", "accent-2", "amber", "red", "green"):
+    for fg in ("text", "text-2", "text-3", "accent", "blue", "amber", "red", "green"):
         for bg in surfaces:
             assert _contrast(colours[fg], colours[bg]) >= 4.5, (fg, bg)
+    # A tone's text on its own tinted background (badges, tags, notes).
+    for tone in ("red", "amber", "blue", "green"):
+        assert _contrast(colours[tone], colours[f"{tone}-bg"]) >= 4.5, tone
     assert _contrast(colours["on-accent"], colours["accent"]) >= 4.5
+    assert _contrast(colours["on-accent"], colours["accent-hover"]) >= 4.5
 
 
 def test_fonts_are_self_hosted_pinned_and_licensed():

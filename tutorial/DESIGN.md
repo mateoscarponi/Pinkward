@@ -11,8 +11,9 @@ and prove it", with nothing real touched.
 
 The tutorial is part of the product, not a separate site:
 
-- the application's tokens (`static/css/app.css`): dark surfaces, one teal accent (`#3fe0c5`),
-  amber for warnings, the same light palette when the system asks for light;
+- the application's colours (`../docs/colors.md`): warm paper surfaces, graphite text, one
+  harbour-blue accent for what you can click, and five tones that always mean the same thing
+  (red act now, amber soon, blue planned or running, grey keep an eye on it, green done);
 - Inter and IBM Plex Mono, self-hosted, copied from the landing page with their licences;
 - the Breakwater mark (the wave and the wall) and the product's own words for every button;
 - the real product on screen: every screenshot and video comes from the current app.
@@ -21,9 +22,9 @@ The tutorial is part of the product, not a separate site:
 
 | View | Route | Purpose |
 |------|-------|---------|
-| Start | `#/` | Hero with the real overview and a slow spotlight tour, learning paths, all modules, badges, progress ring, "continue where you left off" |
+| Start | `#/` | Hero with the real overview and a slow spotlight tour, three learning paths, all modules (a check mark once finished), a progress ring, "continue where you left off" |
 | Journey map | `#/map` | The eight stages of the product's flow (get to know it → prove it's yours → see → understand → fix → prove it's fixed → show → keep it that way); every node opens its module |
-| Module player | `#/m/<module>/<slide>` | Slides, a video, a guided simulation and a quiz; progress bar; "Try it in Breakwater" |
+| Module player | `#/m/<module>/<slide>` | Slides, a video, a guided simulation, "Your turn" (a task in your own copy) and a quiz; progress bar |
 | Glossary | `#/glossary` | Every term, filterable; each term links back to the slides |
 | Cheat sheet | `#/cheatsheet` | One printable page: per module, the key points and the task to try |
 | Next steps | `#/next` | From training data to your own organization |
@@ -32,17 +33,18 @@ The tutorial is part of the product, not a separate site:
 
 | Tool | How it works | Why |
 |------|--------------|-----|
-| Slides | One idea each, keyboard (← →), swipe, buttons and a progress bar; every slide states its goal, an everyday analogy, what to do, what you will see and the typical mistake | Microlearning; segmenting |
+| Slides | One idea each, in plain words for people who do not work in security: a title, one or two short sentences, at most one tip or warning, and the app's own labels; keyboard (← →), swipe, buttons and a progress bar | Microlearning; segmenting; less to read |
 | Videos | 30–90 s per module, recorded from the real app at 1920×1080 with a visible cursor and highlights; WebVTT captions on by default (English and Spanish), chapters, speed control, a live transcript and a downloadable one | Show before do; captions for everyone |
-| Spotlight and coach marks | A real screenshot with everything dimmed but one region, an animated outline, a numbered marker and an animated arrow; numbered steps beside it explain each part; ← → move through the steps | Signalling; one region at a time |
+| Spotlight and coach marks | A real screenshot with everything dimmed but one region, an animated outline, a numbered marker and an animated arrow; up to four numbered steps beside it, and only the current one is explained; ← → move through the steps | Signalling; one region at a time |
 | Hotspots | Pulsing dots on a screenshot; tapping one explains what that control does and what happens next | Exploration without risk |
-| Alternatives | Cards that compare the options of one decision: strengths, risks, when to choose it (proof methods, levels 0–3, fix or accept, drill modes, priorities) | Decisions, not features |
+| Alternatives | Two to four cards that compare the options of one decision and say when each fits; the usual choice is marked (roles, proof methods, where names come from, fix or accept, levels 0–3, drill modes) | Decisions, not features |
 | Guided simulations | Faithful copies of five key flows (verify a domain, read why a finding is critical, accept a risk with two people, retest, check the evidence pack); each step is checked before the next opens, with hints | "We do" before "you do" |
-| Try it in Breakwater | Every module opens the matching screen of your own copy with a concrete task | Transfer to the real tool |
-| Progress and badges | Saved in `localStorage`: slides seen, quiz scores, finished modules, last position | Motivation; resume later |
-| Pop-up glossary | Underlined terms show their definition and analogy on hover, focus or tap | Pre-training without interruptions |
+| Your turn | Before the quiz, every module gives one concrete task and a button that opens the matching screen of your own copy | Transfer to the real tool |
+| Colour legend | The first module explains the five colours; slides use the app's own badges, so a colour means the same thing in both | Signalling; consistency |
+| Progress | Saved in `localStorage`: slides seen, quiz scores, finished modules, last position | Motivation; resume later |
+| Pop-up glossary | Underlined terms show a one-sentence definition on hover, focus or tap | Pre-training without interruptions |
 | Search | "How do I accept a risk?" searches modules, slides and the glossary, in the current language | Learner control |
-| Quizzes | Two or three questions per module; every answer, right or wrong, explains itself | Retrieval practice |
+| Quizzes | Two questions per module, three answers each; every answer, right or wrong, explains itself | Retrieval practice |
 
 ## Interaction and motion
 
@@ -55,7 +57,8 @@ Motion only shows where to look or what changed: the spotlight glides from regio
 - Every control is a native button or link; focus is always visible; the player and the
   screenshots answer to the keyboard (a simulation's screenshot accepts Enter as the accessible
   answer).
-- Text contrast meets WCAG AA in both colour schemes; information never depends on colour alone.
+- Text contrast meets WCAG AA on every surface of the single light colour scheme; information never
+  depends on colour alone (every badge has a word).
 - Every screenshot has a text alternative, and the steps beside it say in words what the
   spotlight shows; every video has captions and a transcript.
 - A polite live region announces slide and step changes.

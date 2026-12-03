@@ -8,32 +8,32 @@ SETUP, OPEN_VPN = remember(
 
 BEATS = [
     Beat(
-        "Every finding says why it stands where it does. This VPN gateway is number 2.",
-        "Cada hallazgo dice por qué está donde está. Este gateway VPN es el número 2.",
+        "Every finding explains its place in the list. This VPN gateway is number 2.",
+        "Cada hallazgo explica su lugar en la lista. Este gateway VPN es el número 2.",
         [OPEN_VPN, ("scroll", "text=Why it stands here"), ("point", "p.small-lead")],
         chapter=("Its place", "Su lugar"),
         poster=True,
     ),
     Beat(
-        "Four inputs add up to a score out of 7: exploitation, exposure, automation and human impact.",
-        "Cuatro datos suman un puntaje sobre 7: explotación, exposición, automatización e impacto humano.",
+        "Four questions add points, up to 7. More points, sooner to fix.",
+        "Cuatro preguntas suman puntos, hasta 7. Más puntos, más urgente.",
         [("point", "table.breakdown")],
         hold=4.4,
-        chapter=("Points per input", "Puntos por dato"),
+        chapter=("The points", "Los puntos"),
     ),
     Beat(
-        "Its flaw is in CISA's catalog of exploited flaws, KEV: two more points.",
-        "Su falla está en el catálogo de fallas explotadas de CISA, KEV: dos puntos más.",
+        "Attackers are using its flaw right now (the KEV list): 2 points.",
+        "Los atacantes ya usan su falla (la lista KEV): 2 puntos.",
         [("point", "table.breakdown tbody tr >> nth=0")],
     ),
     Beat(
-        "EPSS, the chance of exploitation, only orders findings with the same priority.",
-        "EPSS, la probabilidad de explotación, solo ordena hallazgos de la misma prioridad.",
+        "EPSS adds no points. It only sorts findings of the same priority.",
+        "EPSS no suma puntos. Solo ordena hallazgos de la misma prioridad.",
         [("point", ".table-wrap:has(table.breakdown) + p")],
     ),
     Beat(
-        "An admin panel on the same host makes a chain: together they are worse.",
-        "Un panel de administración en el mismo host forma una cadena: juntos son peores.",
+        "An admin panel on the same address makes it worse. That's an exposure chain.",
+        "Un panel de administración en la misma dirección lo empeora. Eso es una cadena de exposición.",
         [("point", "ul.chains")],
         hold=4,
         chapter=("Exposure chain", "Cadena de exposición"),

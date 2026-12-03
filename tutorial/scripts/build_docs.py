@@ -18,6 +18,8 @@ from pathlib import Path
 TUTORIAL = Path(__file__).resolve().parents[1]
 CONTENT = TUTORIAL / "content"
 TERM = re.compile(r"\[\[([^|\]]+)(?:\|[^\]]+)?\]\]")
+# The application's five meaning colours (docs/colors.md).
+TONES = {"red", "amber", "blue", "gray", "green"}
 
 
 def load(lang: str = "en"):
@@ -26,14 +28,14 @@ def load(lang: str = "en"):
 
 
 def texts(slide: dict) -> list[str]:
-    out = [
-        slide.get(k, "") for k in ("title", "objective", "analogy", "action", "result", "mistake")
-    ]
+    out = [slide.get(k, "") for k in ("title", "lead", "tip", "warn")]
     out += slide.get("body", [])
+    for point in slide.get("points", []):
+        out += [point.get("label", ""), point.get("text", "")]
     for step in slide.get("steps", []) + slide.get("hotspots", []):
-        out += [step.get("title", ""), step.get("text", ""), step.get("next", "")]
+        out += [step.get("title", ""), step.get("text", "")]
     for option in slide.get("options", []):
-        out += [option["title"], option["good"], option["risk"], option["when"]]
+        out += [option["title"], option["text"], option.get("when", "")]
     return [t for t in out if t]
 
 
@@ -53,6 +55,18 @@ def problems(lang: str = "en") -> list[str]:
                     found.append(f"{module['id']}: unknown reference {slide['ref']}")
                 continue
             where = f"{module['id']}/{slide['id']}"
+            if slide["type"] != "sim" and not slide.get("lead"):
+                found.append(f"{where}: every slide needs a lead sentence")
+            if slide.get("tip") and slide.get("warn"):
+                found.append(f"{where}: one tip or one warning, not both")
+            if len(slide.get("steps", []) + slide.get("hotspots", [])) > 4:
+                found.append(f"{where}: more than four steps on one screenshot")
+            for option in slide.get("options", []):
+                if option.get("tone") and option["tone"] not in TONES:
+                    found.append(f"{where}: unknown tone {option['tone']}")
+            for point in slide.get("points", []):
+                if point.get("tone") and point["tone"] not in TONES:
+                    found.append(f"{where}: unknown tone {point['tone']}")
             capture = slide.get("capture")
             if capture and capture not in manifest:
                 found.append(f"{where}: no screenshot {capture}")
@@ -68,6 +82,8 @@ def problems(lang: str = "en") -> list[str]:
                         found.append(f"{where}: glossary term missing: {term}")
         if len(module.get("quiz", [])) < 2:
             found.append(f"{module['id']}: fewer than two quiz questions")
+        if not module.get("hidden") and not module.get("try", {}).get("task"):
+            found.append(f'{module["id"]}: no task for "Your turn"')
         for q in module.get("quiz", []):
             if sum(1 for o in q["options"] if o.get("correct")) != 1:
                 found.append(f"{module['id']}: a question needs exactly one right answer")
@@ -101,9 +117,10 @@ def curriculum(course) -> str:
         "Generated from `content/en/` by `scripts/build_docs.py`; edit the content, not this file.",
         "",
         "Every module follows the same rhythm: **show** (a short video and screenshots with numbered",
-        "spotlights), **do it together** (a guided simulation that checks each step), **do it alone**",
-        '("Try it in Breakwater", a concrete task in the real app) and **check** (two or three',
-        "questions, each answer explained). Terms in the glossary are underlined the first time.",
+        "spots), **do it together** (a guided practice that checks each step), **your turn** (a",
+        "concrete task in the real app) and **check** (two questions, each answer explained). Each",
+        "slide holds one idea: a title, one or two plain sentences and at most one tip. Words in the",
+        "glossary are underlined.",
         "",
         "## Learning paths",
         "",
@@ -131,7 +148,7 @@ def curriculum(course) -> str:
             )
         if module.get("sim"):
             lines.append(f"- Guided simulation: `{module['sim']}`.")
-        lines.append(f"- Try it in Breakwater: `{module['try']['path']}`: {module['try']['task']}")
+        lines.append(f"- Your turn: `{module['try']['path']}`: {module['try']['task']}")
         lines.append("")
         for k, slide in enumerate(module["slides"], 1):
             if "ref" in slide:
@@ -139,25 +156,23 @@ def curriculum(course) -> str:
                 continue
             lines.append(f"### {k}. {plain(slide['title'])} ({slide['type']})")
             lines.append("")
-            for label, key in (
-                ("Learning goal", "objective"),
-                ("Analogy", "analogy"),
-                ("The learner", "action"),
-                ("Result", "result"),
-                ("Typical mistake", "mistake"),
-            ):
-                if slide.get(key):
-                    lines.append(f"- **{label}:** {plain(slide[key])}")
+            if slide.get("lead"):
+                lines.append(f"- **Says:** {plain(slide['lead'])}")
             for paragraph in slide.get("body", []):
                 lines.append(f"- **Text:** {plain(paragraph)}")
+            for point in slide.get("points", []):
+                tone = f" ({point['tone']})" if point.get("tone") else ""
+                lines.append(f"- **{point.get('label', '')}**{tone}: {plain(point['text'])}")
             for step in slide.get("steps", []) + slide.get("hotspots", []):
                 lines.append(
                     f"- **{step['title']}** ({slide.get('capture')} > {step['mark']}): {plain(step['text'])}"
                 )
             for option in slide.get("options", []):
-                lines.append(
-                    f"- **{option['title']}**: {plain(option['good'])} Risk: {plain(option['risk'])} When: {plain(option['when'])}"
-                )
+                when = f" Best when: {plain(option['when'])}" if option.get("when") else ""
+                lines.append(f"- **{option['title']}**: {plain(option['text'])}{when}")
+            for key, label in (("tip", "Tip"), ("warn", "Watch out")):
+                if slide.get(key):
+                    lines.append(f"- **{label}:** {plain(slide[key])}")
             lines.append("")
         lines.append("**Quiz**")
         lines.append("")

@@ -50,7 +50,6 @@ function showPop(button) {
   pop = pop || document.getElementById("glossary-pop");
   while (pop.firstChild) pop.firstChild.remove();
   pop.append(el("b", {}, g.term), g.def);
-  if (g.analogy) pop.append(el("em", {}, `≈ ${g.analogy}`));
   pop.append(el("a", { href: `#/glossary/${slug(g.term)}` }, "→"));
   pop.hidden = false;
   const r = button.getBoundingClientRect();

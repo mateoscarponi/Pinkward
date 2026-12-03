@@ -1,9 +1,9 @@
-Importá un reporte de Shadowserver o tu inventario. Las filas fuera de tus scopes se descartan.
+Traé un reporte o tu propia lista. Lo que esté fuera de tus scopes se descarta.
 
-Un buscador ya escaneó internet. Preguntarle no manda nada a tus sistemas.
+Shodan ya escaneó internet. Preguntarle no le manda nada a tus sistemas.
 
-Una dirección verificada por vez. Los datos de práctica usan respuestas grabadas.
+Pregunta por una de tus direcciones a la vez. Los datos de práctica usan respuestas guardadas.
 
-En un servicio, mirá qué vio cada fuente y contale a Breakwater lo que solo vos sabés.
+En cada servicio: qué vio cada fuente y lo que solo vos sabés.
 
-La criticidad, un control compensatorio o un señuelo cambian la prioridad.
+Qué tan importante es, o si algo más lo protege, cambia la prioridad.

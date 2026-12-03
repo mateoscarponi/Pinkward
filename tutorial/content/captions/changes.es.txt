@@ -1,11 +1,11 @@
-Cada descubrimiento y chequeo deja una foto fechada. Changes las compara.
+Cada búsqueda y chequeo guarda una foto con fecha. Changes las compara.
 
-Cada cambio en palabras simples, con su primer arreglo y el hallazgo que abrió.
+Cada cambio en palabras simples, con qué hacer primero.
 
-Un certificado por vencer abre un hallazgo que se cierra solo cuando se renueva.
+Un certificado por vencer abre un hallazgo. Se cierra solo cuando se renueva.
 
 Compará con hace 7, 30 o 90 días.
 
-El monitoreo corre solo cada semana: descubrimiento, chequeos y comparación.
+Todo esto corre solo cada semana.
 
 El resumen muestra los mismos cambios cada lunes.

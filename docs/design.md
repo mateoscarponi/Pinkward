@@ -633,16 +633,17 @@ green once fixed. The rest of the page is HTML and SVG: a scroll-driven walk thr
 the platform rebuilt with a working Retest, an interactive level picker, an animated egress guard
 (SVG animation, no script), a detection-drill timeline and the architecture with moving beams.
 
-Inter and IBM Plex Mono are self-hosted (SIL Open Font License 1.1, licence texts in
-`site/fonts/`), latin and latin-extended subsets, pinned by SHA-256 in `site/fonts/SHA256SUMS`.
-A strict CSP in a meta tag (`default-src 'none'`, scripts, styles, images and fonts from the same
-origin only, no inline code) and no third-party requests. All data are synthetic. The page is dark
-by design (`color-scheme: dark`), and `prefers-reduced-motion` stops every animation and shows the
-final states. A test checks the CSP, the absence of inline code and third-party resources, the font
-hashes and licences, that every local link, anchor and ARIA reference resolves, that external links
-are HTTPS with `noopener noreferrer`, that only documentation addresses appear, the 200 KB script
-budget, and WCAG AA contrast for every text colour on every surface. A GitHub Pages workflow with
-SHA-pinned actions deploys it when `PAGES_ENABLED` is set.
+Inter and IBM Plex Mono are self-hosted (SIL Open Font License 1.1, licence texts in `site/fonts/`),
+latin and latin-extended subsets, pinned by SHA-256 in `site/fonts/SHA256SUMS`. A strict CSP in a
+meta tag (`default-src 'none'`, scripts, styles, images and fonts from the same origin only, no
+inline code) and no third-party requests. All data are synthetic. The page uses the light palette
+shared with the app and the tutorial (`color-scheme: light`, see `colors.md`), and
+`prefers-reduced-motion` stops every animation and shows the final states. A test checks the CSP,
+the absence of inline code and third-party resources, the font hashes and licences, that every local
+link, anchor and ARIA reference resolves, that external links are HTTPS with `noopener noreferrer`,
+that only documentation addresses appear, the 200 KB script budget, and WCAG AA contrast for every
+text colour on every surface. A GitHub Pages workflow with SHA-pinned actions deploys it when
+`PAGES_ENABLED` is set.
 
 The page is written for owners, not specialists: every acronym is expanded in an `<abbr>` title and,
 where it first matters, in plain words (the architecture has a legend), and the test fails on any

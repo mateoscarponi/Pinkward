@@ -1,17 +1,17 @@
 WEBVTT
 
 1
-00:00:00.652 --> 00:00:07.067
+00:00:00.693 --> 00:00:07.087
 Las reglas firmadas terminan con límites que ninguna firma puede cambiar.
 
 2
-00:00:07.067 --> 00:00:12.435
-Nada fuera de un scope verificado. Ni denegación de servicio, ni fuerza bruta, ni exploits.
+00:00:07.087 --> 00:00:12.383
+Solo tus scopes probados. Nada de saturar, adivinar contraseñas ni forzar la entrada.
 
 3
-00:00:12.435 --> 00:00:18.557
-Cada sonda queda registrada, incluso las rechazadas, y la parada de emergencia está a un clic.
+00:00:12.383 --> 00:00:18.449
+Cada conexión queda registrada, y la parada de emergencia está siempre a un clic.
 
 4
-00:00:18.557 --> 00:00:24.203
-Tu semana: qué cambió, Fix first, y después avanzá cada hallazgo vencido.
+00:00:18.449 --> 00:00:24.093
+Tu semana: mirá qué cambió y después avanzá con Fix first.

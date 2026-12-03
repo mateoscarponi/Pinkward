@@ -1,9 +1,9 @@
-Posture checks the basics every company needs, reading only what your domain publishes.
+Posture checks the basics every company needs. It only reads public settings.
 
-The score is the share of checks passed. Warnings count half.
+The score is the share of checks passed. A warning counts half.
 
-Each row says what was checked, the result, what it means and the first fix.
+Each row: what was checked, the result, and the first thing to fix.
 
-Mail: SPF, DKIM, DMARC and MTA-STS. Web: TLS, headers and security.txt.
+Some checks are about your email, others about your websites.
 
-Checks run every day. Run them now after you change a setting.
+Checks run every day. Changed something? Run them now.

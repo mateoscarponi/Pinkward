@@ -1,21 +1,21 @@
 WEBVTT
 
 1
-00:00:00.656 --> 00:00:06.779
-Import a Shadowserver report or your own inventory. Rows outside your scopes are discarded.
+00:00:00.750 --> 00:00:06.967
+Bring in a report or your own list. Anything outside your scopes is dropped.
 
 2
-00:00:06.779 --> 00:00:11.958
-A search engine already scanned the internet. Asking it sends nothing to your systems.
+00:00:06.967 --> 00:00:12.091
+Shodan has already scanned the internet. Asking it sends nothing to your systems.
 
 3
-00:00:11.958 --> 00:00:17.715
-One verified address at a time. Training data use recorded answers.
+00:00:12.091 --> 00:00:18.357
+It asks about one of your addresses at a time. Practice data uses saved answers.
 
 4
-00:00:17.715 --> 00:00:24.655
-On a service, see what each source saw, and tell Breakwater what only you know.
+00:00:18.357 --> 00:00:25.266
+On each service: what each source saw, and what only you know.
 
 5
-00:00:24.655 --> 00:00:29.430
-Criticality, a compensating control or a decoy change the priority.
+00:00:25.266 --> 00:00:29.883
+How important it is, or whether something else protects it, changes the priority.

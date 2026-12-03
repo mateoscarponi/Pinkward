@@ -27,7 +27,7 @@ def arguments(description: str) -> argparse.Namespace:
     parser.add_argument(
         "--channel",
         default=os.environ.get("PLAYWRIGHT_CHANNEL", ""),
-        help="installed browser to use (msedge or chrome); default: Playwright's Chromium",
+        help="installed browser to use (chrome or msedge); default: Playwright's Chromium",
     )
     parser.add_argument("--only", nargs="*", default=[], help="names to run (default: all)")
     return parser.parse_args()

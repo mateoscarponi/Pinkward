@@ -1,9 +1,9 @@
-The attack surface: everything found from your verified domain, from public records only.
+Attack surface: everything of yours the internet can see, found in public records.
 
-Confirmed names: host names from certificate logs, mail servers and their addresses.
+Confirmed: names inside your proven scopes, with their addresses.
 
-Names outside your scopes wait as candidates. They are never tested.
+Names outside your scopes wait here as candidates. They are never tested.
 
-Discovery runs when a domain is verified and every week, or now with this button.
+The search runs by itself every week. This button runs it now.
 
-Services lists what the internet can reach: address, port and kind of service.
+Services: every door open to the internet, with its address and port.

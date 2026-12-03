@@ -1,25 +1,25 @@
 WEBVTT
 
 1
-00:00:00.691 --> 00:00:06.777
-A notice is a short message to whoever is responsible for an exposed system.
+00:00:00.642 --> 00:00:06.800
+A notice is a short message to whoever runs an exposed system.
 
 2
-00:00:06.777 --> 00:00:15.470
-Pick the finding and an authoritative contact. Here, a reserved example address.
+00:00:06.800 --> 00:00:15.536
+Pick the finding and who to tell. Here, an example address.
 
 3
-00:00:15.470 --> 00:00:21.717
-The message comes from a fixed template: what was seen, why it matters, what to do.
+00:00:15.536 --> 00:00:22.169
+The text is written for you: what was seen, why it matters, what to do.
 
 4
-00:00:21.717 --> 00:00:27.461
+00:00:22.170 --> 00:00:28.391
 Submit it. A different administrator must approve it.
 
 5
-00:00:27.461 --> 00:00:34.784
-As Second admin: approve, send back to draft, or cancel.
+00:00:28.391 --> 00:00:36.532
+As Second admin: approve it, send it back, or cancel it.
 
 6
-00:00:34.784 --> 00:00:41.466
-Send it. Here email only prints on this computer. The timeline records every step.
+00:00:36.532 --> 00:00:43.241
+Send it. Here, the email stays on this computer. Every step is recorded.

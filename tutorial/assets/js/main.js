@@ -31,7 +31,7 @@ async function loadContent(lang) {
   document.title = lang === "es" ? "Aprender Breakwater" : "Learn Breakwater";
 }
 
-// --- Slides of a module: inserted video, resolved tour references, quiz at the end ------------
+// --- Slides of a module: inserted video, resolved tour references, "your turn" and quiz at the end
 function slidesOf(mod) {
   const list = [];
   mod.slides.forEach((s, i) => {
@@ -42,6 +42,7 @@ function slidesOf(mod) {
     } else list.push({ ...s, key: `${mod.id}/${s.id}` });
     if (i === 0 && mod.video) list.push({ type: "video", video: mod.video, key: `${mod.id}/video`, title: t("watch", mod.title) });
   });
+  if (mod.try) list.push({ type: "try", key: `${mod.id}/try`, title: t("yourTurn") });
   list.push({ type: "quiz", key: `${mod.id}/quiz`, title: t("quiz") });
   return list;
 }
@@ -88,16 +89,16 @@ function renderHome(main) {
   const mods = visibleModules();
   const done = mods.filter((m) => moduleDone(m.id)).length;
   const hero = el("section", { class: "hero" });
-  const left = el("div", {}, [
+  const left = el("div", { class: "hero-text" }, [
     el("p", { class: "eyebrow" }, t("heroEyebrow")), el("h1", {}, t("heroTitle")), el("p", { class: "lead" }, t("heroLead")),
   ]);
-  const actions = el("div", { class: "hero-actions" }, [el("a", { class: "button", href: "#/m/tour/0" }, t("start")), el("a", { class: "button ghost", href: "#/m/welcome/0" }, t("fullCourse"))]);
+  const actions = el("div", { class: "hero-actions" }, [el("a", { class: "button", href: "#/m/tour/0" }, `${t("start")} →`)]);
   if (state.store.last) actions.append(el("a", { class: "button ghost", href: state.store.last }, t("resume")));
+  else actions.append(el("a", { class: "button ghost", href: "#/m/welcome/0" }, t("fullCourse")));
   left.append(actions);
-  const summary = el("div", { class: "progress-summary" }, [ring(done / mods.length), el("span", {}, t("progressOf", done, mods.length))]);
-  left.append(summary);
-  const win = el("div", { class: "window" }, [el("div", { class: "window-bar" }, [el("i"), el("i"), el("i"), el("span", {}, "localhost:8765 / Saltmarsh Logistics (training)")])]);
-  const s = shot("overview", "The overview of Saltmarsh Logistics in Breakwater: sidebar, five tiles and the Fix first table.");
+  if (done) left.append(el("div", { class: "progress-summary" }, [ring(done / mods.length), el("span", {}, t("progressOf", done, mods.length))]));
+  const win = el("div", { class: "window" }, [el("div", { class: "window-bar" }, [el("i"), el("i"), el("i"), el("span", {}, "Saltmarsh Logistics (training)")])]);
+  const s = shot("overview", t("heroAlt"));
   s.classList.add("hero-shot");
   win.append(s);
   spotlightLoop(s, "overview", ["tiles", "fixfirst", "sidebar", "actas"]);
@@ -111,35 +112,27 @@ function renderHome(main) {
     const bar = el("span", { class: "bar" }, [el("i")]);
     bar.firstChild.style.setProperty("--w", `${Math.round((100 * finished) / p.modules.length)}%`);
     paths.append(el("a", { class: "card path", href: `#/m/${p.modules[0]}/0` }, [
-      el("span", { class: "meta" }, `${t("minutes", p.minutes)} · ${p.modules.length === 1 ? "8 slides" : `${p.modules.length} ${state.lang === "es" ? "módulos" : "modules"}`}`),
+      el("span", { class: "meta" }, `${t("minutes", p.minutes)} · ${p.modules.length === 1 ? t("slides", state.byId[p.modules[0]].slides.length) : t("modules", p.modules.length)}`),
       el("h3", {}, p.title), el("p", {}, p.text), bar,
     ]));
   });
   main.append(paths);
 
-  main.append(el("div", { class: "section-head" }, [el("h2", {}, t("allModules")), el("a", { href: "#/map" }, t("map"))]));
+  main.append(el("div", { class: "section-head" }, [el("h2", {}, t("allModules")), el("a", { href: "#/map" }, `${t("map")} →`)]));
   const grid = el("div", { class: "modules" });
   mods.forEach((m, i) => {
-    grid.append(el("a", { class: `card module-card${moduleDone(m.id) ? " done" : ""}`, href: `#/m/${m.id}/0` }, [
-      el("span", { class: "num" }, String(i + 1)), el("span", {}, [el("h3", {}, m.title), el("p", {}, m.summary)]),
+    const doneHere = moduleDone(m.id);
+    grid.append(el("a", { class: `card module-card${doneHere ? " done" : ""}`, href: `#/m/${m.id}/0` }, [
+      el("span", { class: "num", "aria-hidden": "true" }, doneHere ? "✓" : String(i + 1)),
+      el("span", {}, [el("h3", {}, m.title), el("p", {}, m.summary), doneHere ? el("span", { class: "visually-hidden" }, t("earned")) : null]),
     ]));
   });
   main.append(grid);
-
-  main.append(el("div", { class: "section-head" }, [el("h2", {}, t("badges"))]));
-  const badges = el("div", { class: "badges" });
-  mods.forEach((m) => {
-    const b = el("span", { class: `badge${moduleDone(m.id) ? " earned" : ""}`, title: moduleDone(m.id) ? t("earned") : t("locked") });
-    b.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l2 4.2 4.6.6-3.3 3.2.8 4.6L8 11.4 3.9 13.6l.8-4.6L1.4 5.8 6 5.2z" fill="currentColor"/></svg>`;
-    b.append(m.short);
-    badges.append(b);
-  });
-  main.append(badges);
 }
 
 // --- Journey map ----------------------------------------------------------------------------
 function renderMap(main) {
-  main.append(el("p", { class: "eyebrow" }, t("stage")), el("h1", {}, t("map")), el("p", { class: "muted" }, t("mapLead")));
+  main.append(el("p", { class: "eyebrow" }, t("stagesCount", state.course.stages.length, visibleModules().length)), el("h1", {}, t("map")), el("p", { class: "muted" }, t("mapLead")));
   const map = el("div", { class: "map", role: "list" });
   state.course.stages.forEach((st) => {
     const col = el("div", { class: "stage", role: "listitem" }, [el("h3", {}, st.title)]);
@@ -159,7 +152,8 @@ function renderModule(main, mod, index) {
   const i = Math.max(0, Math.min(index, slides.length));
   const n = visibleModules().indexOf(mod) + 1;
   const head = el("div", { class: "player-head" }, [
-    el("div", {}, [el("p", { class: "crumbs" }, [el("a", { href: "#/" }, "Breakwater"), " / ", n ? `${t("module")} ${n}` : mod.title]), el("h1", {}, mod.title)]),
+    el("p", { class: "crumbs" }, [el("a", { href: "#/" }, t("home")), " / ", n ? t("moduleOf", n, visibleModules().length) : t("quickTour")]),
+    el("h1", {}, mod.title),
   ]);
   main.append(head);
   const bar = el("div", { class: "progress", role: "group", "aria-label": mod.title });
@@ -177,19 +171,12 @@ function renderModule(main, mod, index) {
   else {
     const slide = slides[i];
     state.store.seen[slide.key] = true; save();
-    const fn = { text: textSlide, spotlight: spotlightSlide, hotspots: hotspotSlide, compare: compareSlide, video: videoSlide, sim: simSlide, quiz: quizSlide }[slide.type];
+    const fn = { text: textSlide, spotlight: spotlightSlide, hotspots: hotspotSlide, compare: compareSlide, video: videoSlide, sim: simSlide, try: trySlide, quiz: quizSlide }[slide.type];
     fn(box, slide, mod);
     live(`${i + 1} / ${slides.length}: ${slide.title || ""}`);
   }
   main.append(box);
 
-  if (mod.try && i < slides.length) {
-    const url = state.store.base.replace(/\/$/, "") + mod.try.path;
-    main.append(el("div", { class: "try" }, [
-      el("p", {}, [el("b", {}, `${t("tryIt")}. `), mod.try.task]),
-      el("a", { class: "button ghost", href: url, target: "_blank", rel: "noopener noreferrer" }, `${t("openApp")} ↗`),
-    ]));
-  }
   if (i < slides.length) {
     const prev = el("a", { class: "button ghost", href: `#/m/${mod.id}/${Math.max(0, i - 1)}` }, `← ${t("previous")}`);
     if (i === 0) prev.setAttribute("aria-disabled", "true");
@@ -198,24 +185,41 @@ function renderModule(main, mod, index) {
   }
 }
 
+// Every slide: a title, one short sentence, then the screenshot or the content. At most one tip.
 function header(box, slide) {
-  if (slide.objective) box.append(el("p", { class: "objective" }, [el("b", {}, t("objective")), slide.objective]));
   box.append(el("h2", {}, slide.title));
+  if (slide.lead) box.append(el("p", { class: "lead" }, rich(slide.lead)));
 }
-function notes(slide) {
-  const aside = el("div", { class: "aside" });
-  const add = (cls, key, text) => { if (text) aside.append(el("div", { class: `note ${cls}` }, [el("h3", {}, t(key)), el("p", {}, rich(text))])); };
-  add("analogy", "analogy", slide.analogy);
-  add("do", "action", slide.action);
-  add("do", "result", slide.result);
-  add("mistake", "mistake", slide.mistake);
-  return aside;
+const ICONS = {
+  tip: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 14.5h5M8.2 17h3.6M10 2.8a5 5 0 0 0-3 9c.6.5.9 1 .9 1.7h4.2c0-.7.3-1.2.9-1.7a5 5 0 0 0-3-9z"/></svg>',
+  warn: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.2 2.6 16.3h14.8zM10 8.2v3.6M10 14v.2"/></svg>',
+};
+function tipLine(slide) {
+  const kind = slide.warn ? "warn" : slide.tip ? "tip" : "";
+  if (!kind) return null;
+  const icon = el("span", { class: "tip-icon", "aria-hidden": "true" });
+  icon.innerHTML = ICONS[kind];
+  return el("p", { class: `tip ${kind}` }, [icon, el("span", {}, [el("b", {}, kind === "warn" ? t("watchOut") : t("tip")), " ", rich(slide[kind])])]);
 }
 function body(slide) { return el("div", { class: "body" }, (slide.body || []).map((p) => el("p", {}, rich(p)))); }
+// A short list; a point with a tone shows the same coloured label as the application.
+function points(list) {
+  const ul = el("ul", { class: "points" });
+  list.forEach((p) => {
+    const label = p.tone ? el("span", { class: `badge tone-${p.tone}` }, p.label) : el("b", { class: "point-label" }, p.label);
+    ul.append(el("li", {}, [p.label ? label : null, el("span", { class: "point-text" }, rich(p.text))]));
+  });
+  return ul;
+}
 
 function textSlide(box, slide) {
-  const left = el("div"); header(left, slide); left.append(body(slide));
-  box.append(el("div", { class: "slide-grid text-only" }, [left, notes(slide)]));
+  const col = el("div", { class: "text-slide" });
+  header(col, slide);
+  if (slide.body) col.append(body(slide));
+  if (slide.points) col.append(points(slide.points));
+  const tip = tipLine(slide);
+  if (tip) col.append(tip);
+  box.append(col);
 }
 
 function place(node, rect, pad = 0.7) {
@@ -228,15 +232,14 @@ function place(node, rect, pad = 0.7) {
 function rectOf(capture, mark) { return state.captures[capture]?.marks?.[mark]; }
 
 function spotlightSlide(box, slide) {
-  const left = el("div"); header(left, slide); if (slide.body) left.append(body(slide));
-  const stage = shot(slide.capture, `Breakwater screen: ${slide.title}`);
+  header(box, slide);
+  const stage = shot(slide.capture, `${t("screenOf")} ${slide.title}`);
   const hole = el("div", { class: "hole", "aria-hidden": "true" });
   const marker = el("span", { class: "marker", "aria-hidden": "true" }, "1");
   const arrow = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   arrow.setAttribute("class", "arrow"); arrow.setAttribute("viewBox", "0 0 64 64"); arrow.setAttribute("aria-hidden", "true");
   arrow.innerHTML = '<path d="M58 58 C 40 56, 22 44, 10 12"/><path d="M4 22 L10 10 L20 18"/>';
   stage.append(hole, marker, arrow);
-  left.append(stage);
   const list = el("ol", { class: "steps" });
   const select = (k) => {
     const step = slide.steps[k];
@@ -257,54 +260,54 @@ function spotlightSlide(box, slide) {
     list.append(el("li", {}, [b]));
   });
   const right = el("div", { class: "aside" }, [list]);
-  right.append(...notes(slide).children);
-  box.append(el("div", { class: "slide-grid" }, [left, right]));
+  const tip = tipLine(slide);
+  if (tip) right.append(tip);
+  box.append(el("div", { class: "slide-grid" }, [stage, right]));
   requestAnimationFrame(() => select(0));
   box.dataset.steps = String(slide.steps.length);
   box.stepper = { count: slide.steps.length, current: 0, go(k) { select(k); } };
 }
 
 function hotspotSlide(box, slide) {
-  const left = el("div"); header(left, slide); if (slide.body) left.append(body(slide));
-  const stage = shot(slide.capture, `Breakwater screen: ${slide.title}`);
-  const card = el("div", { class: "card hotspot-card", "aria-live": "polite" }, [el("p", { class: "muted" }, state.lang === "es" ? "Tocá un punto de la captura." : "Tap a pulsing dot on the screenshot.")]);
+  header(box, slide);
+  const stage = shot(slide.capture, `${t("screenOf")} ${slide.title}`);
+  const card = el("div", { class: "hotspot-card", "aria-live": "polite" }, [el("p", { class: "muted" }, t("tapDot"))]);
+  const show = (h, k, dot) => {
+    stage.querySelectorAll(".hotspot").forEach((d) => d.setAttribute("aria-expanded", "false"));
+    dot.setAttribute("aria-expanded", "true");
+    clear(card);
+    card.append(el("h3", {}, [el("span", { class: "num small-num" }, String(k + 1)), h.title]), el("p", {}, rich(h.text)));
+  };
   slide.hotspots.forEach((h, k) => {
     const r = rectOf(slide.capture, h.mark);
     if (!r) return;
     const dot = el("button", { type: "button", class: "hotspot", "aria-expanded": "false", "aria-label": h.title }, String(k + 1));
     dot.style.setProperty("left", `${r[0] + Math.min(r[2] / 2, 6)}%`);
     dot.style.setProperty("top", `${r[1] + Math.min(r[3] / 2, 5)}%`);
-    dot.addEventListener("click", () => {
-      stage.querySelectorAll(".hotspot").forEach((d) => d.setAttribute("aria-expanded", "false"));
-      dot.setAttribute("aria-expanded", "true");
-      clear(card);
-      card.append(el("h3", {}, `${k + 1}. ${h.title}`), el("p", {}, rich(h.text)), el("p", { class: "next" }, [el("b", {}, state.lang === "es" ? "Qué pasa después: " : "What happens next: "), rich(h.next)]));
-    });
+    dot.addEventListener("click", () => show(h, k, dot));
     stage.append(dot);
   });
-  left.append(stage);
   const right = el("div", { class: "aside" }, [card]);
-  right.append(...notes(slide).children);
-  box.append(el("div", { class: "slide-grid" }, [left, right]));
+  const tip = tipLine(slide);
+  if (tip) right.append(tip);
+  box.append(el("div", { class: "slide-grid" }, [stage, right]));
 }
 
+// Choices side by side: what each one is and when to pick it. A tone shows the app's own colour.
 function compareSlide(box, slide) {
   header(box, slide);
-  if (slide.body) box.append(body(slide));
-  const grid = el("div", { class: "compare" });
-  const labels = state.lang === "es" ? ["A favor", "Riesgos", "Cuándo conviene"] : ["Strengths", "Risks", "When to choose it"];
+  const grid = el("div", { class: `choices n${slide.options.length}` });
   slide.options.forEach((o) => {
-    grid.append(el("article", { class: "card option" }, [
-      el("h3", {}, o.title),
-      el("dl", {}, [
-        el("div", { class: "good" }, [el("dt", {}, labels[0]), el("dd", {}, rich(o.good))]),
-        el("div", { class: "risk" }, [el("dt", {}, labels[1]), el("dd", {}, rich(o.risk))]),
-        el("div", { class: "when" }, [el("dt", {}, labels[2]), el("dd", {}, rich(o.when))]),
-      ]),
-    ]));
+    const title = o.tone ? el("h3", {}, [el("span", { class: `badge tone-${o.tone}` }, o.title)]) : el("h3", {}, o.title);
+    const top = el("div", { class: "choice-top" }, [title]);
+    if (o.best) top.append(el("span", { class: "best-tag" }, t("usualChoice")));
+    const card = el("article", { class: `choice${o.best ? " best" : ""}` }, [top, el("p", {}, rich(o.text))]);
+    if (o.when) card.append(el("p", { class: "when" }, [el("b", {}, `${t("bestWhen")} `), rich(o.when)]));
+    grid.append(card);
   });
   box.append(grid);
-  const n = notes(slide); n.classList.add("compare"); box.append(el("div", { class: "aside" }, [n]));
+  const tip = tipLine(slide);
+  if (tip) box.append(tip);
 }
 
 // --- Video ------------------------------------------------------------------------------------
@@ -324,11 +327,10 @@ const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(
 
 function videoSlide(box, slide) {
   const id = slide.video;
-  box.append(el("p", { class: "objective" }, [el("b", {}, "▶"), state.lang === "es" ? "Video corto, con subtítulos y capítulos" : "Short video, with captions and chapters"]), el("h2", {}, slide.title));
+  header(box, { title: slide.title, lead: t("videoLead") });
   const base = `content/captions/${id}`;
   const lang = state.lang;
   const wrap = el("div", { class: "video" });
-  const left = el("div");
   const video = el("video", { controls: "", preload: "metadata", playsinline: "", poster: `media/video/${id}.jpg` });
   video.append(el("source", { src: `media/video/${id}.webm`, type: "video/webm" }));
   const track = el("track", { kind: "captions", src: `${base}.${lang}.vtt`, srclang: lang, label: lang === "es" ? "Español" : "English", default: "" });
@@ -337,24 +339,22 @@ function videoSlide(box, slide) {
   const missing = el("div", { class: "missing-video" }, [el("p", {}, t("missingVideo"))]);
   video.addEventListener("error", () => video.replaceWith(missing), true);
   video.querySelector("source").addEventListener("error", () => video.replaceWith(missing));
-  left.append(video);
-  const speed = el("select", { "aria-label": t("speed") }, ["0.75", "1", "1.25", "1.5", "2"].map((v) => el("option", { value: v, ...(v === "1" ? { selected: "" } : {}) }, `${v}×`)));
-  speed.addEventListener("change", () => { video.playbackRate = Number(speed.value); });
-  left.append(el("div", { class: "video-tools" }, [el("label", {}, [`${t("speed")} `, speed]), el("span", { class: "muted" }, t("captions"))]));
-  const right = el("div");
+  const right = el("div", { class: "video-side" });
   const chapters = el("ol", { class: "chapters" });
   const transcript = el("div", { class: "transcript", tabindex: "0", "aria-label": t("transcript") });
-  right.append(el("h3", {}, t("chapters")), chapters, el("h3", {}, t("transcript")), transcript,
-    el("p", {}, [el("a", { href: `${base}.${lang}.txt`, download: `breakwater-${id}-${lang}.txt` }, `${t("download")} ↓`)]));
-  wrap.append(left, right);
+  const more = el("details", { class: "more" }, [el("summary", {}, t("readTranscript")), transcript,
+    el("p", { class: "small" }, [el("a", { href: `${base}.${lang}.txt`, download: `breakwater-${id}-${lang}.txt` }, `${t("download")} ↓`)])]);
+  right.append(el("h3", {}, t("jumpTo")), chapters, more);
+  wrap.append(video, right);
   box.append(wrap);
-  video.textTracks.addEventListener?.("addtrack", () => {});
   track.addEventListener("load", () => { track.track.mode = "showing"; });
+  let marks = [];
   fetch(`${base}.chapters.${lang}.vtt`).then((r) => (r.ok ? r.text() : "")).then((txt) => {
-    parseVtt(txt).forEach((c) => {
+    marks = parseVtt(txt).map((c) => {
       const b = el("button", { type: "button" }, [el("time", {}, fmt(c.start)), c.text]);
       b.addEventListener("click", () => { video.currentTime = c.start + 0.05; video.play().catch(() => {}); });
       chapters.append(el("li", {}, [b]));
+      return { ...c, button: b };
     });
   });
   fetch(`${base}.${lang}.vtt`).then((r) => (r.ok ? r.text() : "")).then((txt) => {
@@ -363,7 +363,7 @@ function videoSlide(box, slide) {
     video.addEventListener("timeupdate", () => {
       const now = video.currentTime;
       cues.forEach((c, k) => ps[k].classList.toggle("now", now >= c.start && now < c.end));
-      chapters.querySelectorAll("button").forEach((b) => b.removeAttribute("aria-current"));
+      marks.forEach((m) => m.button.setAttribute("aria-current", String(now >= m.start && now < m.end)));
     });
   });
 }
@@ -372,11 +372,23 @@ function videoSlide(box, slide) {
 function simSlide(box, slide) {
   header(box, slide);
   const sim = state.sims[slide.sim];
-  renderSim(box, sim, { t, captures: state.captures, shot, rectOf, lang: state.lang, notes: notes(slide) });
+  renderSim(box, sim, { t, captures: state.captures, shot, rectOf, lang: state.lang });
+}
+
+// "Your turn": the module's task in the learner's own copy of Breakwater.
+function trySlide(box, slide, mod) {
+  const url = state.store.base.replace(/\/$/, "") + mod.try.path;
+  box.append(el("div", { class: "text-slide try-slide" }, [
+    el("p", { class: "eyebrow" }, t("tryIt")),
+    el("h2", {}, t("yourTurn")),
+    el("p", { class: "lead" }, mod.try.task),
+    el("p", { class: "hero-actions" }, [el("a", { class: "button", href: url, target: "_blank", rel: "noopener noreferrer" }, `${t("openApp")} ↗`)]),
+    el("p", { class: "muted small" }, t("tryNote", state.store.base)),
+  ]));
 }
 
 function quizSlide(box, slide, mod) {
-  box.append(el("h2", {}, t("quiz")), el("p", { class: "muted" }, t("quizLead")));
+  box.append(el("h2", {}, t("quiz")), el("p", { class: "lead" }, t("quizLead")));
   const quiz = el("div", { class: "quiz" });
   let right = 0, answered = 0;
   mod.quiz.forEach((q, k) => {
@@ -406,7 +418,7 @@ function quizSlide(box, slide, mod) {
     state.store.quiz[mod.id] = { score: right, total: mod.quiz.length };
     state.store.completed[mod.id] = new Date().toISOString().slice(0, 10);
     save();
-    result.append(el("p", { class: "objective" }, [el("b", {}, "✓"), t("score", right, mod.quiz.length)]));
+    result.append(el("p", { class: "score" }, [el("b", {}, "✓"), t("score", right, mod.quiz.length)]));
     const next = document.getElementById("next-slide");
     if (next) next.focus();
   }
@@ -442,7 +454,6 @@ function renderGlossary(main, focus) {
   sorted.forEach((g) => {
     const id = `term-${g.term.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
     const card = el("div", { class: "card", id }, [el("dt", {}, g.term), el("dd", {}, g.def)]);
-    if (g.analogy) card.append(el("dd", { class: "muted" }, `≈ ${g.analogy}`));
     card.dataset.text = `${g.term} ${(g.aliases || []).join(" ")} ${g.def}`.toLowerCase();
     list.append(card);
   });
@@ -458,7 +469,7 @@ function renderCheat(main) {
   main.append(el("div", { class: "toolbar" }, [printBtn]));
   const cheat = el("div", { class: "cheat" });
   visibleModules().forEach((m, i) => {
-    const items = m.slides.filter((s) => s.title && s.type !== "sim").map((s) => el("li", {}, [el("b", {}, `${s.title}. `), s.result || s.objective || ""]));
+    const items = m.slides.filter((s) => s.title && s.type !== "sim").map((s) => el("li", {}, [el("b", {}, /[.!?]$/.test(s.title) ? `${s.title} ` : `${s.title}. `), rich(s.lead || "")]));
     items.push(el("li", {}, [el("b", {}, `${t("tryIt")}: `), m.try.task]));
     cheat.append(el("section", {}, [el("h3", {}, `${i + 1}. ${m.title}`), el("p", { class: "muted small" }, m.summary), el("ul", {}, items)]));
   });
@@ -468,20 +479,20 @@ function renderCheat(main) {
 function renderNext(main) {
   main.append(el("h1", {}, t("nextTitle")), el("p", { class: "muted" }, t("nextLead")));
   const steps = state.lang === "es" ? [
-    ["Agregá tu dominio", "En Scopes, agregá el dominio real de tu organización y publicá el registro TXT. El descubrimiento arranca solo."],
-    ["Traé lo que ya tenés", "Importá tu inventario o el último reporte de Shadowserver. Si tenés una clave de Shodan, ponela en el .env y reiniciá."],
-    ["Firmá tus reglas", "Elegí el nivel más bajo que te sirva, una ventana con alguien de guardia y el contacto que puede frenar todo."],
-    ["Fijá tus plazos", "Revisá los objetivos de respuesta (3, 14 y 60 días) y ajustalos a lo que tu equipo puede cumplir."],
-    ["Armá la rutina", "Cada lunes: qué cambió y Fix first. Cada mes: reporte y paquete de evidencia."],
+    ["Agregá tu dominio", "En Scopes, agregá el dominio de tu empresa y demostrá que es tuyo con un registro DNS. Breakwater empieza a mirar solo."],
+    ["Traé lo que ya tenés", "Importá tu lista de equipos o un reporte gratis de Shadowserver. ¿Tenés una clave de Shodan? Ponela en el archivo .env y reiniciá."],
+    ["Permití pruebas seguras", "Firmá las reglas de cada red: el nivel más bajo que te sirva, un horario con alguien presente y quién puede frenar todo."],
+    ["Fijá tus plazos", "Revisá cuántos días tiene cada prioridad (3, 14 y 60 por defecto) y ajustalos a lo que tu equipo puede cumplir."],
+    ["Hacelo un hábito", "Cada lunes: Qué cambió y Fix first. Cada mes: el reporte y el paquete de evidencia."],
   ] : [
-    ["Add your domain", "On Scopes, add your organization's real domain and publish the TXT record. Discovery starts by itself."],
-    ["Bring what you already have", "Import your inventory or your latest Shadowserver report. If you have a Shodan key, put it in .env and restart."],
-    ["Sign your rules", "Pick the lowest level that serves you, a window when someone is on call, and the contact who can stop everything."],
-    ["Set your deadlines", "Review the response targets (3, 14 and 60 days) and adjust them to what your team can meet."],
-    ["Make it a routine", "Every Monday: what changed and Fix first. Every month: the report and the evidence pack."],
+    ["Add your own domain", "On Scopes, add your company's domain and prove it's yours with a DNS record. Breakwater starts looking by itself."],
+    ["Bring in what you already have", "Import your list of systems, or a free report from Shadowserver. Have a Shodan key? Put it in the .env file and restart."],
+    ["Allow safe tests", "Sign the rules for each network: the lowest level you need, hours when someone is around, and who can stop everything."],
+    ["Set your deadlines", "Check how many days each priority gets (3, 14 and 60 by default) and adjust them to what your team can do."],
+    ["Make it a habit", "Every Monday: What changed and Fix first. Every month: the report and the evidence pack."],
   ];
-  const list = el("ol", { class: "steps" });
-  steps.forEach(([a, b], k) => list.append(el("li", {}, [el("div", { class: "card module-card" }, [el("span", { class: "num" }, String(k + 1)), el("span", {}, [el("h3", {}, a), el("p", {}, b)])])])));
+  const list = el("ol", { class: "next-list" });
+  steps.forEach(([a, b], k) => list.append(el("li", { class: "card module-card" }, [el("span", { class: "num" }, String(k + 1)), el("span", {}, [el("h3", {}, a), el("p", {}, b)])])));
   main.append(list, el("p", { class: "hero-actions" }, [el("a", { class: "button", href: state.store.base, target: "_blank", rel: "noopener noreferrer" }, `${t("openApp")} ↗`), el("a", { class: "button ghost", href: "#/cheatsheet" }, t("cheatTitle"))]));
 }
 
@@ -491,8 +502,8 @@ function searchIndex() {
   visibleModules().forEach((m) => {
     items.push({ title: m.title, where: `${t("module")} · ${m.summary}`, href: `#/m/${m.id}/0`, text: `${m.title} ${m.summary} ${m.try.task}` });
     slidesOf(m).forEach((s, k) => {
-      if (s.type === "quiz" || s.type === "video") return;
-      const parts = [s.title, s.objective, ...(s.body || []), s.analogy, s.mistake, ...(s.steps || []).map((x) => `${x.title} ${x.text}`), ...(s.hotspots || []).map((x) => `${x.title} ${x.text} ${x.next}`), ...(s.options || []).map((o) => `${o.title} ${o.good} ${o.risk} ${o.when}`)];
+      if (s.type === "quiz" || s.type === "video" || s.type === "try") return;
+      const parts = [s.title, s.lead, ...(s.body || []), s.tip, s.warn, ...(s.points || []).map((x) => `${x.label || ""} ${x.text}`), ...(s.steps || []).map((x) => `${x.title} ${x.text}`), ...(s.hotspots || []).map((x) => `${x.title} ${x.text}`), ...(s.options || []).map((o) => `${o.title} ${o.text} ${o.when || ""}`)];
       items.push({ title: s.title, where: m.title, href: `#/m/${m.id}/${k}`, text: parts.filter(Boolean).join(" ").replace(/\[\[([^|\]]+)\|?([^\]]*)\]\]/g, "$1 $2") });
     });
   });

@@ -4,44 +4,44 @@ from _shared import ORG, Beat, record
 
 BEATS = [
     Beat(
-        "Scopes are the networks and domains you control. Breakwater only looks at verified ones.",
-        "Los scopes son las redes y dominios que controlás. Breakwater solo mira los verificados.",
+        "Scopes are the domains and networks that are yours. Breakwater only looks at the Verified ones.",
+        "Los scopes son los dominios y redes que son tuyos. Breakwater solo mira los que dicen Verified.",
         [("goto", f"{ORG}/scopes/"), ("point", "main .table-wrap")],
         chapter=("Scopes", "Scopes"),
         poster=True,
     ),
     Beat(
-        "Administrators add a network or a domain here. It starts as Not verified.",
-        "Los administradores agregan una red o un dominio acá. Empieza como No verificado.",
+        "Add a domain or a network here. It starts as Not verified.",
+        "Agregá un dominio o una red acá. Empieza como Not verified.",
         [("point", "form.card")],
     ),
     Beat(
-        "Open a scope to prove you control it.",
-        "Abrí un scope para probar que lo controlás.",
+        "Open it to prove it's yours.",
+        "Abrilo para probar que es tuyo.",
         [("click", "a.row-link >> text=example.com")],
-        chapter=("A DNS challenge", "Un desafío DNS"),
+        chapter=("Prove a domain", "Probar un dominio"),
     ),
     Beat(
-        "Choose DNS TXT record and create the challenge.",
-        "Elegí DNS TXT record y creá el desafío.",
+        "Choose DNS TXT record and press Create challenge.",
+        "Elegí DNS TXT record y apretá Create challenge.",
         [("select", ("#id_method", "dns_txt")), ("click", "button:has-text('Create challenge')")],
     ),
     Beat(
-        "Publish this value as a TXT record at the name shown. Only your DNS operator can.",
-        "Publicá este valor como registro TXT en el nombre indicado. Solo tu operador de DNS puede.",
+        "Publish this record in your DNS, or ask whoever manages it.",
+        "Publicá este registro en tu DNS, o pedíselo a quien lo maneja.",
         [("point", "section.card >> nth=0")],
         hold=4,
     ),
     Beat(
-        "Then Check now. A verified domain starts discovery by itself.",
-        "Después, Check now. Un dominio verificado arranca el descubrimiento solo.",
+        "Then press Check now. Once it's Verified, Breakwater starts looking on its own.",
+        "Después apretá Check now. Cuando queda Verified, Breakwater empieza a buscar solo.",
         [("point", "button:has-text('Check now')")],
     ),
     Beat(
-        "No DNS access? A staff member can attest, and a second person must approve.",
-        "¿Sin acceso al DNS? Un miembro del staff puede atestar, y una segunda persona aprueba.",
+        "No DNS access? Someone on staff can vouch for it, and a second person approves.",
+        "¿Sin acceso al DNS? Alguien del staff puede confirmarlo, y una segunda persona lo aprueba.",
         [("goto", "/staff/attestations/"), ("point", "header.page-head")],
-        chapter=("Attestations", "Atestaciones"),
+        chapter=("Without DNS access", "Sin acceso al DNS"),
     ),
 ]
 

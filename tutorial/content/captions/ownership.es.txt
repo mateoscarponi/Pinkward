@@ -1,13 +1,13 @@
-Los scopes son las redes y dominios que controlás. Breakwater solo mira los verificados.
+Los scopes son los dominios y redes que son tuyos. Breakwater solo mira los que dicen Verified.
 
-Los administradores agregan una red o un dominio acá. Empieza como No verificado.
+Agregá un dominio o una red acá. Empieza como Not verified.
 
-Abrí un scope para probar que lo controlás.
+Abrilo para probar que es tuyo.
 
-Elegí DNS TXT record y creá el desafío.
+Elegí DNS TXT record y apretá Create challenge.
 
-Publicá este valor como registro TXT en el nombre indicado. Solo tu operador de DNS puede.
+Publicá este registro en tu DNS, o pedíselo a quien lo maneja.
 
-Después, Check now. Un dominio verificado arranca el descubrimiento solo.
+Después apretá Check now. Cuando queda Verified, Breakwater empieza a buscar solo.
 
-¿Sin acceso al DNS? Un miembro del staff puede atestar, y una segunda persona aprueba.
+¿Sin acceso al DNS? Alguien del staff puede confirmarlo, y una segunda persona lo aprueba.

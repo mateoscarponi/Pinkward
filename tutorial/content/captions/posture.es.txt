@@ -1,9 +1,9 @@
-La postura revisa lo básico que toda empresa necesita, leyendo solo lo que tu dominio publica.
+Posture revisa lo básico que toda empresa necesita. Solo lee configuraciones públicas.
 
-El puntaje es la proporción de chequeos aprobados. Las advertencias cuentan la mitad.
+El puntaje es la parte de chequeos aprobados. Una advertencia cuenta la mitad.
 
-Cada fila dice qué se revisó, el resultado, qué significa y el primer arreglo.
+Cada fila: qué se revisó, el resultado y lo primero que hay que arreglar.
 
-Correo: SPF, DKIM, DMARC y MTA-STS. Web: TLS, cabeceras y security.txt.
+Algunos chequeos son de tu correo, otros de tus sitios web.
 
-Los chequeos corren todos los días. Correlos ahora después de cambiar algo.
+Los chequeos corren todos los días. ¿Cambiaste algo? Correlos ahora.

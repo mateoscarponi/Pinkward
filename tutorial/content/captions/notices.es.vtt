@@ -1,25 +1,25 @@
 WEBVTT
 
 1
-00:00:00.691 --> 00:00:06.777
-Un aviso es un mensaje corto a quien es responsable de un sistema expuesto.
+00:00:00.642 --> 00:00:06.800
+Un aviso es un mensaje corto para quien maneja un sistema expuesto.
 
 2
-00:00:06.777 --> 00:00:15.470
-Elegí el hallazgo y un contacto autorizado. Acá, una dirección de ejemplo reservada.
+00:00:06.800 --> 00:00:15.536
+Elegí el hallazgo y a quién avisarle. Acá, una dirección de ejemplo.
 
 3
-00:00:15.470 --> 00:00:21.717
-El mensaje sale de una plantilla fija: qué se vio, por qué importa, qué hacer.
+00:00:15.536 --> 00:00:22.169
+El texto ya viene escrito: qué se vio, por qué importa y qué hacer.
 
 4
-00:00:21.717 --> 00:00:27.461
-Envialo a aprobación. Tiene que aprobarlo otro administrador.
+00:00:22.170 --> 00:00:28.391
+Mandalo a aprobar. Tiene que aprobarlo otro administrador.
 
 5
-00:00:27.461 --> 00:00:34.784
-Como Second admin: aprobar, devolver a borrador o cancelar.
+00:00:28.391 --> 00:00:36.532
+Como Second admin: aprobarlo, devolverlo o cancelarlo.
 
 6
-00:00:34.784 --> 00:00:41.466
-Envialo. Acá el email solo se imprime en esta computadora. La línea de tiempo registra cada paso.
+00:00:36.532 --> 00:00:43.241
+Envialo. Acá el email no sale de esta computadora. Cada paso queda registrado.

@@ -1,21 +1,21 @@
 WEBVTT
 
 1
-00:00:00.670 --> 00:00:06.765
-La superficie de ataque: todo lo encontrado desde tu dominio verificado, solo con registros públicos.
+00:00:00.647 --> 00:00:06.831
+Superficie de ataque: todo lo tuyo que se ve desde internet, encontrado en registros públicos.
 
 2
-00:00:06.765 --> 00:00:11.938
-Nombres confirmados: de los registros de certificados, servidores de correo y sus direcciones.
+00:00:06.831 --> 00:00:11.829
+Confirmados: nombres dentro de tus scopes probados, con sus direcciones.
 
 3
-00:00:11.938 --> 00:00:18.715
-Los nombres fuera de tus scopes esperan como candidatos. Nunca se prueban.
+00:00:11.829 --> 00:00:18.576
+Los nombres fuera de tus scopes esperan acá como candidatos. Nunca se prueban.
 
 4
-00:00:18.715 --> 00:00:25.331
-El descubrimiento corre al verificar un dominio y cada semana, o ahora con este botón.
+00:00:18.576 --> 00:00:25.106
+La búsqueda corre sola cada semana. Este botón la corre ahora.
 
 5
-00:00:25.331 --> 00:00:31.331
-Services lista lo que internet puede alcanzar: dirección, puerto y tipo de servicio.
+00:00:25.106 --> 00:00:31.095
+Services: cada puerta abierta a internet, con su dirección y puerto.

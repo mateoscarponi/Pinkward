@@ -1,29 +1,29 @@
 WEBVTT
 
 1
-00:00:00.670 --> 00:00:06.941
-Scopes are the networks and domains you control. Breakwater only looks at verified ones.
+00:00:00.676 --> 00:00:06.834
+Scopes are the domains and networks that are yours. Breakwater only looks at the Verified ones.
 
 2
-00:00:06.941 --> 00:00:12.437
-Administrators add a network or a domain here. It starts as Not verified.
+00:00:06.834 --> 00:00:12.294
+Add a domain or a network here. It starts as Not verified.
 
 3
-00:00:12.437 --> 00:00:18.198
-Open a scope to prove you control it.
+00:00:12.294 --> 00:00:18.549
+Open it to prove it's yours.
 
 4
-00:00:18.198 --> 00:00:24.941
-Choose DNS TXT record and create the challenge.
+00:00:18.549 --> 00:00:25.852
+Choose DNS TXT record and press Create challenge.
 
 5
-00:00:24.941 --> 00:00:30.001
-Publish this value as a TXT record at the name shown. Only your DNS operator can.
+00:00:25.852 --> 00:00:30.896
+Publish this record in your DNS, or ask whoever manages it.
 
 6
-00:00:30.001 --> 00:00:35.398
-Then Check now. A verified domain starts discovery by itself.
+00:00:30.896 --> 00:00:36.335
+Then press Check now. Once it's Verified, Breakwater starts looking on its own.
 
 7
-00:00:35.398 --> 00:00:41.435
-No DNS access? A staff member can attest, and a second person must approve.
+00:00:36.335 --> 00:00:42.286
+No DNS access? Someone on staff can vouch for it, and a second person approves.

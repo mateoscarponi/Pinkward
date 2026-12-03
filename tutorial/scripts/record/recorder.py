@@ -42,14 +42,14 @@ OVERLAY = """
     Object.assign(c.style, {position:'fixed', left:'0px', top:'0px', width:'22px', height:'22px',
       marginLeft:'-4px', marginTop:'-2px', zIndex:2147483647, pointerEvents:'none',
       transition:'transform 80ms ease'});
-    c.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 2l7 19 2.6-7.4L20 11z" fill="#fff" stroke="#03201a" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+    c.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 2l7 19 2.6-7.4L20 11z" fill="#fff" stroke="#1f1e1c" stroke-width="1.6" stroke-linejoin="round"/></svg>';
     const ring = document.createElement('div'); ring.id = 'bw-ring';
     Object.assign(ring.style, {position:'fixed', width:'34px', height:'34px', borderRadius:'50%',
-      border:'3px solid #3fe0c5', zIndex:2147483646, pointerEvents:'none', opacity:'0',
+      border:'3px solid #3071a1', zIndex:2147483646, pointerEvents:'none', opacity:'0',
       transform:'translate(-50%,-50%) scale(.4)', transition:'opacity 400ms, transform 400ms'});
     const box = document.createElement('div'); box.id = 'bw-box';
     Object.assign(box.style, {position:'fixed', zIndex:2147483645, pointerEvents:'none', opacity:'0',
-      border:'3px solid #3fe0c5', borderRadius:'12px', boxShadow:'0 0 0 9999px rgba(2,5,10,.45)',
+      border:'3px solid #3071a1', borderRadius:'12px', boxShadow:'0 0 0 9999px rgba(31,30,28,.30)',
       transition:'all 450ms cubic-bezier(.2,.7,.2,1)'});
     document.documentElement.append(box, ring, c);
     addEventListener('mousemove', e => { c.style.left = e.clientX + 'px'; c.style.top = e.clientY + 'px'; }, true);
@@ -216,7 +216,7 @@ def record(video_id: str, beats: list[Beat], *, setup=None) -> int:
                 viewport=SIZE,
                 record_video_dir=str(workdir),
                 record_video_size=SIZE,
-                color_scheme="dark",
+                color_scheme="light",
                 reduced_motion="no-preference",
             )
             context.add_init_script(OVERLAY)

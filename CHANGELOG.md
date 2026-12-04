@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed (a plain-language landing page)
+
+- The landing page speaks to owners in plain words, like the tutorial: shorter sentences, everyday
+  terms (a guard, alarms, made-up data), the tutorial's names for the six steps and the app's own
+  labels. The demo's main number is the security score, split into exposure, checks and detection
+  as on the app's overview. The framework tags on the steps and most jargon chips are gone; the
+  architecture legend explains every acronym it uses.
+- The egress guard drawing gives each address room inside its box, and the safety cards keep their
+  text right under the title.
+
 ### Changed (one light palette and a simpler tutorial)
 
 - One light look for the application, the tutorial and the landing page, described in

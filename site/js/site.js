@@ -224,7 +224,7 @@
       node.exposed = exposed;
       node.el.classList.toggle("is-exposed", exposed);
       node.el.classList.toggle("is-closed", !exposed);
-      $(".node-state", node.el).textContent = exposed ? "exposed" : "closed";
+      $(".node-state", node.el).textContent = exposed ? "exposed" : "fixed";
     }
     function label(node) {
       return $(".node-txt b", node.el).textContent + " · " + $(".node-txt small", node.el).textContent;
@@ -281,7 +281,7 @@
         node.since = clock++;
         window.setTimeout(function () {
           node.el.classList.remove("is-gone");
-          toast("warn", "radar", "New exposure discovered", label(node));
+          toast("warn", "radar", "New exposure found", label(node));
         }, 1700);
       }, 650);
       return true;
@@ -339,7 +339,7 @@
     }
     doc.addEventListener("visibilitychange", function () { if (!doc.hidden) start(); });
     start();
-    window.setTimeout(function () { toast("info", "key", "Scope verified", "example.com · DNS TXT"); }, 900);
+    window.setTimeout(function () { toast("info", "key", "Domain proven yours", "example.com · DNS record"); }, 900);
     window.setInterval(cycle, 3200);
   })();
 
@@ -395,12 +395,12 @@
     var log = $("#probe-log");
     var done = false;
     var LINES = [
-      ["run   ", "#42 · level 2 · retest of finding 17", ""],
-      ["egress", "192.0.2.10:443 ", "allowed", "t-ok"],
-      ["tcp   ", "192.0.2.10:443 ", "open", ""],
-      ["check ", "management page ", "not reachable", "t-ok"],
+      ["retest", "#42 · level 2 · finding 17", ""],
+      ["guard ", "192.0.2.10:443 ", "allowed", "t-ok"],
+      ["answer", "192.0.2.10:443 ", "open", ""],
+      ["check ", "admin page ", "no longer public", "t-ok"],
       ["check ", "CVE-2024-21762 ", "fixed version", "t-ok"],
-      ["result", "", "VERIFIED FIXED · evidence stored", "t-ok"]
+      ["result", "", "VERIFIED FIXED · proof saved", "t-ok"]
     ];
     var BEFORE = [92, 90, 88, 84, 80, 76, 73, 69, 66, 62, 58, 54];
     var AFTER_RISK = 29;
@@ -457,7 +457,7 @@
       $("#open-count").textContent = "5";
       $("#imm-count").textContent = "0 immediate";
       $("#stack-imm").classList.add("is-gone");
-      $("#score-parts").textContent = "exposure 71 · posture 78 · detection 75";
+      $("#score-parts").textContent = "exposure 71 · checks 78 · detection 75";
       $("#trend-label").textContent = "last 13 weeks · from 92 to 29 points, lower is better";
       var ring = $("#ring-fg");
       ring.style.setProperty("stroke-dashoffset", (CIRC * (1 - AFTER / 100)).toFixed(2));
@@ -468,7 +468,7 @@
         $("#score").textContent = String(Math.round(61 + (AFTER - 61) * p));
         trend(p);
       });
-      $("#retest-status").textContent = "Verified fixed. The posture score rose from 61 to 74.";
+      $("#retest-status").textContent = "Verified fixed. The security score rose from 61 to 74.";
     }
     button.addEventListener("click", function () {
       if (done || button.disabled) return;
@@ -491,27 +491,27 @@
     var LEVELS = [
       {
         name: "Level 0 · Passive",
-        desc: "Public records, imports and posture checks. Nothing a normal visitor would not send.",
-        sends: ["Certificate logs, DNS and registry lookups", "Reports you import", "Posture checks of mail, TLS and web headers"],
-        needs: ["A verified scope"]
+        desc: "Only reads public records and the reports you import. Nothing a normal visitor wouldn't do.",
+        sends: ["Look-ups in public records", "Reports you import", "Checks of your mail and web settings"],
+        needs: ["A domain or range proven yours"]
       },
       {
         name: "Level 1 · Safe active",
-        desc: "Connects to the service ports listed in the knowledge packs, reads what each service says first, completes an encrypted-connection (TLS) handshake and sends one web (HTTP) request.",
-        sends: ["A network connection to known service ports", "Banner read, nothing sent first", "One TLS handshake and one web request per web service"],
-        needs: ["A verified scope", "Rules of engagement signed by an administrator"]
+        desc: "Knocks on the usual doors and notes what answers, plus one normal web request per site.",
+        sends: ["Connects to the usual service ports", "Reads what each service says, sends nothing first", "One normal web request per site"],
+        needs: ["A domain or range proven yours", "Rules signed by an administrator"]
       },
       {
         name: "Level 2 · Non-intrusive checks",
-        desc: "Read-only requests that confirm a weakness without changing anything on the tested system.",
-        sends: ["Everything in level 1", "Checks for open databases, published .git and directory listings", "An optional engine, pinned by version and hash, with intrusive templates excluded"],
-        needs: ["A verified scope", "Rules of engagement signed by an administrator"]
+        desc: "Read-only checks that confirm a weakness without changing anything.",
+        sends: ["Everything in level 1", "Checks for open databases and files left public", "An optional scanner, locked to one version, with risky checks off"],
+        needs: ["A domain or range proven yours", "Rules signed by an administrator"]
       },
       {
         name: "Level 3 · Controlled simulation",
-        desc: "One login attempt with a credential you supply for your own system, and a look at the usual administration-panel locations. Nothing is guessed and the credential is never stored, so no account can be locked.",
-        sends: ["Everything in level 2", "One login attempt with a credential you supply, never a list", "One request to each usual administration-panel location"],
-        needs: ["Rules of engagement signed by an administrator", "Approval by a second administrator"]
+        desc: "One login attempt with login details you supply for your own system. Nothing is guessed and the details are never stored, so no account gets locked.",
+        sends: ["Everything in level 2", "One login attempt with your own details, never a list", "One look at the usual admin page addresses"],
+        needs: ["Rules signed by an administrator", "Approval by a second administrator"]
       }
     ];
     var buttons = $$("[role=radio]", picker);

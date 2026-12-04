@@ -346,8 +346,7 @@ h3 { letter-spacing: -0.015em; }
 .step.is-active .step-n { color: var(--accent); }
 .step-body { display: flex; flex-direction: column; align-items: flex-start; }
 .step-t { font-size: 20px; font-weight: 620; letter-spacing: -0.02em; color: var(--text); }
-.csf { margin: 9px 0 10px; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--blue-line); background: var(--blue-bg); color: var(--blue); font: 500 11px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
-.step-d { color: var(--text-2); font-size: 15.5px; }
+.step-d { margin-top: 6px; color: var(--text-2); font-size: 15.5px; }
 .story-visual {
   position: sticky; top: 100px; overflow: hidden; padding: 22px; border-radius: 24px; border: 1px solid var(--line-2);
   background: radial-gradient(120% 80% at 85% 0%, rgba(219, 238, 254, 0.7), transparent 60%), linear-gradient(180deg, #ffffff, var(--panel));
@@ -576,7 +575,7 @@ h3 { letter-spacing: -0.015em; }
 .never li { display: inline-flex; align-items: center; gap: 8px; color: var(--text-2); font-size: 14px; }
 .never li .i { width: 14px; height: 14px; color: var(--red-solid); stroke-width: 2.2; }
 .guardrails { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
-.guardrails li { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 4px 14px; padding: 20px; border-radius: 16px; border: 1px solid var(--line-2); background: var(--panel); }
+.guardrails li { display: grid; grid-template-columns: 42px minmax(0, 1fr); align-content: start; gap: 4px 14px; padding: 20px; border-radius: 16px; border: 1px solid var(--line-2); background: var(--panel); }
 .guardrails .i { grid-row: span 2; width: 42px; height: 42px; padding: 10px; border-radius: 12px; border: 1px solid var(--blue-line); background: var(--blue-bg); color: var(--accent); }
 .guardrails b { font-size: 15.5px; }
 .guardrails span { color: var(--text-2); font-size: 14px; }
@@ -686,7 +685,7 @@ abbr[title] { text-decoration: underline dotted rgba(101, 105, 112, 0.6); text-u
   .nav-cta #github-link { display: none; }
   .stats, .story, .split, .charts, .safe-grid, .drill-grid, .start-card { grid-template-columns: minmax(0, 1fr); }
   .story-visual { position: relative; top: auto; }
-  .step:not(.is-active) .csf, .step:not(.is-active) .step-d { display: none; }
+  .step:not(.is-active) .step-d { display: none; }
   .step-btn { padding: 16px 18px; }
   .audience, .guardrails { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .lbl-wall { left: 59%; }

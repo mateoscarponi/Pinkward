@@ -66,7 +66,7 @@
     {% if org_menu %}
       <nav class="sidebar" aria-label="Sections of {{ request.organization.name }}">
         {% for section in org_menu %}
-          <div class="nav-group">
+          <div class="nav-group tone-{{ section.tone }}">
             {% if section.group %}<p class="nav-heading">{{ section.group }}</p>{% endif %}
             <ul>
               {% for link in section.links %}

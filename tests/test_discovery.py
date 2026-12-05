@@ -210,7 +210,7 @@ def test_surface_page_and_discover_view(client, org_with_domain, monkeypatch):
         not in client.get(reverse("inventory:assets", args=[org.slug])).content.decode()
     )
     dashboard = client.get(reverse("orgs:dashboard", args=[org.slug])).content.decode()
-    assert "to verify" in dashboard
+    assert "to confirm" in dashboard
 
 
 def test_viewers_cannot_run_discovery_and_other_orgs_see_nothing(client, org_with_domain, member):
@@ -349,14 +349,14 @@ def test_dashboard_guides_the_first_five_minutes(client, member, monkeypatch):
     client.force_login(user)
     url = reverse("orgs:dashboard", args=[org.slug])
     page = client.get(url).content.decode()
-    assert "See your attack surface in three steps" in page
+    assert "Get started in three steps" in page
     assert "Add it" in page
     pending = Scope.objects.create(organization=org, kind=Scope.Kind.DOMAIN, value="example.com")
     page = client.get(url).content.decode()
     assert reverse("scopes:detail", args=[org.slug, pending.pk]) in page
     pending.delete()
     domain = verified_scope(org, "example.com", kind=Scope.Kind.DOMAIN)
-    assert "Open the attack surface" in client.get(url).content.decode()
+    assert "Open what the internet sees" in client.get(url).content.decode()
     original = discovery.collect
     monkeypatch.setattr(discovery, "collect", lambda value: original(value, **SOURCES))
     discovery.run_discovery(domain)

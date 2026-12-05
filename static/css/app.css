@@ -441,6 +441,59 @@ details.history ul { margin-top: 6px; }
 .hero .lead { font-size: 1.08rem; margin: 16px 0 24px; }
 .auth { max-width: 380px; margin: 48px auto; }
 
+
+/* Colour that guides the eye ------------------------------------------------------------------- */
+/* Each area of the app has one of the five tones, so people learn where they are by colour:
+   blue = what is exposed, amber = safety checks, red = fix it, green = prove it. */
+.tone-accent { --tone: var(--accent); --tone-dot: var(--accent); --tone-bg: var(--accent-soft); --tone-line: var(--blue-line); }
+.tone-blue { --tone: var(--blue); --tone-dot: var(--blue-dot); --tone-bg: var(--blue-bg); --tone-line: var(--blue-line); }
+.tone-amber { --tone: var(--amber); --tone-dot: var(--amber-dot); --tone-bg: var(--amber-bg); --tone-line: var(--amber-line); }
+.tone-red { --tone: var(--red); --tone-dot: var(--red-dot); --tone-bg: var(--red-bg); --tone-line: var(--red-line); }
+.tone-green { --tone: var(--green); --tone-dot: var(--green-dot); --tone-bg: var(--green-bg); --tone-line: var(--green-line); }
+.tone-gray { --tone: var(--gray); --tone-dot: var(--gray-dot); --tone-bg: var(--gray-bg); --tone-line: var(--line-2); }
+
+/* Sidebar: a coloured heading and marker per group. */
+.sidebar { background: linear-gradient(180deg, #eef4f9 0%, var(--bg-2) 260px); }
+.nav-heading { display: flex; align-items: center; gap: 7px; color: var(--tone, var(--text-3)); }
+.nav-heading::before { content: ""; width: 8px; height: 8px; border-radius: 3px; background: var(--tone-dot); }
+.nav-group .sidebar a:hover, .sidebar .nav-group a:hover { background: var(--tone-bg); }
+.sidebar .nav-group a[aria-current="page"] { background: var(--tone-bg); color: var(--tone); }
+.sidebar .nav-group a[aria-current="page"]::before { background: var(--tone-dot); }
+.count { background: var(--red-bg); color: var(--red); }
+
+/* Top bar: a thin band of the five tones under it. */
+.topbar { border-bottom: 0; box-shadow: inset 0 -3px 0 0 transparent; }
+.topbar::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
+  background: linear-gradient(90deg, var(--blue-dot) 0 25%, var(--amber-dot) 25% 50%, var(--red-dot) 50% 75%, var(--green-dot) 75%);
+}
+
+/* Page header: a soft blue band behind the title. */
+.page-head {
+  padding: 20px 22px; border-radius: var(--radius); border: 1px solid var(--blue-line);
+  background: linear-gradient(120deg, var(--blue-bg) 0%, #eef6fd 45%, var(--surface) 100%);
+}
+.page-head .eyebrow { color: var(--accent); }
+
+/* Section titles get a small coloured marker. */
+.panel-head h2 { display: flex; align-items: center; gap: 9px; }
+.panel-head h2::before { content: ""; width: 4px; height: 18px; border-radius: 2px; background: var(--tone-dot, var(--accent)); }
+
+/* Tiles: a coloured top edge, a tinted label and a coloured number. */
+.tile[class*="tone-"] { border-top: 4px solid var(--tone-dot); background: linear-gradient(180deg, var(--tone-bg) 0%, var(--surface) 70%); }
+.tile[class*="tone-"] .tile-label { color: var(--tone); font-weight: 600; }
+.tile[class*="tone-"] .stat { color: var(--tone); }
+a.tile[class*="tone-"]:hover { border-color: var(--tone-line); border-top-color: var(--tone-dot); box-shadow: var(--shadow); }
+
+/* Cards in a tone: a coloured left edge. */
+.card[class*="tone-"] { border-left: 4px solid var(--tone-dot); }
+
+/* Tables: a tinted header row. */
+.table-wrap thead th { background: #eef4f9; color: var(--text-2); }
+
+/* Short plain explanation under a number or a title. */
+.plain-note { margin: 4px 0 0; font-size: 12.5px; color: var(--text-2); }
+
 /* Responsive ----------------------------------------------------------------------------------- */
 @media (max-width: 1100px) {
   .detail-grid { grid-template-columns: minmax(0, 1fr); }

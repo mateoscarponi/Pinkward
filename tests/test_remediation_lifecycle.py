@@ -476,13 +476,13 @@ def test_the_dashboard_counts_overdue_findings(client, team):
     org = team["org"]
     client.force_login(team["viewer"])
     page = client.get(reverse("orgs:dashboard", args=[org.slug])).content.decode()
-    assert "All within their deadline" in page
+    assert "Everything is on time" in page
     Finding.objects.filter(pk=team["finding"].pk).update(
         due_at=timezone.now() - timedelta(minutes=5)
     )
     page = client.get(reverse("orgs:dashboard", args=[org.slug])).content.decode()
     assert "tile-alert" in page
-    assert "Past their deadline" in page
+    assert "Not fixed in time" in page
     assert f"{reverse('remediation:list', args=[org.slug])}?status=overdue" in page
 
 

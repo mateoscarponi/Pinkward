@@ -217,7 +217,7 @@ def test_an_empty_dashboard_says_so(client, member):
     user, org, _ = member()
     client.force_login(user)
     page = client.get(reverse("orgs:dashboard", args=[org.slug])).content.decode()
-    assert "Fix first" in page
-    assert "No open findings in your verified scopes." in page
+    assert "Fix these first" in page
+    assert "Nothing to fix right now." in page
     assert "Security score" in page
     assert "No test has run yet." in page

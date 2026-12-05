@@ -99,7 +99,7 @@ def test_dashboard_counts_by_priority(client, finding_for):
     user, org, _ = finding_for()
     client.force_login(user)
     page = client.get(reverse("orgs:dashboard", args=[org.slug])).content.decode()
-    assert "See all 1 open finding" in page
+    assert "See all 1 problem" in page
 
 
 def test_reprioritize_after_kev_sync(finding_for):

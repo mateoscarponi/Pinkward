@@ -55,12 +55,20 @@ the only signal.
 The tutorial's first module teaches this legend ("What the colors mean"), so the same colours mean
 the same thing on every page a person sees.
 
+## Areas of the app
+
+Each sidebar group borrows one tone so people can tell where they are at a glance: blue for
+"What is exposed", amber for "Safety checks", red for "Fix it" and green for "Prove it". The tone
+colours the group heading, the current page, the top edge of summary tiles and the marker beside
+section titles. A thin band of the four dots runs under the top bar, and page titles sit on a pale
+Sky band.
+
 ## Rules
 
 - **Light only.** Every page declares `color-scheme: light`. Screenshots and videos in the tutorial
   are taken in the same light theme.
-- **Calm by default.** Large areas are paper, never a tone. A tone fills at most a badge, a note or a
-  bar.
+- **Calm by default.** Large areas are paper or a pale wash of a tone; strong colour fills at most a
+  badge, a note, an edge or a bar.
 - **Contrast.** Every text colour meets WCAG AA (4.5:1) on every surface, and each tone's text
   meets it on its own background. `tests/test_site.py` checks the landing page's tokens.
 - **Charts** use the dots, in the order red, amber, blue, grey, green.

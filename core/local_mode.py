@@ -94,6 +94,7 @@ def prepare(stdout=None) -> list:
     _add_lookalikes(users[0])
     _add_networks(users[0])
     _add_dmarc(users[0])
+    _add_assistant(users[0])
     return users
 
 
@@ -152,10 +153,23 @@ def _add_dmarc(user) -> None:
         record_training_reports(organization, user)
 
 
+def _add_assistant(user) -> None:
+    """Turn the remediation assistant on (offline) in every training organization, and give the
+    logistics scenario its two drafts, once, also in a database created before the assistant."""
+    from assistant.training import enable, record_training_drafts
+    from inventory.management.commands.load_training_data import DEFAULT_NAMES
+
+    for organization in Organization.objects.filter(is_training=True):
+        enable(organization)
+        if organization.name == DEFAULT_NAMES["logistics"]:
+            record_training_drafts(organization, user)
+
+
 def _end_interrupted_jobs() -> None:
     """Background jobs run inside the local server: any still marked as running were cut short."""
     from django.utils import timezone
 
+    from assistant.models import Draft
     from inventory.models import DiscoveryRun
     from lookalikes.models import LookalikeCheck
     from networks.models import NetworkSearch
@@ -169,6 +183,9 @@ def _end_interrupted_jobs() -> None:
     DiscoveryRun.objects.filter(finished_at__isnull=True).update(errors=[note], finished_at=now)
     LookalikeCheck.objects.filter(finished_at__isnull=True).update(errors=[note], finished_at=now)
     NetworkSearch.objects.filter(finished_at__isnull=True).update(errors=[note], finished_at=now)
+    Draft.objects.filter(status=Draft.Status.PENDING).update(
+        status=Draft.Status.FAILED, error=note, finished_at=now
+    )
 
 
 def _sign_in(request, user) -> None:

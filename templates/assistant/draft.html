@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Draft about {{ finding.title }} · {{ organization.name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'assistant:overview' organization.slug %}">Remediation assistant</a></p>
+    <h1>{{ finding.title }}</h1>
+    <p class="meta">
+      <span class="badge badge-{{ draft.badge }}">{{ draft.get_status_display }}</span>
+      <code>{{ finding.asset.endpoint }}</code>
+      <span>{{ draft.get_provider_display }}{% if draft.model %} ({{ draft.model }}){% endif %}</span>
+      <span>Asked {{ draft.requested_at|date:"Y-m-d H:i" }} UTC{% if draft.requested_by %} by {{ draft.requested_by.first_name|default:draft.requested_by.username }}{% endif %}</span>
+      {% if draft.reviewed_by %}<span>Reviewed {{ draft.reviewed_at|date:"Y-m-d" }} by {{ draft.reviewed_by.first_name|default:draft.reviewed_by.username }}</span>{% endif %}
+    </p>
+  </div>
+  <div class="actions"><a class="button secondary" href="{% url 'remediation:detail' organization.slug finding.pk %}#assistant">Open the finding</a></div>
+</header>
+
+{% if draft.status == "draft" %}<p class="message message-warning">A draft: nobody has reviewed it yet. Compare each step with the finding's plan before you act on it.</p>{% endif %}
+{% if draft.status == "failed" %}<p class="message message-error">{{ draft.error }}</p>{% endif %}
+{% if draft.stale and draft.is_shown %}<p class="message message-warning">The finding's priority changed after this draft was written.</p>{% endif %}
+
+<div class="detail-grid">
+  <div>
+    {% if draft.answer %}
+      <section class="card assistant-card" aria-label="The answer">
+        {% if draft.status == "failed" %}<p class="small muted">The answer as it came, kept so you can see why it was refused. It is not advice.</p>{% endif %}
+        {% include "assistant/_answer.html" %}
+      </section>
+    {% endif %}
+    <div class="panel-head"><h2>Sources</h2></div>
+    <p class="section-note">The only facts the provider was given. Each one comes from the knowledge base or from the explanation of the finding's priority.</p>
+    {% include "assistant/_sources.html" %}
+  </div>
+  <aside>
+    {% if can_review and draft.is_shown %}
+      <section class="card">
+        <h3>Review</h3>
+        <p class="small">Mark it reviewed once someone who knows the system has read every step.</p>
+        <div class="inline-controls">
+          {% if draft.status == "draft" %}
+            <form method="post" action="{% url 'assistant:review' organization.slug draft.pk %}">{% csrf_token %}<input type="hidden" name="decision" value="reviewed"><input type="hidden" name="back" value="draft"><button type="submit" class="small">Mark as reviewed</button></form>
+          {% endif %}
+          <form method="post" action="{% url 'assistant:review' organization.slug draft.pk %}">{% csrf_token %}<input type="hidden" name="decision" value="discarded"><input type="hidden" name="back" value="draft"><button type="submit" class="secondary small">Discard</button></form>
+        </div>
+      </section>
+    {% endif %}
+    {% if draft.checks %}
+      <section class="card" aria-labelledby="checks-title">
+        <h3 id="checks-title">Checks</h3>
+        <ul class="plain check-list">
+          {% for check in draft.checks %}
+            <li><span class="badge badge-{% if check.passed %}pass{% else %}fail{% endif %}">{% if check.passed %}Pass{% else %}Fail{% endif %}</span> {{ check.name }}{% if check.detail %}<span class="small muted"> {{ check.detail }}</span>{% endif %}</li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endif %}
+    <section class="card" aria-labelledby="sent-title">
+      <h3 id="sent-title">What left the platform</h3>
+      {% if draft.provider == "offline" %}
+        <p class="small">Nothing. The built-in provider writes the answer here, with fixed rules.</p>
+      {% else %}
+        <p class="small">{{ draft.sent_bytes }} bytes{% if draft.model %} to {{ draft.model }}{% endif %}, with {{ draft.redactions }} value{{ draft.redactions|pluralize }} hidden. Placeholders such as <code>[ADDRESS-1]</code> stand for them; the answer got the real values back here.</p>
+        <details class="history">
+          <summary>The message, as sent</summary>
+          <pre class="sent-text">{{ draft.sent }}</pre>
+        </details>
+        <details class="history">
+          <summary>The instructions (the same for every draft)</summary>
+          <pre class="sent-text">{{ system_prompt }}</pre>
+        </details>
+      {% endif %}
+    </section>
+  </aside>
+</div>
+{% endblock %}

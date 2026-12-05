@@ -1,0 +1,11 @@
+{% load assistant_tags %}
+<div class="assistant-answer">
+  <h3>What is going on</h3>
+  {% for item in draft.answer.summary %}<p>{{ item.text|explain_acronyms }}{% for id in item.sources %} <a class="cite" href="#src-{{ draft.pk }}-{{ id }}" title="Source {{ id }}">{{ id }}</a>{% endfor %}</p>{% endfor %}
+  <h3>Why it has this priority</h3>
+  {% for item in draft.answer.why %}<p>{{ item.text|explain_acronyms }}{% for id in item.sources %} <a class="cite" href="#src-{{ draft.pk }}-{{ id }}" title="Source {{ id }}">{{ id }}</a>{% endfor %}</p>{% endfor %}
+  <h3>What to do</h3>
+  <ol class="assistant-steps">
+    {% for item in draft.answer.steps %}<li>{{ item.text|explain_acronyms }}{% for id in item.sources %} <a class="cite" href="#src-{{ draft.pk }}-{{ id }}" title="Source {{ id }}">{{ id }}</a>{% endfor %}</li>{% endfor %}
+  </ol>
+</div>

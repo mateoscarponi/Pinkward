@@ -1,4 +1,6 @@
 {% extends "base.html" %}
+{% load assistant_tags %}
+{% block head %}{% assistant_refresh finding %}{% endblock %}
 {% block title %}{{ finding.title }} · {{ organization.name }}{% endblock %}
 {% block content %}
 <header class="page-head">
@@ -73,6 +75,8 @@
         </li>
       {% endfor %}
     </ol>
+
+    {% assistant_card finding %}
 
     <h2>Why it has this urgency</h2>
     {% if position %}<p class="lead small-lead">Number <strong>{{ position.0 }}</strong> of {{ position.1 }} open finding{{ position.1|pluralize }}: by priority, then by the probability of exploitation (EPSS), then by score, then the oldest first.</p>{% endif %}

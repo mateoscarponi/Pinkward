@@ -1,0 +1,9 @@
+{
+  "models": [
+    {
+      "name": "example-local:latest",
+      "model": "example-local:latest",
+      "size": 4661224676
+    }
+  ]
+}

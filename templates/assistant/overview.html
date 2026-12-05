@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Remediation assistant · {{ organization.name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">Fix it</p>
+    <h1>Remediation assistant</h1>
+    <p class="sub">The assistant explains a finding in plain language and proposes the steps to fix it for the product that was found. It writes only from two sources: the knowledge base (what the problem is and how to fix it) and the explanation of the finding's priority. Every sentence names its source, and every answer stays a draft until someone on your team reviews it.</p>
+  </div>
+</header>
+
+<details class="explain">
+  <summary>How it works</summary>
+  <ul>
+    <li>Open a finding and choose <b>Explain this finding</b>. The answer appears on the finding's page, below its plan.</li>
+    <li>The built-in provider writes the answer here, with fixed rules: no AI model, and nothing leaves the platform. An AI model (a large language model, LLM) writes more natural text: one hosted by a provider, or one running on this computer with Ollama. The operator of this platform decides which ones exist.</li>
+    <li>Before anything goes to a model, IP addresses (the numbers that identify a computer on a network), your domains and host names, email addresses and your organization's name are replaced by placeholders such as <code>[ADDRESS-1]</code>. The answer gets the real values back here.</li>
+    <li>Every answer is checked before you see it: each sentence must cite a source, the steps must include the knowledge base's main fix, and commands, known weaknesses (CVE, the public catalogue of flaws) and links must appear word for word in a source. An answer that fails is not shown as advice.</li>
+    <li>An answer is a <b>Draft</b> until someone marks it reviewed. It never changes the finding, its plan or its priority.</li>
+  </ul>
+</details>
+
+<div class="grid-2">
+  <section aria-labelledby="settings-title">
+    <div class="panel-head"><h2 id="settings-title">Settings</h2>{% if settings.enabled %}<span class="badge badge-ok">On</span>{% else %}<span class="badge badge-neutral">Off</span>{% endif %}</div>
+    {% if can_admin %}
+      <form method="post" action="{% url 'assistant:settings' organization.slug %}" class="card form-card">
+        {% csrf_token %}
+        <label class="check"><input type="checkbox" name="enabled"{% if settings.enabled %} checked{% endif %}> Turn the assistant on for {{ organization.name }}</label>
+        <fieldset class="choices">
+          <legend>Who writes the drafts</legend>
+          {% for p in providers %}
+            <label class="choice{% if not p.state.available %} unavailable{% endif %}"><input type="radio" name="provider" value="{{ p.value }}"{% if settings.provider == p.value %} checked{% endif %}{% if not p.state.available and settings.provider != p.value %} disabled{% endif %}>
+              <span><b>{{ p.label }}</b><span class="small muted">{{ p.state.detail }}</span></span></label>
+          {% endfor %}
+        </fieldset>
+        <label class="check small"><input type="checkbox" name="confirm_external"> I agree that findings, with addresses and names hidden, go to the hosted provider (needed only to choose it)</label>
+        <button type="submit">Save</button>
+      </form>
+    {% else %}
+      <div class="card">
+        <p>{% if settings.enabled %}On, with the {{ settings.get_provider_display }} provider.{% else %}Off.{% endif %}</p>
+        <p class="small muted">Only an administrator of {{ organization.name }} can change it.</p>
+      </div>
+    {% endif %}
+  </section>
+  <section aria-labelledby="providers-title">
+    <div class="panel-head"><h2 id="providers-title">Providers on this platform</h2></div>
+    <div class="card">
+      <dl class="kv">
+        {% for p in providers %}<dt>{{ p.label }}</dt><dd><span class="badge badge-{% if p.state.available %}ok{% else %}neutral{% endif %}">{% if p.state.available %}Available{% else %}Off{% endif %}</span> <span class="small">{{ p.state.detail }}</span></dd>{% endfor %}
+      </dl>
+      <p class="small muted">The operator sets the models in the environment (README, "Remediation assistant"). Keys are never stored or shown.</p>
+    </div>
+  </section>
+</div>
+
+<div class="panel-head"><h2>Recent drafts</h2>{% if to_review %}<span class="badge badge-warn">{{ to_review }} to review</span>{% endif %}</div>
+{% if drafts %}
+<div class="table-wrap">
+  <table>
+    <caption class="visually-hidden">The assistant's latest drafts</caption>
+    <thead><tr><th scope="col">Finding</th><th scope="col">Status</th><th scope="col">Written by</th><th scope="col">Asked by</th><th scope="col">When (UTC)</th></tr></thead>
+    <tbody>
+      {% for draft in drafts %}
+        <tr>
+          <td><a class="row-link" href="{% url 'assistant:draft' organization.slug draft.pk %}">{{ draft.finding.title }}</a> <code class="small">{{ draft.finding.asset.endpoint }}</code></td>
+          <td><span class="badge badge-{{ draft.badge }}">{{ draft.get_status_display }}</span>{% if draft.reviewed_by %} <span class="small muted">by {{ draft.reviewed_by.first_name|default:draft.reviewed_by.username }}</span>{% endif %}</td>
+          <td>{{ draft.get_provider_display }}{% if draft.model %} <span class="small muted">{{ draft.model }}</span>{% endif %}</td>
+          <td>{% if draft.requested_by %}{{ draft.requested_by.first_name|default:draft.requested_by.username }}{% else %}—{% endif %}</td>
+          <td>{{ draft.requested_at|date:"Y-m-d H:i" }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+  <div class="empty"><p>No drafts yet. Open a finding in <a href="{% url 'remediation:list' organization.slug %}">Problems to fix</a> and choose Explain this finding.</p></div>
+{% endif %}
+{% endblock %}

@@ -548,3 +548,29 @@ a.tile[class*="tone-"]:hover { border-color: var(--tone-line); border-top-color:
   h2 { break-after: avoid; }
   table, .card, .tile { break-inside: avoid; }
 }
+
+/* Remediation assistant (ADR 0013): answers with the source of every sentence. */
+.assistant-card { margin: 18px 0 6px; scroll-margin-top: calc(var(--topbar) + 16px); }
+.assistant-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+.assistant-head h2 { margin: 0; font-size: 1rem; }
+.assistant-answer h3 { margin: 18px 0 6px; font-size: 0.95rem; color: var(--text); }
+.assistant-answer h3:first-child { margin-top: 2px; }
+.assistant-answer p { margin: 0.25rem 0; }
+.assistant-steps { margin: 0.25rem 0; padding-left: 1.3rem; display: grid; gap: 6px; }
+.cite { display: inline-block; padding: 0 6px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-text); font-size: 11.5px; font-weight: 600; line-height: 18px; text-decoration: none; vertical-align: 1px; font-variant-numeric: tabular-nums; }
+.cite:hover { background: var(--blue-line); }
+.sources-box { margin: 12px 0 6px; }
+.sources-box > summary { cursor: pointer; color: var(--text-2); font-size: 13.5px; font-weight: 550; }
+.sources { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 8px; }
+.sources li { padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); scroll-margin-top: 80px; }
+.sources li:target { border-color: var(--focus); box-shadow: 0 0 0 3px var(--accent-soft); }
+.sources p { margin: 0.15rem 0; }
+.source-id { display: inline-block; min-width: 28px; margin-right: 4px; color: var(--accent-text); font-weight: 650; font-variant-numeric: tabular-nums; }
+.choices { border: 0; padding: 0; margin: 16px 0 12px; display: grid; gap: 8px; }
+.choices legend { padding: 0; margin-bottom: 6px; font-weight: 550; }
+.choice { display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--field); font-weight: 400; }
+.choice input { margin-top: 3px; }
+.choice > span { display: grid; gap: 2px; }
+.choice.unavailable { background: var(--surface); }
+.check-list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin: 6px 0; }
+.sent-text { white-space: pre-wrap; word-break: break-word; max-height: 360px; overflow: auto; font-size: 12px; }

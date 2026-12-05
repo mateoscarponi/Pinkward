@@ -1,0 +1,53 @@
+<section class="card assistant-card" id="assistant" aria-labelledby="assistant-title">
+  <div class="assistant-head">
+    <h2 id="assistant-title">The assistant's explanation</h2>
+    {% if draft %}<span class="badge badge-{{ draft.badge }}">{{ draft.get_status_display }}</span>{% endif %}
+  </div>
+  {% if not settings.enabled and not draft %}
+    <p class="small muted">The remediation assistant explains a finding in plain language and proposes steps for what was detected, written only from the knowledge base and the explanation of the priority. It is off for this organization.{% if can_admin %} <a href="{% url 'assistant:overview' organization.slug %}">Turn it on</a>.{% else %} An administrator can turn it on.{% endif %}</p>
+  {% elif pending %}
+    <p class="small"><span class="badge badge-running">Being written</span> {{ draft.get_provider_display }}{% if draft.model %} ({{ draft.model }}){% endif %} started on {{ draft.requested_at|date:"Y-m-d H:i" }} UTC. This page refreshes until the draft arrives.</p>
+  {% elif not draft or draft.status == "failed" %}
+    {% if draft %}
+      <p class="small">The last draft failed: {{ draft.error }} <a href="{% url 'assistant:draft' organization.slug draft.pk %}">See why</a>.</p>
+    {% else %}
+      <p class="small">Explains this finding in plain language and proposes steps for what was detected. Every sentence names its source: the knowledge base or the explanation of the priority.</p>
+    {% endif %}
+    {% if can_request %}
+      <form method="post" action="{% url 'assistant:request' organization.slug finding.pk %}" class="inline">
+        {% csrf_token %}
+        <button type="submit">{% if draft %}Try again{% else %}Explain this finding{% endif %}</button>
+      </form>
+      <p class="small muted">With the {{ settings.get_provider_display }} provider: {% if settings.provider == "offline" %}nothing leaves the platform.{% elif state.external %}addresses and names are hidden, then the rest goes to {{ state.destination }}.{% else %}addresses and names are hidden, then the rest goes to the model on this computer.{% endif %}</p>
+    {% endif %}
+  {% else %}
+    {% if draft.status == "draft" %}<p class="message message-warning small">A draft: nobody has reviewed it yet. Compare each step with the plan above before you act on it.</p>{% endif %}
+    {% if draft.stale %}<p class="message message-warning small">The finding's priority changed after this draft was written. Ask for a new one.</p>{% endif %}
+    {% include "assistant/_answer.html" %}
+    <details class="sources-box">
+      <summary>Sources ({{ draft.sources|length }})</summary>
+      {% include "assistant/_sources.html" %}
+    </details>
+    <p class="small muted">Written by the {{ draft.get_provider_display }} provider{% if draft.model %} ({{ draft.model }}){% endif %} on {{ draft.finished_at|date:"Y-m-d H:i" }} UTC{% if draft.provider == "offline" %}; nothing left the platform{% else %}; {{ draft.redactions }} value{{ draft.redactions|pluralize }} hidden before sending{% endif %}.{% if draft.reviewed_by %} Reviewed by {{ draft.reviewed_by.first_name|default:draft.reviewed_by.username }} on {{ draft.reviewed_at|date:"Y-m-d" }}.{% endif %}
+      <a href="{% url 'assistant:draft' organization.slug draft.pk %}">Checks and what was sent</a></p>
+    {% if can_review %}
+      <div class="inline-controls">
+        {% if draft.status == "draft" %}
+          <form method="post" action="{% url 'assistant:review' organization.slug draft.pk %}" class="inline">
+            {% csrf_token %}<input type="hidden" name="decision" value="reviewed">
+            <button type="submit" class="small">Mark as reviewed</button>
+          </form>
+        {% endif %}
+        <form method="post" action="{% url 'assistant:review' organization.slug draft.pk %}" class="inline">
+          {% csrf_token %}<input type="hidden" name="decision" value="discarded">
+          <button type="submit" class="secondary small">Discard</button>
+        </form>
+        {% if can_request %}
+          <form method="post" action="{% url 'assistant:request' organization.slug finding.pk %}" class="inline">
+            {% csrf_token %}<button type="submit" class="secondary small">Write a new draft</button>
+          </form>
+        {% endif %}
+      </div>
+    {% endif %}
+  {% endif %}
+</section>

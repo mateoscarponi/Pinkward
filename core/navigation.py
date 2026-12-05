@@ -50,6 +50,7 @@ SECTIONS = (
         "Fix it",
         (
             ("Problems to fix", "remediation:list", "remediation", ()),
+            ("Remediation assistant", "assistant:overview", "assistant", ()),
             ("Warnings sent", "notices:list", "notices", ()),
             ("Alarm rules", "detection:overview", "detection", ()),
             ("Traps for attackers", "intel:overview", "intel", ()),

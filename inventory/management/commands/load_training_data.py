@@ -88,7 +88,10 @@ class Command(BaseCommand):
         parser.add_argument(
             "--history",
             action="store_true",
-            help="Logistics only: add a week of surface monitoring (two photos and what changed).",
+            help=(
+                "Logistics only: add a week of surface monitoring (two photos and what changed) "
+                "and the look-alike domains it found."
+            ),
         )
 
     def handle(self, *args, **options):
@@ -120,10 +123,15 @@ class Command(BaseCommand):
         if scenario == "logistics":
             self._logistics(organization, user)
             if options["history"]:
+                from lookalikes.training import record_training_check
                 from monitoring.training import record_training_history
 
                 if record_training_history(organization, user):
                     self.stdout.write("Surface monitoring: last week's photo and today's.")
+                if record_training_check(organization, user):
+                    self.stdout.write(
+                        "Look-alike domains: a recorded check of the certificate logs."
+                    )
         else:
             self._water(organization, user)
         self.stdout.write(

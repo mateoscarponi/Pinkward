@@ -647,8 +647,10 @@ def test_the_training_scenario_has_a_week_of_monitoring(make_user):
     } <= found_kinds
     services_findings = org.findings.filter(asset__kind=Asset.Kind.SERVICE).count()
     assert services_findings == 6  # the landing page's six exposed services are unchanged
-    titles = set(change_findings(org).values_list("title", flat=True))
+    lookalikes = change_findings(org).filter(fingerprint_id__startswith="change:lookalike-domain:")
+    titles = set(change_findings(org).exclude(pk__in=lookalikes).values_list("title", flat=True))
     assert titles == {"New host name", "DMARC got worse", "Certificate expires soon"}
+    assert lookalikes.count() == 4  # the look-alike domains monitoring found (ADR 0010)
     call_command("load_training_data", username="trainer", history=True)  # once only
     assert SurfaceSnapshot.objects.filter(organization=org).count() == 4
 

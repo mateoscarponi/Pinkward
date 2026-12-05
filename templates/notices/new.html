@@ -1,11 +1,16 @@
 {% extends "base.html" %}
-{% block title %}New warning · {{ organization.name }}{% endblock %}
+{% block title %}{% if takedown %}New takedown request{% else %}New warning{% endif %} · {{ organization.name }}{% endblock %}
 {% block content %}
 <header class="page-head">
   <div>
     <p class="eyebrow"><a href="{% url 'notices:list' organization.slug %}">Notices</a></p>
-    <h1>New warning</h1>
-    <p class="sub">Send it to a contact from a trusted public record. The message is written for you; you can add a short note.</p>
+    {% if takedown %}
+      <h1>New takedown request</h1>
+      <p class="sub">Send it to the abuse contact of the registrar or of the hosting provider, from public registry records. The message is written for you; you can add a short note.</p>
+    {% else %}
+      <h1>New warning</h1>
+      <p class="sub">Send it to a contact from a trusted public record. The message is written for you; you can add a short note.</p>
+    {% endif %}
   </div>
 </header>
 <form method="post" class="card narrow">

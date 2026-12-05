@@ -3,6 +3,9 @@
 Only three channels are used: the owner's ``security.txt`` (RFC 9116), the RDAP ``abuse``
 role of the IP block found through the IANA bootstrap (RFC 9083 and RFC 9224), and, as a
 clearly labelled fallback, the RFC 2142 role mailboxes. Contacts are never scraped from pages.
+
+A takedown request about a look-alike domain (ADR 0010) goes to the registrar and the hosting
+provider, found in RDAP only: the look-alike itself is never asked for a contact.
 """
 
 from __future__ import annotations
@@ -22,6 +25,7 @@ from core import netsafe
 BOOTSTRAP_URLS = {
     4: "https://data.iana.org/rdap/ipv4.json",
     6: "https://data.iana.org/rdap/ipv6.json",
+    "dns": "https://data.iana.org/rdap/dns.json",
 }
 _EMAIL = re.compile(r"^mailto:(?P<email>[^?\s]+)", re.IGNORECASE)
 
@@ -128,14 +132,7 @@ def _entity_emails(entity: dict, wanted_role: str) -> list[tuple[str, str]]:
     return found
 
 
-def rdap_abuse_contacts(ip: str, *, fetch=_get_json) -> list[Contact]:
-    try:
-        base = rdap_base_url(ip, fetch=fetch)
-        if base is None:
-            return []
-        record = fetch(f"{base.rstrip('/')}/ip/{ipaddress.ip_address(ip)}")
-    except (requests.RequestException, ValueError):
-        return []
+def _abuse_contacts(record: dict, where: str, note: str = "") -> list[Contact]:
     found = []
     for entity in record.get("entities", []) or []:
         if isinstance(entity, dict):
@@ -144,9 +141,67 @@ def rdap_abuse_contacts(ip: str, *, fetch=_get_json) -> list[Contact]:
     for email, handle in found:
         if email not in seen and _valid_email(email):
             seen.add(email)
-            detail = f"{base} entity {handle}".strip()
-            contacts.append(Contact(email, "rdap_abuse", detail[:255]))
+            detail = f"{where} entity {handle}".strip()
+            contacts.append(Contact(email, "rdap_abuse", detail[:255], note))
     return contacts
+
+
+def rdap_abuse_contacts(ip: str, *, fetch=_get_json, note: str = "") -> list[Contact]:
+    try:
+        base = rdap_base_url(ip, fetch=fetch)
+        if base is None:
+            return []
+        record = fetch(f"{base.rstrip('/')}/ip/{ipaddress.ip_address(ip)}")
+    except (requests.RequestException, ValueError):
+        return []
+    return _abuse_contacts(record, base, note)
+
+
+def rdap_domain_base_url(domain: str, *, fetch=_get_json) -> str | None:
+    """The RDAP server of the domain's top-level domain, from the IANA bootstrap (RFC 9224)."""
+    registry = cache.get("rdap-bootstrap-dns")
+    if registry is None:
+        registry = fetch(BOOTSTRAP_URLS["dns"])
+        cache.set("rdap-bootstrap-dns", registry, timeout=24 * 60 * 60)
+    labels = domain.lower().rstrip(".").split(".")
+    best, best_len = None, 0
+    for entries, urls in registry.get("services", []):
+        https = [url for url in urls if url.startswith("https://")]
+        for entry in entries:
+            parts = str(entry).lower().split(".")
+            if https and len(parts) > best_len and labels[-len(parts) :] == parts:
+                best, best_len = https[0], len(parts)
+    return best
+
+
+def rdap_domain_abuse_contacts(domain: str, *, fetch=_get_json, note: str = "") -> list[Contact]:
+    """The registrar's abuse contact, which ICANN requires for every generic top-level domain."""
+    try:
+        base = rdap_domain_base_url(domain, fetch=fetch)
+        if base is None:
+            return []
+        record = fetch(f"{base.rstrip('/')}/domain/{domain}")
+    except (requests.RequestException, ValueError, TypeError):
+        return []
+    return _abuse_contacts(record, f"{base.rstrip('/')}/domain/{domain}", note)
+
+
+def takedown_contacts(domain: str, addresses=(), *, fetch=_get_json) -> list[Contact]:
+    """Who can take a look-alike domain down: its registrar, then the provider hosting its first
+    address. Only RDAP servers are asked; never the look-alike's own web or mail servers."""
+    contacts = rdap_domain_abuse_contacts(
+        domain, fetch=fetch, note="The registrar can suspend the domain."
+    )
+    if addresses:
+        contacts += rdap_abuse_contacts(
+            addresses[0], fetch=fetch, note="The hosting provider can take the site down."
+        )
+    unique, seen = [], set()
+    for contact in contacts:
+        if contact.email not in seen:
+            seen.add(contact.email)
+            unique.append(contact)
+    return unique
 
 
 # --- RFC 2142 fallback -------------------------------------------------------------------------

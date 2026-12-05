@@ -1,0 +1,23 @@
+{% autoescape off %}{{ notice.tlp }} - Takedown request {{ notice.reference }}
+
+Hello,
+
+We are {{ sender.name }} ({{ sender.get_kind_display }}). The domain{{ items|length|pluralize }} below {{ items|length|pluralize:"was,were" }} registered to look like our own ({{ imitated }}) and could be used to deceive our staff, customers or partners, for example with phishing emails or fake sign-in pages. We have not visited, tested or contacted {{ items|length|pluralize:"it,them" }}: everything below comes from public certificate transparency logs and public DNS records.
+{% for item in items %}
+{{ forloop.counter }}. {{ item.name }}{% if item.display != item.name %} (it reads as {{ item.display }}){% endif %}
+   How it imitates {{ item.imitates }}: {{ item.how }}.{% if item.certificate %}
+   Certificate issued on {{ item.certificate.date }} by {{ item.certificate.issuer }}{% if item.certificate.url %}: {{ item.certificate.url }}{% else %}.{% endif %}{% endif %}{% if item.addresses %}
+   Points to: {{ item.addresses|join:", " }}{% endif %}{% if item.mail %}
+   Mail servers: {{ item.mail|join:", " }}{% endif %}
+   First seen by us: {{ item.first_seen }}.
+{% endfor %}
+What we ask: please review {{ items|length|pluralize:"this domain,these domains" }} under your abuse policy, and suspend {{ items|length|pluralize:"it,them" }} or the service behind {{ items|length|pluralize:"it,them" }} if you find {{ items|length|pluralize:"it is,they are" }} used to deceive. We do not own {{ items|length|pluralize:"it,them" }}. If you need more evidence, reply to this message.
+{% if notice.note %}
+Note from the sender: {{ notice.note }}
+{% endif %}
+This message is marked {{ notice.tlp }}: {{ tlp_meaning }}
+
+{{ sender.name }}{% if platform_url %}
+{{ platform_url }}{% endif %}
+Reference: {{ notice.reference }}
+{% endautoescape %}

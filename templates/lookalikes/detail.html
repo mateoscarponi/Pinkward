@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}{{ lookalike.display|default:lookalike.name }} · {{ organization.name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'lookalikes:list' organization.slug %}">Look-alike domains</a></p>
+    <h1><code>{% include "lookalikes/_name.html" %}</code></h1>
+    <p class="meta">
+      {% if finding_open and lookalike.status == "active" %}<span class="badge badge-{{ finding.priority }}">{{ finding.get_priority_display }}</span>
+      {% elif lookalike.status == "active" %}<span class="badge badge-warn">Needs attention</span>
+      {% elif lookalike.status == "quiet" %}<span class="badge badge-monitor">Watching</span>
+      {% else %}<span class="badge badge-ok">{{ lookalike.get_status_display }}</span>{% endif %}
+      <span>Looks like <code>{{ lookalike.imitates }}</code></span>
+      {% if lookalike.is_idn %}<span>Stored in DNS as <code>{{ lookalike.name }}</code></span>{% endif %}
+    </p>
+  </div>
+  {% if can_edit %}
+    <div class="actions">
+      {% if finding_open and lookalike.status == "active" %}
+        <a class="button" href="{% url 'lookalikes:takedown' organization.slug lookalike.pk %}">Prepare a takedown request</a>
+      {% endif %}
+      {% if lookalike.is_decided %}
+        <form method="post" action="{% url 'lookalikes:watch' organization.slug lookalike.pk %}" class="inline">
+          {% csrf_token %}<button type="submit" class="secondary">Watch it again</button>
+        </form>
+      {% endif %}
+    </div>
+  {% endif %}
+</header>
+
+<div class="detail-grid">
+  <div>
+    <section class="card" aria-labelledby="how-title">
+      <h2 id="how-title">How it imitates you</h2>
+      <p class="lead">{{ lookalike.explanation|capfirst }}.</p>
+      <p class="chips">{% for technique in techniques %}<span class="badge badge-neutral">{{ technique }}</span>{% endfor %}</p>
+      {% if lookalike.is_idn %}<p class="muted small">Letters from other alphabets can look exactly like Latin ones on screen: we mark them <mark class="foreign">like this</mark>. DNS stores such names as punycode, the form that starts with "xn--".</p>{% endif %}
+    </section>
+
+    <section class="card" aria-labelledby="has-title">
+      <h2 id="has-title">What it has</h2>
+      <dl class="kv">
+        <dt>Web address</dt>
+        <dd>{% if dns.addresses %}{% for address in dns.addresses %}<code>{{ address }}</code>{% if not forloop.last %}, {% endif %}{% endfor %}{% elif lookalike.dns_checked_at %}None{% else %}Not checked yet{% endif %}</dd>
+        <dt>Mail</dt>
+        <dd>{% if dns.mx %}Mail servers: {% for host in dns.mx %}<code>{{ host }}</code>{% if not forloop.last %}, {% endif %}{% endfor %}
+          {% elif dns.null_mx %}It says it accepts no mail (a "null MX" record)
+          {% elif lookalike.dns_checked_at %}No mail servers{% else %}Not checked yet{% endif %}
+          {% if dns.spf %}<br><span class="small">Mail policy (SPF, the list of servers allowed to send its mail): <code>{{ dns.spf }}</code>{% if dns.sends_mail %}, so it can send mail{% else %}, so it sends no mail{% endif %}</span>{% endif %}</dd>
+        <dt>Name servers</dt>
+        <dd>{% if dns.ns %}{% for host in dns.ns %}<code>{{ host }}</code>{% if not forloop.last %}, {% endif %}{% endfor %}{% elif lookalike.dns_checked_at %}None: it may not be registered{% else %}Not checked yet{% endif %}</dd>
+        <dt>Newest certificate</dt>
+        <dd>{% if lookalike.newest_certificate_at %}Issued {{ lookalike.newest_certificate_at|date:"Y-m-d" }}{% if lookalike.newest_certificate_issuer %} by <span class="small">{{ lookalike.newest_certificate_issuer }}</span>{% endif %}
+          {% if lookalike.certificate_url %}<br><a href="{{ lookalike.certificate_url }}" rel="noopener noreferrer">See it in the certificate log</a>{% elif lookalike.newest_certificate_id %}<br><span class="muted small">Log entry {{ lookalike.newest_certificate_id }} (training data)</span>{% endif %}
+          <br><span class="muted small">{{ lookalike.certificates }} certificate{{ lookalike.certificates|pluralize }} seen; one younger than {{ recent_days }} days counts as new.</span>
+          {% else %}—{% endif %}</dd>
+        {% if lookalike.names_seen %}
+          <dt>Names in its certificates</dt>
+          <dd class="chips">{% for name in lookalike.names_seen %}<code>{{ name }}</code>{% endfor %}</dd>
+        {% endif %}
+        <dt>First seen</dt><dd>{{ lookalike.first_seen|date:"Y-m-d" }}</dd>
+        <dt>Last DNS check</dt><dd>{{ lookalike.dns_checked_at|date:"Y-m-d H:i"|default:"—" }}</dd>
+      </dl>
+      <p class="muted small">From public certificate logs and public DNS records. We never visited this domain or sent it anything.</p>
+    </section>
+
+    {% if takedowns %}
+      <section class="card" aria-labelledby="takedown-title">
+        <h2 id="takedown-title">Takedown requests</h2>
+        <ul class="plain">
+          {% for notice in takedowns %}
+            <li><a href="{% url 'notices:detail' organization.slug notice.pk %}"><code>{{ notice.reference }}</code></a> to {{ notice.recipient_email }} · {{ notice.get_status_display }}{% if notice.outcome %} · {{ notice.get_outcome_display }}{% endif %}</li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endif %}
+  </div>
+
+  <aside>
+    {% if finding %}
+      <section class="card" aria-labelledby="finding-title">
+        <h3 id="finding-title">Finding</h3>
+        <p class="small"><span class="badge badge-{% if finding_open %}{{ finding.priority }}{% else %}ok{% endif %}">{% if finding_open %}{{ finding.get_priority_display }}{% else %}Closed{% endif %}</span>
+          {% if not finding_open and finding.resolution %}{{ finding.resolution }}{% endif %}</p>
+        <p class="small"><a href="{% url 'remediation:detail' organization.slug finding.pk %}">Why this priority, and what to do</a></p>
+      </section>
+    {% endif %}
+
+    {% if lookalike.is_decided %}
+      <section class="card" aria-labelledby="decision-title">
+        <h3 id="decision-title">{% if lookalike.status == "ours" %}Yours{% else %}Harmless{% endif %}</h3>
+        <p class="small">Marked{% if lookalike.decided_by %} by {{ lookalike.decided_by.first_name|default:lookalike.decided_by.username }}{% endif %} on {{ lookalike.decided_at|date:"Y-m-d" }}.</p>
+        {% if lookalike.decision_note %}<p class="small">{{ lookalike.decision_note }}</p>{% endif %}
+        {% if lookalike.status == "harmless" %}<p class="small muted">If it gets a new certificate, a web address or mail servers, it comes back by itself.</p>{% endif %}
+      </section>
+    {% elif can_edit %}
+      <section class="card" aria-labelledby="ours-title">
+        <h3 id="ours-title">Is it yours?</h3>
+        <p class="small muted">If your organization registered it, say so: its finding closes and it is no longer watched.</p>
+        <form method="post" action="{% url 'lookalikes:decide' organization.slug lookalike.pk %}">
+          {% csrf_token %}<input type="hidden" name="status" value="ours">
+          <button type="submit" class="secondary">It's ours</button>
+        </form>
+      </section>
+      <section class="card" aria-labelledby="harmless-title">
+        <h3 id="harmless-title">Is it harmless?</h3>
+        <form method="post" action="{% url 'lookalikes:decide' organization.slug lookalike.pk %}">
+          {% csrf_token %}<input type="hidden" name="status" value="harmless">
+          <label for="id_note">Why</label>
+          <textarea name="note" id="id_note" rows="3" minlength="10" maxlength="500" required></textarea>
+          <p class="help">For example: a company with the same name in another country. It comes back by itself if it gets a new certificate, a web address or mail servers.</p>
+          <button type="submit" class="secondary">Mark harmless</button>
+        </form>
+      </section>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

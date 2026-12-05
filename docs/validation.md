@@ -10,13 +10,13 @@ on PostgreSQL 17 with Python 3.12 and 3.13.
 
 | Check | Result |
 |-------|--------|
-| Automated tests | 542 passed locally (2026-12-01, with the search-engine connector); green on PostgreSQL in CI |
-| Line and branch coverage | 94% (CI minimum: 80%) |
+| Automated tests | 628 passed locally (2026-12-05, with look-alike domains); green on PostgreSQL in CI |
+| Line and branch coverage | 94.8% (2026-12-05; CI minimum: 80%) |
 | `manage.py check --deploy` with production settings | No issues (one documented, silenced warning: HSTS preload is an operator decision) |
 | Pending migrations | None |
 | `pip-audit` on hash-pinned runtime dependencies | No known vulnerabilities |
 | CycloneDX SBOM (runtime) | Generated, 32 components |
-| Knowledge base | 26 fingerprints in 8 packs and 27 Suricata rules, all valid; the 35 cited sources were checked and are reachable |
+| Knowledge base | 26 fingerprints in 8 packs and 27 Suricata rules, all valid; the 35 cited sources were checked and are reachable, and so were the 2 added with look-alike domains (2026-12-05) |
 | CI workflows | Parsed strictly by a test (`tests/test_workflows.py`); every action pinned to a commit |
 | Browser walk-through of the running application | Local mode with both training scenarios; 113 pages reached from the organizations list, all rendered with HTTP 200, none with an inline script, style or event handler under the strict CSP, and no console errors; every form and action exercised end to end, including both two-person approvals, a background test run ended by the emergency stop, and discovery in the background |
 
@@ -65,6 +65,10 @@ proves it. Abuse cases refer to [`threat-model.md`](threat-model.md).
 | 36 | Change a file of an evidence pack after handing it out | Its SHA-256 no longer matches the manifest and `SHA256SUMS` | `test_the_evidence_pack_holds_the_report_the_evidence_and_a_manifest` |
 | 37 | Use the search-engine connector to look up an address you do not own | Refused before any request: only addresses of verified scopes are asked about, one at a time, never by search | `test_an_address_outside_the_verified_scopes_is_never_asked_about` |
 | 38 | Store third-party data from an answer about a shared address, or leak the API key | Rows outside the verified scopes are dropped before storage; the key never reaches the database, the page or an error message | `test_a_run_imports_what_is_in_scope_and_marks_what_nobody_else_knew`, `test_the_http_client_never_leaks_the_key` |
+| 39 | Use the look-alike check to watch a brand you do not own | Questions are built only from the registrable names of verified domain scopes, never from typed text; names that imitate none of them are dropped before storage | `test_brands_are_the_registrable_verified_domains`, `test_own_and_unrelated_names_are_left_out`, `test_certificate_answers_are_read_into_lookalikes` |
+| 40 | Make the platform contact, or tip off, a look-alike's owner | Only certificate logs, the configured DNS resolver and, when a person asks, RDAP registries are queried; takedown contacts never come from the look-alike's own servers; a training check opens no connection at all | `test_takedown_contacts_come_from_registries_only`, `test_rdap_finds_the_registrar_and_the_host`, `test_a_training_check_never_opens_a_connection` |
+| 41 | Send a takedown request alone, or slip exposure data into one | Fixed template with the evidence, look-alike findings only, the same two-person approval, never sent by itself | `test_takedown_requests_follow_the_two_person_workflow`, `test_takedown_requests_hold_lookalikes_only` |
+| 42 | Overload the public certificate logs | At most 30 questions per check for all brands, two seconds apart, 8 MB per answer, and three failures in a row stop the check | `test_questions_share_one_budget_and_rotate`, `test_collect_stops_when_the_logs_stop_answering` |
 
 ### Found by the local mode review
 

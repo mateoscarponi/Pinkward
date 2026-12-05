@@ -34,6 +34,12 @@ language, close it and prove that it stays closed.
   that expire within 30 days and checks that got worse. The overview says what changed since last
   week, each change in plain words with its first fix; the important ones open a finding with the
   usual priority model and close by themselves when the cause is gone.
+- **Spots domains that pretend to be you.** It looks in the public certificate logs for names
+  registered to look like your verified domains (a swapped letter, a "1" for an "l", letters from
+  another alphabet, your name with "login") and reads their public DNS records to see whether they
+  can host a site or send mail. The dangerous ones become findings with the usual priority model;
+  you mark the rest as yours or harmless, and prepare a takedown request for the registrar that a
+  second person approves. Nothing is ever sent to the look-alike itself.
 - **Sees you from the outside, without sending a packet.** A search-engine connector (Shodan)
   asks, one address at a time and only about your verified scopes, what the internet already
   indexed, and marks every service nobody else knew about as *Not in your inventory*. It is off
@@ -126,6 +132,7 @@ flowchart LR
 | Executive reports mapped to NIST CSF 2.0 and CIS Controls v8 | Done |
 | Landing page (`site/`) with an interactive, synthetic demo | Done |
 | Search-engine connector (Shodan) for verified scopes, with "not in your inventory" findings | Done |
+| Look-alike domains: certificate logs and public DNS, prioritised findings, two-person takedown requests | Done |
 | Signed releases and build provenance | Planned |
 
 ## Quick start

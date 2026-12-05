@@ -31,6 +31,7 @@
     <li>Names outside your verified scopes stay candidates: they are listed, never checked, tested or turned into findings.</li>
     <li>A finding closes by itself when its cause is gone: the host disappeared, the certificate was renewed, the check passes again.</li>
     <li>So that one failed lookup never reports half your surface as gone, a name counts as gone only after two discoveries in a row miss it.</li>
+    <li>Every run also looks for domains that imitate yours: see <a href="{% url 'lookalikes:list' organization.slug %}">Look-alike domains</a>.</li>
   </ul>
 </details>
 

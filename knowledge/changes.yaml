@@ -8,6 +8,7 @@
 # Placeholders, filled from the change: {name} the host or domain, {before} and {after} the old and
 # new values, {date} the certificate's expiry or the day of the previous photo, {fix} the posture
 # check's own fix. The loader (knowledge/changes.py) rejects any other key or placeholder.
+# A look-alike domain (ADR 0010) uses {name} for the look-alike and {before} for your domain.
 version: 1
 changes:
   new-host:
@@ -144,6 +145,38 @@ changes:
     references:
       - title: "MITRE ATT&CK T1596: Search Open Technical Databases"
         url: https://attack.mitre.org/techniques/T1596/
+
+  lookalike-domain:
+    name: Look-alike domain
+    summary: >
+      Someone registered a domain that looks like yours and gave it a web address or mail
+      servers. Look-alike domains are used for phishing pages and for mail that asks for a
+      payment or a password in your name. One finding per look-alike (ADR 0010).
+    exploitation: {level: public, evidence: [R11.10, R11.11]}
+    automatable: false
+    human_impact: low
+    attack: {techniques: [T1583.001, T1566], mitigations: [M1056, M1017]}
+    frameworks: {csf: [ID.RA-03], cis: [9]}
+    remediation:
+      - title: Warn your people and block {name}
+        detail: >
+          Tell your staff, and customers if they deal with you by mail, that {name} is not
+          {before}. Block it in your mail filter and your web proxy or DNS filter.
+      - title: Ask for it to be taken down
+        detail: >
+          If it imitates you to deceive, use Prepare a takedown request on the Look-alike domains
+          page. It drafts a report to its registrar or hosting provider; a second administrator
+          approves it and a person sends it.
+      - title: Tell us if it is yours or harmless
+        detail: >
+          If you registered {name}, mark it as yours and verify it as one of your domains. If it
+          belongs to someone else for an honest reason, mark it as harmless. Either closes this
+          finding; new activity on a harmless one opens it again.
+    references:
+      - title: "MITRE ATT&CK T1583.001: Acquire Infrastructure: Domains"
+        url: https://attack.mitre.org/techniques/T1583/001/
+      - title: "Unicode Technical Standard #39: Unicode Security Mechanisms"
+        url: https://www.unicode.org/reports/tr39/
 
   check-regressed:
     name: A posture check got worse

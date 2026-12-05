@@ -179,11 +179,16 @@ def organizations_to_monitor():
     return Organization.objects.filter(pk__in=ids).order_by("pk")
 
 
-def run(run: MonitoringRun, *, discovery_sources=None, posture_sources=None) -> MonitoringRun:
+def run(
+    run: MonitoringRun, *, discovery_sources=None, posture_sources=None, lookalike_sources=None
+) -> MonitoringRun:
     """Discover every verified domain, run the posture checks, and compare the result with the
-    photo taken before the run. Each step records its own photo."""
+    photo taken before the run. Each step records its own photo. Then look for domains that
+    imitate the verified ones (ADR 0010)."""
     from inventory import discovery
     from inventory.views import running_discoveries
+    from lookalikes import services as lookalikes
+    from lookalikes.models import LookalikeCheck
     from posture import services as posture
 
     organization = run.organization
@@ -209,6 +214,23 @@ def run(run: MonitoringRun, *, discovery_sources=None, posture_sources=None) -> 
     except Exception:
         logger.exception("Monitoring: posture checks failed for organization %s", organization.pk)
         errors.append("The posture checks failed.")
+    if lookalikes.running(organization).exists():
+        errors.append("A look-alike check was already running; it records its own results.")
+    else:
+        trigger = (
+            LookalikeCheck.Trigger.SCHEDULE
+            if run.trigger == MonitoringRun.Trigger.SCHEDULE
+            else LookalikeCheck.Trigger.MANUAL
+        )
+        try:
+            lookalikes.run_check(
+                organization, user=run.started_by, trigger=trigger, sources=lookalike_sources
+            )
+        except Exception:
+            logger.exception(
+                "Monitoring: look-alike check failed for organization %s", organization.pk
+            )
+            errors.append("The look-alike domain check failed.")
 
     run.snapshot = latest(organization)
     if run.snapshot is not None:

@@ -4,7 +4,7 @@
 <header class="page-head">
   <div>
     <p class="eyebrow"><a href="{% url 'notices:list' organization.slug %}">Notices</a></p>
-    <h1>Notice {{ notice.reference }}</h1>
+    <h1>{{ notice.get_kind_display }} {{ notice.reference }}</h1>
     <p class="meta">
       <span class="badge badge-{% if notice.status == 'sent' or notice.status == 'acknowledged' %}ok{% elif notice.status == 'pending' or notice.status == 'approved' %}planned{% else %}monitor{% endif %}">{{ notice.get_status_display }}</span>
       {% if notice.outcome %}<span>{{ notice.get_outcome_display }}</span>{% endif %}

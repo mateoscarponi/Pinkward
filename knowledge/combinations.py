@@ -25,7 +25,18 @@ RULE_ID = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 PLACEHOLDERS = frozenset({"host"})
 _PLACEHOLDER = re.compile(r"\{([^{}]*)\}")
 _RULE_KEYS = {"id", "name", "scope", "when", "raise", "explanation", "evidence"}
-_CONDITION_KEYS = {"fingerprint", "pack", "authentication", "kev", "public"}
+_CONDITION_KEYS = {
+    "fingerprint",
+    "pack",
+    "authentication",
+    "kev",
+    "public",
+    "mail",
+    "address",
+    "new_certificate",
+}
+# Facts about a look-alike domain (ADR 0010); false for every other finding.
+SIGNALS = ("mail", "address", "new_certificate")
 
 
 @dataclass(frozen=True)
@@ -35,9 +46,13 @@ class Condition:
     authentication: tuple[str, ...] = ()
     kev: bool | None = None
     public: bool | None = None
+    mail: bool | None = None
+    address: bool | None = None
+    new_certificate: bool | None = None
 
     def matches(self, facts: dict[str, Any]) -> bool:
-        """``facts``: fingerprint, pack, authentication, kev and public of one finding."""
+        """``facts``: fingerprint, pack, authentication, kev, public and the look-alike signals
+        of one finding."""
         if self.fingerprint and facts.get("fingerprint") not in self.fingerprint:
             return False
         if self.pack and facts.get("pack") not in self.pack:
@@ -46,6 +61,10 @@ class Condition:
             return False
         if self.kev is not None and bool(facts.get("kev")) != self.kev:
             return False
+        for key in SIGNALS:
+            wanted = getattr(self, key)
+            if wanted is not None and bool(facts.get(key)) != wanted:
+                return False
         return self.public is None or bool(facts.get("public")) == self.public
 
 
@@ -90,7 +109,7 @@ def _condition(data: Any, name: str) -> Condition:
     _require(isinstance(data, dict) and data, f"{name}: a condition must be a non-empty mapping")
     unknown = set(data) - _CONDITION_KEYS
     _require(not unknown, f"{name}: unknown condition keys {sorted(unknown)}")
-    for key in ("kev", "public"):
+    for key in ("kev", "public", *SIGNALS):
         _require(key not in data or isinstance(data[key], bool), f"{name}: {key} is true or false")
     return Condition(
         fingerprint=_choices(data["fingerprint"], None, f"{name}.fingerprint")
@@ -102,6 +121,7 @@ def _condition(data: Any, name: str) -> Condition:
         else (),
         kev=data.get("kev"),
         public=data.get("public"),
+        **{key: data.get(key) for key in SIGNALS},
     )
 
 

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Takedown request · {{ organization.name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'lookalikes:detail' organization.slug lookalike.pk %}">{{ lookalike.display|default:lookalike.name }}</a></p>
+    <h1>Who can take <code>{% include "lookalikes/_name.html" %}</code> down?</h1>
+    <p class="sub">The registrar that sold the domain can suspend it, and the provider hosting its site can take the site down. We found their abuse contacts in public registry records (RDAP, the registration data access protocol). We never ask the look-alike itself.</p>
+  </div>
+</header>
+
+<p class="message">The request is a fixed message with the evidence: how the name imitates yours, its newest certificate and its DNS records.
+  Another administrator approves it, and someone sends it by hand: nothing goes out by itself.</p>
+
+{% if contacts %}
+  <div class="table-wrap">
+    <table>
+      <caption class="visually-hidden">Abuse contacts for {{ lookalike.name }}</caption>
+      <thead><tr><th scope="col">Contact</th><th scope="col">Found in</th><th scope="col"><span class="visually-hidden">Use</span></th></tr></thead>
+      <tbody>
+        {% for contact in contacts %}
+          <tr>
+            <td>{{ contact.email }}<br><span class="muted small">{{ contact.note|default:"Abuse contact" }}</span></td>
+            <td class="small"><code class="wrap">{{ contact.detail }}</code></td>
+            <td><a class="button secondary small" href="{% url 'notices:new' organization.slug %}?finding={{ finding.pk }}&amp;recipient={{ contact.email|urlencode }}&amp;source={{ contact.source|urlencode }}&amp;detail={{ contact.detail|urlencode }}">Use</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty">
+    <p>No abuse contact was found in the registry records. Look the registrar up on its own website, then enter its abuse contact by hand.</p>
+    <p><a class="button secondary" href="{% url 'notices:new' organization.slug %}?finding={{ finding.pk }}">Enter a contact by hand</a></p>
+  </div>
+{% endif %}
+{% endblock %}

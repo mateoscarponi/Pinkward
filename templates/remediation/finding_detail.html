@@ -15,7 +15,11 @@
   {% if can_edit %}
     <div class="actions">
       {% if finding.status == "open" or finding.status == "mitigated" %}
-        <a class="button secondary" href="{% url 'notices:contacts' organization.slug finding.pk %}">Prepare a notice</a>
+        {% if finding.change.type == "lookalike-domain" and finding.change.lookalike %}
+          <a class="button secondary" href="{% url 'lookalikes:takedown' organization.slug finding.change.lookalike %}">Prepare a takedown request</a>
+        {% else %}
+          <a class="button secondary" href="{% url 'notices:contacts' organization.slug finding.pk %}">Prepare a notice</a>
+        {% endif %}
       {% endif %}
       {% if finding.asset.kind == "service" and finding.status != "resolved" %}
         <form method="post" action="{% url 'validation:retest' organization.slug finding.pk %}" class="inline">
@@ -47,7 +51,7 @@
         <p>{{ finding.change.text }}</p>
         <p class="muted small">Seen by {{ finding.change.source|default:"surface monitoring" }} on {{ finding.change.detected_at|slice:":10" }}.
           {% if finding.status == "resolved" %}{{ finding.resolution }}{% endif %}
-          <a href="{% url 'monitoring:changes' organization.slug %}">All changes</a></p>
+          {% if finding.change.type == "lookalike-domain" and finding.change.lookalike %}<a href="{% url 'lookalikes:detail' organization.slug finding.change.lookalike %}">The look-alike and its evidence</a>{% else %}<a href="{% url 'monitoring:changes' organization.slug %}">All changes</a>{% endif %}</p>
       </section>
     {% endif %}
 

@@ -1,5 +1,9 @@
 """Notice lifecycle: draft → pending approval → approved → sent → acknowledged → closed.
 
+Exposure notices go to the owners of exposed systems; takedown requests go to the registrar or
+hosting provider of a domain that imitates the organization (ADR 0010). Both follow the same
+rules, and neither is ever sent by itself.
+
 Rules (decisions D5.2, D5.3 and D10.1):
 * only findings of the sending organization can be included;
 * the body is rendered from a fixed template, with an optional short note: no free-form text
@@ -33,6 +37,7 @@ TLP_MEANING = {
     "TLP:AMBER+STRICT": "share it only within your organization.",
     "TLP:RED": "it is for you only; do not share it further.",
 }
+TAKEDOWN_PREFIX = "change:lookalike-domain:"
 SOURCE_LABEL = {
     "shadowserver": "public scan reports delivered to network owners",
     "inventory": "the asset inventory of the reporting organization",
@@ -45,8 +50,48 @@ def _require(notice: Notice, *statuses: str) -> None:
         raise ValidationError(f"This action is not possible while the notice is {notice.status}.")
 
 
+def kind_of(findings) -> str:
+    """A takedown request covers look-alike domains only; everything else is an exposure notice."""
+    kinds = {
+        Notice.Kind.TAKEDOWN
+        if f.fingerprint_id.startswith(TAKEDOWN_PREFIX)
+        else Notice.Kind.EXPOSURE
+        for f in findings
+    }
+    if len(kinds) > 1:
+        raise ValidationError(
+            "A takedown request covers look-alike domains only: send the other findings in a "
+            "notice of their own."
+        )
+    return kinds.pop() if kinds else Notice.Kind.EXPOSURE
+
+
+def _render_takedown(notice: Notice, findings) -> None:
+    from lookalikes.findings import notice_item
+
+    items = [item for item in (notice_item(finding) for finding in findings) if item]
+    imitated = ", ".join(sorted({item["imitates"] for item in items})) or notice.organization.name
+    count = len(items)
+    context = {
+        "notice": notice,
+        "sender": notice.organization,
+        "items": items,
+        "imitated": imitated,
+        "tlp_meaning": TLP_MEANING[notice.tlp],
+        "platform_url": settings.PLATFORM_URL,
+    }
+    notice.subject = (
+        f"[{notice.tlp}] Takedown request {notice.reference}: "
+        f"{count} domain{'s' if count != 1 else ''} imitating {imitated}"
+    )[:200]
+    notice.body = render_to_string("notices/email/takedown.txt", context)
+
+
 def render(notice: Notice) -> None:
     findings = list(notice.findings.select_related("asset").order_by("-priority_rank"))
+    if notice.kind == Notice.Kind.TAKEDOWN:
+        _render_takedown(notice, findings)
+        return
     items = []
     for finding in findings:
         fingerprint = definition(finding.fingerprint_id)
@@ -98,8 +143,10 @@ def create_draft(
         raise PermissionDenied
     if any(f.status not in Finding.ACTIVE_STATUSES or f.asset.is_decoy for f in findings):
         raise ValidationError("Only open findings on real (non-decoy) assets can be notified.")
+    kind = kind_of(findings)
     notice = Notice.objects.create(
         organization=organization,
+        kind=kind,
         recipient_email=recipient_email.strip().lower(),
         contact_source=contact_source,
         contact_detail=contact_detail.strip()[:255],
@@ -118,6 +165,7 @@ def create_draft(
         target=notice,
         findings=len(findings),
         contact_source=contact_source,
+        kind=kind,
     )
     return notice
 

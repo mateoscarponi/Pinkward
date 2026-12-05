@@ -13,7 +13,7 @@ from django.utils import timezone
 from inventory.importers import Row, parse_inventory
 from inventory.services import run_import
 from knowledge import combinations as rules_file
-from knowledge.registry import get_knowledge_base
+from knowledge.registry import definition, get_knowledge_base
 from knowledge.schema import SchemaError
 from orgs.models import Membership
 from remediation import combinations, lifecycle, prioritization, services
@@ -68,11 +68,16 @@ def test_the_rules_file_names_real_fingerprints_and_cited_sources():
         "admin-panel-with-exploited-flaw",
         "open-data-store-on-public-address",
         "remote-access-beside-industrial-protocol",
+        "lookalike-domain-with-mail",
+        "lookalike-domain-with-fresh-site",
+        "lookalike-domain-ready-for-phishing",
     ]
     for rule in rules:
         for condition in rule.when:
             for fingerprint in condition.fingerprint:
-                assert knowledge.get(fingerprint) is not None, fingerprint
+                # A fingerprint of the knowledge packs, or a surface-change type (ADR 0010).
+                known = knowledge.get(fingerprint) or definition(fingerprint)
+                assert known is not None, fingerprint
         for reference in rule.evidence:
             assert f"| {reference} |" in research, reference
 

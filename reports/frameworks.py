@@ -23,6 +23,7 @@ CSF_SUBCATEGORIES = {
     "ID.AM-02": "Inventories of software, services, and systems managed by the organization are "
     "maintained",
     "ID.RA-01": "Vulnerabilities in assets are identified, validated, and recorded",
+    "ID.RA-03": "Internal and external threats to the organization are identified and recorded",
     "ID.RA-08": "Processes for receiving, analyzing, and responding to vulnerability disclosures "
     "are established",
     "PR.AA-05": "Access permissions, entitlements, and authorizations are defined in a policy, "

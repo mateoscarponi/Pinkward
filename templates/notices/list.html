@@ -5,7 +5,7 @@
   <div>
     <p class="eyebrow">Fix it</p>
     <h1>Warnings sent</h1>
-    <p class="sub">Short, clear messages to the people in charge of a machine that is exposed. A second administrator approves each one before it goes out.</p>
+    <p class="sub">Short, clear messages to the people in charge of a machine that is exposed, and takedown requests for domains that imitate yours. A second administrator approves each one before it goes out.</p>
   </div>
   <div class="actions"><a class="button" href="{% url 'notices:new' organization.slug %}">New notice</a></div>
 </header>
@@ -16,7 +16,7 @@
       <tbody>
         {% for notice in notices %}
           <tr>
-            <td><a class="row-link" href="{% url 'notices:detail' organization.slug notice.pk %}"><code>{{ notice.reference }}</code></a></td>
+            <td><a class="row-link" href="{% url 'notices:detail' organization.slug notice.pk %}"><code>{{ notice.reference }}</code></a>{% if notice.kind == "takedown" %}<br><span class="muted small">{{ notice.get_kind_display }}</span>{% endif %}</td>
             <td>{{ notice.recipient_email }}</td>
             <td><span class="badge badge-{% if notice.status == 'sent' or notice.status == 'acknowledged' %}ok{% elif notice.status == 'pending' or notice.status == 'approved' %}planned{% else %}monitor{% endif %}">{{ notice.get_status_display }}</span></td>
             <td class="muted">{{ notice.get_outcome_display }}</td>

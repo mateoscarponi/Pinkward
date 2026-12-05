@@ -12,7 +12,12 @@ def _new_reference() -> str:
 
 
 class Notice(models.Model):
-    """A message to the owner of exposed systems, sent only after a second person approves it."""
+    """A message to the owner of exposed systems, or a request to take down a domain that imitates
+    the organization (ADR 0010), sent only after a second person approves it."""
+
+    class Kind(models.TextChoices):
+        EXPOSURE = "exposure", "Exposure notice"
+        TAKEDOWN = "takedown", "Takedown request"
 
     class Status(models.TextChoices):
         DRAFT = "draft", "Draft"
@@ -45,6 +50,7 @@ class Notice(models.Model):
 
     organization = models.ForeignKey(Organization, on_delete=models.CASCADE, related_name="notices")
     reference = models.CharField(max_length=16, unique=True, default=_new_reference, editable=False)
+    kind = models.CharField(max_length=10, choices=Kind.choices, default=Kind.EXPOSURE)
     findings = models.ManyToManyField(Finding, related_name="notices")
     recipient_email = models.EmailField()
     contact_source = models.CharField(max_length=16, choices=ContactSource.choices)

@@ -44,7 +44,11 @@ TYPES = (
     "certificate-expiring",
     "check-regressed",
     "not-in-inventory",
+    "lookalike-domain",
 )
+# Types with one finding per subject on the same asset: the key ends with the subject's id, as
+# ``change:lookalike-domain:42`` (ADR 0010).
+PER_SUBJECT = frozenset({"lookalike-domain"})
 PLACEHOLDERS = frozenset({"name", "before", "after", "date", "fix"})
 CSF_CODE = re.compile(r"^(GV|ID|PR|DE|RS|RC)\.[A-Z]{2}-\d{2}$")
 CHECK_ID = re.compile(r"^[a-z][a-z_]*$")
@@ -313,6 +317,7 @@ def get_change_types() -> dict[str, ChangeType]:
 
 
 def key_for(type_id: str, check_id: str = "") -> str:
+    """The finding key of a change: its type, then the posture check or the subject's id."""
     return PREFIX + type_id + (f":{check_id}" if check_id else "")
 
 
@@ -324,6 +329,8 @@ def resolve(key: str) -> ChangeType | None:
     change_type = get_change_types().get(type_id)
     if change_type is None:
         return None
+    if check_id and type_id in PER_SUBJECT:
+        return change_type if check_id.isdigit() else None
     if check_id:
         return change_type.for_check(check_id) if check_id in change_type.checks else None
     return change_type

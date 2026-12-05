@@ -91,6 +91,7 @@ def prepare(stdout=None) -> list:
             )
         users = ensure_local_users()
     _add_monitoring_history(users[0])
+    _add_lookalikes(users[0])
     return users
 
 
@@ -108,11 +109,25 @@ def _add_monitoring_history(user) -> None:
         record_training_history(organization, user)
 
 
+def _add_lookalikes(user) -> None:
+    """Give the logistics training scenario its look-alike domains, once, also in a database
+    created before the look-alike check existed."""
+    from inventory.management.commands.load_training_data import DEFAULT_NAMES
+    from lookalikes.training import record_training_check
+
+    organization = Organization.objects.filter(
+        name=DEFAULT_NAMES["logistics"], is_training=True
+    ).first()
+    if organization is not None:
+        record_training_check(organization, user)
+
+
 def _end_interrupted_jobs() -> None:
     """Background jobs run inside the local server: any still marked as running were cut short."""
     from django.utils import timezone
 
     from inventory.models import DiscoveryRun
+    from lookalikes.models import LookalikeCheck
     from validation.models import TestRun
 
     now = timezone.now()
@@ -121,6 +136,7 @@ def _end_interrupted_jobs() -> None:
         status=TestRun.Status.STOPPED, summary=note, finished_at=now
     )
     DiscoveryRun.objects.filter(finished_at__isnull=True).update(errors=[note], finished_at=now)
+    LookalikeCheck.objects.filter(finished_at__isnull=True).update(errors=[note], finished_at=now)
 
 
 def _sign_in(request, user) -> None:

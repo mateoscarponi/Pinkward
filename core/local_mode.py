@@ -186,6 +186,43 @@ def start_schedule() -> threading.Thread:
     return thread
 
 
+def start_tutorial(stdout=None) -> threading.Thread | None:
+    """Serve the tutorial (``tutorial/serve.py``) next to the platform, so the Learn link works.
+
+    Only when ``TUTORIAL_URL`` points at this computer. If its port is already taken (the
+    tutorial is running on its own, for example) nothing is started.
+    """
+    import http.server
+    import importlib.util
+    from functools import partial
+    from urllib.parse import urlsplit
+
+    url = urlsplit(settings.TUTORIAL_URL or "")
+    if url.hostname not in {"localhost", "127.0.0.1"} or not url.port:
+        return None
+    path = settings.BASE_DIR / "tutorial" / "serve.py"
+    if not path.is_file():
+        return None
+    spec = importlib.util.spec_from_file_location("breakwater_tutorial_serve", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    handler = partial(module.Handler, directory=str(path.parent))
+    class Server(http.server.ThreadingHTTPServer):
+        # Without address reuse a second server on the same port fails, on Windows too.
+        allow_reuse_address = False
+        allow_reuse_port = False
+
+    try:
+        server = Server(("127.0.0.1", url.port), handler)
+    except OSError:
+        return None
+    thread = threading.Thread(target=server.serve_forever, name="local-tutorial", daemon=True)
+    thread.start()
+    if stdout is not None:
+        stdout.write(f"Tutorial on http://localhost:{url.port}/")
+    return thread
+
+
 def _schedule_loop() -> None:
     last: dict[str, float] = {}
     started = time.monotonic()

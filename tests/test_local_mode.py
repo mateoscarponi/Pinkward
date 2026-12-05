@@ -104,6 +104,7 @@ def test_runlocal_refuses_without_local_mode_or_on_a_public_address(monkeypatch,
     started = []
     monkeypatch.setattr(local_mode, "prepare", lambda **_: started.append("prepare"))
     monkeypatch.setattr(local_mode, "start_schedule", lambda: started.append("schedule"))
+    monkeypatch.setattr(local_mode, "start_tutorial", lambda **_: started.append("tutorial"))
     monkeypatch.setattr(RunserverCommand, "run", lambda self, **options: started.append("serve"))
     with pytest.raises(CommandError, match="LOCAL_MODE"):
         call_command("runlocal", "127.0.0.1:8765", use_reloader=False)
@@ -112,7 +113,7 @@ def test_runlocal_refuses_without_local_mode_or_on_a_public_address(monkeypatch,
         call_command("runlocal", "0.0.0.0:8765", use_reloader=False)
     assert started == []
     call_command("runlocal", "127.0.0.1:8765", use_reloader=False)
-    assert started == ["prepare", "schedule", "serve"]
+    assert started == ["prepare", "schedule", "tutorial", "serve"]
 
 
 def test_deploy_checks_flag_local_mode(settings):
@@ -221,3 +222,26 @@ def test_an_empty_dashboard_says_so(client, member):
     assert "Nothing to fix right now." in page
     assert "Security score" in page
     assert "No test has run yet." in page
+
+
+def test_runlocal_serves_the_tutorial_on_this_computer(settings):
+    import socket
+    import urllib.request
+
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        port = probe.getsockname()[1]
+    settings.TUTORIAL_URL = f"http://localhost:{port}/"
+    assert local_mode.start_tutorial() is not None
+    with urllib.request.urlopen(f"http://127.0.0.1:{port}/", timeout=5) as response:
+        assert response.status == 200
+        assert b"Breakwater" in response.read()
+    # A port already in use (the tutorial running on its own) is left alone.
+    assert local_mode.start_tutorial() is None
+
+
+def test_the_tutorial_is_not_served_for_another_host(settings):
+    settings.TUTORIAL_URL = "https://learn.example.org/"
+    assert local_mode.start_tutorial() is None
+    settings.TUTORIAL_URL = ""
+    assert local_mode.start_tutorial() is None

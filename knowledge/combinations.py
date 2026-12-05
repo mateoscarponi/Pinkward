@@ -34,9 +34,11 @@ _CONDITION_KEYS = {
     "mail",
     "address",
     "new_certificate",
+    "enforced",
 }
-# Facts about a look-alike domain (ADR 0010); false for every other finding.
-SIGNALS = ("mail", "address", "new_certificate")
+# Facts about a look-alike domain (ADR 0010) and about a domain's DMARC policy (ADR 0012); false
+# for every other finding.
+SIGNALS = ("mail", "address", "new_certificate", "enforced")
 
 
 @dataclass(frozen=True)
@@ -49,10 +51,11 @@ class Condition:
     mail: bool | None = None
     address: bool | None = None
     new_certificate: bool | None = None
+    enforced: bool | None = None
 
     def matches(self, facts: dict[str, Any]) -> bool:
-        """``facts``: fingerprint, pack, authentication, kev, public and the look-alike signals
-        of one finding."""
+        """``facts``: fingerprint, pack, authentication, kev, public and the signals of one
+        finding."""
         if self.fingerprint and facts.get("fingerprint") not in self.fingerprint:
             return False
         if self.pack and facts.get("pack") not in self.pack:

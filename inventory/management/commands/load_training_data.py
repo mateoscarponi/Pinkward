@@ -125,6 +125,7 @@ class Command(BaseCommand):
         if scenario == "logistics":
             self._logistics(organization, user)
             if options["history"]:
+                from dmarc.training import record_training_reports
                 from lookalikes.training import record_training_check
                 from monitoring.training import record_training_history
                 from networks.training import record_training_search
@@ -140,6 +141,8 @@ class Command(BaseCommand):
                     self.stdout.write("Find my networks: recorded registry and routing records.")
                 if record_training_sweep(organization):
                     self.stdout.write("Check of the office network: a recorded first slice.")
+                if record_training_reports(organization, user):
+                    self.stdout.write("Mail in your name: 14 days of DMARC reports.")
         else:
             self._water(organization, user)
         self.stdout.write(

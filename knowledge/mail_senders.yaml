@@ -1,0 +1,78 @@
+# Common mail services (ADR 0012). Reviewed as data, validated at start-up and in CI.
+#
+# A DMARC aggregate report names the domain of each DKIM signature and the envelope (SPF) domain of
+# each group of messages. When one of them is, or ends with, a domain listed here, the sender is
+# named after the service and its page shows the hint. A match never makes a sender yours: anyone
+# can open an account at a mail service, so only the organization can say that a service sends for
+# it. Nothing is looked up.
+#
+# domains: the service's own signing or bounce domains, which it uses until a customer sets up its
+#          own domain.
+# hint:    how to make the service sign as the customer's domain, in one sentence.
+# training: true for the training scenarios only. Such an entry must use a domain reserved for
+#          documentation (RFC 2606), so it can never match a real report.
+version: 1
+
+services:
+  - name: Google Workspace
+    domains: [gappssmtp.com]
+    hint: >
+      Set up DKIM for your domain in the Google Admin console, so mail is signed with your domain
+      instead of the default gappssmtp.com key.
+  - name: Microsoft 365
+    domains: [onmicrosoft.com]
+    hint: >
+      Turn on DKIM signing for your own domain in Microsoft 365 (two CNAME records), so mail is no
+      longer signed with the onmicrosoft.com domain.
+  - name: Amazon SES
+    domains: [amazonses.com]
+    hint: >
+      Verify your domain with Easy DKIM and set a custom MAIL FROM domain under it.
+  - name: SendGrid
+    domains: [sendgrid.net, sendgrid.info]
+    hint: >
+      Authenticate your domain in SendGrid: it gives you DNS records so mail is signed with your
+      domain.
+  - name: Mailchimp
+    domains: [mcsv.net, mcdlv.net, rsgsv.net, mandrillapp.com]
+    hint: >
+      Authenticate your domain in Mailchimp: it gives you the DKIM records to publish.
+  - name: Mailgun
+    domains: [mailgun.org]
+    hint: >
+      Send from a domain you verified in Mailgun, with its DKIM record published in your DNS.
+  - name: Postmark
+    domains: [mtasv.net]
+    hint: >
+      Add the DKIM record Postmark gives you for your domain, and a custom Return-Path.
+  - name: SparkPost
+    domains: [sparkpostmail.com]
+    hint: >
+      Verify your sending domain with its DKIM record, and set a custom bounce domain.
+  - name: Mailjet
+    domains: [mailjet.com]
+    hint: >
+      Authenticate your domain in Mailjet with the SPF and DKIM records it shows.
+  - name: Salesforce Marketing Cloud
+    domains: [exacttarget.com]
+    hint: >
+      Set up DKIM for your domain in Marketing Cloud, or ask Salesforce for a sender
+      authentication package.
+  - name: Zendesk
+    domains: [zendesk.com]
+    hint: >
+      Turn on digital signatures (DKIM) for your support address in Zendesk.
+  - name: HubSpot
+    domains: [hubspotemail.net]
+    hint: >
+      Connect your email sending domain in HubSpot: it gives you the DKIM records to publish.
+  - name: Fastmail
+    domains: [messagingengine.com]
+    hint: >
+      Add your domain to Fastmail and publish the DKIM records it shows.
+  - name: Example Newsletter Service (training)
+    domains: [mailer.example.org]
+    hint: >
+      In the service's settings, add your domain and publish the DKIM record it shows, so it signs
+      as you.
+    training: true

@@ -93,6 +93,7 @@ def prepare(stdout=None) -> list:
     _add_monitoring_history(users[0])
     _add_lookalikes(users[0])
     _add_networks(users[0])
+    _add_dmarc(users[0])
     return users
 
 
@@ -136,6 +137,19 @@ def _add_networks(user) -> None:
     if organization is not None:
         record_training_search(organization, user)
         record_training_sweep(organization)
+
+
+def _add_dmarc(user) -> None:
+    """Give the logistics training scenario its DMARC reports, and the days that are missing
+    since the last start, also in a database created before the reports existed."""
+    from dmarc.training import record_training_reports
+    from inventory.management.commands.load_training_data import DEFAULT_NAMES
+
+    organization = Organization.objects.filter(
+        name=DEFAULT_NAMES["logistics"], is_training=True
+    ).first()
+    if organization is not None:
+        record_training_reports(organization, user)
 
 
 def _end_interrupted_jobs() -> None:

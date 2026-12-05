@@ -45,10 +45,13 @@ TYPES = (
     "check-regressed",
     "not-in-inventory",
     "lookalike-domain",
+    "dmarc-spoofing",
+    "dmarc-sender-failing",
 )
 # Types with one finding per subject on the same asset: the key ends with the subject's id, as
-# ``change:lookalike-domain:42`` (ADR 0010).
-PER_SUBJECT = frozenset({"lookalike-domain"})
+# ``change:lookalike-domain:42`` (ADR 0010) or ``change:dmarc-spoofing:7`` for a verified domain
+# (ADR 0012).
+PER_SUBJECT = frozenset({"lookalike-domain", "dmarc-spoofing", "dmarc-sender-failing"})
 PLACEHOLDERS = frozenset({"name", "before", "after", "date", "fix"})
 CSF_CODE = re.compile(r"^(GV|ID|PR|DE|RS|RC)\.[A-Z]{2}-\d{2}$")
 CHECK_ID = re.compile(r"^[a-z][a-z_]*$")

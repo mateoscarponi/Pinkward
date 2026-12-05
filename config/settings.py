@@ -46,6 +46,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django.contrib.humanize",
     "core",
     "orgs",
     "scopes",
@@ -64,6 +65,7 @@ INSTALLED_APPS = [
     "monitoring",
     "lookalikes",
     "networks",
+    "dmarc",
 ]
 
 MIDDLEWARE = [
@@ -334,6 +336,28 @@ LOOKALIKE_PACE_SECONDS = 2.0
 NETWORK_ANNOUNCED_PREFIXES = env_bool("NETWORK_ANNOUNCED_PREFIXES", True)
 RIPESTAT_SOURCEAPP = env_str("RIPESTAT_SOURCEAPP", "")
 
+# --- DMARC aggregate reports (ADR 0012) ----------------------------------------------------
+# Limits for every report, uploaded or read from the mailbox: one file as received, one report
+# once decompressed, the files inside one zip, the rows of one report and the files of one upload.
+DMARC_MAX_FILE_BYTES = min(max(env_int("DMARC_MAX_FILE_BYTES", 5 * 1024 * 1024), 1024), 50 << 20)
+DMARC_MAX_XML_BYTES = min(max(env_int("DMARC_MAX_XML_BYTES", 20 * 1024 * 1024), 1024), 200 << 20)
+DMARC_MAX_ZIP_MEMBERS = 10
+DMARC_MAX_RECORDS = min(max(env_int("DMARC_MAX_RECORDS", 20_000), 1), 200_000)
+DMARC_MAX_FILES_PER_UPLOAD = 20
+# Reports hold the addresses that sent mail (personal data): keep them as long as the path needs.
+DMARC_RETENTION_DAYS = max(env_int("DMARC_RETENTION_DAYS", 180), 30)
+# The mailbox the rua address delivers to. Off unless host, user and password are set. The
+# password comes from the environment only. Implicit TLS (port 993) with a verified certificate;
+# messages are marked as read, never deleted.
+DMARC_IMAP_HOST = env_str("DMARC_IMAP_HOST", "") or ""
+DMARC_IMAP_PORT = env_int("DMARC_IMAP_PORT", 993)
+DMARC_IMAP_USER = env_str("DMARC_IMAP_USER", "") or ""
+DMARC_IMAP_PASSWORD = env_str("DMARC_IMAP_PASSWORD", "") or ""
+DMARC_IMAP_FOLDER = env_str("DMARC_IMAP_FOLDER", "INBOX") or "INBOX"
+DMARC_IMAP_MAX_MESSAGES = min(max(env_int("DMARC_IMAP_MAX_MESSAGES", 50), 1), 500)
+DMARC_IMAP_MAX_MESSAGE_BYTES = 10 * 1024 * 1024
+DMARC_IMAP_TIMEOUT = 30.0
+
 # --- Imports and vulnerability context ------------------------------------------------------
 IMPORT_MAX_BYTES = env_int("IMPORT_MAX_BYTES", 10 * 1024 * 1024)
 IMPORT_MAX_ROWS = env_int("IMPORT_MAX_ROWS", 50_000)
@@ -392,6 +416,17 @@ CELERY_BEAT_SCHEDULE = {
     "check-verified-networks": {
         "task": "validation.check_networks",
         "schedule": 60 * 60,
+    },
+    # DMARC reports from the mailbox, when one is configured (ADR 0012).
+    "read-dmarc-mailbox": {
+        "task": "dmarc.read_mailbox",
+        "schedule": 60 * 60,
+    },
+    # Senders and findings of every domain with DMARC reports, as days leave the window, and
+    # reports past their retention deleted.
+    "refresh-dmarc-reports": {
+        "task": "dmarc.refresh",
+        "schedule": 24 * 60 * 60,
     },
     # Discovery of every verified domain, then the posture checks, and what changed since.
     "monitor-attack-surface": {

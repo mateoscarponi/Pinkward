@@ -17,6 +17,8 @@
       {% if finding.status == "open" or finding.status == "mitigated" %}
         {% if finding.change.type == "lookalike-domain" and finding.change.lookalike %}
           <a class="button secondary" href="{% url 'lookalikes:takedown' organization.slug finding.change.lookalike %}">Prepare a takedown request</a>
+        {% elif finding.change.mail_domain %}
+          <a class="button secondary" href="{% url 'dmarc:domain' organization.slug finding.change.mail_domain %}">Open the senders and the path</a>
         {% else %}
           <a class="button secondary" href="{% url 'notices:contacts' organization.slug finding.pk %}">Prepare a notice</a>
         {% endif %}
@@ -51,7 +53,7 @@
         <p>{{ finding.change.text }}</p>
         <p class="muted small">Seen by {{ finding.change.source|default:"surface monitoring" }} on {{ finding.change.detected_at|slice:":10" }}.
           {% if finding.status == "resolved" %}{{ finding.resolution }}{% endif %}
-          {% if finding.change.type == "lookalike-domain" and finding.change.lookalike %}<a href="{% url 'lookalikes:detail' organization.slug finding.change.lookalike %}">The look-alike and its evidence</a>{% else %}<a href="{% url 'monitoring:changes' organization.slug %}">All changes</a>{% endif %}</p>
+          {% if finding.change.type == "lookalike-domain" and finding.change.lookalike %}<a href="{% url 'lookalikes:detail' organization.slug finding.change.lookalike %}">The look-alike and its evidence</a>{% elif finding.change.mail_domain %}<a href="{% url 'dmarc:domain' organization.slug finding.change.mail_domain %}">The senders and the reports</a>{% else %}<a href="{% url 'monitoring:changes' organization.slug %}">All changes</a>{% endif %}</p>
       </section>
     {% endif %}
 

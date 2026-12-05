@@ -64,7 +64,11 @@ def brands(organization, data: LookalikeData | None = None) -> list[tuple[Brand,
     """One brand per registrable domain among the organization's verified domains."""
     data = data or get_data()
     result: dict[str, tuple[Brand, Scope]] = {}
-    scopes = organization.scopes.active().filter(kind=Scope.Kind.DOMAIN).order_by("value")
+    # Sorted here, not by the database: PostgreSQL's collation ignores the dots, so it would put
+    # example.com before example.co.uk and the brands would take turns in another order.
+    scopes = sorted(
+        organization.scopes.active().filter(kind=Scope.Kind.DOMAIN), key=lambda s: s.value
+    )
     for scope in scopes:
         brand = brand_for(scope.value, data)
         if brand is not None and brand.domain not in result:

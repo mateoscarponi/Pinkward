@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% block title %}Audit log · {{ organization.name }}{% endblock %}
+{% block title %}Activity record · {{ organization.name }}{% endblock %}
 {% block content %}
 <header class="page-head">
   <div>
-    <p class="eyebrow">Reporting</p>
-    <h1>Audit log</h1>
-    <p class="sub">Every security-relevant action is written to a hash chain: each event carries the SHA-256 of its content and of the event before it, so a change, a deletion or a reordering shows.</p>
+    <p class="eyebrow">Prove it</p>
+    <h1>Activity record</h1>
+    <p class="sub">A record of every important action. Each entry is sealed together with the one before it (with a SHA-256 fingerprint), so if anyone changes, deletes or reorders an entry, it shows.</p>
   </div>
   <div class="actions">
     <a class="button secondary" href="{% url 'reports:evidence' organization.slug %}">Evidence pack (ZIP)</a>
@@ -32,7 +32,7 @@
 
 <div class="grid-2">
   <section>
-    <div class="panel-head"><h2>Chain</h2></div>
+    <div class="panel-head"><h2>Is the record intact?</h2></div>
     <div class="card">
       <dl class="kv">
         <dt>Events checked</dt><dd>{{ report.events }}</dd>
@@ -55,11 +55,11 @@
 </div>
 
 {% if is_admin and recent %}
-  <div class="panel-head"><h2>Latest events</h2></div>
+  <div class="panel-head"><h2>Latest actions</h2></div>
   <div class="table-wrap">
     <table>
       <caption class="visually-hidden">The latest events of this organization's audit chain</caption>
-      <thead><tr><th scope="col" class="num">#</th><th scope="col">When (UTC)</th><th scope="col">Action</th><th scope="col">By</th><th scope="col">Hash</th></tr></thead>
+      <thead><tr><th scope="col" class="num">#</th><th scope="col">When (UTC)</th><th scope="col">Action</th><th scope="col">By</th><th scope="col">Fingerprint</th></tr></thead>
       <tbody>
         {% for event in recent %}
           <tr>

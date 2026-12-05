@@ -187,7 +187,7 @@ def test_views(client, setup, member, sockets):
     client.force_login(analyst)
     overview = reverse("drills:overview", args=[org.slug])
     page = client.get(overview).content.decode()
-    assert "Coverage by technique" in page
+    assert "Which attack tricks your alarms catch" in page
     assert "Benign connection" not in page  # analysts cannot send traffic
     launch = reverse("drills:launch", args=[org.slug, redis.pk])
     client.post(launch, {"mode": "network"})

@@ -1,28 +1,28 @@
 {% extends "base.html" %}
-{% block title %}Metrics · {{ organization.name }}{% endblock %}
+{% block title %}Numbers over time · {{ organization.name }}{% endblock %}
 {% block content %}
 <header class="page-head">
   <div>
-    <p class="eyebrow">Reporting</p>
-    <h1>Remediation metrics</h1>
-    <p class="sub">How fast exposure goes away. A fix and an accepted risk are counted apart: accepting a risk is never a remediation. Decoys are left out.</p>
+    <p class="eyebrow">Prove it</p>
+    <h1>Numbers over time</h1>
+    <p class="sub">How fast problems get fixed. Fixing a problem and choosing to live with it are counted apart, because accepting a risk is not a fix. Traps are left out.</p>
   </div>
 </header>
 
 <ul class="cards">
-  <li class="tile"><span class="tile-label">Open findings</span><span class="stat">{{ summary.open }}</span><span class="tile-foot">{% if summary.overdue %}<span class="badge badge-fail">{{ summary.overdue }} overdue</span>{% else %}None overdue{% endif %}</span></li>
-  <li class="tile"><span class="tile-label">Fixed</span><span class="stat">{{ summary.resolved }}</span><span class="tile-foot">{% if summary.median_days_to_remediate is not None %}Median {{ summary.median_days_to_remediate }} days to fix{% else %}No fix yet{% endif %}</span></li>
-  <li class="tile"><span class="tile-label">Risk accepted</span><span class="stat">{{ summary.accepted }}</span><span class="tile-foot">{% if summary.median_days_to_accept is not None %}Median {{ summary.median_days_to_accept }} days to accept{% else %}None accepted{% endif %}</span></li>
-  <li class="tile"><span class="tile-label">Fixed within target</span><span class="stat">{% if summary.fixed_within_target is not None %}{% widthratio summary.fixed_within_target 1 100 %}%{% else %}—{% endif %}</span><span class="tile-foot">Of fixes that had a deadline</span></li>
-  <li class="tile"><span class="tile-label">Fixed within 30 / 90 days</span><span class="stat">{% if summary.remediated_within_30_days is not None %}{% widthratio summary.remediated_within_30_days 1 100 %}%{% else %}—{% endif %}<small> / {% if summary.remediated_within_90_days is not None %}{% widthratio summary.remediated_within_90_days 1 100 %}%{% else %}—{% endif %}</small></span><span class="tile-foot">Accepted risks count as not fixed</span></li>
+  <li class="tile tone-red"><span class="tile-label">Problems to fix</span><span class="stat">{{ summary.open }}</span><span class="tile-foot">{% if summary.overdue %}<span class="badge badge-fail">{{ summary.overdue }} overdue</span>{% else %}None overdue{% endif %}</span></li>
+  <li class="tile tone-green"><span class="tile-label">Fixed</span><span class="stat">{{ summary.resolved }}</span><span class="tile-foot">{% if summary.median_days_to_remediate is not None %}Median {{ summary.median_days_to_remediate }} days to fix{% else %}No fix yet{% endif %}</span></li>
+  <li class="tile tone-gray"><span class="tile-label">Chose to live with it</span><span class="stat">{{ summary.accepted }}</span><span class="tile-foot">{% if summary.median_days_to_accept is not None %}Median {{ summary.median_days_to_accept }} days to accept{% else %}None accepted{% endif %}</span></li>
+  <li class="tile tone-green"><span class="tile-label">Fixed in time</span><span class="stat">{% if summary.fixed_within_target is not None %}{% widthratio summary.fixed_within_target 1 100 %}%{% else %}—{% endif %}</span><span class="tile-foot">Of fixes that had a deadline</span></li>
+  <li class="tile tone-blue"><span class="tile-label">Fixed within 30 / 90 days</span><span class="stat">{% if summary.remediated_within_30_days is not None %}{% widthratio summary.remediated_within_30_days 1 100 %}%{% else %}—{% endif %}<small> / {% if summary.remediated_within_90_days is not None %}{% widthratio summary.remediated_within_90_days 1 100 %}%{% else %}—{% endif %}</small></span><span class="tile-foot">Accepted risks count as not fixed</span></li>
 </ul>
 
 <div class="grid-2">
   <section>
-    <div class="panel-head"><h2>Open findings by priority</h2></div>
+    <div class="panel-head"><h2>Problems to fix, by urgency</h2></div>
     <div class="table-wrap">
       <table>
-        <thead><tr><th scope="col">Priority</th><th scope="col" class="num">Open</th></tr></thead>
+        <thead><tr><th scope="col">How urgent</th><th scope="col" class="num">Open</th></tr></thead>
         <tbody>{% for value, label, count in summary.open_by_priority %}<tr><td><span class="badge badge-{{ value }}">{{ label }}</span></td><td class="num">{{ count }}</td></tr>{% endfor %}</tbody>
       </table>
     </div>
@@ -44,10 +44,10 @@
 </div>
 
 {% if summary.notice_channels %}
-  <div class="panel-head"><h2>Notice outcomes by channel</h2></div>
+  <div class="panel-head"><h2>What happened after each warning</h2></div>
   <div class="table-wrap">
     <table>
-      <thead><tr><th scope="col">Contact source</th><th scope="col" class="num">Sent</th><th scope="col" class="num">Acknowledged</th><th scope="col" class="num">Remediated</th></tr></thead>
+      <thead><tr><th scope="col">Where we found the contact</th><th scope="col" class="num">Sent</th><th scope="col" class="num">Answered</th><th scope="col" class="num">Fixed</th></tr></thead>
       <tbody>{% for channel in summary.notice_channels %}<tr><td>{{ channel.source }}</td><td class="num">{{ channel.sent }}</td><td class="num">{{ channel.acknowledged }}</td><td class="num">{{ channel.remediated }}</td></tr>{% endfor %}</tbody>
     </table>
   </div>

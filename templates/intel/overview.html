@@ -1,17 +1,17 @@
 {% extends "base.html" %}
-{% block title %}Decoys · {{ organization.name }}{% endblock %}
+{% block title %}Traps for attackers · {{ organization.name }}{% endblock %}
 {% block content %}
 <header class="page-head">
   <div>
-    <p class="eyebrow">Response</p>
-    <h1>Decoys and shared indicators</h1>
-    <p class="sub">A decoy is a fake system placed <strong>inside</strong> your network. Nobody has a reason to touch it, so any interaction is a strong alert.</p>
+    <p class="eyebrow">Fix it</p>
+    <h1>Traps for attackers</h1>
+    <p class="sub">A trap is a fake system placed <strong>inside</strong> your network. Nobody has a reason to touch it, so any interaction is a strong alert.</p>
   </div>
 </header>
 
 <div class="grid-2">
   <section>
-    <div class="panel-head"><h2>Your decoys</h2></div>
+    <div class="panel-head"><h2>Your traps</h2></div>
     {% if decoys %}
       <ul class="plain">{% for asset in decoys %}<li class="card"><a href="{% url 'inventory:asset' organization.slug asset.pk %}"><code>{{ asset.endpoint }}</code></a> <span class="muted">{{ asset.fingerprint_id }}</span></li>{% endfor %}</ul>
     {% else %}
@@ -19,11 +19,11 @@
     {% endif %}
   </section>
   <section>
-    <div class="panel-head"><h2>Recent sources</h2><span class="muted small">{{ event_count }} event{{ event_count|pluralize }}</span></div>
+    <div class="panel-head"><h2>Who touched your traps</h2><span class="muted small">{{ event_count }} event{{ event_count|pluralize }}</span></div>
     {% if sources %}
       <div class="table-wrap">
         <table>
-          <thead><tr><th scope="col">Source address</th><th scope="col" class="num">Events</th><th scope="col">Last seen</th></tr></thead>
+          <thead><tr><th scope="col">Their address</th><th scope="col" class="num">Times</th><th scope="col">Last seen</th></tr></thead>
           <tbody>{% for source in sources %}<tr><td><code>{{ source.src_ip }}</code></td><td class="num">{{ source.events }}</td><td class="nowrap">{{ source.last|date:"Y-m-d H:i" }}</td></tr>{% endfor %}</tbody>
         </table>
       </div>
@@ -36,14 +36,14 @@
 {% if upload_form %}
   <div class="grid-2">
     <section>
-      <div class="panel-head"><h2>Import decoy logs</h2></div>
+      <div class="panel-head"><h2>Upload trap logs</h2></div>
       <form method="post" action="{% url 'intel:upload' organization.slug %}" enctype="multipart/form-data" class="card">
         {% csrf_token %}{{ upload_form.as_div }}
         <button type="submit">Import</button>
       </form>
     </section>
     <section>
-      <div class="panel-head"><h2>Share indicators (STIX 2.1)</h2></div>
+      <div class="panel-head"><h2>Share what you learned (STIX 2.1 file)</h2></div>
       <form method="post" action="{% url 'intel:stix' organization.slug %}" class="card">
         {% csrf_token %}{{ export_form.as_div }}
         <p class="help">Only public source addresses that touched your decoys, with the TLP label you choose. Never internal addresses or your exposure data.</p>
@@ -58,7 +58,7 @@
   <p class="help">Customise every template before deployment: identities, register maps and timing. Default honeypot configurations are easy to recognise.</p>
   <div class="table-wrap">
     <table>
-      <thead><tr><th scope="col">Service</th><th scope="col">Conpot template</th><th scope="col">Notes</th></tr></thead>
+      <thead><tr><th scope="col">Service</th><th scope="col">Trap template (Conpot)</th><th scope="col">Notes</th></tr></thead>
       <tbody>{% for fp in suggestions %}<tr><td>{{ fp.name }}</td><td>{% if fp.decoy_template %}<code>{{ fp.decoy_template }}</code>{% else %}—{% endif %}</td><td class="small">{{ fp.decoy_notes }}</td></tr>{% endfor %}</tbody>
     </table>
   </div>

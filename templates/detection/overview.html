@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% block title %}Detection · {{ organization.name }}{% endblock %}
+{% block title %}Alarm rules · {{ organization.name }}{% endblock %}
 {% block content %}
 <header class="page-head">
   <div>
-    <p class="eyebrow">Response</p>
-    <h1>Detection rules</h1>
-    <p class="sub">While an exposure is being removed, watch it: Suricata rules for a network sensor, and Sigma rules for firewall logs if you have no sensor.</p>
+    <p class="eyebrow">Fix it</p>
+    <h1>Alarm rules</h1>
+    <p class="sub">While you fix a problem, keep watch on it. These are ready-made alarm rules: Suricata ones for a network sensor, or Sigma ones for firewall logs if you have no sensor.</p>
   </div>
   {% if items %}
     <div class="actions"><a class="button" href="{% url 'detection:download' organization.slug %}">Download bundle</a></div>
@@ -14,7 +14,7 @@
 {% if items %}
   <div class="table-wrap">
     <table>
-      <thead><tr><th scope="col">Service</th><th scope="col" class="num">Assets</th><th scope="col" class="num">Suricata rules</th><th scope="col">Suggested decoy template</th></tr></thead>
+      <thead><tr><th scope="col">Service</th><th scope="col" class="num">Where</th><th scope="col" class="num">Alarm rules (Suricata)</th><th scope="col">Suggested trap</th></tr></thead>
       <tbody>
         {% for item in items %}
           <tr>

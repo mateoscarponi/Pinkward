@@ -255,14 +255,14 @@ def test_the_audit_page_shows_an_intact_or_broken_chain(client, org, member):
     page = client.get(url).content.decode()
     assert "Chain intact" in page
     assert "from #1 to #4" in page
-    assert "Latest events" in page
+    assert "Latest actions" in page
     assert "with.address" in page
     assert "198.51.100.77" not in page  # addresses are never shown
     viewer, _, _ = member(role=Membership.Role.VIEWER, org=org)
     client.force_login(viewer)
     page = client.get(url).content.decode()
     assert "Chain intact" in page
-    assert "Latest events" not in page
+    assert "Latest actions" not in page
     AuditEvent.objects.filter(pk=written[1].pk).delete()
     page = client.get(url).content.decode()
     assert "Chain broken at event #2" in page

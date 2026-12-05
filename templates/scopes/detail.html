@@ -36,7 +36,7 @@
   {% endif %}
 {% endwith %}
 
-<h2>Proofs of control</h2>
+<h2>Proof that it is yours</h2>
 {% for item in proofs %}
   {% with proof=item.proof ins=item.instructions %}
   <section class="card">
@@ -82,7 +82,7 @@
 {% endfor %}
 
 {% if can_manage %}
-  <h2>Start a proof</h2>
+  <h2>Prove it is yours</h2>
   <form method="post" action="{% url 'scopes:proof_start' organization.slug scope.pk %}" class="card narrow">
     {% csrf_token %}
     <label for="id_method">Method</label>

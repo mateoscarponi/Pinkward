@@ -1,18 +1,18 @@
 {% extends "base.html" %}
-{% block title %}Notices · {{ organization.name }}{% endblock %}
+{% block title %}Warnings sent · {{ organization.name }}{% endblock %}
 {% block content %}
 <header class="page-head">
   <div>
-    <p class="eyebrow">Response</p>
-    <h1>Notices</h1>
-    <p class="sub">Short, specific messages to the people responsible for exposed systems. A second administrator approves each one before it is sent.</p>
+    <p class="eyebrow">Fix it</p>
+    <h1>Warnings sent</h1>
+    <p class="sub">Short, clear messages to the people in charge of a machine that is exposed. A second administrator approves each one before it goes out.</p>
   </div>
   <div class="actions"><a class="button" href="{% url 'notices:new' organization.slug %}">New notice</a></div>
 </header>
 {% if notices %}
   <div class="table-wrap">
     <table>
-      <thead><tr><th scope="col">Reference</th><th scope="col">Recipient</th><th scope="col">Status</th><th scope="col">Outcome</th><th scope="col">Sent</th></tr></thead>
+      <thead><tr><th scope="col">Reference</th><th scope="col">Sent to</th><th scope="col">Status</th><th scope="col">What happened</th><th scope="col">Sent</th></tr></thead>
       <tbody>
         {% for notice in notices %}
           <tr>

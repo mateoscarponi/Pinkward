@@ -32,7 +32,7 @@ def test_finding_detail_explains_the_priority(client, finding_for):
     user, org, finding = finding_for(Membership.Role.VIEWER)
     client.force_login(user)
     page = client.get(reverse("remediation:detail", args=[org.slug, finding.pk])).content.decode()
-    assert "Why it stands here" in page
+    assert "Why it has this urgency" in page
     assert "Actively exploited" in page
     assert "Remove the device from the public internet" in page
     assert "T0883" in page

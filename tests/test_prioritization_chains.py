@@ -270,12 +270,12 @@ def test_the_finding_page_explains_its_place_its_points_and_its_chain(client, or
     client.force_login(org.user)
     url = reverse("remediation:detail", args=[org.slug, panel.pk])
     page = client.get(url).content.decode()
-    assert "Why it stands here" in page
+    assert "Why it has this urgency" in page
     assert "Number <strong>" in page
     assert "Exploitation evidence" in page
     assert "Human impact" in page
     assert "/ 7" in page
-    assert "Exposure chain" in page
+    assert "Problems that make each other worse" in page
     assert "Administration panel and an exploited flaw on the same host" in page
     assert "Planned → Immediate" in page
     assert "198.51.100.20:443/tcp" in page

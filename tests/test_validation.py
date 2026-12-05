@@ -492,7 +492,7 @@ def test_policy_views_sign_approve_start_and_stop(client, org_setup, member, net
     client.post(reverse("validation:stop", args=[org.slug]), {"action": "resume"})
     assert not TestingControl.objects.get(organization=org).stopped
     assert (
-        "Emergency stop"
+        "Stop everything"
         in client.get(reverse("validation:overview", args=[org.slug])).content.decode()
     )
 

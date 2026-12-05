@@ -73,6 +73,13 @@ language, close it and prove that it stays closed.
   does: the points of each input, what CISA's catalog added, and the exposure chains (an
   administration panel next to an exploited flaw, remote access next to a building controller)
   that raised it. The chains are rules in a versioned data file.
+- **Explains each finding in plain words, and shows where every sentence comes from.** An
+  optional assistant writes what is going on, why the finding has its priority and what to do
+  first with the product you actually run, citing the knowledge base and the explanation of the
+  priority beside every sentence. The built-in version uses no AI model and sends nothing
+  anywhere; a hosted model, or one on your own computer (Ollama), can write it instead, after
+  names and addresses are hidden. Every answer is checked for invented commands, weaknesses and
+  links, and stays a *Draft* until a person reviews it.
 - **Holds you to a deadline.** Each priority has a response target you set (3, 14 and 60 days by
   default), and every finding shows whether it is within target, due soon or overdue. Accepting a
   risk takes a reason, an end date and a second administrator; when the acceptance or the deadline
@@ -149,6 +156,7 @@ flowchart LR
 | Look-alike domains: certificate logs and public DNS, prioritised findings, two-person takedown requests | Done |
 | Network discovery without accounts: registry and routing records, ownership proof, level-1 check of whole networks | Done |
 | DMARC reports: uploads or a mailbox, who sends mail in your name, guided path to `p=reject` | Done |
+| Remediation assistant: cited drafts from the knowledge base, built-in, hosted or local model, redaction, checks and evals in CI | Done |
 | Signed releases and build provenance | Planned |
 
 ## Quick start
@@ -193,9 +201,9 @@ switches between them. Test runs, discovery and monitoring work in the backgroun
 periodic jobs (KEV and EPSS, posture checks, the score history, the weekly monitoring) run inside
 the server. Saltmarsh Logistics comes with a week of surface monitoring, so the overview already
 shows what changed since last week, plus its networks found from recorded registry and routing
-records, a first check of its office network and two weeks of DMARC reports. Settings refuse local
-mode outside development or with any host name but this computer's, and it answers only requests
-from this computer.
+records, a first check of its office network, two weeks of DMARC reports and two explanations from
+the remediation assistant. Settings refuse local mode outside development or with any host name but
+this computer's, and it answers only requests from this computer.
 
 The search-engine connector is optional: *Find my networks* and the check of a whole network
 find services nobody listed without it. To turn it on, add your Shodan API key to the environment (in
@@ -215,6 +223,19 @@ implicit TLS on port 993, marks what it read and never deletes anything.
 DMARC_IMAP_HOST=imap.your-provider.example
 DMARC_IMAP_USER=dmarc-reports@your-domain.example
 DMARC_IMAP_PASSWORD=change-me
+```
+
+The remediation assistant is off until an administrator turns it on for an organization, on the
+*Remediation assistant* page; its built-in provider needs nothing more. To let an AI model write
+the drafts instead, set a hosted endpoint or a local Ollama model in the environment and restart.
+A hosted model also needs a second confirmation on that page, and only redacted text is sent.
+
+```bash
+ANTHROPIC_API_KEY=your-key-here                          # a hosted model: key, endpoint and model
+ASSISTANT_HOSTED_URL=https://api.provider.example/v1/messages
+ASSISTANT_HOSTED_MODEL=model-id
+ASSISTANT_HOSTED_HEADERS={"api-version": "2026-01-01"}   # extra headers, if its API needs them
+ASSISTANT_OLLAMA_MODEL=your-model                        # or a model Ollama serves on this computer
 ```
 
 Try it with synthetic data (documentation address ranges only, see [`examples/`](examples/)):

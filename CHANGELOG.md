@@ -6,6 +6,49 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added (remediation assistant)
+
+- A *Remediation assistant* page under *Fix it*, and an explanation on every finding's page, under
+  its plan: what is going on, why the finding has its priority and what to do first with the
+  product that was detected, in plain language with every acronym explained. Each sentence cites
+  its sources, numbered and shown beside the answer: the finding's knowledge entry and its steps,
+  what the inventory detected, what changed, and the explanation of the priority with its KEV and
+  EPSS facts and exposure chains. Nothing else is a source: no banner, no text typed by a person,
+  no other finding, no web search.
+- Three interchangeable providers. The built-in one, the default, writes the draft from the
+  knowledge base with fixed rules, with no model and nothing leaving the platform. A hosted model
+  is used only when `ANTHROPIC_API_KEY`, `ASSISTANT_HOSTED_URL` and `ASSISTANT_HOSTED_MODEL` are
+  set in the environment (extra headers in `ASSISTANT_HOSTED_HEADERS`), and a model on this
+  computer when an Ollama server on loopback lists `ASSISTANT_OLLAMA_MODEL`. Both must answer with
+  the same JSON schema.
+- Off until an administrator turns it on for the organization; a provider that sends data
+  elsewhere needs a second confirmation. Before anything is sent, the organization's name, its
+  addresses, host names and e-mail addresses become placeholders, and the draft's page shows the
+  exact message and instructions that were sent. Settings, requests, answers and reviews are
+  audited.
+- Every answer passes five checks before it is shown: it is complete, every item cites sources
+  that exist, the knowledge base's primary fix is among the steps, and no command, path, flag,
+  weakness or web address appears that is not in a source. A failed answer is kept as *Failed*
+  with its reasons. Answers stay *Draft* until an analyst marks them reviewed or discards them,
+  and the page says when the finding's priority changed since.
+- Evals in CI that call no model: recorded answers of a hosted and a local model (a good one, and
+  one for each kind of mistake) must be judged by the right check, and the built-in draft of every
+  knowledge entry, fingerprints and change types alike, must pass every check.
+- Model drafts are written in the background, one at a time per finding and at most
+  `ASSISTANT_DRAFTS_PER_HOUR` (20) per organization, each bounded by `ASSISTANT_MAX_TOKENS`
+  (16,000, hidden reasoning included), 1 MB and 120 seconds.
+- Training organizations have the built-in assistant on, and the logistics scenario comes with two
+  drafts, one of them reviewed, also in local mode.
+- ADR 0013, sources R12.1 to R12.3, decisions D12.1 to D12.5, and threat-model rows for the new
+  boundary.
+
+### Changed (outbound requests)
+
+- The SSRF-safe client sends POST requests with a body and extra headers
+  (`netsafe.https_request`), and `netsafe.post_json` sends JSON only to the host names a configured
+  connector registered. Header names are matched whole, so a final line break cannot slip through,
+  and a caller cannot replace `Host`, `User-Agent`, `Accept-Encoding` or `Content-Length`.
+
 ### Added (DMARC reports)
 
 - A *Mail in your name* page under *Safety checks*. It reads DMARC aggregate reports, the daily XML

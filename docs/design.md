@@ -77,6 +77,7 @@ front-end dependencies, so a strict Content-Security-Policy is possible.
 | `lookalikes` | Domains that imitate the verified ones: certificate logs, public DNS, findings, takedown requests | 17 |
 | `networks` | The organization's networks from registry and routing records, and their proof by registry record and reverse DNS | 18 |
 | `dmarc` | DMARC aggregate reports from uploads or a mailbox, who sends mail in the domain's name, the guided path to `p=reject`, findings | 19 |
+| `assistant` | Plain-language drafts of a finding and its fix from the knowledge base, with citations, checks, redaction and interchangeable providers | 20 |
 | `detection` | Suricata and Sigma rule generation | 5 |
 | `intel` | Decoy event import, STIX 2.1 export, search-engine connector | 5, 16 |
 
@@ -764,6 +765,67 @@ the finding says that no retest can be scheduled. A finding opened by surface mo
 again by a monitoring run of its organization. Training organizations get no scheduled retests:
 their documentation addresses never answer.
 
+## Remediation assistant (`assistant`)
+
+Implements [ADR 0013](adr/0013-remediation-assistant.md): a plain-language explanation of a
+finding and its fix, written only from the knowledge base and the explanation of the priority,
+with the sources of every sentence (D12.1 to D12.5).
+
+**Sources** (`assistant/context.py`). Numbered `S1`, `S2`… in a fixed order: what the knowledge
+entry says the problem is; what the inventory detected (address and port, protocol, product,
+version, host name, and a note when the service answers on an unusual port); what changed, for
+surface changes; each step of the finding's plan, with the change's values filled in; the
+priority with its rule, the points of each input, and the KEV and EPSS facts with CISA's required
+action; and each exposure chain that matched. Banners, notes typed by people and other findings are
+never sources.
+
+**Providers** (`assistant/providers.py`). *Built-in*, the default, writes the draft with fixed
+rules and no model: it names the detected product and version, puts a weakness attackers already
+use first, keeps the knowledge base's steps in order and says which port the service actually
+answers on. *Hosted* posts the redacted sources to `ASSISTANT_HOSTED_URL` for the model in
+`ASSISTANT_HOSTED_MODEL`, with the key in `ANTHROPIC_API_KEY` and any extra headers from
+`ASSISTANT_HOSTED_HEADERS`, through the SSRF-safe client: `netsafe.post_json` reaches only the
+host names a connector registered (`netsafe.register_api`), here the host of that one URL.
+*Local* asks an Ollama server on loopback (`ASSISTANT_OLLAMA_URL`, `ASSISTANT_OLLAMA_MODEL`),
+whose model list is read at most once a minute. Both models get the same instructions and must
+answer with the same JSON schema: what is going on, why it has this priority, and the steps, each
+item with the ids of its sources.
+
+**Redaction** (`assistant/redaction.py`). Before a model sees anything, the organization's name,
+every IPv4 and IPv6 address, the values of its scopes, the asset's name, the names a change
+mentions, any name under a verified domain and every e-mail address become `[ORGANIZATION]`,
+`[ADDRESS-n]`, `[NAME-n]` and `[EMAIL-n]`, numbered in order of appearance. The mapping stays with
+the draft and is applied back to the answer; the draft's page shows the exact message and
+instructions that were sent.
+
+**Checks** (`assistant/checks.py`). Every answer is normalized, then checked against the original
+sources before it is shown: its shape (at most 12 steps, 8 items in the other parts and 700
+characters an item), its citations (every item cites only sources that exist), the fix (the steps
+cite the plan, its first step included), commands (anything between backticks, or that reads like
+a shell command, a system path or a flag, must be in a source) and facts (every CVE and web
+address must be in a source). A failed answer is kept as *Failed* with its reasons and is never
+shown as advice. `tests/test_assistant_evals.py` runs the same checks in CI over recorded answers
+(`assistant/recordings/`) and over the built-in draft of every knowledge entry.
+
+**Drafts** (`assistant/services.py`). Off until an administrator turns the assistant on for the
+organization and picks a provider; one that sends data elsewhere needs a second confirmation. An
+analyst asks for a draft from the finding's page. Built-in drafts are written at once; model
+drafts in the background (`assistant.write_draft`), at most `ASSISTANT_DRAFTS_PER_HOUR` (20) per
+organization and one at a time per finding, each bounded by `ASSISTANT_MAX_TOKENS` (16,000, hidden reasoning included), 1 MB
+and 120 seconds; one still pending after 15 minutes is marked failed. A draft stays *Draft* until
+an analyst marks it reviewed or discards it, and never changes the finding, its plan or its
+priority; the page says when the priority changed after it was written. Every step is audited:
+`assistant.settings_changed`, `assistant.draft_requested` (provider, model, destination, size and
+how many values were hidden), `assistant.draft_answered`, `assistant.draft_reviewed` and
+`assistant.draft_discarded`.
+
+**Pages.** The finding's page shows the latest draft under the plan, each sentence with links to
+its numbered sources, which are listed with their origin. *Remediation assistant* (under *Fix it*)
+holds the settings, the providers with what each one sends, and the recent drafts; a draft's page
+shows the answer, the checks and what left the platform. Acronyms carry their meaning on first
+use. Training organizations have the built-in assistant on, and the logistics scenario comes with
+two drafts, one of them reviewed (`assistant/training.py`).
+
 ## Notices (`notices`)
 
 - **Contacts (`D5.1`):** `security.txt` on the owner's domain, the RDAP `abuse` role for the IP
@@ -846,7 +908,7 @@ matching `validation.engine`.
 | A02 Security misconfiguration | Secure-by-default settings; production refuses insecure values; `check --deploy` in CI |
 | A03 Software supply chain | Hash-pinned dependencies, SHA-pinned Actions, Dependabot, `pip-audit`, CycloneDX SBOM, CodeQL, Scorecard |
 | A04 Cryptographic failures | TLS verification always on; HSTS; secure cookies; tokens from `secrets` |
-| A05 Injection | ORM only; auto-escaping everywhere (enforced by a test); strict CSP; banner sanitisation; YAML loaded with `safe_load`; XML parsed with defusedxml, without document types or entities |
+| A05 Injection | ORM only; auto-escaping everywhere (enforced by a test); strict CSP; banner sanitisation; YAML loaded with `safe_load`; XML parsed with defusedxml, without document types or entities; a language model's answers are checked and rendered escaped, never run |
 | A06 Insecure design | Threat model and abuse cases; scope lock; egress guard and testing levels (ADR 0006) |
 | A07 Authentication failures | Rate-limited login; strong password validators; short sessions; MFA via an SSO/reverse proxy recommended |
 | A08 Software or data integrity | Celery JSON only; signed releases on the roadmap |
@@ -875,3 +937,4 @@ Valkey requires a password. Containers run as a non-root user.
 | [0010](adr/0010-lookalike-domains.md) | Look-alike domains from certificate logs |
 | [0011](adr/0011-network-discovery.md) | Finding the organization's networks without a search-engine account |
 | [0012](adr/0012-dmarc-reports.md) | Reading DMARC aggregate reports and the guided path to enforcement |
+| [0013](adr/0013-remediation-assistant.md) | A remediation assistant that drafts only from the knowledge base |

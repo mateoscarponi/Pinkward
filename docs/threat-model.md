@@ -21,6 +21,7 @@ flowchart LR
   K -- "TB4" --> SMTP["SMTP relay"]
   F["Uploaded CSV / JSON files"] -- "TB5" --> W
   K -- "TB6 (ADR 0006)" --> G["Egress guard"] --> T["Owner's verified assets (active tests)"]
+  K -- "TB7 (ADR 0013)" --> LM["Language model: a hosted endpoint, or Ollama on this computer"]
 ```
 
 | Boundary | What crosses it | Main concern |
@@ -31,6 +32,7 @@ flowchart LR
 | TB4 | Outbound notices | Spoofing and abuse of the platform as a mailer |
 | TB5 | Files supplied by users | Parser abuse, injection, out-of-scope data smuggling |
 | TB6 | Active test traffic to the owner's verified assets (ADR 0006) | The platform used against a third party; disruption of fragile devices |
+| TB7 | Redacted finding sources sent to a language model, and its answers (ADR 0013) | Exposure data reaching a third party; prompt injection; invented advice |
 
 ## Assets
 
@@ -40,7 +42,7 @@ flowchart LR
 | Verified scopes | Define who may see what |
 | Notices and contacts | Could be abused for phishing or harassment |
 | Audit log | Accountability; contains IP addresses (personal data) |
-| Secrets (`DJANGO_SECRET_KEY`, Shodan key, SMTP and DMARC mailbox credentials, database password) | Platform compromise |
+| Secrets (`DJANGO_SECRET_KEY`, Shodan key, model API key, SMTP and DMARC mailbox credentials, database password) | Platform compromise |
 | Public statistics | Must not re-identify organisations |
 
 ## Adversaries
@@ -77,6 +79,10 @@ flowchart LR
 | DMARC report files (ADR 0012) | **D**enial of service and **E**levation through hostile files: XML entity expansion, external entities, compression bombs | defusedxml with document types, entities and external references refused; each file at most 5 MB, inflated in a stream capped at 20 MB, at most 10 zip members, no nested archive or encrypted member, nothing written to disk; at most 20,000 rows per report; 20 files per upload and 30 uploads an hour | `tests/test_dmarc.py` |
 | DMARC reports | **T**ampering: forged reports push an organization to block its own mail, or hide spoofing | Reports are stored only for verified domains, once per reporter and id; the path needs 14 days and two receivers and only proposes a record, which a person publishes; the reporters of every report are listed. Residual: anyone can mail a report to a public `rua` address, and a forged one can dilute a sender's figures with made-up passing mail, so a finding may close early | `tests/test_dmarc.py` |
 | DMARC mailbox | **I**nformation disclosure of the mailbox password; **T**ampering in transit | Off unless set in the environment; never stored, logged or shown; implicit TLS with a verified certificate; read-only except the read flag; errors keep their kind only | `tests/test_dmarc.py` |
+| Remediation assistant (ADR 0013) | **I**nformation disclosure: an organization's exposure data sent to a model provider | Off by default, with the built-in provider (no model) as the default; a provider that sends data elsewhere needs an administrator and a second confirmation; the organization's name, addresses, host names and e-mail addresses become placeholders before sending; the draft's page shows exactly what was sent; every request is audited with its destination and size | `tests/test_assistant.py` |
+| Remediation assistant | **T**ampering: prompt injection through finding data, or an answer with an invented command, weakness or link, or without the right fix | Banners and typed text are never sources; answers are data, held to a JSON schema and five checks (run as evals in CI over recorded answers) and rendered escaped, never run; *Draft* until a person reviews it; a draft never changes a finding | `tests/test_assistant.py`, `tests/test_assistant_evals.py` |
+| Remediation assistant | **E**levation through the platform's requests (SSRF), or **I**nformation disclosure of the key | The endpoint comes from the environment only; HTTPS on port 443 to that host alone, public addresses only, the checked address pinned, TLS verified, no redirects; header names and values validated; Ollama on loopback only; the key is never stored, logged or shown, and errors keep the HTTP status or error type | `tests/test_assistant.py`, `tests/test_netsafe.py` |
+| Remediation assistant | **D**enial of service and cost: repeated drafts | Analysts only; one draft at a time per finding; 20 model drafts an hour per organization; 16,000 tokens, 1 MB and 120 seconds per answer | `tests/test_assistant.py` |
 | Evidence packs | **T**ampering: a file of a pack is changed after it was handed out | `manifest.json` and `SHA256SUMS` list the SHA-256 of every file; members only; every export audited | `tests/test_audit_chain.py` |
 | Risk acceptance | **E**levation and **R**epudiation: one person hides a finding by accepting its risk, for ever | A second administrator must approve; nobody approves their own request; at most 365 days; the finding reopens with a retest when it ends; every step audited | `tests/test_remediation_lifecycle.py` |
 | Response deadlines | **D**enial of service: missed deadlines trigger a burst of tests | One action per missed deadline; retests only within signed rules and their window, through the egress guard; none for training data | `tests/test_remediation_lifecycle.py` |
@@ -94,6 +100,7 @@ flowchart LR
 | A7 | Make the platform request internal addresses (SSRF) | SSRF-safe client | — |
 | A8 | Remove the safeguards in a fork | Open-source code cannot prevent this. Since ADR 0006 the platform sends test traffic, but deliberately less than common open-source scanners: a connection and banner, one TLS handshake and web request, read-only checks and one login with a credential the owner supplies. There are no exploits, credential lists, brute force or internet-wide search to unlock. | Accepted: a fork gains less than freely available tools already offer |
 | A9 | Reach a local-mode instance, which needs no sign-in, from another computer or a malicious web page | Settings refuse `LOCAL_MODE` outside development and with any host name but `localhost`, `127.0.0.1` and `[::1]` (no DNS rebinding); the middleware refuses requests from non-loopback addresses; `runlocal` binds to loopback only; every change is a POST behind CSRF protection; `check --deploy` reports it as an error | Anyone with an account on the same computer can use it, as with any local development server |
+| A10 | Use the remediation assistant to send an organization's data to a model, or to draw attack instructions out of it | Off by default; an administrator turns it on, with a second confirmation for a hosted model; no chat box, so nothing typed reaches a model; names and addresses hidden first; an answer with a command that is not in the knowledge base is refused | What a provider keeps of the redacted text: the operator reads its data-retention terms before turning it on |
 
 ## Privacy review (LINDDUN-style)
 
@@ -101,6 +108,7 @@ flowchart LR
 |--------|-------|------------|
 | Identifiability | IP addresses are personal data (R9.5) | Shown only to verified owners; never in public data; audit IPs purged after the retention period |
 | Identifiability | DMARC reports list the addresses and envelope domains that sent mail in the organization's name | Members of the organization only; failure reports (`ruf`), which carry message content, are never read; reports deleted after `DMARC_RETENTION_DAYS` (180) |
+| Disclosure | The remediation assistant can send a finding's sources to a model provider | Opt-in per organization; names, addresses and e-mail addresses become placeholders; what was sent is shown and audited; the built-in provider sends nothing |
 | Linkability | Combining aggregates over time | Monthly granularity; suppression below k = 10 |
 | Disclosure | Medical servers could leak patient data | No images or patient metadata are ever stored or displayed |
 | Unawareness | Organizations unaware their data feed statistics | Public statistics are opt-in per organization |

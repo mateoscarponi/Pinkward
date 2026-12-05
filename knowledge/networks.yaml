@@ -1,0 +1,120 @@
+# Network ownership data (ADR 0011). Reviewed as data, validated at start-up and in CI.
+#
+# shared_providers: cloud, content-delivery and hosting providers whose address blocks are shared
+# by many customers. A block held or routed by one of them is never added to a scope through the
+# registry-and-reverse-DNS proof. Match by origin AS number, or by a word of the RDAP registrant or
+# AS name. AS numbers can be checked on each provider's PeeringDB page.
+#
+# company_words: words ignored when an RDAP registrant name is compared with the organization's
+# name (legal forms and network words).
+version: 1
+
+company_words: [
+  ab, ag, as, asa, bv, co, company, corp, corporation, gmbh, group, inc, incorporated, kg, limited,
+  llc, llp, ltd, net, network, networks, nv, oy, plc, pty, sa, sarl, sas, spa, srl, the, ug,
+]
+
+shared_providers:
+  - name: Amazon Web Services
+    asns: [16509, 14618]
+    words: [amazon, aws]
+  - name: Microsoft Azure
+    asns: [8075, 8068]
+    words: [microsoft, azure]
+  - name: Google Cloud
+    asns: [15169, 396982, 19527]
+    words: [google]
+  - name: Cloudflare
+    asns: [13335, 209242]
+    words: [cloudflare]
+  - name: Akamai and Linode
+    asns: [20940, 16625, 63949]
+    words: [akamai, linode]
+  - name: Fastly
+    asns: [54113]
+    words: [fastly]
+  - name: DigitalOcean
+    asns: [14061]
+    words: [digitalocean]
+  - name: OVHcloud
+    asns: [16276]
+    words: [ovh, ovhcloud]
+  - name: Hetzner
+    asns: [24940, 213230]
+    words: [hetzner]
+  - name: Oracle Cloud
+    asns: [31898]
+    words: [oracle]
+  - name: IBM Cloud
+    asns: [36351]
+    words: [softlayer]
+  - name: Alibaba Cloud
+    asns: [45102]
+    words: [alibaba, aliyun]
+  - name: Tencent Cloud
+    asns: [132203]
+    words: [tencent]
+  - name: Vultr
+    asns: [20473]
+    words: [vultr, choopa]
+  - name: Scaleway
+    asns: [12876]
+    words: [scaleway]
+  - name: Leaseweb
+    asns: [60781, 16265]
+    words: [leaseweb]
+  - name: Rackspace
+    asns: [19994, 27357]
+    words: [rackspace]
+  - name: Contabo
+    asns: [51167]
+    words: [contabo]
+  - name: GoDaddy
+    asns: [26496]
+    words: [godaddy]
+  - name: IONOS
+    asns: [8560]
+    words: [ionos]
+  - name: Strato
+    asns: [6724]
+    words: [strato]
+  - name: Namecheap
+    asns: [22612]
+    words: [namecheap]
+  - name: Unified Layer (Bluehost, HostGator)
+    asns: [46606]
+    words: [bluehost, hostgator]
+  - name: Squarespace
+    asns: [53831]
+    words: [squarespace]
+  - name: Wix
+    asns: [58182]
+    words: [wix]
+  - name: GitHub
+    asns: [36459]
+    words: [github]
+  - name: Fly.io
+    asns: [40509]
+    words: []
+  - name: Imperva
+    asns: [19551]
+    words: [incapsula, imperva]
+  - name: Sucuri
+    asns: [30148]
+    words: [sucuri]
+  - name: CDN77
+    asns: [60068]
+    words: [cdn77, datacamp]
+  - name: Bunny.net
+    asns: [200325]
+    words: [bunnycdn]
+  - name: UpCloud
+    asns: [202053]
+    words: [upcloud]
+  - name: Hostinger
+    asns: [47583]
+    words: [hostinger]
+  # The training scenario's hosting provider (documentation AS number, RFC 5398).
+  - name: Example Hosting (training)
+    asns: [64510]
+    words: []

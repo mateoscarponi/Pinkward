@@ -180,15 +180,23 @@ def organizations_to_monitor():
 
 
 def run(
-    run: MonitoringRun, *, discovery_sources=None, posture_sources=None, lookalike_sources=None
+    run: MonitoringRun,
+    *,
+    discovery_sources=None,
+    posture_sources=None,
+    lookalike_sources=None,
+    network_sources=None,
 ) -> MonitoringRun:
-    """Discover every verified domain, run the posture checks, and compare the result with the
-    photo taken before the run. Each step records its own photo. Then look for domains that
-    imitate the verified ones (ADR 0010)."""
+    """Discover every verified domain, look up the networks around the addresses found (ADR
+    0011), run the posture checks, and compare the result with the photo taken before the run.
+    Each step records its own photo. Then look for domains that imitate the verified ones (ADR
+    0010)."""
     from inventory import discovery
     from inventory.views import running_discoveries
     from lookalikes import services as lookalikes
     from lookalikes.models import LookalikeCheck
+    from networks import services as networks
+    from networks.models import NetworkSearch
     from posture import services as posture
 
     organization = run.organization
@@ -209,6 +217,23 @@ def run(
         except Exception:  # one domain's failure must not stop the others
             logger.exception("Monitoring: discovery of scope %s failed", scope.pk)
             errors.append(f"Discovery of {scope.value} failed.")
+    if networks.running(organization).exists():
+        errors.append("A search for your networks was already running.")
+    else:
+        try:
+            networks.search_networks(
+                organization,
+                trigger=NetworkSearch.Trigger.SCHEDULE
+                if run.trigger == MonitoringRun.Trigger.SCHEDULE
+                else NetworkSearch.Trigger.MANUAL,
+                user=run.started_by,
+                src=network_sources,
+            )
+        except Exception:
+            logger.exception(
+                "Monitoring: network search failed for organization %s", organization.pk
+            )
+            errors.append("The search for your networks failed.")
     try:
         posture.run(organization, user=run.started_by, **(posture_sources or {}))
     except Exception:

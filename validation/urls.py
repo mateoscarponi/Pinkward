@@ -11,6 +11,7 @@ urlpatterns = [
     path("scopes/<int:scope_id>/rules", views.rules_document, name="rules"),
     path("scopes/<int:scope_id>/approve", views.approve_level3, name="approve"),
     path("scopes/<int:scope_id>/start", views.start, name="start"),
+    path("scopes/<int:scope_id>/sweep", views.sweep, name="sweep"),
     path("scopes/<int:scope_id>/simulate", views.simulate, name="simulate"),
     path("runs/<int:run_id>/", views.run_detail, name="run"),
     path("findings/<int:finding_id>/retest", views.retest, name="retest"),

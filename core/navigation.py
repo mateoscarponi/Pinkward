@@ -24,6 +24,7 @@ SECTIONS = (
         "What is exposed",
         (
             ("My domains and networks", "scopes:list", "scopes", ()),
+            ("Find my networks", "networks:list", "networks", ()),
             ("What the internet sees", "inventory:surface", "inventory", ("surface", "discover")),
             ("What changed", "monitoring:changes", "monitoring", ()),
             ("Look-alike domains", "lookalikes:list", "lookalikes", ()),

@@ -29,6 +29,7 @@ from scopes.models import Scope
 from .models import Probe, TestingControl, TestingPolicy, TestRun
 
 HTTP_PORTS = frozenset({80, 443})
+PROTECTED_REFUSAL = "protected equipment without a maintenance exception"
 
 
 class EgressDenied(Exception):
@@ -173,7 +174,7 @@ class EgressGuard:
             self._log(Probe.Outcome.DENIED, detail="outside the testing window", **probe)
             raise WindowClosed("outside the testing window")
         if protected and not grant.policy.protected_allowed(now):
-            self.deny("protected equipment without a maintenance exception", **probe)
+            self.deny(PROTECTED_REFUSAL, **probe)
         rate = min(
             grant.policy.max_probes_per_minute, settings.ACTIVE_TESTING_MAX_PROBES_PER_MINUTE
         )

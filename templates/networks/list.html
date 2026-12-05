@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block head %}{% if running %}<meta http-equiv="refresh" content="5">{% endif %}{% endblock %}
+{% block title %}Find my networks · {{ organization.name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">What is exposed</p>
+    <h1>Find my networks</h1>
+    <p class="sub">Address blocks that may be yours, found from the addresses you already have in public records. Nothing here is tested: a block is only checked after an administrator proves it is yours and signs rules for it.</p>
+  </div>
+  {% if can_search %}
+    <form method="post" action="{% url 'networks:search' organization.slug %}" class="actions">
+      {% csrf_token %}
+      <button type="submit"{% if running %} class="secondary" disabled{% endif %}>Find my networks</button>
+    </form>
+  {% endif %}
+</header>
+
+{% if running %}
+  <p class="message" role="status"><span class="badge badge-running">Running</span>
+    Reading registry and routing records for your addresses. This page updates by itself.</p>
+{% endif %}
+
+{% if not has_scopes %}
+  <div class="empty">
+    <p>Verify a domain or a network first: the search starts from the addresses you already have, and nothing else.</p>
+    <p><a href="{% url 'scopes:list' organization.slug %}">My domains and networks</a></p>
+  </div>
+{% else %}
+
+<details class="explain">
+  <summary>How we find them, and how a block becomes yours</summary>
+  <ul>
+    <li>We start from your own addresses: the ones inside your verified networks and the ones your verified domains point to (up to {{ limits.addresses }} per search). Nothing you type is looked up.</li>
+    <li>The <strong>registry record</strong> (RDAP, the public database of who holds each block of addresses) says which block holds each address and who registered it.</li>
+    <li>The <strong>routing record</strong> (BGP, how networks tell each other which addresses they carry; we read Team Cymru's free mapping) says which network carries it: an <strong>AS</strong>, a numbered network run by one organization.
+      {% if announced %}When that AS carries your name, RIPEstat (the public routing data of the RIPE NCC) lists its other blocks: up to {{ limits.asns }} AS numbers and {{ limits.prefixes }} blocks per search.{% endif %}</li>
+    <li>Blocks of cloud, content-delivery and hosting providers are shared by thousands of customers. We mark them <em>shared</em> and never add them.</li>
+    <li>To add a block, an administrator presses <strong>Check and add</strong>. We check four things at that moment, all of which must hold:
+      it is small enough (IPv4 /20 to /32, IPv6 /48 to /128), it is not a shared provider's, the registry names your organization,
+      and <strong>reverse DNS</strong> (the name an address points back to) of up to {{ limits.sample }} of its addresses leads to your verified domains, at least {{ limits.confirmed }} of them and none elsewhere.</li>
+    <li>A proven block becomes a verified network, re-checked like every other proof. Sign rules of engagement for it, and the <strong>check of the whole network</strong> looks for services nobody listed.</li>
+    <li>The weekly monitoring searches again.</li>
+  </ul>
+</details>
+
+<div class="panel-head">
+  <h2>Networks found</h2>
+  <p class="muted small">{{ counts.candidate }} may be yours · {{ counts.verified }} verified · {{ counts.shared }} shared</p>
+</div>
+
+{% if candidates %}
+  <div class="table-wrap">
+    <table>
+      <caption class="visually-hidden">Networks found from your addresses</caption>
+      <thead><tr><th scope="col">Network</th><th scope="col">Registered to</th><th scope="col">Carried by</th><th scope="col">Your addresses in it</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+        {% for candidate in candidates %}
+          <tr>
+            <td><a class="row-link" href="{% url 'networks:detail' organization.slug candidate.pk %}"><code>{{ candidate.network }}</code></a>
+              {% if candidate.network_name %}<br><span class="muted small">{{ candidate.network_name }}</span>{% endif %}</td>
+            <td>{{ candidate.holder|default:"—" }}
+              {% if candidate.provider %}<br><span class="muted small">{{ candidate.provider }}</span>{% endif %}</td>
+            <td>{% if candidate.origin_asn %}<span class="nowrap">AS{{ candidate.origin_asn }}</span>{% if candidate.as_name %}<br><span class="muted small">{{ candidate.as_name }}</span>{% endif %}{% else %}—{% endif %}</td>
+            <td class="small">{% for address in candidate.addresses|slice:":3" %}<code>{{ address }}</code>{% if not forloop.last %}, {% endif %}{% empty %}<span class="muted">None yet: found through its AS</span>{% endfor %}{% if candidate.addresses|length > 3 %} and {{ candidate.addresses|length|add:"-3" }} more{% endif %}</td>
+            <td>
+              {% if candidate.status == "verified" %}<span class="badge badge-ok">Verified</span>
+                {% if candidate.scope %}<br><a class="small" href="{% url 'scopes:detail' organization.slug candidate.scope.pk %}">{% if candidate.scope.value == candidate.network %}Open{% else %}Inside {{ candidate.scope.value }}{% endif %}</a>{% endif %}
+              {% elif candidate.status == "candidate" %}<span class="badge badge-info">May be yours</span>
+              {% elif candidate.status == "not_proven" %}<span class="badge badge-warn">Not proven</span>
+              {% elif candidate.status == "shared" %}<span class="badge badge-neutral">Shared provider</span>
+              {% else %}<span class="badge badge-neutral">{{ candidate.get_status_display }}</span>{% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty"><p>No network found yet. {% if can_search %}Press "Find my networks", or wait for the weekly monitoring.{% else %}The weekly monitoring searches for them.{% endif %}</p></div>
+{% endif %}
+
+<div class="panel-head"><h2>Recent searches</h2></div>
+{% if searches %}
+  <div class="table-wrap">
+    <table>
+      <caption class="visually-hidden">Recent network searches</caption>
+      <thead><tr><th scope="col">Started</th><th scope="col">By</th><th scope="col" class="num">Your addresses</th><th scope="col" class="num">Registry lookups</th><th scope="col" class="num">Routing lookups</th><th scope="col" class="num">Networks</th><th scope="col" class="num">New</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+        {% for search in searches %}
+          <tr>
+            <td class="nowrap">{{ search.started_at|date:"Y-m-d H:i" }}</td>
+            <td>{% if search.started_by %}{{ search.started_by.first_name|default:search.started_by.username }}{% else %}{{ search.get_trigger_display }}{% endif %}</td>
+            <td class="num">{{ search.addresses }}</td>
+            <td class="num">{{ search.registry_lookups }}</td>
+            <td class="num">{{ search.routing_lookups }}{% if search.announced_lookups %} <span class="muted small">+{{ search.announced_lookups }} AS</span>{% endif %}</td>
+            <td class="num">{{ search.candidates }}</td>
+            <td class="num">{{ search.new }}</td>
+            <td>{% if search.finished_at %}{% if search.errors %}<span class="badge badge-warn" title="{{ search.errors|join:' ' }}">Done, with errors</span>{% else %}<span class="badge badge-ok">Done</span>{% endif %}{% elif search.is_running %}<span class="badge badge-running">Running</span>{% else %}<span class="badge badge-monitor">Did not finish</span>{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty"><p>No search yet.</p></div>
+{% endif %}
+{% endif %}
+{% endblock %}

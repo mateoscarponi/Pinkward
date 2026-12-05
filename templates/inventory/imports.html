@@ -32,7 +32,9 @@
     {% endif %}
   </div>
   {% if not search_engine.enabled %}
-    <p class="message message-warning">{{ search_engine.message }}</p>
+    <p class="message">{{ search_engine.message }}</p>
+    <p class="small muted">It is optional. Without it, the <b>check of the whole network</b> finds the services nobody listed from the inside: sign rules of engagement for a verified network and it runs inside your testing window.
+      <a href="{% url 'networks:list' organization.slug %}">Find my networks</a> suggests the blocks to verify.</p>
   {% else %}
     <p class="small">A search engine has already scanned the internet: asking it sends nothing to your systems. Breakwater asks about one address at a time,
       and only about addresses of your verified scopes. Services nobody else has seen are marked <b>Not in your inventory</b>.{% if search_engine.recorded %}

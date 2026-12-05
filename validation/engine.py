@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ipaddress
 import time
+from datetime import timedelta
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -11,17 +12,28 @@ from django.utils import timezone
 
 from core.audit import record
 from inventory.importers import Row, clean_text
-from inventory.models import Asset, ImportBatch
+from inventory.models import Asset, ImportBatch, Observation
 from inventory.services import run_import
 from knowledge.registry import get_knowledge_base
 from remediation.models import Finding
 from scopes.models import Scope
 
 from . import nuclei, probes
-from .egress import EgressDenied, EgressGuard, TestingStopped, WindowClosed, resolve
-from .models import Level, Probe, TestingPolicy, TestRun
+from .egress import (
+    PROTECTED_REFUSAL,
+    EgressDenied,
+    EgressGuard,
+    TestingStopped,
+    WindowClosed,
+    resolve,
+)
+from .models import Level, Probe, TestingControl, TestingPolicy, TestRun
 
 WEB_PORTS = (80, 443, 8080, 8443)
+# Addresses per check of a whole network in the training scenario: its recorded answers come back
+# at once, but every probe still goes through the guard and the probe log.
+TRAINING_SWEEP_ADDRESSES = 8
+SWEEP_EVERY = timedelta(days=7)
 
 
 def policy_for(scope: Scope) -> TestingPolicy:
@@ -55,13 +67,9 @@ def targets(scope: Scope) -> tuple[list[str], list[tuple[str, str]]]:
     addresses: list[str] = []
     web: list[tuple[str, str]] = []
     if scope.kind == Scope.Kind.CIDR:
-        known = Asset.objects.filter(organization=org).filter(
-            kind__in=[Asset.Kind.SERVICE, Asset.Kind.IP]
-        )
-        for asset in known.order_by("ip", "identifier"):
-            ip = asset.ip or asset.identifier
-            if ip and scope.contains_ip(ip) and ip not in addresses:
-                addresses.append(ip)
+        # Addresses only an outside view knows are left to the check of the whole network, so a
+        # test never closes the "Not in your inventory" finding it would confirm (ADR 0011).
+        addresses = sorted(known_addresses(scope), key=lambda ip: ipaddress.ip_address(ip))
     else:
         names = Asset.objects.filter(
             organization=org,
@@ -73,6 +81,84 @@ def targets(scope: Scope) -> tuple[list[str], list[tuple[str, str]]]:
                 for ip in resolve(asset.identifier)[:2]:
                     web.append((asset.identifier, ip))
     return addresses[:limit], web[:limit]
+
+
+def known_addresses(scope: Scope) -> set[str]:
+    """Addresses of a verified network that the organization's own records name: its inventory,
+    reports, tests and discovery. A service only the outside views have seen (the search engine,
+    the check of the whole network) does not make its address known (ADR 0011)."""
+    from intel.search import DISCOVERY_SOURCES
+
+    org = scope.organization
+    known = {
+        asset.identifier
+        for asset in Asset.objects.filter(organization=org, kind=Asset.Kind.IP)
+        if scope.contains_ip(asset.identifier)
+    }
+    services = Asset.objects.filter(organization=org, kind=Asset.Kind.SERVICE, ip__isnull=False)
+    observations = Observation.objects.filter(asset__in=services)
+    outside = set(
+        observations.filter(source__in=DISCOVERY_SOURCES).values_list("asset_id", flat=True)
+    )
+    inside = set(
+        observations.exclude(source__in=DISCOVERY_SOURCES).values_list("asset_id", flat=True)
+    )
+    for asset in services:
+        if asset.pk in outside - inside:
+            continue
+        if scope.contains_ip(str(asset.ip)):
+            known.add(str(asset.ip))
+    return known
+
+
+def sweep_size(organization) -> int:
+    if organization.is_training:
+        return TRAINING_SWEEP_ADDRESSES
+    return settings.ACTIVE_TESTING_SWEEP_ADDRESSES
+
+
+def sweep_targets(scope: Scope, policy: TestingPolicy, limit: int) -> tuple[list[str], dict]:
+    """The next addresses of the network that nobody listed, from where the last check stopped."""
+    network = scope.network()
+    if scope.kind != Scope.Kind.CIDR or network is None or network.version != 4:
+        return [], {}
+    hosts = list(network.hosts()) or [network.network_address]
+    known = known_addresses(scope)
+    total = len(hosts)
+    index = policy.sweep_next if policy.sweep_next < total else 0
+    chosen: list[str] = []
+    while index < total and len(chosen) < limit:
+        address = str(hosts[index])
+        index += 1
+        if address not in known:
+            chosen.append(address)
+    return chosen, {
+        "first": chosen[0] if chosen else "",
+        "last": chosen[-1] if chosen else "",
+        "addresses": len(chosen),
+        "position": index,
+        "total": total,
+        "known": len(known),
+        "complete": index >= total,
+    }
+
+
+def sweep_status(scope: Scope, policy: TestingPolicy) -> dict | None:
+    """Where the check of a whole network stands, for the rules page. None for what it cannot
+    walk (domains, IPv6 networks)."""
+    network = scope.network()
+    if scope.kind != Scope.Kind.CIDR or network is None or network.version != 4:
+        return None
+    total = network.num_addresses - 2 if network.prefixlen < 31 else network.num_addresses
+    last = TestRun.objects.filter(scope=scope, kind=TestRun.Kind.SWEEP).order_by("-started_at")
+    return {
+        "total": total,
+        "position": policy.sweep_next if policy.sweep_next < total else 0,
+        "size": sweep_size(scope.organization),
+        "ports": len(port_plan()),
+        "known": len(known_addresses(scope)),
+        "last": last.first(),
+    }
 
 
 def _row(ip, port, *, hostname="", protocol="", banner="", product="") -> Row:
@@ -180,6 +266,84 @@ def _execute(run: TestRun, guard: EgressGuard, sleep) -> list[Row]:
     return rows
 
 
+def _sweep(run: TestRun, guard: EgressGuard, sleep, prober) -> list[Row]:
+    """Level 1 on the next addresses of a verified network: connect to the knowledge-base ports,
+    read the banner, and identify web services with one request. Nothing else.
+
+    The cursor moves past an address only when all of its ports were asked about. A refusal other
+    than a protected port (the rate limit, a scope that changed) ends the run there, and the next
+    run starts again at that address."""
+    policy = policy_for(run.scope)
+    addresses, info = sweep_targets(run.scope, policy, sweep_size(run.organization))
+    run.sweep = info  # the same dict: the run page shows the plan even if the window closes
+    plan = port_plan()
+    rate = min(guard_rate(run), settings.ACTIVE_TESTING_MAX_PROBES_PER_MINUTE)
+    pause = 60.0 / rate
+    rows: list[Row] = []
+    refused = ""
+
+    def step(callable_, *args, **kwargs):
+        nonlocal refused
+        try:
+            return callable_(*args, **kwargs)
+        except (TestingStopped, WindowClosed):
+            raise
+        except EgressDenied as exc:
+            if str(exc) != PROTECTED_REFUSAL:  # a protected port is expected: go past it
+                refused = str(exc)
+            return None
+        finally:
+            sleep(pause)
+
+    checked = 0
+    for ip in addresses:
+        found = []
+        for port, protected in plan.items():
+            result = step(prober.tcp_connect, guard, ip, port, protected=protected)
+            if refused:
+                break
+            if not result or result[0] != Probe.Outcome.OPEN:
+                continue
+            product, banner = "", result[1]
+            if not protected:
+                seen = step(prober.identify, guard, ip, port)
+                if refused:
+                    break
+                if seen:
+                    product = seen[0]
+                    banner = clean_text(f"{seen[1]} {banner}", 256)
+            found.append(_row(ip, port, banner=banner, product=product))
+        if refused:
+            break
+        rows.extend(found)
+        checked += 1
+    if refused and checked < len(addresses):
+        network = run.scope.network()
+        first = int((list(network.hosts()) or [network.network_address])[0])
+        info.update(
+            addresses=checked,
+            last=addresses[checked - 1] if checked else "",
+            position=int(ipaddress.ip_address(addresses[checked])) - first,
+            complete=False,
+            refused=refused,
+            stopped_at=addresses[checked],
+        )
+    run.open_services += len(rows)
+    TestingPolicy.objects.filter(pk=policy.pk).update(
+        sweep_next=0 if info.get("complete") else info.get("position", 0)
+    )
+    return rows
+
+
+def prober_for(organization):
+    """The training scenario answers from recordings, still through the guard and the probe log."""
+    if organization.is_training:
+        from .training import RecordedProber
+
+        return RecordedProber()
+    return probes
+
+
 def window_text(policy) -> str:
     if policy.window_start is None or policy.window_end is None:
         return "The rules allow tests at any time."
@@ -217,10 +381,64 @@ def start_run(scope: Scope, *, user, kind=TestRun.Kind.SCOPE, finding=None) -> T
     )
 
 
-def execute_run(run: TestRun, *, sleep=time.sleep, resolver=resolve) -> TestRun:
-    guard = EgressGuard(run, resolver=resolver)
+def start_sweep(scope: Scope, *, user=None) -> TestRun:
+    network = scope.network()
+    if scope.kind != Scope.Kind.CIDR or network is None or network.version != 4:
+        raise ValidationError("Only verified IPv4 networks can be checked address by address.")
+    run = start_run(scope, user=user, kind=TestRun.Kind.SWEEP)
+    run.level = Level.SAFE_ACTIVE  # level 1 only, whatever the rules allow
+    run.save(update_fields=["level"])
+    return run
+
+
+def due_sweeps(now=None) -> list[Scope]:
+    """Verified IPv4 networks whose check of the whole network is due, with the window open."""
+    now = now or timezone.now()
+    stopped = set(
+        TestingControl.objects.filter(stopped=True).values_list("organization_id", flat=True)
+    )
+    due = []
+    policies = TestingPolicy.objects.filter(
+        level__gte=Level.SAFE_ACTIVE,
+        signed_at__isnull=False,
+        scope__kind=Scope.Kind.CIDR,
+        scope__organization__is_training=False,
+    ).select_related("scope", "scope__organization")
+    for policy in policies:
+        scope = policy.scope
+        network = scope.network()
+        if (
+            not scope.is_active
+            or network is None
+            or network.version != 4
+            or scope.organization_id in stopped
+            or policy.effective_level() < Level.SAFE_ACTIVE
+            or not policy.in_window(now)
+        ):
+            continue
+        runs = TestRun.objects.filter(scope=scope)
+        if runs.filter(
+            status=TestRun.Status.RUNNING, started_at__gte=now - timedelta(hours=2)
+        ).exists():
+            continue
+        last = runs.filter(kind=TestRun.Kind.SWEEP).order_by("-started_at").first()
+        continuing = policy.sweep_next > 0 and (
+            last is None or last.started_at <= now - timedelta(minutes=55)
+        )
+        if last is None or last.started_at <= now - SWEEP_EVERY or continuing:
+            due.append(scope)
+    return due
+
+
+def execute_run(
+    run: TestRun, *, sleep=time.sleep, resolver=resolve, prober=None, now=None
+) -> TestRun:
+    guard = EgressGuard(run, resolver=resolver, now=now)
     try:
-        rows = _execute(run, guard, sleep)
+        if run.kind == TestRun.Kind.SWEEP:
+            rows = _sweep(run, guard, sleep, prober or prober_for(run.organization))
+        else:
+            rows = _execute(run, guard, sleep)
     except TestingStopped:
         return _finish(run, TestRun.Status.STOPPED, "Stopped by the emergency stop.")
     except WindowClosed:
@@ -230,7 +448,9 @@ def execute_run(run: TestRun, *, sleep=time.sleep, resolver=resolve) -> TestRun:
             "The testing window closed; nothing more was sent. "
             + window_text(policy_for(run.scope)),
         )
-    if rows:
+    if run.kind == TestRun.Kind.SWEEP:
+        summary = _sweep_summary(run, rows)
+    elif rows:
         batch = run_import(
             run.organization, rows, source=ImportBatch.Source.ACTIVE, filename=f"test run {run.pk}"
         )
@@ -248,6 +468,35 @@ def execute_run(run: TestRun, *, sleep=time.sleep, resolver=resolve) -> TestRun:
         level=run.level,
     )
     return _finish(run, TestRun.Status.COMPLETED, summary)
+
+
+def _sweep_summary(run: TestRun, rows: list[Row]) -> str:
+    info = run.sweep or {}
+    stopped = ""
+    if info.get("refused"):
+        stopped = (
+            f" The guard refused {info['stopped_at']} ({info['refused']}); the next check starts"
+            " again there."
+        )
+        if not info.get("addresses"):
+            return f"Nothing was checked.{stopped} See the probe log."
+    elif not info.get("addresses"):
+        return "Every address of this network is already in your records: nothing to check."
+    where = f"Checked {info['addresses']} addresses, {info['first']} to {info['last']}"
+    if not rows:
+        return f"{where}: nothing open on the tested ports.{stopped}"
+    from intel.search import mark_not_in_inventory
+
+    batch = run_import(
+        run.organization,
+        rows,
+        source=ImportBatch.Source.SWEEP,
+        filename=f"network check {run.pk}",
+    )
+    unlisted = mark_not_in_inventory(
+        run.organization, batch, when=timezone.now(), source=ImportBatch.Source.SWEEP
+    )
+    return f"{where}: {batch.rows_accepted} open services, {unlisted} that nobody listed.{stopped}"
 
 
 # --- Retest -----------------------------------------------------------------------------------

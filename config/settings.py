@@ -63,6 +63,7 @@ INSTALLED_APPS = [
     "reports",
     "monitoring",
     "lookalikes",
+    "networks",
 ]
 
 MIDDLEWARE = [
@@ -289,6 +290,10 @@ ACTIVE_TESTING_MAX_PROBES_PER_MINUTE = min(
     env_int("ACTIVE_TESTING_MAX_PROBES_PER_MINUTE", 300), 600
 )
 ACTIVE_TESTING_MAX_TARGETS = min(env_int("ACTIVE_TESTING_MAX_TARGETS", 32), 256)
+# Addresses per run of the check of a whole network (ADR 0011); the next run continues where
+# this one stopped. An unused address answers nothing, so each of its ports waits for the connect
+# timeout: 16 addresses take at most about half an hour at the default rate.
+ACTIVE_TESTING_SWEEP_ADDRESSES = min(max(env_int("ACTIVE_TESTING_SWEEP_ADDRESSES", 16), 1), 256)
 ACTIVE_TESTING_CONNECT_TIMEOUT = 2.0
 # Inbound syslog for detection drills (manage.py drill_syslog). Only these sources are read.
 DRILL_SYSLOG_HOST = env_str("DRILL_SYSLOG_HOST", "127.0.0.1")
@@ -320,6 +325,14 @@ LOOKALIKE_MAX_CT_QUERIES = min(max(env_int("LOOKALIKE_MAX_CT_QUERIES", 30), 0), 
 LOOKALIKE_MAX_DNS_CHECKS = min(max(env_int("LOOKALIKE_MAX_DNS_CHECKS", 50), 0), 500)
 LOOKALIKE_RECENT_CERTIFICATE_DAYS = max(env_int("LOOKALIKE_RECENT_CERTIFICATE_DAYS", 30), 1)
 LOOKALIKE_PACE_SECONDS = 2.0
+
+# --- Network discovery (ADR 0011) -----------------------------------------------------------
+# RIPEstat lists the other prefixes of an AS that carries the organization's name. Its terms
+# forbid commercial products built on its data without the RIPE NCC's written permission: turn it
+# off when selling a service with Breakwater, or ask them. RIPEstat asks for an identifier
+# (``sourceapp``) above 1000 requests a day; leave it empty below that.
+NETWORK_ANNOUNCED_PREFIXES = env_bool("NETWORK_ANNOUNCED_PREFIXES", True)
+RIPESTAT_SOURCEAPP = env_str("RIPESTAT_SOURCEAPP", "")
 
 # --- Imports and vulnerability context ------------------------------------------------------
 IMPORT_MAX_BYTES = env_int("IMPORT_MAX_BYTES", 10 * 1024 * 1024)
@@ -374,6 +387,11 @@ CELERY_BEAT_SCHEDULE = {
     "search-engine-lookups": {
         "task": "intel.refresh_search_engine",
         "schedule": 24 * 60 * 60,
+    },
+    # The own check of every verified network, a slice at a time, inside its window (ADR 0011).
+    "check-verified-networks": {
+        "task": "validation.check_networks",
+        "schedule": 60 * 60,
     },
     # Discovery of every verified domain, then the posture checks, and what changed since.
     "monitor-attack-surface": {

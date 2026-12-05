@@ -1,3 +1,6 @@
+import ipaddress
+import socket
+
 import pytest
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
@@ -5,6 +8,83 @@ from django.core.cache import cache
 from orgs.models import Membership, Organization
 
 PASSWORD = "correct horse battery staple"
+_LOCAL_NAMES = {"localhost", "localhost.localdomain"}
+
+
+def _is_local(host) -> bool:
+    if isinstance(host, bytes):
+        host = host.decode("ascii", "ignore")
+    host = str(host or "").strip("[]").split("%")[0].lower()
+    if host in _LOCAL_NAMES or host.endswith(".localhost"):
+        return True
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
+
+
+def _is_literal(host) -> bool:
+    try:
+        ipaddress.ip_address(str(host).strip("[]").split("%")[0])
+    except ValueError:
+        return False
+    return True
+
+
+@pytest.fixture(autouse=True)
+def no_internet(monkeypatch):
+    """No test reaches past this computer: every outside answer is a recording or a fake, and
+    nothing asks real DNS servers or real services. Loopback stays open for local listeners."""
+    attempts = []
+
+    def refuse(what, target):
+        attempts.append(f"{what} {target!r}")
+        raise OSError(f"tests may not reach {target!r}")
+
+    real_connect = socket.socket.connect
+    real_connect_ex = socket.socket.connect_ex
+    real_sendto = socket.socket.sendto
+    real_getaddrinfo = socket.getaddrinfo
+
+    def connect(sock, address):
+        if isinstance(address, tuple) and not _is_local(address[0]):
+            refuse("connect", address)
+        return real_connect(sock, address)
+
+    def connect_ex(sock, address):
+        if isinstance(address, tuple) and not _is_local(address[0]):
+            refuse("connect", address)
+        return real_connect_ex(sock, address)
+
+    def sendto(sock, data, *args):
+        address = args[-1] if args else None
+        if isinstance(address, tuple) and not _is_local(address[0]):
+            refuse("sendto", address)
+        return real_sendto(sock, data, *args)
+
+    def getaddrinfo(host, *args, **kwargs):
+        if host is not None and not _is_local(host) and not _is_literal(host):
+            refuse("name lookup", host)
+        return real_getaddrinfo(host, *args, **kwargs)
+
+    def local_only(name, real):
+        # This computer's own name stays allowed: e-mail headers (Message-ID) ask for it.
+        def lookup(host, *args, **kwargs):
+            if not _is_local(host) and host != own_name:
+                refuse(name, host)
+            return real(host, *args, **kwargs)
+
+        return lookup
+
+    own_name = socket.gethostname()
+    monkeypatch.setattr(socket.socket, "connect", connect)
+    monkeypatch.setattr(socket.socket, "connect_ex", connect_ex)
+    monkeypatch.setattr(socket.socket, "sendto", sendto)
+    monkeypatch.setattr(socket, "getaddrinfo", getaddrinfo)
+    monkeypatch.setattr(socket, "gethostbyname", local_only("name lookup", socket.gethostbyname))
+    monkeypatch.setattr(socket, "gethostbyaddr", local_only("reverse lookup", socket.gethostbyaddr))
+    yield attempts  # a test of the barrier itself empties it
+    assert not attempts, f"the test tried to reach the network: {attempts[:5]}"
 
 
 @pytest.fixture(autouse=True)

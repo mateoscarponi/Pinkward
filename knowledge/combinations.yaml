@@ -54,6 +54,19 @@ rules:
       guessed password reaches the process or the building the controller runs.
     evidence: [R1.4]
 
+  - id: unlisted-service-with-known-risk
+    name: A service nobody listed, on a host with a known risk
+    scope: host
+    when:
+      - {fingerprint: [change:not-in-inventory]}
+      - pack: [cameras, cloud, data-stores, email, industrial-and-building, medical,
+          remote-access, web]
+    raise: {by: 1}
+    explanation: >
+      {host} runs a service that nobody listed, and the same address carries a known risk. A
+      forgotten service is rarely patched or watched: nobody is in charge of fixing it.
+    evidence: [R1.5, R11.8]
+
   - id: lookalike-domain-with-mail
     name: Look-alike domain that can send and receive mail
     scope: service

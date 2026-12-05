@@ -63,6 +63,26 @@
         <dt>Stop contact</dt><dd>{{ policy.contact|default:"Not set" }}</dd>
       </dl>
     </section>
+    {% if sweep %}
+      <section class="card" aria-labelledby="sweep-title">
+        <h3 id="sweep-title">Check of the whole network</h3>
+        <p class="muted small">Looks for services nobody listed: it connects to the {{ sweep.ports }} ports of the knowledge base on the addresses that are not in your records ({{ sweep.known }} are, and are skipped),
+          {{ sweep.size }} addresses at a time, at level 1 only, inside the window and at the rate above. Each run continues where the last one stopped; after the last address it starts again a week later.
+          {% if effective >= 1 %}{% if organization.is_training %}In a training organization it runs only when you press the button, and it answers from recordings.{% else %}It also runs by itself every hour the window is open, until the network is covered.{% endif %}{% endif %}</p>
+        <dl class="kv small">
+          <dt>Next address</dt><dd>{{ sweep.position|add:1 }} of {{ sweep.total }}</dd>
+          <dt>Last run</dt><dd>{% if sweep.last %}<a href="{% url 'validation:run' organization.slug sweep.last.pk %}">{{ sweep.last.started_at|date:"Y-m-d H:i" }} UTC</a>{% if sweep.last.summary %}<br>{{ sweep.last.summary }}{% endif %}{% else %}Never{% endif %}</dd>
+        </dl>
+        {% if is_admin and effective >= 1 %}
+          <form method="post" action="{% url 'validation:sweep' organization.slug scope.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="secondary"{% if not window_open %} title="{{ window_text }}"{% endif %}>Check the whole network</button>
+          </form>
+        {% elif effective < 1 %}
+          <p class="small muted">Sign the rules at level 1 or higher first.</p>
+        {% endif %}
+      </section>
+    {% endif %}
     {% if simulation_form %}
       <section class="card">
         <h3>Controlled simulation</h3>

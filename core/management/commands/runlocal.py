@@ -31,4 +31,5 @@ class Command(RunserverCommand):
             local_mode.prepare(stdout=self.stdout)
         if serving:
             local_mode.start_schedule()
+            local_mode.start_tutorial(stdout=self.stdout)
         super().run(**options)

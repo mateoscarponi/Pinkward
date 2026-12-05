@@ -13,7 +13,7 @@ from __future__ import annotations
 import ipaddress
 from collections import defaultdict
 
-from knowledge.combinations import PRIORITIES, get_rules
+from knowledge.combinations import PRIORITIES, SIGNALS, get_rules
 from knowledge.registry import definition
 
 from . import sla
@@ -35,14 +35,21 @@ def _public(asset) -> bool:
 
 
 def facts(finding: Finding) -> dict:
-    """What the rules can ask about one finding."""
+    """What the rules can ask about one finding.
+
+    A change opened per subject (a look-alike domain, ADR 0010) answers with its type's key, so a
+    rule names ``change:lookalike-domain`` once for all of them, and with the signals stored with
+    the change.
+    """
     kind = definition(finding.fingerprint_id)
+    signals = (finding.change or {}).get("signals") or {}
     return {
-        "fingerprint": finding.fingerprint_id,
+        "fingerprint": kind.key if getattr(kind, "is_change", False) else finding.fingerprint_id,
         "pack": getattr(kind, "pack", ""),
         "authentication": getattr(kind, "authentication", ""),
         "kev": any(cve.get("kev") for cve in finding.cves or []),
         "public": _public(finding.asset),
+        **{key: bool(signals.get(key)) for key in SIGNALS},
     }
 
 

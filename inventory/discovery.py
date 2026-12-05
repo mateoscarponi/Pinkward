@@ -84,9 +84,18 @@ def normalise_hostname(value: str) -> str:
 
 
 def _fetch_ct(domain: str) -> list[dict]:
+    return ct_search(f"%.{domain}")
+
+
+def ct_search(query: str) -> list[dict]:
+    """Unexpired certificates whose names match ``query`` in the crt.sh JSON interface.
+
+    ``%`` is the wildcard: ``%.example.com`` is every name under example.com, ``%example%`` every
+    name that contains it. Look-alike checks (ADR 0010) use the same client and limits.
+    """
     response = requests.get(
         CT_URL,
-        params={"q": f"%.{domain}", "output": "json", "exclude": "expired"},
+        params={"q": query, "output": "json", "exclude": "expired"},
         headers={"User-Agent": settings.OUTBOUND_USER_AGENT, "Accept": "application/json"},
         timeout=(5, 30),
         stream=True,

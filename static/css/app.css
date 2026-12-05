@@ -392,6 +392,8 @@ section.message { display: block; }
 .change-fix { margin-top: 5px !important; font-size: 13px; color: var(--text-2); }
 .change-fix b { margin-right: 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3); }
 .change-card { margin: 6px 0 4px; border-left: 3px solid var(--amber-dot); }
+/* Letters of another alphabet inside a look-alike domain (ADR 0010): invisible otherwise. */
+mark.foreign { background: var(--amber-bg); color: var(--amber); border-bottom: 2px solid var(--amber-dot); border-radius: 2px; padding: 0 1px; }
 .change-card h2 { margin: 0 0 4px; font-size: 0.95rem; }
 .change-card p { margin: 0.2rem 0; }
 

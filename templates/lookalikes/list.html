@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block head %}{% if running %}<meta http-equiv="refresh" content="5">{% endif %}{% endblock %}
+{% block title %}Look-alike domains · {{ organization.name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">What is exposed</p>
+    <h1>Look-alike domains</h1>
+    <p class="sub">Domains someone registered to look like yours: a letter swapped, a "1" in place of an "l", letters from another alphabet, your name with "login". They are often used for phishing emails and fake sign-in pages. We find them in public records and never contact them.</p>
+  </div>
+  {% if can_check %}
+    <form method="post" action="{% url 'lookalikes:check' organization.slug %}" class="actions">
+      {% csrf_token %}
+      <button type="submit"{% if running %} class="secondary" disabled{% endif %}>Check now</button>
+    </form>
+  {% endif %}
+</header>
+
+{% if running %}
+  <p class="message" role="status"><span class="badge badge-running">Running</span>
+    Asking the certificate logs, then reading public DNS records. This page updates by itself.</p>
+{% endif %}
+
+{% if not brands %}
+  <div class="empty">
+    <p>Verify a domain first: the check looks for names that imitate your verified domains, and nothing else.</p>
+    <p><a href="{% url 'scopes:list' organization.slug %}">My domains and networks</a></p>
+  </div>
+{% else %}
+
+<details class="explain">
+  <summary>How we find them</summary>
+  <ul>
+    <li>We start from your verified domains ({{ brands|join:", " }}). Nothing is looked up for a domain you have not verified.</li>
+    <li>We ask the public certificate logs (certificate transparency: every certificate a website gets is published there) for names that contain yours,
+      and for the variants an attacker would pick: a letter missing, doubled or swapped, a neighbouring key, another vowel, look-alike characters such as "1" for "l",
+      letters from other alphabets (stored in DNS as punycode, the form that starts with "xn--"), a hyphen, words such as "login" or "secure", and other endings.
+      Up to {{ budget }} questions per check: the variants take turns from one week to the next.</li>
+    <li>For each one we read its public DNS records (the internet's address book): a web address (an A or AAAA record), mail servers (an MX record) or a mail policy (an SPF record).
+      We never visit its site or send it mail.</li>
+    <li>One with a web address or mail servers needs attention: it becomes a finding, with the same priority model as every other finding.
+      Mail servers, or a certificate younger than {{ recent_days }} days, make it more urgent; both together make it immediate.</li>
+    <li>Without them it is watched. After two checks in a row without any DNS record it is gone, and its finding closes.</li>
+    <li>Tell us when one is yours, or harmless and why. A harmless one comes back if it gets a new certificate, a web address or mail servers.</li>
+    <li>Surface monitoring checks again every week.</li>
+  </ul>
+</details>
+
+<div class="panel-head">
+  <h2>{% for key, label, count in tabs %}{% if key == tab %}{{ label }}{% endif %}{% endfor %}</h2>
+  <nav class="segmented" aria-label="Show">
+    {% for key, label, count in tabs %}<a href="?show={{ key }}"{% if key == tab %} aria-current="page"{% endif %}>{{ label }} ({{ count }})</a>{% endfor %}
+  </nav>
+</div>
+
+{% if lookalikes %}
+  <div class="table-wrap">
+    <table>
+      <caption class="visually-hidden">Look-alike domains: {% for key, label, count in tabs %}{% if key == tab %}{{ label }}{% endif %}{% endfor %}</caption>
+      <thead><tr><th scope="col">Domain</th><th scope="col">How it imitates you</th><th scope="col">What it has</th><th scope="col">Status</th><th scope="col">Last seen</th></tr></thead>
+      <tbody>
+        {% for lookalike in lookalikes %}
+          <tr>
+            <td><a class="row-link" href="{% url 'lookalikes:detail' organization.slug lookalike.pk %}"><code>{% include "lookalikes/_name.html" %}</code></a>
+              <br><span class="muted small">looks like {{ lookalike.imitates }}{% if lookalike.is_idn %} · in DNS: <code>{{ lookalike.name }}</code>{% endif %}</span></td>
+            <td>{{ lookalike.explanation|capfirst }}
+              <br><span class="muted small">{{ lookalike.technique_labels|join:" · " }}</span></td>
+            <td class="small">
+              {% if lookalike.has_mail %}<span class="badge badge-neutral">Mail</span> {% endif %}
+              {% if lookalike.has_address %}<span class="badge badge-neutral">Web address</span> {% endif %}
+              {% if lookalike.newest_certificate_at %}<span class="nowrap">Certificate {{ lookalike.newest_certificate_at|date:"Y-m-d" }}</span>{% endif %}
+              {% if not lookalike.has_mail and not lookalike.has_address and not lookalike.newest_certificate_at %}—{% endif %}
+            </td>
+            <td>
+              {% if lookalike.status == "active" and lookalike.finding and lookalike.finding.status != "resolved" %}
+                <a href="{% url 'remediation:detail' organization.slug lookalike.finding.pk %}"><span class="badge badge-{{ lookalike.finding.priority }}">{{ lookalike.finding.get_priority_display }}</span></a>
+              {% elif lookalike.status == "active" %}<span class="badge badge-warn">Needs attention</span>
+              {% elif lookalike.status == "quiet" %}<span class="badge badge-monitor">Watching</span>
+              {% elif lookalike.status == "gone" %}<span class="badge badge-ok">Gone</span>
+              {% else %}<span class="badge badge-ok">{{ lookalike.get_status_display }}</span>
+                {% if lookalike.decided_by %}<br><span class="muted small">by {{ lookalike.decided_by.first_name|default:lookalike.decided_by.username }}</span>{% endif %}
+              {% endif %}
+            </td>
+            <td class="nowrap">{{ lookalike.last_seen|date:"Y-m-d" }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty">
+    {% if tab == "attention" %}<p>Nothing needs attention: no look-alike has a web address or mail servers.</p>
+    {% elif tab == "watching" %}<p>No look-alike is being watched.</p>
+    {% elif tab == "decided" %}<p>You have not marked any look-alike as yours or harmless.</p>
+    {% else %}<p>No look-alike has disappeared yet.</p>{% endif %}
+  </div>
+{% endif %}
+
+<div class="panel-head"><h2>Recent checks</h2></div>
+{% if checks %}
+  <div class="table-wrap">
+    <table>
+      <caption class="visually-hidden">Recent look-alike checks</caption>
+      <thead><tr><th scope="col">Started</th><th scope="col">By</th><th scope="col" class="num">Questions to the logs</th><th scope="col" class="num">Look-alikes</th><th scope="col" class="num">New</th><th scope="col" class="num">DNS checks</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+        {% for check in checks %}
+          <tr>
+            <td class="nowrap">{{ check.started_at|date:"Y-m-d H:i" }}</td>
+            <td>{% if check.started_by %}{{ check.started_by.first_name|default:check.started_by.username }}{% else %}{{ check.get_trigger_display }}{% endif %}</td>
+            <td class="num">{{ check.queries }}</td>
+            <td class="num">{{ check.found }}</td>
+            <td class="num">{{ check.new }}</td>
+            <td class="num">{{ check.dns_checked }}</td>
+            <td>{% if check.finished_at %}{% if check.errors %}<span class="badge badge-warn" title="{{ check.errors|join:' ' }}">Done, with errors</span>{% else %}<span class="badge badge-ok">Done</span>{% endif %}{% elif check.is_running %}<span class="badge badge-running">Running</span>{% else %}<span class="badge badge-monitor">Did not finish</span>{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty"><p>No check yet. The first one runs with the weekly monitoring{% if can_check %}, or now with "Check now"{% endif %}.</p></div>
+{% endif %}
+{% endif %}
+{% endblock %}

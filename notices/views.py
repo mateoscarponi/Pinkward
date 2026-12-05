@@ -40,6 +40,12 @@ def notice_list(request):
 @org_member_required(ANALYST)
 def contact_lookup(request, finding_id):
     finding = get_object_or_404(_notifiable(request.organization), pk=finding_id)
+    lookalike_id = (finding.change or {}).get("lookalike")
+    if finding.fingerprint_id.startswith(workflow.TAKEDOWN_PREFIX) and isinstance(
+        lookalike_id, int
+    ):
+        # A look-alike's contacts are its registrar and host, never the look-alike itself.
+        return redirect("lookalikes:takedown", request.organization.slug, lookalike_id)
     if not ratelimit.hit(
         f"contact-lookup:{request.organization.pk}",
         limit=settings.CONTACT_LOOKUPS_PER_HOUR,
@@ -50,7 +56,12 @@ def contact_lookup(request, finding_id):
     asset = finding.asset
     # A named asset (a host name opened by surface monitoring) has no address of its own.
     hostname = asset.hostname or ("" if asset.is_service else asset.identifier)
-    found = contacts.discover(ip=asset.ip or "", hostname=hostname)
+    if request.organization.is_training:
+        from . import training  # recorded answers: training names belong to someone else
+
+        found = training.discover(ip=asset.ip or "", hostname=hostname)
+    else:
+        found = contacts.discover(ip=asset.ip or "", hostname=hostname)
     record(
         "notice.contacts_looked_up",
         request=request,
@@ -68,7 +79,10 @@ def contact_lookup(request, finding_id):
 @org_member_required(ANALYST)
 def notice_new(request):
     queryset = _notifiable(request.organization)
+    chosen = queryset.none()
     if request.method == "POST":
+        picked = [value for value in request.POST.getlist("findings") if value.isdigit()]
+        chosen = queryset.filter(pk__in=picked)
         form = NoticeForm(request.POST, findings_queryset=queryset)
         if form.is_valid():
             try:
@@ -96,9 +110,23 @@ def notice_new(request):
         }
         finding_id = request.GET.get("finding", "")
         if finding_id.isdigit():
-            initial["findings"] = queryset.filter(pk=int(finding_id))
+            chosen = initial["findings"] = queryset.filter(pk=int(finding_id))
+        if _is_takedown(chosen):
+            initial["tlp"] = Notice.Tlp.CLEAR  # abuse desks pass requests on
         form = NoticeForm(initial=initial, findings_queryset=queryset)
-    return render(request, "notices/new.html", {"organization": request.organization, "form": form})
+    return render(
+        request,
+        "notices/new.html",
+        {"organization": request.organization, "form": form, "takedown": _is_takedown(chosen)},
+    )
+
+
+def _is_takedown(findings) -> bool:
+    """Whether the chosen findings make a takedown request: look-alike domains only."""
+    return (
+        findings.exists()
+        and not findings.exclude(fingerprint_id__startswith=workflow.TAKEDOWN_PREFIX).exists()
+    )
 
 
 @require_GET

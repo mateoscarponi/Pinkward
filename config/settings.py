@@ -62,6 +62,7 @@ INSTALLED_APPS = [
     "drills",
     "reports",
     "monitoring",
+    "lookalikes",
 ]
 
 MIDDLEWARE = [
@@ -310,6 +311,15 @@ SEARCH_ENGINE_MAX_LOOKUPS = min(env_int("SEARCH_ENGINE_MAX_LOOKUPS", 100), 1000)
 SEARCH_ENGINE_CACHE_HOURS = max(env_int("SEARCH_ENGINE_CACHE_HOURS", 7 * 24), 1)
 SEARCH_ENGINE_MAX_AGE_DAYS = max(env_int("SEARCH_ENGINE_MAX_AGE_DAYS", 90), 1)
 SEARCH_ENGINE_PACE_SECONDS = 1.0
+
+# --- Look-alike domains (ADR 0010) ----------------------------------------------------------
+# Questions to the certificate logs per check (name searches first, then variants: half for the
+# most deceptive, half in turns), DNS checks of look-alikes per check, the age under which a
+# certificate counts as new, and the pause between two questions to the logs.
+LOOKALIKE_MAX_CT_QUERIES = min(max(env_int("LOOKALIKE_MAX_CT_QUERIES", 30), 0), 200)
+LOOKALIKE_MAX_DNS_CHECKS = min(max(env_int("LOOKALIKE_MAX_DNS_CHECKS", 50), 0), 500)
+LOOKALIKE_RECENT_CERTIFICATE_DAYS = max(env_int("LOOKALIKE_RECENT_CERTIFICATE_DAYS", 30), 1)
+LOOKALIKE_PACE_SECONDS = 2.0
 
 # --- Imports and vulnerability context ------------------------------------------------------
 IMPORT_MAX_BYTES = env_int("IMPORT_MAX_BYTES", 10 * 1024 * 1024)

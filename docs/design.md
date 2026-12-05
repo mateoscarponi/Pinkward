@@ -74,6 +74,7 @@ front-end dependencies, so a strict Content-Security-Policy is possible.
 | `drills` | Detection drills, alert confirmation webhook, coverage by technique | 10 |
 | `reports` | Posture score history, executive report, NIST CSF 2.0 and CIS v8 mapping, exports | 11 |
 | `monitoring` | Dated photos of the surface, the changes between them, weekly monitoring and its findings | 12 |
+| `lookalikes` | Domains that imitate the verified ones: certificate logs, public DNS, findings, takedown requests | 17 |
 | `detection` | Suricata and Sigma rule generation | 5 |
 | `intel` | Decoy event import, STIX 2.1 export, search-engine connector | 5, 16 |
 
@@ -296,6 +297,53 @@ discovery and posture checks answer from recordings (`inventory/training.py`) in
 internet, so synthetic data never mix with live answers about the real `example.com`. The
 logistics scenario can carry a week of monitoring (`--history`), recorded through the same
 pipeline; local mode adds it.
+
+## Look-alike domains (`lookalikes`)
+
+Implements [ADR 0010](adr/0010-lookalike-domains.md): domains registered to look like the
+organization's own, found in certificate logs and described from public DNS, without ever
+contacting them.
+
+**Variants.** `lookalikes.variants` is pure code over the data in `knowledge/lookalikes.yaml`
+(endings, words, look-alike characters, letters of other alphabets that look Latin, two-label
+public suffixes and keyboard rows). For a brand (`example` of `example.com`) it generates, by
+technique, the names an attacker would pick: a letter missing, doubled or swapped, a neighbouring
+key, another vowel, a hyphen, an extra letter, look-alike characters (`1` for `l`, `rn` for `m`),
+letters of other alphabets (in punycode), the name with a word (`example-login`) and other endings.
+`classify` recognises a name seen in the logs as one of them and explains how in plain words; a
+test checks that every generated variant classifies back to its own technique.
+
+**A check.** `lookalikes.services.run_check`:
+
+| Step | What happens | Limits |
+|------|--------------|--------|
+| Brands | The registrable domains of the verified domain scopes | Never text a person typed |
+| Questions | A name search (`%example%`) per brand of five or more characters, then one question per variant under any ending (`examp1e.%`): the most deceptive half every week, the rest in turns | `LOOKALIKE_MAX_CT_QUERIES` (30) per check, two seconds apart, 8 MB per answer, three failures in a row stop it |
+| Names | Each name of each certificate classified; own names and non-matches dropped | 200 look-alikes per check, newest certificates first |
+| DNS | Name servers, addresses (public ones), mail servers (a null MX means none) and SPF | `LOOKALIKE_MAX_DNS_CHECKS` (50) per check: new look-alikes first, then the oldest checks; none for look-alikes marked as ours |
+| Findings | Status and finding of every look-alike brought in line, then the combination rules | One transaction |
+
+**Statuses and findings.** A look-alike with a web address or mail servers is *active* and has a
+finding `change:lookalike-domain:<id>` on the domain it imitates: Planned from the change type,
+raised by three combination rules that read its signals (`mail`, `address`, `new_certificate`,
+younger than `LOOKALIKE_RECENT_CERTIFICATE_DAYS`): mail servers or an address with a new
+certificate make it Urgent, both make it Immediate. Without address or mail it is *watched*; after
+two DNS checks in a row without records it is *gone*. A person marks it *ours* or *harmless*
+(with a reason); either closes the finding, and a harmless one reopens when it gets a newer
+certificate, an address or mail servers. Every decision is audited.
+
+**Takedown requests.** For an active look-alike, *Prepare a takedown request* lists the abuse
+contacts of its registrar (RDAP via `dns.json`) and of the host of its first address (RDAP via the
+IP bootstrap), never the look-alike's own. The notice workflow (`notices`) gains a kind:
+a *takedown request* holds look-alike findings only, renders the fixed `takedown.txt` template with
+the evidence, defaults to TLP:CLEAR and needs the same second administrator before a person sends
+it.
+
+**Schedule and pages.** The weekly monitoring run checks look-alikes after discovery and the
+posture checks; analysts start a check from the *Look-alike domains* page (*What is exposed*),
+which lists look-alikes that need attention, are watched, were decided or are gone, and the recent
+checks. Training organizations answer from recordings (`lookalikes/training.py`, `.test` names and
+documentation addresses), loaded with the monitoring history.
 
 ## Active validation (`validation`)
 
@@ -590,7 +638,11 @@ their documentation addresses never answer.
 
 - **Contacts (`D5.1`):** `security.txt` on the owner's domain, the RDAP `abuse` role for the IP
   block via the IANA bootstrap, the RFC 2142 mailboxes as a fallback, or a manually entered contact
-  with a source note.
+  with a source note. Training organizations answer from recorded contacts. A look-alike domain's
+  contacts are its registrar's and its host's, from RDAP only (ADR 0010).
+- **Kinds:** an *exposure notice* to the owner of exposed systems, or a *takedown request* about
+  look-alike domains to a registrar or host (its own template, TLP:CLEAR by default). One notice
+  holds one kind.
 - **Workflow:** draft → pending approval → approved → sent → acknowledged → closed (remediated,
   expired or cancelled). The approver must be an administrator **other than the author**. Sending
   happens only from the approved state.
@@ -690,3 +742,4 @@ Valkey requires a password. Containers run as a non-root user.
 | [0007](adr/0007-surface-monitoring.md) | Surface monitoring with dated photos |
 | [0008](adr/0008-tamper-evident-audit-log.md) | Tamper-evident audit log and evidence packs |
 | [0009](adr/0009-search-engine-connector.md) | A search-engine connector for verified scopes |
+| [0010](adr/0010-lookalike-domains.md) | Look-alike domains from certificate logs |

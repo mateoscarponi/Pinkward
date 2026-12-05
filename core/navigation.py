@@ -26,6 +26,7 @@ SECTIONS = (
             ("My domains and networks", "scopes:list", "scopes", ()),
             ("What the internet sees", "inventory:surface", "inventory", ("surface", "discover")),
             ("What changed", "monitoring:changes", "monitoring", ()),
+            ("Look-alike domains", "lookalikes:list", "lookalikes", ()),
             ("Open services", "inventory:assets", "inventory", ("assets", "asset", "asset_update")),
             (
                 "Upload data",

@@ -6,6 +6,35 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added (look-alike domains)
+
+- A *Look-alike domains* page under *What is exposed*. Breakwater looks in the public certificate
+  logs for domains registered to look like the organization's verified ones: a letter missing,
+  doubled or swapped, a neighbouring key, another vowel, a hyphen, look-alike characters (`1` for
+  `l`, `rn` for `m`), letters of other alphabets (punycode), the name with a word such as `login`,
+  and other endings. Each is explained in plain words; letters from another alphabet are
+  highlighted, and finding titles add the punycode form, because on screen they look Latin.
+- The variants and their data live in `knowledge/lookalikes.yaml`, validated at start-up and in CI;
+  a test checks that every generated variant is recognised as its own technique.
+- A check asks at most 30 questions to the logs (two seconds apart), then reads the public DNS
+  records of up to 50 look-alikes: web address, mail servers (a null MX counts as none), SPF and
+  name servers. Nothing is ever sent to a look-alike.
+- A look-alike with a web address or mail servers opens a finding on the domain it imitates,
+  prioritised by the usual model and three new combination rules: mail servers, or an address with
+  a certificate younger than 30 days, make it Urgent; both make it Immediate. Without them it is
+  watched; after two checks without DNS records it is gone and its finding closes.
+- *It's ours* and *Harmless* (with a reason) close the finding, and *Watch it again* undoes them;
+  a harmless look-alike that gets a new certificate, a web address or mail servers comes back.
+  Every decision is audited.
+- Takedown requests: a new kind of notice for look-alike findings, sent to the abuse contacts of
+  the registrar and the host found in RDAP, with a fixed template and the evidence, TLP:CLEAR by
+  default, the same two-person approval and never sent by itself.
+- The weekly monitoring run includes the check, and *Check now* starts one. The training scenario
+  answers from recordings on `.test` names and documentation addresses, loaded with its
+  monitoring history; its contact lookups answer from recordings too.
+- ADR 0010, sources R11.11 to R11.13 and decision D11.5 in `docs/research.md`, and NIST CSF 2.0
+  ID.RA-03 in the framework mapping.
+
 ### Changed (a plain-language landing page)
 
 - The landing page speaks to owners in plain words, like the tutorial: shorter sentences, everyday

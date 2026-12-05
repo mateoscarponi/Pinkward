@@ -11,6 +11,9 @@
 #   authentication  what the entry says about logins: none, optional or required (list)
 #   kev             true when a related flaw is in CISA's Known Exploited Vulnerabilities catalog
 #   public          true when its address can be reached from the internet
+#   mail            for a look-alike domain (ADR 0010): it has mail servers or sends mail
+#   address         for a look-alike domain: it points to an address that can serve a web site
+#   new_certificate for a look-alike domain: its newest certificate is younger than 30 days
 # A host rule matches when every condition is met by an open finding on the same address; every
 # finding that met one is raised. Placeholders in "explanation": {host}.
 # The loader (knowledge/combinations.py) rejects any other key, value or placeholder.
@@ -50,3 +53,36 @@ rules:
       {host} offers remote access next to an industrial or building protocol. One stolen or
       guessed password reaches the process or the building the controller runs.
     evidence: [R1.4]
+
+  - id: lookalike-domain-with-mail
+    name: Look-alike domain that can send and receive mail
+    scope: service
+    when:
+      - {fingerprint: [change:lookalike-domain], mail: true}
+    raise: {to: urgent}
+    explanation: >
+      A domain that looks like {host} has mail servers or a policy to send mail. It can send
+      invoices and password requests in your name and receive the replies.
+    evidence: [R11.10, R11.11]
+
+  - id: lookalike-domain-with-fresh-site
+    name: Look-alike domain with a new certificate and a web address
+    scope: service
+    when:
+      - {fingerprint: [change:lookalike-domain], address: true, new_certificate: true}
+    raise: {to: urgent}
+    explanation: >
+      A domain that looks like {host} got a certificate in the last 30 days and points to a web
+      address: a site that imitates yours may be about to go live.
+    evidence: [R11.11]
+
+  - id: lookalike-domain-ready-for-phishing
+    name: Look-alike domain set up for mail with a new certificate
+    scope: service
+    when:
+      - {fingerprint: [change:lookalike-domain], mail: true, new_certificate: true}
+    raise: {to: immediate}
+    explanation: >
+      A domain that looks like {host} was set up for mail and got a certificate in the last 30
+      days: the usual preparation of a phishing or invoice-fraud campaign in your name.
+    evidence: [R11.10, R11.11]

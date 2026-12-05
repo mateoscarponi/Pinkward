@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% block title %}Imports · {{ organization.name }}{% endblock %}
+{% block title %}Upload data · {{ organization.name }}{% endblock %}
 {% block content %}
 <header class="page-head">
   <div>
-    <p class="eyebrow">Exposure</p>
-    <h1>Import exposure data</h1>
-    <p class="sub">Upload a Shadowserver report or your own inventory. Rows outside your verified scopes are discarded before anything is stored.</p>
+    <p class="eyebrow">What is exposed</p>
+    <h1>Upload data</h1>
+    <p class="sub">Upload a report from Shadowserver (a free service that scans the internet) or your own list of machines. Anything that is not yours is thrown away before it is saved.</p>
   </div>
 </header>
 
@@ -46,11 +46,11 @@
   {% endif %}
 </section>
 
-<h2>Recent imports</h2>
+<h2>Latest uploads</h2>
 {% if batches %}
   <div class="table-wrap">
     <table>
-      <thead><tr><th scope="col">When</th><th scope="col">Source</th><th scope="col" class="num">Kept</th><th scope="col" class="num">Outside scope (discarded)</th><th scope="col" class="num">Invalid</th></tr></thead>
+      <thead><tr><th scope="col">When</th><th scope="col">Source</th><th scope="col" class="num">Saved</th><th scope="col" class="num">Not yours (thrown away)</th><th scope="col" class="num">Unreadable</th></tr></thead>
       <tbody>
         {% for batch in batches %}
           <tr>

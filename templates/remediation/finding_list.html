@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% block title %}Findings · {{ organization.name }}{% endblock %}
+{% block title %}Problems to fix · {{ organization.name }}{% endblock %}
 {% block content %}
 <header class="page-head">
   <div>
-    <p class="eyebrow">Response</p>
-    <h1>Findings</h1>
-    <p class="sub">What to fix, most urgent first. Priorities use CISA's catalog of exploited flaws and FIRST's exploit predictions; each priority has a deadline you set in <a href="{% url 'remediation:targets' organization.slug %}">response targets</a>.</p>
+    <p class="eyebrow">Fix it</p>
+    <h1>Problems to fix</h1>
+    <p class="sub">What to fix, most urgent first. Problems that attackers are already using, or are likely to use soon, go to the top. Each level of urgency has a number of days to fix it, which you choose in <a href="{% url 'remediation:targets' organization.slug %}">time to fix</a>.</p>
   </div>
 </header>
 
@@ -26,7 +26,7 @@
 {% if findings %}
   <div class="table-wrap">
     <table>
-      <thead><tr><th scope="col">Priority</th><th scope="col">Finding</th><th scope="col">Endpoint</th><th scope="col">Status</th><th scope="col">Deadline</th><th scope="col">First seen</th></tr></thead>
+      <thead><tr><th scope="col">How urgent</th><th scope="col">Problem</th><th scope="col">Where</th><th scope="col">Status</th><th scope="col">Deadline</th><th scope="col">Found on</th></tr></thead>
       <tbody>
         {% for finding in findings %}
           <tr>

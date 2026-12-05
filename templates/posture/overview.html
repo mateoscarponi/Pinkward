@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% block title %}Security posture · {{ organization.name }}{% endblock %}
+{% block title %}Security settings · {{ organization.name }}{% endblock %}
 {% block content %}
 <header class="page-head">
   <div>
-    <p class="eyebrow">Testing</p>
-    <h1>Security posture</h1>
-    <p class="sub">Mail authentication, encryption, web headers, a way to report problems, signed DNS and dangling aliases. Read only from what your domain already publishes.</p>
+    <p class="eyebrow">Safety checks</p>
+    <h1>Security settings</h1>
+    <p class="sub">We check the basic settings that keep your email, website and domain safe: whether others can send email pretending to be you, whether your site uses a secure connection, and more. We only read what your domain already shows to everyone.</p>
   </div>
   {% if can_run %}
     <form method="post" action="{% url 'posture:run' organization.slug %}" class="actions">
@@ -16,17 +16,17 @@
 </header>
 
 <ul class="cards">
-  <li class="tile"><span class="tile-label">Posture score</span><span class="stat">{% if score is not None %}{{ score }}<small> / 100</small>{% else %}—{% endif %}</span></li>
-  <li class="tile"><span class="tile-label">Failing</span><span class="stat">{{ counts.fail }}</span><span class="tile-foot"><span class="badge badge-fail">Fail</span></span></li>
-  <li class="tile"><span class="tile-label">Need attention</span><span class="stat">{{ counts.warn }}</span><span class="tile-foot"><span class="badge badge-warn">Warning</span></span></li>
-  <li class="tile"><span class="tile-label">Passing</span><span class="stat">{{ counts.pass }}</span><span class="tile-foot"><span class="badge badge-pass">Pass</span></span></li>
+  <li class="tile tone-green"><span class="tile-label">Settings score</span><span class="stat">{% if score is not None %}{{ score }}<small> / 100</small>{% else %}—{% endif %}</span></li>
+  <li class="tile tone-red"><span class="tile-label">Wrong</span><span class="stat">{{ counts.fail }}</span><span class="tile-foot"><span class="badge badge-fail">Fail</span></span></li>
+  <li class="tile tone-amber"><span class="tile-label">Could be better</span><span class="stat">{{ counts.warn }}</span><span class="tile-foot"><span class="badge badge-warn">Warning</span></span></li>
+  <li class="tile tone-green"><span class="tile-label">All good</span><span class="stat">{{ counts.pass }}</span><span class="tile-foot"><span class="badge badge-pass">Pass</span></span></li>
 </ul>
 
 {% for asset, results in groups %}
   <div class="panel-head"><h2><code>{{ asset.identifier }}</code> <span class="muted small">{{ asset.get_kind_display }}</span></h2></div>
   <div class="table-wrap">
     <table>
-      <thead><tr><th scope="col">Check</th><th scope="col">Result</th><th scope="col">What it means</th><th scope="col">First fix</th><th scope="col">Framework</th></tr></thead>
+      <thead><tr><th scope="col">What we checked</th><th scope="col">Result</th><th scope="col">What it means</th><th scope="col">What to do</th><th scope="col">Standard</th></tr></thead>
       <tbody>
         {% for result in results %}
           <tr>

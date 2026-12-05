@@ -51,7 +51,7 @@
       </section>
     {% endif %}
 
-    <h2>Plan</h2>
+    <h2>How to fix it</h2>
     <ol class="steps">
       {% for step in steps %}
         <li class="{% if step.done %}done{% endif %}">
@@ -68,13 +68,13 @@
       {% endfor %}
     </ol>
 
-    <h2>Why it stands here</h2>
+    <h2>Why it has this urgency</h2>
     {% if position %}<p class="lead small-lead">Number <strong>{{ position.0 }}</strong> of {{ position.1 }} open finding{{ position.1|pluralize }}: by priority, then by the probability of exploitation (EPSS), then by score, then the oldest first.</p>{% endif %}
     {% if breakdown %}
       <div class="table-wrap">
         <table class="breakdown">
           <caption class="visually-hidden">What each input adds to the score</caption>
-          <thead><tr><th scope="col">Input</th><th scope="col">Value</th><th scope="col" class="num">Points</th><th scope="col">Why</th></tr></thead>
+          <thead><tr><th scope="col">Fact</th><th scope="col">Value</th><th scope="col" class="num">Points</th><th scope="col">Why</th></tr></thead>
           <tbody>
             {% for row in breakdown %}
               <tr>
@@ -96,7 +96,7 @@
     {% endif %}
 
     {% if combinations %}
-      <h2>Exposure chain</h2>
+      <h2>Problems that make each other worse</h2>
       <ul class="plain chains">
         {% for chain in combinations %}
           <li class="card chain">
@@ -111,11 +111,11 @@
     {% endif %}
 
     {% if finding.cves %}
-      <h2>Possibly related vulnerabilities</h2>
+      <h2>Known weaknesses that may apply</h2>
       <p class="section-note">A passive view cannot see firmware versions. Confirm with the vendor whether your version is affected.</p>
       <div class="table-wrap">
         <table>
-          <thead><tr><th scope="col">CVE</th><th scope="col">CISA KEV</th><th scope="col">EPSS (30-day probability)</th></tr></thead>
+          <thead><tr><th scope="col">Weakness (CVE)</th><th scope="col">Already used by attackers?</th><th scope="col">Chance of attack in 30 days</th></tr></thead>
           <tbody>
             {% for cve in finding.cves %}
               <tr>

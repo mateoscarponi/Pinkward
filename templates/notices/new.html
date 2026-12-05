@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% block title %}New notice · {{ organization.name }}{% endblock %}
+{% block title %}New warning · {{ organization.name }}{% endblock %}
 {% block content %}
 <header class="page-head">
   <div>
     <p class="eyebrow"><a href="{% url 'notices:list' organization.slug %}">Notices</a></p>
-    <h1>New notice</h1>
-    <p class="sub">Use a contact from an authoritative source (security.txt or the RDAP abuse contact). The message comes from a fixed template; you can add a short note.</p>
+    <h1>New warning</h1>
+    <p class="sub">Send it to a contact from a trusted public record. The message is written for you; you can add a short note.</p>
   </div>
 </header>
 <form method="post" class="card narrow">

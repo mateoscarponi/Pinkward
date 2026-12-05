@@ -392,7 +392,7 @@ def test_surface_page_shows_blocks_providers_and_roles(client, org_with_domain):
     )
     client.force_login(user)
     body = client.get(reverse("inventory:surface", args=[org.slug])).content.decode()
-    assert "Address blocks" in body
+    assert "Groups of addresses" in body
     assert "HOSTING-PROVIDER" in body
     assert "_spf.google.com" in body
     assert "Alias target" in body

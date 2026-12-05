@@ -5,7 +5,7 @@
   <div>
     <p class="eyebrow"><a href="{% url 'remediation:detail' organization.slug finding.pk %}">{{ finding.title }}</a></p>
     <h1>Who should be told about <code>{{ finding.asset.endpoint }}</code>?</h1>
-    <p class="sub">Contacts found in security.txt and registry (RDAP) records for this address and host name.</p>
+    <p class="sub">People we found who look after this address, from public records (security.txt and the internet registry).</p>
   </div>
 </header>
 {% if contacts %}

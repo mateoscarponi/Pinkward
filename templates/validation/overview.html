@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 {% block head %}{% if any_running %}<meta http-equiv="refresh" content="5">{% endif %}{% endblock %}
-{% block title %}Active testing · {{ organization.name }}{% endblock %}
+{% block title %}Safe tests · {{ organization.name }}{% endblock %}
 {% block content %}
 <header class="page-head">
   <div>
-    <p class="eyebrow">Testing</p>
-    <h1>Active testing</h1>
-    <p class="sub">Test your own systems the way an attacker would, safely. Every scope starts passive; each level needs rules of engagement signed by an administrator.</p>
+    <p class="eyebrow">Safety checks</p>
+    <h1>Safe tests</h1>
+    <p class="sub">Try your own systems the way an attacker would, without harming them. Nothing is tested at first: each step up needs an administrator to sign the rules of what is allowed.</p>
   </div>
   {% if is_admin %}
     <form method="post" action="{% url 'validation:stop' organization.slug %}" class="actions">
@@ -21,7 +21,7 @@
 </header>
 
 <section class="card status-card" aria-labelledby="stop-title">
-  <h2 id="stop-title" class="visually-hidden">Emergency stop</h2>
+  <h2 id="stop-title" class="visually-hidden">Stop everything</h2>
   {% if control.stopped %}
     <p><span class="badge badge-immediate">Stopped</span> No test can send anything{% if control.changed_at %} (since {{ control.changed_at|date:"Y-m-d H:i" }} UTC){% endif %}.</p>
   {% else %}
@@ -29,11 +29,11 @@
   {% endif %}
 </section>
 
-<h2>Your scopes</h2>
+<h2>Your domains and networks</h2>
 {% if scopes %}
   <div class="table-wrap">
     <table>
-      <thead><tr><th scope="col">Scope</th><th scope="col">Signed level</th><th scope="col">Allowed now</th><th scope="col"><span class="visually-hidden">Open</span></th></tr></thead>
+      <thead><tr><th scope="col">Domain or network</th><th scope="col">Level you signed</th><th scope="col">Allowed now</th><th scope="col"><span class="visually-hidden">Open</span></th></tr></thead>
       <tbody>
         {% for item in scopes %}
           <tr>
@@ -54,7 +54,7 @@
   <summary>What each level does</summary>
   <div class="table-wrap">
     <table>
-      <thead><tr><th scope="col">Level</th><th scope="col">What it does</th><th scope="col">Needs</th></tr></thead>
+      <thead><tr><th scope="col">Level</th><th scope="col">What it does</th><th scope="col">What it needs</th></tr></thead>
       <tbody>
         <tr><td class="nowrap">0 · Passive</td><td>Imports, public records, posture checks.</td><td>A verified scope</td></tr>
         <tr><td class="nowrap">1 · Safe active</td><td>TCP connection to known service ports, banner read, TLS handshake, one HTTP request.</td><td>Signed rules of engagement</td></tr>
@@ -68,10 +68,10 @@
 </details>
 
 {% if runs %}
-  <h2>Recent runs</h2>
+  <h2>Latest tests</h2>
   <div class="table-wrap">
     <table>
-      <thead><tr><th scope="col">Started</th><th scope="col">Type</th><th scope="col">Scope</th><th scope="col">Level</th><th scope="col">Status</th><th scope="col">Probes</th><th scope="col">Result</th></tr></thead>
+      <thead><tr><th scope="col">Started</th><th scope="col">Type</th><th scope="col">Domain or network</th><th scope="col">Level</th><th scope="col">Status</th><th scope="col">Checks sent</th><th scope="col">Result</th></tr></thead>
       <tbody>
         {% for run in runs %}
           <tr>

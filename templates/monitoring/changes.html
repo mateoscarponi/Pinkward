@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 {% block head %}{% if monitoring_running %}<meta http-equiv="refresh" content="5">{% endif %}{% endblock %}
-{% block title %}Changes · {{ organization.name }}{% endblock %}
+{% block title %}What changed · {{ organization.name }}{% endblock %}
 {% block content %}
 <header class="page-head">
   <div>
-    <p class="eyebrow">Exposure</p>
-    <h1>Changes</h1>
-    <p class="sub">What changed in your attack surface, from photos taken after every discovery and posture run. Monitoring runs by itself every week.</p>
+    <p class="eyebrow">What is exposed</p>
+    <h1>What changed</h1>
+    <p class="sub">What is new, gone or different in what the internet can see. We take a fresh look every week by ourselves and compare it with the last one.</p>
   </div>
   {% if can_monitor %}
     <form method="post" action="{% url 'monitoring:run' organization.slug %}" class="actions">
@@ -44,12 +44,12 @@
 
 <div class="grid-2">
   <section>
-    <div class="panel-head"><h2>Photos</h2></div>
+    <div class="panel-head"><h2>Past looks</h2></div>
     {% if photos %}
       <div class="table-wrap">
         <table>
           <caption class="visually-hidden">Latest photos of the surface</caption>
-          <thead><tr><th scope="col">Taken</th><th scope="col">After</th><th scope="col" class="num">Names</th><th scope="col" class="num">Checks</th><th scope="col" class="num">Changes</th></tr></thead>
+          <thead><tr><th scope="col">Taken</th><th scope="col">After</th><th scope="col" class="num">Names</th><th scope="col" class="num">Settings checked</th><th scope="col" class="num">What changed</th></tr></thead>
           <tbody>
             {% for photo in photos %}
               <tr>
@@ -68,12 +68,12 @@
     {% endif %}
   </section>
   <section>
-    <div class="panel-head"><h2>Monitoring runs</h2></div>
+    <div class="panel-head"><h2>Weekly looks</h2></div>
     {% if runs %}
       <div class="table-wrap">
         <table>
           <caption class="visually-hidden">Latest monitoring runs</caption>
-          <thead><tr><th scope="col">Started</th><th scope="col">By</th><th scope="col" class="num">Changes</th><th scope="col">Status</th></tr></thead>
+          <thead><tr><th scope="col">Started</th><th scope="col">By</th><th scope="col" class="num">What changed</th><th scope="col">Status</th></tr></thead>
           <tbody>
             {% for run in runs %}
               <tr>

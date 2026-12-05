@@ -14,7 +14,7 @@
   </div>
 </header>
 
-<h2>Findings</h2>
+<h2>Problems found</h2>
 {% if findings %}
   <div class="table-wrap">
     <table>
@@ -36,7 +36,7 @@
 <h2>What the internet saw</h2>
 <div class="table-wrap">
   <table>
-    <thead><tr><th scope="col">When</th><th scope="col">Source</th><th scope="col">Reported</th><th scope="col">Banner (excerpt)</th></tr></thead>
+    <thead><tr><th scope="col">When</th><th scope="col">Source</th><th scope="col">Seen by</th><th scope="col">What it answered (excerpt)</th></tr></thead>
     <tbody>
       {% for observation in observations %}
         <tr>
@@ -53,7 +53,7 @@
 </div>
 
 {% if form %}
-  <h2>Context</h2>
+  <h2>More about it</h2>
   <p class="section-note">Criticality and compensating controls change the priority. Decoys are left out of findings, notices and metrics.</p>
   <form method="post" action="{% url 'inventory:asset_update' organization.slug asset.pk %}" class="card narrow">
     {% csrf_token %}

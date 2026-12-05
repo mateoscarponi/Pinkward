@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 {% block head %}{% if running %}<meta http-equiv="refresh" content="4">{% endif %}{% endblock %}
-{% block title %}Attack surface · {{ organization.name }}{% endblock %}
+{% block title %}What the internet sees · {{ organization.name }}{% endblock %}
 {% block content %}
 <header class="page-head">
   <div>
-    <p class="eyebrow">Exposure</p>
-    <h1>Attack surface</h1>
-    <p class="sub">Domains, host names, mail servers and addresses found from your verified domains. Nothing here was scanned.</p>
+    <p class="eyebrow">What is exposed</p>
+    <h1>What the internet sees</h1>
+    <p class="sub">Every website name, mail server and internet address we found that belongs to you. We only looked at public records; nothing was scanned.</p>
   </div>
   {% if can_run and domain_scopes %}
     <form method="post" action="{% url 'inventory:discover' organization.slug %}" class="actions">
@@ -43,7 +43,7 @@
 {% if confirmed %}
   <div class="table-wrap">
     <table>
-      <thead><tr><th scope="col">Type</th><th scope="col">Name</th><th scope="col">Found as</th><th scope="col">Points to</th><th scope="col">Last seen</th></tr></thead>
+      <thead><tr><th scope="col">Type</th><th scope="col">Name</th><th scope="col">How we found it</th><th scope="col">Points to</th><th scope="col">Last seen</th></tr></thead>
       <tbody>
         {% for asset in confirmed %}
           <tr>
@@ -66,7 +66,7 @@
 {% if candidates %}
   <div class="table-wrap">
     <table>
-      <thead><tr><th scope="col">Type</th><th scope="col">Name</th><th scope="col">Found as</th><th scope="col">Registered network</th><th scope="col">To promote it</th></tr></thead>
+      <thead><tr><th scope="col">Type</th><th scope="col">Name</th><th scope="col">How we found it</th><th scope="col">Registered owner</th><th scope="col">To add it</th></tr></thead>
       <tbody>
         {% for item in candidates %}
           <tr>
@@ -96,12 +96,12 @@
   <div class="empty"><p>Nothing to verify.</p></div>
 {% endif %}
 
-<div class="panel-head"><h2>Address blocks ({{ blocks|length }})</h2></div>
+<div class="panel-head"><h2>Groups of addresses ({{ blocks|length }})</h2></div>
 <p class="section-note">Registered networks that hold your addresses, and ranges your SPF policy allows to send mail. Port tests need the block itself verified.</p>
 {% if blocks %}
   <div class="table-wrap">
     <table>
-      <thead><tr><th scope="col">Block</th><th scope="col">Registered to</th><th scope="col">Found through</th><th scope="col">Your addresses inside</th><th scope="col">Status</th></tr></thead>
+      <thead><tr><th scope="col">Group</th><th scope="col">Registered to</th><th scope="col">Found through</th><th scope="col">Your addresses in it</th><th scope="col">Status</th></tr></thead>
       <tbody>
         {% for block in blocks %}
           <tr>
@@ -132,16 +132,16 @@
 {% endif %}
 
 {% if mail_providers %}
-  <div class="panel-head"><h2>Mail providers</h2></div>
+  <div class="panel-head"><h2>Who handles your email</h2></div>
   <p class="section-note">Your SPF policy lets these services send mail for your domain. They are third parties: listed, never tested.</p>
   <p class="chips">{% for provider in mail_providers %}<code>{{ provider }}</code>{% endfor %}</p>
 {% endif %}
 
 {% if runs %}
-  <div class="panel-head"><h2>Recent discoveries</h2></div>
+  <div class="panel-head"><h2>Latest searches</h2></div>
   <div class="table-wrap">
     <table>
-      <thead><tr><th scope="col">Started</th><th scope="col">Domain</th><th scope="col">Status</th><th scope="col" class="num">Host names</th><th scope="col" class="num">Addresses</th><th scope="col">Notes</th></tr></thead>
+      <thead><tr><th scope="col">Started</th><th scope="col">Domain</th><th scope="col">Status</th><th scope="col" class="num">Names</th><th scope="col" class="num">Addresses</th><th scope="col">Notes</th></tr></thead>
       <tbody>
         {% for run in runs %}
           <tr>

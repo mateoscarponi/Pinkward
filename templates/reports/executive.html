@@ -1,10 +1,10 @@
 {% extends "base.html" %}
-{% block title %}Executive report · {{ organization.name }}{% endblock %}
+{% block title %}Summary report · {{ organization.name }}{% endblock %}
 {% block content %}
 <header class="page-head">
   <div>
-    <p class="eyebrow">Reporting</p>
-    <h1>Security posture report: {{ organization.name }}</h1>
+    <p class="eyebrow">Prove it</p>
+    <h1>Summary report: {{ organization.name }}</h1>
     <p class="sub">Generated {{ report.generated_at|date:"Y-m-d H:i" }} UTC. Covers only systems the organization has proven it controls.</p>
   </div>
   <div class="actions no-print">
@@ -17,7 +17,7 @@
 <p class="section-note no-print">Use your browser's print dialog to save this page as PDF.</p>
 
 <section aria-labelledby="score-title">
-  <h2 id="score-title">Posture score</h2>
+  <h2 id="score-title">Security score</h2>
   <div class="report-score">
     <p class="stat">{{ report.score.score }}<small> / 100</small></p>
     {% if report.sparkline %}
@@ -28,9 +28,9 @@
     {% endif %}
   </div>
   <ul class="cards">
-    <li class="tile"><span class="tile-label">Exposure (weight 50)</span><span class="stat">{{ report.score.parts.exposure }}</span></li>
-    <li class="tile"><span class="tile-label">Posture checks (weight 30)</span><span class="stat">{% if report.score.parts.posture is not None %}{{ report.score.parts.posture }}{% else %}—{% endif %}</span></li>
-    <li class="tile"><span class="tile-label">Detection coverage (weight 20)</span><span class="stat">{% if report.score.parts.detection is not None %}{{ report.score.parts.detection }}{% else %}—{% endif %}</span></li>
+    <li class="tile tone-blue"><span class="tile-label">How hidden you are (counts 50%)</span><span class="stat">{{ report.score.parts.exposure }}</span></li>
+    <li class="tile tone-amber"><span class="tile-label">Security settings (counts 30%)</span><span class="stat">{% if report.score.parts.posture is not None %}{{ report.score.parts.posture }}{% else %}—{% endif %}</span></li>
+    <li class="tile tone-green"><span class="tile-label">Alarms that work (counts 20%)</span><span class="stat">{% if report.score.parts.detection is not None %}{{ report.score.parts.detection }}{% else %}—{% endif %}</span></li>
   </ul>
   <p class="help">Exposure starts at 100 and loses 25 points per open Immediate finding, 10 per Urgent, 3 per Planned and 1 per Monitor.
     Parts without data are left out of the average.</p>
@@ -40,7 +40,7 @@
 <section aria-labelledby="trend-title">
   <h2 id="trend-title">How the score moved</h2>
   <div class="table-wrap"><table>
-    <thead><tr><th scope="col">Day</th><th scope="col">Score</th><th scope="col">Exposure</th><th scope="col">Posture checks</th><th scope="col">Detection</th><th scope="col">Open Immediate · Urgent</th></tr></thead>
+    <thead><tr><th scope="col">Day</th><th scope="col">Score</th><th scope="col">How hidden</th><th scope="col">Settings</th><th scope="col">Alarms</th><th scope="col">Immediate · Urgent to fix</th></tr></thead>
     <tbody>
       {% for snap in report.recent %}
         <tr>
@@ -60,18 +60,18 @@
 <section aria-labelledby="numbers-title">
   <h2 id="numbers-title">Key numbers</h2>
   <ul class="cards">
-    <li class="tile"><span class="tile-label">Open findings</span><span class="stat">{{ report.metrics.open }}</span></li>
-    <li class="tile"><span class="tile-label">Resolved</span><span class="stat">{{ report.metrics.resolved }}</span></li>
-    <li class="tile"><span class="tile-label">Median time to fix</span><span class="stat">{% if report.metrics.median_days_to_remediate is not None %}{{ report.metrics.median_days_to_remediate }}<small> d</small>{% else %}—{% endif %}</span></li>
-    <li class="tile"><span class="tile-label">Median time to detect</span><span class="stat">{% if report.drills.median_seconds_to_detect is not None %}{{ report.drills.median_seconds_to_detect }}<small> s</small>{% else %}—{% endif %}</span></li>
+    <li class="tile tone-red"><span class="tile-label">Problems to fix</span><span class="stat">{{ report.metrics.open }}</span></li>
+    <li class="tile tone-green"><span class="tile-label">Fixed</span><span class="stat">{{ report.metrics.resolved }}</span></li>
+    <li class="tile tone-blue"><span class="tile-label">Usual time to fix</span><span class="stat">{% if report.metrics.median_days_to_remediate is not None %}{{ report.metrics.median_days_to_remediate }}<small> d</small>{% else %}—{% endif %}</span></li>
+    <li class="tile tone-amber"><span class="tile-label">Usual time until the alarm</span><span class="stat">{% if report.drills.median_seconds_to_detect is not None %}{{ report.drills.median_seconds_to_detect }}<small> s</small>{% else %}—{% endif %}</span></li>
   </ul>
 </section>
 
 <section aria-labelledby="top-title">
-  <h2 id="top-title">Top risks to fix first</h2>
+  <h2 id="top-title">Fix these first</h2>
   {% if report.top_findings %}
     <div class="table-wrap"><table>
-      <thead><tr><th scope="col">Priority</th><th scope="col">Finding</th><th scope="col">Where</th><th scope="col">Open since</th><th scope="col">NIST CSF 2.0 · CIS v8</th></tr></thead>
+      <thead><tr><th scope="col">How urgent</th><th scope="col">Problem</th><th scope="col">Where</th><th scope="col">Found on</th><th scope="col">NIST CSF 2.0 · CIS v8</th></tr></thead>
       <tbody>
         {% for finding in report.top_findings %}
           <tr>
@@ -95,7 +95,7 @@
   <p class="help">Evidence the platform holds for each outcome: <span class="gap">gaps</span> are open findings, failed checks or missed drills;
     <span class="met">met</span> are passed checks, fixed findings and detected drills. It supports, but does not replace, a full assessment.</p>
   <div class="table-wrap"><table>
-    <thead><tr><th scope="col">Function</th><th scope="col">Outcome</th><th scope="col">Gaps</th><th scope="col">Met</th></tr></thead>
+    <thead><tr><th scope="col">Area</th><th scope="col">Outcome</th><th scope="col">Missing</th><th scope="col">Done</th></tr></thead>
     <tbody>
       {% for function in report.frameworks.functions %}
         {% for row in function.rows %}
@@ -116,7 +116,7 @@
 <section aria-labelledby="cis-title">
   <h2 id="cis-title">CIS Controls v8</h2>
   <div class="table-wrap"><table>
-    <thead><tr><th scope="col">Control</th><th scope="col">Gaps</th><th scope="col">Met</th></tr></thead>
+    <thead><tr><th scope="col">Control</th><th scope="col">Missing</th><th scope="col">Done</th></tr></thead>
     <tbody>
       {% for control in report.frameworks.cis %}
         <tr>

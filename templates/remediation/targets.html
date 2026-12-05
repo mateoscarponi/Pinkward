@@ -1,22 +1,22 @@
 {% extends "base.html" %}
-{% block title %}Response targets · {{ organization.name }}{% endblock %}
+{% block title %}Time to fix · {{ organization.name }}{% endblock %}
 {% block content %}
 <header class="page-head">
   <div>
     <p class="eyebrow"><a href="{% url 'remediation:list' organization.slug %}">Findings</a></p>
-    <h1>Response targets</h1>
-    <p class="sub">How many days each priority has to be fixed: your service-level targets. A deadline counts from when a finding is first seen, or from when it was last reopened.</p>
+    <h1>Time to fix</h1>
+    <p class="sub">How many days you give yourself to fix each kind of problem. The clock starts when we first find the problem, or when it comes back.</p>
   </div>
 </header>
 
 <ul class="cards">
-  <li><a class="tile" href="{% url 'remediation:list' organization.slug %}?status=overdue"><span class="tile-label">Overdue</span><span class="stat">{{ counts.overdue }}</span><span class="tile-foot">Open past their deadline</span></a></li>
-  <li><a class="tile" href="{% url 'remediation:list' organization.slug %}?status=due_soon"><span class="tile-label">Due soon</span><span class="stat">{{ counts.due_soon }}</span><span class="tile-foot">In the last quarter of their time</span></a></li>
+  <li><a class="tile tone-red" href="{% url 'remediation:list' organization.slug %}?status=overdue"><span class="tile-label">Overdue</span><span class="stat">{{ counts.overdue }}</span><span class="tile-foot">Open past their deadline</span></a></li>
+  <li><a class="tile tone-amber" href="{% url 'remediation:list' organization.slug %}?status=due_soon"><span class="tile-label">Due soon</span><span class="stat">{{ counts.due_soon }}</span><span class="tile-foot">In the last quarter of their time</span></a></li>
 </ul>
 
 <div class="grid-2">
   <section>
-    <div class="panel-head"><h2>Targets</h2></div>
+    <div class="panel-head"><h2>Days to fix</h2></div>
     {% if form %}
       <form method="post" class="card form-card">
         {% csrf_token %}
@@ -40,7 +40,7 @@
     {% endif %}
   </section>
   <section>
-    <div class="panel-head"><h2>What happens at a deadline</h2></div>
+    <div class="panel-head"><h2>What happens when time runs out</h2></div>
     <div class="card">
       <ul class="small">
         <li>The finding shows as overdue here, on the overview and in the list.</li>

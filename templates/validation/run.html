@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block head %}{% if run.status == "running" %}<meta http-equiv="refresh" content="3">{% endif %}{% endblock %}
-{% block title %}Test run · {{ organization.name }}{% endblock %}
+{% block title %}Test · {{ organization.name }}{% endblock %}
 {% block content %}
 <header class="page-head">
   <div>
@@ -22,18 +22,18 @@
 {% endif %}
 
 <ul class="cards">
-  <li class="tile"><span class="tile-label">Probes sent</span><span class="stat">{{ run.probes_sent }}</span></li>
-  <li class="tile"><span class="tile-label">Refused by the egress guard</span><span class="stat">{{ run.probes_denied }}</span></li>
-  <li class="tile"><span class="tile-label">Open services</span><span class="stat">{{ run.open_services }}</span></li>
-  <li class="tile"><span class="tile-label">Issues confirmed</span><span class="stat">{{ run.issues_found }}</span></li>
+  <li class="tile tone-blue"><span class="tile-label">Checks sent</span><span class="stat">{{ run.probes_sent }}</span></li>
+  <li class="tile tone-gray"><span class="tile-label">Blocked by the safety filter</span><span class="stat">{{ run.probes_denied }}</span></li>
+  <li class="tile tone-amber"><span class="tile-label">Open services</span><span class="stat">{{ run.open_services }}</span></li>
+  <li class="tile tone-red"><span class="tile-label">Problems confirmed</span><span class="stat">{{ run.issues_found }}</span></li>
 </ul>
 
-<div class="panel-head"><h2>Probe log</h2></div>
+<div class="panel-head"><h2>Every check sent</h2></div>
 <p class="section-note">Every connection attempt, including the ones the guard refused before anything was sent.</p>
 {% if probes %}
   <div class="table-wrap">
     <table>
-      <thead><tr><th scope="col">Time</th><th scope="col">Destination</th><th scope="col">Action</th><th scope="col">Level</th><th scope="col">Outcome</th><th scope="col">Detail</th></tr></thead>
+      <thead><tr><th scope="col">Time</th><th scope="col">Sent to</th><th scope="col">Action</th><th scope="col">Level</th><th scope="col">Result</th><th scope="col">Detail</th></tr></thead>
       <tbody>
         {% for probe in probes %}
           <tr>

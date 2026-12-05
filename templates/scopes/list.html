@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% block title %}Scopes · {{ organization.name }}{% endblock %}
+{% block title %}My domains and networks · {{ organization.name }}{% endblock %}
 {% block content %}
 <header class="page-head">
   <div>
-    <p class="eyebrow">Exposure</p>
-    <h1>Scopes</h1>
-    <p class="sub">Networks and domains your organization controls. Data are collected, shown and tested only for verified scopes.</p>
+    <p class="eyebrow">What is exposed</p>
+    <h1>My domains and networks</h1>
+    <p class="sub">The website addresses and networks that belong to you. We only look at, show and test the ones you have proved are yours.</p>
   </div>
 </header>
 
@@ -13,7 +13,7 @@
   <div class="table-wrap">
     <table>
       <caption class="visually-hidden">Scopes of {{ organization.name }}</caption>
-      <thead><tr><th scope="col">Scope</th><th scope="col">Type</th><th scope="col">Status</th><th scope="col">Valid until</th></tr></thead>
+      <thead><tr><th scope="col">Domain or network</th><th scope="col">Type</th><th scope="col">Status</th><th scope="col">Confirmed until</th></tr></thead>
       <tbody>
         {% for scope in scopes %}
           <tr>
@@ -36,7 +36,7 @@
 {% endif %}
 
 {% if form %}
-  <h2>Add a scope</h2>
+  <h2>Add a domain or network</h2>
   <form method="post" action="{% url 'scopes:create' organization.slug %}" class="card narrow">
     {% csrf_token %}
     {{ form.as_div }}

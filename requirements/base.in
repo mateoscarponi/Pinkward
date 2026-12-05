@@ -10,5 +10,7 @@ urllib3>=2.2,<3
 certifi
 dnspython>=2.6,<3
 PyYAML>=6,<7
+# Parses DMARC aggregate reports without DTDs, entity expansion or external references.
+defusedxml>=0.7,<1
 gunicorn>=23,<24
 whitenoise>=6.7,<7

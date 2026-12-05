@@ -72,6 +72,8 @@ def test_the_rules_file_names_real_fingerprints_and_cited_sources():
         "lookalike-domain-with-mail",
         "lookalike-domain-with-fresh-site",
         "lookalike-domain-ready-for-phishing",
+        "forged-mail-delivered-without-enforcement",
+        "own-mail-failing-under-enforcement",
     ]
     for rule in rules:
         for condition in rule.when:

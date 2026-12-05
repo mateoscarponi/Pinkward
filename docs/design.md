@@ -76,6 +76,7 @@ front-end dependencies, so a strict Content-Security-Policy is possible.
 | `monitoring` | Dated photos of the surface, the changes between them, weekly monitoring and its findings | 12 |
 | `lookalikes` | Domains that imitate the verified ones: certificate logs, public DNS, findings, takedown requests | 17 |
 | `networks` | The organization's networks from registry and routing records, and their proof by registry record and reverse DNS | 18 |
+| `dmarc` | DMARC aggregate reports from uploads or a mailbox, who sends mail in the domain's name, the guided path to `p=reject`, findings | 19 |
 | `detection` | Suricata and Sigma rule generation | 5 |
 | `intel` | Decoy event import, STIX 2.1 export, search-engine connector | 5, 16 |
 
@@ -180,7 +181,7 @@ and two well-known files.
 | Check | Applies to | Fails or warns when | Source | CSF 2.0 · CIS v8 |
 |-------|-----------|---------------------|--------|------------------|
 | SPF | Domain | No record, several records, `+all`, no `-all`/`~all` | RFC 7208 | Protect · 9 |
-| DMARC | Domain | No policy, `p=none`, partial quarantine | RFC 7489 | Protect · 9 |
+| DMARC | Domain | No policy, `p=none`, partial quarantine, testing mode (`t=y`) | RFC 9989 | Protect · 9 |
 | DKIM | Domain | Informational: keys can only be guessed by selector | RFC 6376 | Protect · 9 |
 | MTA-STS | Domain | No record, unreadable policy, not in `enforce` mode | RFC 8461 | Protect · 3 |
 | BIMI | Domain | Informational | BIMI Group | Protect · 9 |
@@ -396,6 +397,69 @@ shows what the public records say, the four conditions with their results, the r
 were read and, once verified, the link to its rules of engagement. Training organizations answer
 from recordings (`networks/training.py`: documentation AS numbers and prefixes, reverse names
 under the scenario's domains), loaded with the monitoring history.
+
+## Who sends mail in your name (`dmarc`)
+
+Implements [ADR 0012](adr/0012-dmarc-reports.md): the DMARC aggregate reports that receivers send
+to a domain's owner, read for the verified domains only, and the guided path from `p=none` to
+`p=reject`.
+
+**Reading** (`dmarc/reports.py`). Files come from the *Mail in your name* page (an analyst, up to
+20 files per upload and 30 uploads an hour per organization) or from the mailbox. A file is XML,
+gzip or zip, told apart by its first bytes, and at most `DMARC_MAX_FILE_BYTES` (5 MB) as received.
+Compressed data is inflated in a stream that stops at `DMARC_MAX_XML_BYTES` (20 MB); a zip may
+hold at most 10 members, never an encrypted member or a nested archive, and only its XML members
+are read. Nothing is written to disk. defusedxml parses each document with document types,
+entities and external references refused (R11.15). A report needs an id, a reporter, a policy
+domain and a plausible date range (at most 366 days, none of it more than two days ahead), and
+at most `DMARC_MAX_RECORDS` (20,000) rows; a row with an invalid address, count or result is
+skipped and counted. The RFC 9990 format and the older RFC 7489 one are both read.
+
+**Storing** (`dmarc/services.py`). A report is stored only when its policy domain is, or is under,
+an active verified domain of the organization; any other is counted as outside and dropped. A
+report is stored once per organization, reporter and report id. Each import is a `ReportImport`
+with its counts and its first 20 errors, audited as `dmarc.import`. The daily job `dmarc.refresh`
+deletes reports older than `DMARC_RETENTION_DAYS` (180) and brings every domain's findings in line
+with its reports and its current policy.
+
+**Mailbox** (`dmarc/mailbox.py`). Off unless `DMARC_IMAP_HOST`, `DMARC_IMAP_USER` and
+`DMARC_IMAP_PASSWORD` are set in the environment. The hourly job `dmarc.read_mailbox` connects
+with implicit TLS (port 993) and a verified certificate, reads at most 50 unread messages of at
+most 10 MB, imports their report attachments for every organization that verified the domain
+(never a training organization), marks each message read and never deletes one. Each run is a
+`MailboxRun`; its errors keep their kind only, never the server's words.
+
+**Senders** (`dmarc/senders.py`). Over the last 14 days, rows are grouped into senders: an address
+in a verified network; else the first DKIM signer that passed (with its selector when the domain
+is the organization's own); else the envelope domain when SPF passed; else the address alone.
+`knowledge/mail_senders.yaml` names common mail services by their signing and bounce domains
+(validated at start-up and in CI, `knowledge.E006`), but never makes one *yours*: anyone can open
+an account at a mail service. A person marks a sender as *yours* or *not yours*
+(`SenderDecision`, audited as `dmarc.sender_decided`). Each sender is *passing* (98 % or more of
+its mail passes), *forwarded* (most failures carry a receiver's forwarding reason), *yours, but
+failing*, *not recognized* or *not yours*.
+
+**Path** (`dmarc/path.py`). Six steps: publish a record, ask for reports, fix your own senders,
+move to quarantine, move to reject, done. The current record is the posture check's; `t=y` and a
+`pct` under 100 count as one level lower. Going up needs 14 days of reports from at least 2
+receivers, every sender of yours passing, and a decision on every unrecognized sender with 1 % or
+more of the mail; reject also needs 14 days of reports at quarantine. The page shows what holds
+the next step back and the exact record to publish. It never changes DNS.
+
+**Findings** (`dmarc/findings.py`). *Forged mail in your name was delivered*
+(`change:dmarc-spoofing`) and *Your own mail fails DMARC* (`change:dmarc-sender-failing`), one of
+each per mail domain, on the verified domain's asset, with the signal `enforced`. The rules
+`forged-mail-delivered-without-enforcement` and `own-mail-failing-under-enforcement` raise them to
+Urgent. They close when the reports of the last 14 days no longer show the problem, and stay as
+they are when no report arrived in that time. A posture run that reads a DMARC record refreshes
+them through `checks_finished`.
+
+**Pages.** *Mail in your name* (*Safety checks*) lists the domains with their policy, their step,
+their pass rate and what needs attention, then the upload form, the mailbox and the recent
+imports. A domain's page shows the path, the senders by status with their addresses and decisions,
+and the recent reports; a report's page shows its rows. Training organizations get 14 days of
+reports for `example.com` from two receivers (`dmarc/training.py`), built as XML and imported
+through the same parser, loaded with the monitoring history.
 
 ## Active validation (`validation`)
 
@@ -782,7 +846,7 @@ matching `validation.engine`.
 | A02 Security misconfiguration | Secure-by-default settings; production refuses insecure values; `check --deploy` in CI |
 | A03 Software supply chain | Hash-pinned dependencies, SHA-pinned Actions, Dependabot, `pip-audit`, CycloneDX SBOM, CodeQL, Scorecard |
 | A04 Cryptographic failures | TLS verification always on; HSTS; secure cookies; tokens from `secrets` |
-| A05 Injection | ORM only; auto-escaping everywhere (enforced by a test); strict CSP; banner sanitisation; YAML loaded with `safe_load` |
+| A05 Injection | ORM only; auto-escaping everywhere (enforced by a test); strict CSP; banner sanitisation; YAML loaded with `safe_load`; XML parsed with defusedxml, without document types or entities |
 | A06 Insecure design | Threat model and abuse cases; scope lock; egress guard and testing levels (ADR 0006) |
 | A07 Authentication failures | Rate-limited login; strong password validators; short sessions; MFA via an SSO/reverse proxy recommended |
 | A08 Software or data integrity | Celery JSON only; signed releases on the roadmap |
@@ -810,3 +874,4 @@ Valkey requires a password. Containers run as a non-root user.
 | [0009](adr/0009-search-engine-connector.md) | A search-engine connector for verified scopes |
 | [0010](adr/0010-lookalike-domains.md) | Look-alike domains from certificate logs |
 | [0011](adr/0011-network-discovery.md) | Finding the organization's networks without a search-engine account |
+| [0012](adr/0012-dmarc-reports.md) | Reading DMARC aggregate reports and the guided path to enforcement |

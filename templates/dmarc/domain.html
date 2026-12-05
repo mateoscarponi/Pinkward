@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}{{ domain.name }} · Mail in your name · {{ organization.name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'dmarc:overview' organization.slug %}">Mail in your name</a></p>
+    <h1><code>{{ domain.name }}</code></h1>
+    <p class="meta">
+      {% include "dmarc/_policy.html" %}
+      <span>Step {{ path.number }} of 6: {{ path.title }}</span>
+      {% for finding in findings %}<span><a href="{% url 'remediation:detail' organization.slug finding.pk %}"><span class="badge badge-{{ finding.priority }}">{{ finding.get_priority_display }}</span> {{ finding.title }}</a></span>{% endfor %}
+    </p>
+  </div>
+</header>
+
+<ul class="cards" aria-label="The last {{ limits.window }} days">
+  <li class="tile tone-blue"><span class="tile-label">Messages, last {{ limits.window }} days</span><span class="stat">{{ analysis.messages|intcomma }}</span><span class="tile-foot">{{ analysis.reports }} report{{ analysis.reports|pluralize }}</span></li>
+  <li class="tile tone-green"><span class="tile-label">Pass DMARC</span><span class="stat">{% if analysis.percent is not None %}{{ analysis.percent }}<small> %</small>{% else %}—{% endif %}</span></li>
+  <li class="tile tone-red"><span class="tile-label">Forged mail delivered</span><span class="stat">{{ analysis.forged_delivered|intcomma }}</span><span class="tile-foot">from senders that are not yours</span></li>
+  <li class="tile tone-gray"><span class="tile-label">Receivers reporting</span><span class="stat">{{ analysis.reporters|length }}</span><span class="tile-foot">{% if analysis.coverage_days %}reports cover {{ analysis.coverage_days }} day{{ analysis.coverage_days|pluralize }}{% else %}no reports yet{% endif %}</span></li>
+</ul>
+
+<div class="detail-grid">
+  <div>
+    <section class="card" aria-labelledby="path-title">
+      <h2 id="path-title">The path to stopping forged mail</h2>
+      <p class="small muted">The standard (RFC 9989) asks you to start by only watching (<code>p=none</code>), read the reports, make every service of yours pass, and only then ask receivers to put failing mail in spam (<code>p=quarantine</code>) and to refuse it (<code>p=reject</code>).</p>
+      <ol class="steps">
+        {% for step in path.steps %}
+          <li class="{{ step.state }}">
+            <div>
+              <strong>{{ step.title }}</strong>
+              <p>{{ step.text }}</p>
+              {% if step.state == "current" %}
+                {% if path.blockers %}
+                  <p><b>Before the next step:</b></p>
+                  <ul>{% for blocker in path.blockers %}<li>{{ blocker }}</li>{% endfor %}</ul>
+                {% endif %}
+                {% if path.proposed %}
+                  <p>{% if path.blockers %}The record to publish when that is done{% else %}Publish this record{% endif %}, as text (TXT) at <code>_dmarc.{{ domain.name }}</code>:</p>
+                  <pre>{{ path.proposed }}</pre>
+                {% endif %}
+              {% endif %}
+            </div>
+          </li>
+        {% endfor %}
+      </ol>
+      {% if path.current == "done" and analysis.failing %}
+        <p class="message message-warning">{{ analysis.failing|length }} sender{{ analysis.failing|pluralize }} of yours fail{{ analysis.failing|length|pluralize:"s," }} DMARC: receivers refuse that mail. See below.</p>
+      {% endif %}
+    </section>
+  </div>
+
+  <aside>
+    <section class="card" aria-labelledby="record-title">
+      <h2 id="record-title">Your record now</h2>
+      {% if path.record %}
+        <pre>{{ path.record }}</pre>
+        <p class="small muted">Read by the security settings checks on {{ path.checked_at|date:"Y-m-d H:i" }} UTC.</p>
+      {% elif path.checked_at %}
+        <p>There is no DMARC record at <code>_dmarc.{{ domain.name }}</code>.</p>
+      {% else %}
+        <p>The security settings checks have not read this domain yet.</p>
+      {% endif %}
+      <p class="small"><a href="{% url 'posture:overview' organization.slug %}">Security settings</a></p>
+    </section>
+    <section class="card" aria-labelledby="words-title">
+      <h2 id="words-title">Words on this page</h2>
+      <dl class="kv small">
+        <dt>DMARC</dt><dd>Domain-based Message Authentication, Reporting and Conformance: your policy for mail that fails SPF and DKIM.</dd>
+        <dt>SPF</dt><dd>Sender Policy Framework: the servers allowed to send with your return address.</dd>
+        <dt>DKIM</dt><dd>DomainKeys Identified Mail: a signature made with a key only your services hold.</dd>
+        <dt>Passes</dt><dd>SPF or DKIM passes for your own domain (it "aligns" with the From line).</dd>
+      </dl>
+    </section>
+  </aside>
+</div>
+
+<section aria-labelledby="senders-title" id="senders">
+  <div class="panel-head"><h2 id="senders-title">Who sends mail as {{ domain.name }}</h2></div>
+  {% if not analysis.senders %}
+    <div class="empty"><p>No report in the last {{ limits.window }} days.</p></div>
+  {% endif %}
+  {% for status, label, senders in analysis.groups %}
+    {% if senders %}
+      <h3>{{ label }} <span class="muted small">({{ senders|length }})</span></h3>
+      <p class="small muted">
+        {% if status == "failing" %}Services you use whose mail fails DMARC. Make each one pass before you raise the policy, or its mail will go to spam or be refused.
+        {% elif status == "unrecognized" %}Mail that fails DMARC, from senders nobody marked as yours: forged mail, or a service someone forgot. Tell us which.
+        {% elif status == "not_yours" %}Senders you marked as not yours: forged mail. A policy of quarantine or reject is what stops it.
+        {% elif status == "forwarded" %}Mail that mailing lists or forwarding services passed on, as the receivers reported. Forwarding breaks the checks; there is nothing to fix on your side.
+        {% else %}Senders whose mail passes DMARC ({{ limits.passing }} % or more).{% endif %}
+      </p>
+      <div class="table-wrap">
+        <table>
+          <caption class="visually-hidden">{{ label }}</caption>
+          <thead><tr><th scope="col">Sender</th><th scope="col" class="num">Messages</th><th scope="col" class="num">Pass</th><th scope="col">What fails</th>{% if can_decide %}<th scope="col">Yours?</th>{% endif %}</tr></thead>
+          <tbody>
+            {% for sender in senders %}
+              <tr>
+                <td>
+                  <strong>{{ sender.label }}</strong>{% if sender.needs_decision %} <span class="badge badge-info">Decide</span>{% endif %}
+                  <br><span class="muted small">{{ sender.detail }}</span>
+                  {% if sender.service %}<br><span class="small">Known service: {{ sender.service.name }}. If you use it: {{ sender.service.hint }}</span>{% endif %}
+                  {% if sender.decision %}<br><span class="small">{{ sender.decision.get_verdict_display }}{% if sender.decision.decided_by %}, said {{ sender.decision.decided_by.first_name|default:sender.decision.decided_by.username }}{% endif %} on {{ sender.decision.decided_at|date:"Y-m-d" }}{% if sender.decision.note %}: {{ sender.decision.note }}{% endif %}</span>{% endif %}
+                  <details class="small">
+                    <summary>Addresses</summary>
+                    <ul>{% for address, count in sender.top_addresses %}<li><code>{{ address }}</code>: {{ count|intcomma }}</li>{% endfor %}</ul>
+                    {% if sender.return_domains %}<p>Return address domains (SPF): {% for name, count in sender.return_domains %}<code>{{ name }}</code>{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+                  </details>
+                </td>
+                <td class="num">{{ sender.messages|intcomma }}</td>
+                <td class="num">{{ sender.percent }} %</td>
+                <td class="small">{% if sender.failed %}{{ sender.what_fails|default:"—" }}{% if sender.delivered %}<br>{{ sender.delivered|intcomma }} delivered{% endif %}{% else %}—{% endif %}</td>
+                {% if can_decide %}
+                  <td>
+                    <form method="post" action="{% url 'dmarc:decide' organization.slug domain.pk %}" class="inline-form">
+                      {% csrf_token %}
+                      <input type="hidden" name="sender" value="{{ sender.key }}">
+                      {% if sender.decision %}
+                        <button type="submit" name="verdict" value="clear" class="secondary small">Undo</button>
+                      {% else %}
+                        <label class="visually-hidden" for="note-{{ forloop.parentloop.counter }}-{{ forloop.counter }}">Note</label>
+                        <input type="text" name="note" id="note-{{ forloop.parentloop.counter }}-{{ forloop.counter }}" maxlength="300" placeholder="Note (optional)">
+                        {% if not sender.own %}<button type="submit" name="verdict" value="ours" class="secondary small">Yours</button>{% endif %}
+                        <button type="submit" name="verdict" value="not_ours" class="secondary small">Not yours</button>
+                      {% endif %}
+                    </form>
+                  </td>
+                {% endif %}
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+  {% endfor %}
+</section>
+
+<div class="panel-head"><h2>Recent reports</h2></div>
+{% if reports %}
+  <div class="table-wrap">
+    <table>
+      <caption class="visually-hidden">The most recent reports about {{ domain.name }}</caption>
+      <thead><tr><th scope="col">Receiver</th><th scope="col">Period (UTC)</th><th scope="col" class="num">Messages</th><th scope="col" class="num">Pass</th><th scope="col">Policy they saw</th></tr></thead>
+      <tbody>
+        {% for report in reports %}
+          <tr>
+            <td><a class="row-link" href="{% url 'dmarc:report' organization.slug report.pk %}">{{ report.reporter }}</a></td>
+            <td class="nowrap small">{{ report.begin|date:"Y-m-d H:i" }} to {{ report.end|date:"Y-m-d H:i" }}</td>
+            <td class="num">{{ report.messages|intcomma }}</td>
+            <td class="num">{{ report.passed|intcomma }}</td>
+            <td class="small"><code>p={{ report.policy.p|default:"?" }}</code>{% if report.policy.testing == "y" %} testing{% endif %}{% if report.policy.pct is not None and report.policy.pct != 100 %} pct={{ report.policy.pct }}{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty"><p>No report yet.</p></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Mail in your name · {{ organization.name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">Safety checks</p>
+    <h1>Mail in your name</h1>
+    <p class="sub">Anyone can write your domain in the "From" line of an email. Mail providers check it with three settings of your domain: SPF (the list of servers allowed to send your mail), DKIM (a signature only your own services can make) and DMARC (what to do with mail that fails both, and where to send a daily report). Those reports show who sends mail in your name. Here you read them, and move step by step to a policy that stops forged mail without blocking your own.</p>
+  </div>
+</header>
+
+{% if not rows %}
+  <div class="empty">
+    <p>Verify a domain first: we read reports only about the domains you verified.</p>
+    <p><a href="{% url 'scopes:list' organization.slug %}">My domains and networks</a></p>
+  </div>
+{% else %}
+
+<details class="explain">
+  <summary>How it works</summary>
+  <ul>
+    <li>Receivers (the mail providers of the people you write to) send a report about once a day to the address in your DMARC record, its <code>rua</code> tag. A report is a file in XML (a text format for data), usually compressed as <code>.gz</code> or <code>.zip</code>.</li>
+    <li>Upload them here{% if mailbox_on %}, or let us read them from the reports mailbox every hour{% endif %}. We keep only reports about your verified domains and drop the rest. We never contact or look up the addresses they list.</li>
+    <li>Every report row is grouped into a sender: one of your servers, a service that signs with your domain or with its own, or an address nobody knows. A sender passes when at least {{ limits.passing }} % of its mail passes DMARC over the last {{ limits.window }} days.</li>
+    <li>Only you know which services you use. A known mail service is named, but it counts as yours only when you say so.</li>
+    <li>The path proposes the next record only with enough evidence: {{ limits.window }} days of reports from at least 2 receivers, every sender of yours passing, and a decision on every unknown sender with {{ limits.decision_share }} % or more of your mail. We never change your DNS: you publish the record.</li>
+    <li>Reports hold the addresses that sent mail, so they are kept {{ limits.retention }} days and shown only to the members of {{ organization.name }}.</li>
+  </ul>
+</details>
+
+<div class="panel-head"><h2>Your domains</h2></div>
+<div class="table-wrap">
+  <table>
+    <caption class="visually-hidden">Your verified domains and where each one stands</caption>
+    <thead><tr><th scope="col">Domain</th><th scope="col">Policy now</th><th scope="col">Where you are</th><th scope="col">Last {{ limits.window }} days</th><th scope="col">Needs attention</th><th scope="col">Last report</th></tr></thead>
+    <tbody>
+      {% for row in rows %}
+        <tr>
+          <td><a class="row-link" href="{% url 'dmarc:domain' organization.slug row.domain.pk %}"><code>{{ row.domain.name }}</code></a></td>
+          <td>{% include "dmarc/_policy.html" with path=row.path %}</td>
+          <td>Step {{ row.path.number }} of 6: {{ row.path.title }}{% if row.path.ready %} <span class="badge badge-ok">Ready</span>{% endif %}</td>
+          <td class="small">{% if row.analysis.messages %}{{ row.analysis.messages|intcomma }} message{{ row.analysis.messages|pluralize }}, {{ row.analysis.percent }} % pass{% else %}No reports{% endif %}</td>
+          <td class="small">
+            {% if row.analysis.forged_delivered %}<span class="badge badge-fail">Forged mail delivered</span> {% endif %}
+            {% if row.analysis.failing %}<span class="badge badge-warn">{{ row.analysis.failing|length }} of yours failing</span> {% endif %}
+            {% if row.analysis.undecided %}<span class="badge badge-info">{{ row.analysis.undecided|length }} to decide</span>{% endif %}
+            {% if not row.analysis.forged_delivered and not row.analysis.failing and not row.analysis.undecided %}—{% endif %}
+          </td>
+          <td class="nowrap">{{ row.analysis.last_report_at|date:"Y-m-d"|default:"—" }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="grid-2">
+  {% if can_upload %}
+    <section aria-labelledby="upload-title">
+      <div class="panel-head"><h2 id="upload-title">Upload reports</h2></div>
+      <form method="post" enctype="multipart/form-data" action="{% url 'dmarc:upload' organization.slug %}" class="card form-card">
+        {% csrf_token %}
+        <label for="reports">Report files</label>
+        <input type="file" id="reports" name="reports" multiple accept=".xml,.gz,.zip" required>
+        <p class="help">XML, <code>.gz</code> or <code>.zip</code>: up to {{ limits.max_files }} files at a time, {{ limits.max_megabytes }} MB each. We read them safely: no outside references, and compressed files may not grow past a fixed limit.</p>
+        <button type="submit">Upload</button>
+      </form>
+    </section>
+  {% endif %}
+  <section aria-labelledby="mailbox-title">
+    <div class="panel-head"><h2 id="mailbox-title">Reports mailbox</h2></div>
+    <div class="card">
+      {% if mailbox_on %}
+        <p><span class="badge badge-ok">On</span> We read the mailbox your <code>rua</code> address delivers to every hour, over IMAP (the protocol mail programs use) with encryption, and mark each message as read. We never delete anything.</p>
+        {% if last_run %}<p class="small muted">Last read {{ last_run.started_at|date:"Y-m-d H:i" }} UTC{% if last_run.errors %}: <span class="badge badge-warn">with problems</span>{% else %}: fine{% endif %}.</p>{% endif %}
+      {% else %}
+        <p><span class="badge badge-neutral">Off</span> Your operator can connect the mailbox your <code>rua</code> address delivers to, and reports will arrive here by themselves every hour. Until then, upload them.</p>
+        <p class="small muted">For operators: set <code>DMARC_IMAP_HOST</code>, <code>DMARC_IMAP_USER</code> and <code>DMARC_IMAP_PASSWORD</code> in the environment (IMAP over TLS, port 993).</p>
+      {% endif %}
+    </div>
+  </section>
+</div>
+
+<div class="panel-head"><h2>Recent imports</h2></div>
+{% if imports %}
+  <div class="table-wrap">
+    <table>
+      <caption class="visually-hidden">Recent report imports</caption>
+      <thead><tr><th scope="col">When</th><th scope="col">How</th><th scope="col" class="num">Files</th><th scope="col" class="num">New reports</th><th scope="col" class="num">Already here</th><th scope="col" class="num">Not your domains</th><th scope="col">Problems</th></tr></thead>
+      <tbody>
+        {% for batch in imports %}
+          <tr>
+            <td class="nowrap">{{ batch.created_at|date:"Y-m-d H:i" }}</td>
+            <td>{{ batch.get_source_display }}{% if batch.started_by %} <span class="muted small">by {{ batch.started_by.first_name|default:batch.started_by.username }}</span>{% endif %}</td>
+            <td class="num">{{ batch.files }}</td>
+            <td class="num">{{ batch.reports }}</td>
+            <td class="num">{{ batch.duplicates }}</td>
+            <td class="num">{{ batch.outside_scope }}</td>
+            <td class="small">{% if batch.errors %}<span class="badge badge-warn">{{ batch.errors|length }}</span> {{ batch.errors.0 }}{% else %}—{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty"><p>No report yet.{% if can_upload %} Upload the first ones above.{% endif %}</p></div>
+{% endif %}
+{% endif %}
+{% endblock %}

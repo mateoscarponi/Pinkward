@@ -697,7 +697,13 @@ def test_the_training_scenario_has_a_week_of_monitoring(make_user):
     assert services_findings.exclude(asset__ip__in=swept).count() == 6
     assert set(services_findings.values_list("asset__ip", flat=True)) >= swept
     lookalikes = change_findings(org).filter(fingerprint_id__startswith="change:lookalike-domain:")
-    titles = set(change_findings(org).exclude(pk__in=lookalikes).values_list("title", flat=True))
+    mail = change_findings(org).filter(fingerprint_id__startswith="change:dmarc-")
+    titles = set(
+        change_findings(org)
+        .exclude(pk__in=lookalikes)
+        .exclude(pk__in=mail)
+        .values_list("title", flat=True)
+    )
     assert titles == {
         "New host name",
         "DMARC got worse",
@@ -705,6 +711,8 @@ def test_the_training_scenario_has_a_week_of_monitoring(make_user):
         "Not in your inventory",  # what the check of the office network found (ADR 0011)
     }
     assert lookalikes.count() == 4  # the look-alike domains monitoring found (ADR 0010)
+    # The DMARC reports: forged mail delivered, and a sender of yours that fails (ADR 0012).
+    assert mail.count() == 2
     call_command("load_training_data", username="trainer", history=True)  # once only
     assert SurfaceSnapshot.objects.filter(organization=org).count() == 4
 

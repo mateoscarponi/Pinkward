@@ -27,7 +27,7 @@ DKIM_SELECTORS = ("default", "google", "selector1", "selector2", "k1", "k2", "s1
 
 SOURCES = {
     "spf": "https://www.rfc-editor.org/rfc/rfc7208",
-    "dmarc": "https://www.rfc-editor.org/rfc/rfc7489",
+    "dmarc": "https://www.rfc-editor.org/rfc/rfc9989",
     "dkim": "https://www.rfc-editor.org/rfc/rfc6376",
     "mta_sts": "https://www.rfc-editor.org/rfc/rfc8461",
     "bimi": "https://bimigroup.org/",
@@ -194,6 +194,16 @@ def check_dmarc(domain: str, lookup) -> Result:
         )
     tags = _dmarc_tags(records[0])
     policy = tags.get("p", "")
+    if policy in ("quarantine", "reject") and tags.get("t") == "y":
+        # Testing mode (RFC 9989, which replaced pct): receivers apply one level less.
+        applied = "quarantine" if policy == "reject" else "none"
+        return _result(
+            "dmarc",
+            WARN,
+            f"DMARC is in testing mode (t=y): receivers treat p={policy} as p={applied}.",
+            "Remove t=y once the reports show your own mail passes.",
+            record=records[0],
+        )
     if policy == "reject" or (policy == "quarantine" and tags.get("pct", "100") == "100"):
         return _result(
             "dmarc", PASS, f"DMARC asks receivers to {policy} forged mail.", record=records[0]
@@ -210,7 +220,8 @@ def check_dmarc(domain: str, lookup) -> Result:
         "dmarc",
         WARN,
         "DMARC is in monitoring mode (p=none): forged mail still arrives.",
-        "Once reports show your own mail passes, move to p=quarantine, then p=reject.",
+        "Once reports show your own mail passes, move to p=quarantine, then p=reject. The Mail "
+        "in your name page reads the reports and proposes each record.",
         record=records[0],
     )
 

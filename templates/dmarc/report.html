@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Report {{ report.report_id }} · {{ organization.name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'dmarc:domain' organization.slug report.domain.pk %}">{{ report.domain.name }}</a></p>
+    <h1>Report from {{ report.reporter }}</h1>
+    <p class="meta">
+      <span>{{ report.begin|date:"Y-m-d H:i" }} to {{ report.end|date:"Y-m-d H:i" }} UTC</span>
+      <span>{{ report.messages|intcomma }} message{{ report.messages|pluralize }}, {{ report.passed|intcomma }} passed</span>
+    </p>
+  </div>
+</header>
+
+<section class="card">
+  <dl class="kv">
+    <dt>Receiver</dt><dd>{{ report.reporter }}{% if report.reporter_email %} <span class="muted small">({{ report.reporter_email }})</span>{% endif %}</dd>
+    <dt>Report id</dt><dd><code class="wrap">{{ report.report_id }}</code></dd>
+    <dt>Policy they saw</dt><dd>{% for name, value in report.policy.items %}<code>{{ name }}={{ value }}</code>{% if not forloop.last %} {% endif %}{% empty %}—{% endfor %}</dd>
+    <dt>File</dt><dd>{{ report.filename|default:"—" }}</dd>
+    <dt>Received</dt><dd>{{ report.received_at|date:"Y-m-d H:i" }} UTC{% if report.imported_in %}, {{ report.imported_in.get_source_display|lower }}{% if report.imported_in.started_by %} by {{ report.imported_in.started_by.first_name|default:report.imported_in.started_by.username }}{% endif %}{% endif %}</dd>
+    {% if report.skipped_rows %}<dt>Rows skipped</dt><dd>{{ report.skipped_rows }} could not be read (a bad address or count).</dd>{% endif %}
+  </dl>
+  <p class="small muted">As the receiver reported it. Nothing in it was looked up or contacted.</p>
+</section>
+
+<div class="panel-head"><h2>Rows</h2></div>
+<div class="table-wrap">
+  <table>
+    <caption class="visually-hidden">The rows of this report, largest first</caption>
+    <thead><tr><th scope="col">Sending address</th><th scope="col" class="num">Messages</th><th scope="col">DMARC</th><th scope="col">What the receiver did</th><th scope="col">DKIM signatures</th><th scope="col">SPF</th></tr></thead>
+    <tbody>
+      {% for row in rows %}
+        <tr>
+          <td><code>{{ row.source_ip }}</code>{% if row.header_from != report.domain.name %}<br><span class="muted small">From: {{ row.header_from }}</span>{% endif %}</td>
+          <td class="num">{{ row.count|intcomma }}</td>
+          <td>{% if row.passed %}<span class="badge badge-pass">Pass</span>{% else %}<span class="badge badge-fail">Fail</span>{% endif %}
+            <br><span class="small muted">DKIM {% if row.dkim_aligned %}aligned{% else %}not aligned{% endif %}, SPF {% if row.spf_aligned %}aligned{% else %}not aligned{% endif %}</span></td>
+          <td class="small">{% if row.disposition == "reject" %}Refused{% elif row.disposition == "quarantine" %}Spam folder{% elif row.disposition %}Delivered{% else %}Not said{% endif %}
+            {% for reason in row.reasons %}<br><span class="muted">{{ reason.type }}{% if reason.comment %}: {{ reason.comment }}{% endif %}</span>{% endfor %}</td>
+          <td class="small">{% for signature in row.dkim %}<code>{{ signature.domain|default:"?" }}</code>{% if signature.selector %} ({{ signature.selector }}){% endif %}: {{ signature.result }}{% if not forloop.last %}<br>{% endif %}{% empty %}None{% endfor %}</td>
+          <td class="small">{% if row.spf_domain %}<code>{{ row.spf_domain }}</code>: {{ row.spf_result }}{% else %}—{% endif %}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if report.rows > rows|length %}<p class="small muted">The {{ rows|length }} largest of {{ report.rows }} rows.</p>{% endif %}
+{% endblock %}

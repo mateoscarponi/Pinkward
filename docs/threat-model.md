@@ -40,7 +40,7 @@ flowchart LR
 | Verified scopes | Define who may see what |
 | Notices and contacts | Could be abused for phishing or harassment |
 | Audit log | Accountability; contains IP addresses (personal data) |
-| Secrets (`DJANGO_SECRET_KEY`, Shodan key, SMTP credentials, database password) | Platform compromise |
+| Secrets (`DJANGO_SECRET_KEY`, Shodan key, SMTP and DMARC mailbox credentials, database password) | Platform compromise |
 | Public statistics | Must not re-identify organisations |
 
 ## Adversaries
@@ -74,6 +74,9 @@ flowchart LR
 | Look-alike domains (ADR 0010) | **E**levation: the platform used to watch someone else's brand, or to send takedown requests in its name | Names to watch come only from verified domain scopes; certificate logs and public DNS only, nothing is sent to the look-alike; a takedown request needs a second administrator, is sent by a person, and is addressed only to the abuse contacts that RDAP lists for the registrar and the hosting provider | `tests/test_lookalikes.py` |
 | Network discovery (ADR 0011) | **E**levation: mapping someone else's networks | Searches start only from the organization's own addresses under the connector rule, never from typed text; RIPEstat is asked only about an AS that carries the organization's name; at most 50 addresses, 25 registry lookups, 3 AS numbers and 50 announced blocks per search, 10 searches an hour; candidates are seen by members only and never tested | `tests/test_networks.py` |
 | Registry and reverse-DNS proof (ADR 0011) | **S**poofing: claiming a block that is not yours | Administrators only; four conditions at once (size limits, no shared provider, a registrant that names the organization, reverse names that lead to verified domains and none elsewhere); renewed at expiry; audited with the evidence. Residual: a resolver that lies could fake reverse names, as for every DNS-based proof | `tests/test_networks.py` |
+| DMARC report files (ADR 0012) | **D**enial of service and **E**levation through hostile files: XML entity expansion, external entities, compression bombs | defusedxml with document types, entities and external references refused; each file at most 5 MB, inflated in a stream capped at 20 MB, at most 10 zip members, no nested archive or encrypted member, nothing written to disk; at most 20,000 rows per report; 20 files per upload and 30 uploads an hour | `tests/test_dmarc.py` |
+| DMARC reports | **T**ampering: forged reports push an organization to block its own mail, or hide spoofing | Reports are stored only for verified domains, once per reporter and id; the path needs 14 days and two receivers and only proposes a record, which a person publishes; the reporters of every report are listed. Residual: anyone can mail a report to a public `rua` address, and a forged one can dilute a sender's figures with made-up passing mail, so a finding may close early | `tests/test_dmarc.py` |
+| DMARC mailbox | **I**nformation disclosure of the mailbox password; **T**ampering in transit | Off unless set in the environment; never stored, logged or shown; implicit TLS with a verified certificate; read-only except the read flag; errors keep their kind only | `tests/test_dmarc.py` |
 | Evidence packs | **T**ampering: a file of a pack is changed after it was handed out | `manifest.json` and `SHA256SUMS` list the SHA-256 of every file; members only; every export audited | `tests/test_audit_chain.py` |
 | Risk acceptance | **E**levation and **R**epudiation: one person hides a finding by accepting its risk, for ever | A second administrator must approve; nobody approves their own request; at most 365 days; the finding reopens with a retest when it ends; every step audited | `tests/test_remediation_lifecycle.py` |
 | Response deadlines | **D**enial of service: missed deadlines trigger a burst of tests | One action per missed deadline; retests only within signed rules and their window, through the egress guard; none for training data | `tests/test_remediation_lifecycle.py` |
@@ -97,6 +100,7 @@ flowchart LR
 | Threat | Where | Mitigation |
 |--------|-------|------------|
 | Identifiability | IP addresses are personal data (R9.5) | Shown only to verified owners; never in public data; audit IPs purged after the retention period |
+| Identifiability | DMARC reports list the addresses and envelope domains that sent mail in the organization's name | Members of the organization only; failure reports (`ruf`), which carry message content, are never read; reports deleted after `DMARC_RETENTION_DAYS` (180) |
 | Linkability | Combining aggregates over time | Monthly granularity; suppression below k = 10 |
 | Disclosure | Medical servers could leak patient data | No images or patient metadata are ever stored or displayed |
 | Unawareness | Organizations unaware their data feed statistics | Public statistics are opt-in per organization |

@@ -9,6 +9,7 @@
 # new values, {date} the certificate's expiry or the day of the previous photo, {fix} the posture
 # check's own fix. The loader (knowledge/changes.py) rejects any other key or placeholder.
 # A look-alike domain (ADR 0010) uses {name} for the look-alike and {before} for your domain.
+# The DMARC types (ADR 0012) use {name} for the domain the reports are about.
 version: 1
 changes:
   new-host:
@@ -178,6 +179,69 @@ changes:
         url: https://attack.mitre.org/techniques/T1583/001/
       - title: "Unicode Technical Standard #39: Unicode Security Mechanisms"
         url: https://www.unicode.org/reports/tr39/
+
+  dmarc-spoofing:
+    name: Forged mail in your name was delivered
+    summary: >
+      DMARC reports show mail with your domain in its From line that failed SPF and DKIM, came
+      from senders that are not yours, and still reached the receivers' inboxes. It can be
+      phishing or invoice fraud in your name. One finding per mail domain (ADR 0012).
+    exploitation: {level: public, evidence: [R11.10, R11.14]}
+    automatable: true
+    human_impact: low
+    attack: {techniques: [T1566], mitigations: [M1054]}
+    frameworks: {csf: [DE.CM-01], cis: [9]}
+    remediation:
+      - title: Look at the senders nobody recognized
+        detail: >
+          On the Mail in your name page, open each sender of {name} that is not recognized. If
+          one is a service you use, mark it as yours and make it sign as {name}. Mark the others
+          as not yours.
+      - title: Move {name} to quarantine, then to reject
+        detail: >
+          Follow the guided path on the same page. When your own senders pass, publish the record
+          it proposes: receivers then quarantine or refuse forged mail in your name.
+      - title: Warn your people
+        detail: >
+          Tell your staff, and customers who deal with you by mail, that forged mail in your name
+          was seen, and to confirm payment or password requests by phone or in person.
+    references:
+      - title: "RFC 9989: Domain-based Message Authentication, Reporting, and Conformance (DMARC)"
+        url: https://www.rfc-editor.org/rfc/rfc9989
+      - title: "RFC 9990: DMARC Aggregate Reporting"
+        url: https://www.rfc-editor.org/rfc/rfc9990
+      - title: "MITRE ATT&CK T1566: Phishing"
+        url: https://attack.mitre.org/techniques/T1566/
+
+  dmarc-sender-failing:
+    name: Your own mail fails DMARC
+    summary: >
+      DMARC reports show that a sender you use (one of your servers, or a service you marked as
+      yours) sends mail that fails DMARC: neither SPF nor DKIM passes for your domain. Once your
+      policy asks receivers to quarantine or reject such mail, that mail goes to spam or is
+      refused. One finding per mail domain (ADR 0012).
+    exploitation: {level: none, evidence: []}
+    automatable: false
+    human_impact: medium
+    frameworks: {csf: [PR.PS-01], cis: [9]}
+    remediation:
+      - title: See which senders fail
+        detail: >
+          The Mail in your name page lists each sender of {name} that fails, with its addresses
+          and what failed: SPF, DKIM or both.
+      - title: Make each one sign as {name}
+        detail: >
+          Turn on DKIM signing with your domain in each service (its hint says where), or add the
+          addresses of your own servers to the SPF record of {name}.
+      - title: Wait for new reports
+        detail: >
+          This finding closes by itself when every sender of yours passes DMARC in at least 98 %
+          of its mail over the last 14 days.
+    references:
+      - title: "RFC 9989: Domain-based Message Authentication, Reporting, and Conformance (DMARC)"
+        url: https://www.rfc-editor.org/rfc/rfc9989
+      - title: "RFC 9990: DMARC Aggregate Reporting"
+        url: https://www.rfc-editor.org/rfc/rfc9990
 
   check-regressed:
     name: A posture check got worse

@@ -345,6 +345,10 @@ section.message { display: block; }
 .steps > li.done::before { content: "✓"; background: var(--green-bg); color: var(--green); }
 .steps > li.done strong { color: var(--text-2); }
 .steps > li.failed::before { content: "✕"; background: var(--red-bg); color: var(--red); }
+.steps > li.current { border-color: var(--accent); }
+.steps > li.current::before { background: var(--accent); color: var(--on-accent); }
+.steps > li.todo strong { color: var(--text-2); }
+.steps ul { margin: 4px 0 0; padding-left: 1.1rem; color: var(--text-2); }
 .steps p { margin: 2px 0 0; color: var(--text-2); }
 .steps form { margin: 0; }
 .checklist { list-style: none; counter-reset: item; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }

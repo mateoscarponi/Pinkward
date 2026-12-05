@@ -54,6 +54,13 @@ language, close it and prove that it stays closed.
 - **Checks the basics every company needs.** Mail authentication (SPF, DKIM, DMARC, MTA-STS),
   TLS versions, cipher suites and certificates, web security headers, `security.txt`, DNSSEC and aliases that point nowhere, each with a
   plain-language result and the first fix.
+- **Shows who sends mail in your name.** DMARC is the DNS record that tells mail receivers what
+  to do with mail that claims to come from your domain but fails its checks, and where to send a
+  daily report about it. Upload those reports (or let Breakwater read the mailbox they arrive in)
+  and it lists every server and service that sent mail as you: yours and passing, yours but
+  failing, forwarded by a mailing list, or forging you. Then it walks you from `p=none` (watch
+  only) to `p=reject` (refuse forged mail), and proposes the next record only once the reports
+  show it will not block your own mail.
 - **Covers the whole surface, in packs.** Knowledge packs for web, email, remote access, data
   stores, cloud, cameras, building and factory systems, and medical equipment. Each entry explains
   what the service is, why its exposure matters and how to fix it.
@@ -141,6 +148,7 @@ flowchart LR
 | Search-engine connector (Shodan) for verified scopes, with "not in your inventory" findings | Done |
 | Look-alike domains: certificate logs and public DNS, prioritised findings, two-person takedown requests | Done |
 | Network discovery without accounts: registry and routing records, ownership proof, level-1 check of whole networks | Done |
+| DMARC reports: uploads or a mailbox, who sends mail in your name, guided path to `p=reject` | Done |
 | Signed releases and build provenance | Planned |
 
 ## Quick start
@@ -185,7 +193,7 @@ switches between them. Test runs, discovery and monitoring work in the backgroun
 periodic jobs (KEV and EPSS, posture checks, the score history, the weekly monitoring) run inside
 the server. Saltmarsh Logistics comes with a week of surface monitoring, so the overview already
 shows what changed since last week, plus its networks found from recorded registry and routing
-records and a first check of its office network. Settings refuse local
+records, a first check of its office network and two weeks of DMARC reports. Settings refuse local
 mode outside development or with any host name but this computer's, and it answers only requests
 from this computer.
 
@@ -197,6 +205,16 @@ need no key.
 
 ```bash
 SHODAN_API_KEY=your-key-here       # in .env, then restart runlocal or the containers
+```
+
+DMARC reports can be uploaded on the *Mail in your name* page. To have Breakwater read them from
+the mailbox your DMARC record sends them to, set the mailbox in the environment; it connects with
+implicit TLS on port 993, marks what it read and never deletes anything.
+
+```bash
+DMARC_IMAP_HOST=imap.your-provider.example
+DMARC_IMAP_USER=dmarc-reports@your-domain.example
+DMARC_IMAP_PASSWORD=change-me
 ```
 
 Try it with synthetic data (documentation address ranges only, see [`examples/`](examples/)):

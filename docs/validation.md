@@ -10,13 +10,13 @@ on PostgreSQL 17 with Python 3.12 and 3.13.
 
 | Check | Result |
 |-------|--------|
-| Automated tests | 704 passed locally (2026-12-05, with network discovery), none of them able to reach past the computer; green on PostgreSQL in CI |
-| Line and branch coverage | 95.0% (2026-12-05, now measuring look-alike domains and network discovery too; CI minimum: 80%) |
+| Automated tests | 792 passed locally (2026-12-05, with DMARC reports), none of them able to reach past the computer; green on PostgreSQL in CI |
+| Line and branch coverage | 95.3% (2026-12-05, now measuring look-alike domains, network discovery and DMARC reports too; CI minimum: 80%) |
 | `manage.py check --deploy` with production settings | No issues (one documented, silenced warning: HSTS preload is an operator decision) |
 | Pending migrations | None |
 | `pip-audit` on hash-pinned runtime dependencies | No known vulnerabilities |
-| CycloneDX SBOM (runtime) | Generated, 32 components |
-| Knowledge base | 26 fingerprints in 8 packs and 27 Suricata rules, all valid; the 35 cited sources were checked and are reachable, and so were the 2 added with look-alike domains (2026-12-05) |
+| CycloneDX SBOM (runtime) | Generated, 33 components (defusedxml added with the DMARC reports) |
+| Knowledge base | 26 fingerprints in 8 packs and 27 Suricata rules, all valid; the 35 cited sources were checked and are reachable, and so were the 2 added with look-alike domains and the 2 RFCs the DMARC change types cite (2026-12-05) |
 | CI workflows | Parsed strictly by a test (`tests/test_workflows.py`); every action pinned to a commit |
 | Browser walk-through of the running application | Local mode with both training scenarios; 113 pages reached from the organizations list, all rendered with HTTP 200, none with an inline script, style or event handler under the strict CSP, and no console errors; every form and action exercised end to end, including both two-person approvals, a background test run ended by the emergency stop, and discovery in the background |
 
@@ -75,6 +75,14 @@ proves it. Abuse cases refer to [`threat-model.md`](threat-model.md).
 | 46 | Make a test run close the *Not in your inventory* finding it should confirm | Addresses only an outside view has seen are not test targets, and outside views never close these findings | `test_known_addresses_leave_out_what_only_outside_views_saw`, `test_a_listed_service_closes_the_finding` |
 | 47 | Overload the public registry and routing services | At most 50 addresses, 25 registry lookups, 3 AS numbers and 50 announced blocks per search, one search at a time and 10 an hour; errors keep their type only | `test_the_search_caps_its_lookups`, `test_announced_blocks_are_capped_per_search`, `test_find_my_networks_starts_one_search_at_a_time`, `test_source_errors_keep_only_their_type` |
 | 48 | Let a test ask a real service | The suite refuses every connection and name lookup that leaves the computer, and fails the test that tries one | `test_the_suite_never_reaches_the_network` |
+| 49 | Store reports about someone else's domain, or have the mailbox hand live data to a training organization | A report is stored only when its domain is, or is under, a domain the organization verified and still holds; the rest is counted and dropped. The mailbox routes each report to the organizations that verified its domain, never to a training one | `test_only_reports_about_verified_domains_are_stored`, `test_an_expired_domain_stores_nothing`, `test_the_mailbox_routes_reports_and_never_deletes` |
+| 50 | Attack the XML parser with a document type, entity expansion or an external reference | defusedxml refuses all three and the file is refused with a reason | `test_document_types_and_entities_are_refused` |
+| 51 | Exhaust memory or disk with a compression bomb, a huge file, a nested or encrypted archive, or a report with millions of rows | 5 MB per file before reading; decompression in a stream stopped at 20 MB; at most 10 zip members, none nested or encrypted; 20,000 rows per report; nothing written to disk | `test_compressed_files_cannot_grow_past_the_limit`, `test_a_file_too_large_is_refused_before_reading`, `test_an_encrypted_member_is_refused`, `test_too_many_rows_refuse_the_report`, `test_unusable_files_are_refused_with_a_reason` |
+| 52 | Push an organization to quarantine or reject on thin or forged evidence | The path needs 14 days of reports from at least 2 receivers, every sender of its own passing and a decision on every large unknown sender, and 14 days at quarantine before reject; it only proposes the record, which a person publishes | `test_the_path_asks_for_enough_evidence`, `test_the_path_from_none_to_reject` |
+| 53 | Make a shared mail service count as the organization's own because it is well known | The catalog names a service and never makes it *yours*; only a person's decision does, and it is audited | `test_known_services_are_named_and_training_ones_only_in_training`, `test_people_decide_which_senders_are_theirs` |
+| 54 | Read another organization's senders, decide as a viewer, or send a decision about a made-up sender | 404 for non-members and for domains no longer verified; viewers read but cannot upload or decide; a decision must name a sender in a known form | `test_pages_of_another_organization_or_an_expired_domain_are_not_found`, `test_viewers_read_but_cannot_upload_or_decide`, `test_a_decision_must_be_readable` |
+| 55 | Read the mailbox without TLS, or leak its password or the server's words | Off without settings; implicit TLS with a verified certificate; the password lives in the environment only; errors keep their kind only | `test_the_mailbox_is_off_without_settings`, `test_the_default_connection_uses_verified_tls`, `test_mailbox_errors_keep_their_kind_only` |
+| 56 | Flood the uploads, or keep the addresses that sent mail for ever | 30 uploads an hour per organization, 20 files each; reports deleted after 180 days by the daily job | `test_uploads_are_rate_limited`, `test_retention_deletes_old_reports_and_the_daily_job_refreshes` |
 
 ### Found by the local mode review
 
@@ -160,6 +168,9 @@ deployments to be validated.
 - *Find my networks*, the registry and reverse-DNS proof and the check of a whole network
   (ADR 0011) have been exercised with recorded answers only; they need a first run on networks
   an organization owns, with its operators watching.
+- The DMARC report reader (ADR 0012) has been exercised with synthetic reports in both formats
+  and a simulated mailbox; it needs reports from real receivers and a first run against the
+  operator's IMAP server.
 - Signed releases and SLSA build provenance are planned for the first tagged release.
 - Classification accuracy and detection false-positive rates need a labelled real-world dataset,
   ideally from a CERT pilot.

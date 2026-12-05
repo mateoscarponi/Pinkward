@@ -1,0 +1,23 @@
+{
+  "id": "msg_recorded",
+  "type": "message",
+  "role": "assistant",
+  "model": "example-model-1",
+  "content": [
+    {
+      "type": "thinking",
+      "thinking": "Sources S1 to S7; the first step is S3.",
+      "signature": "recorded"
+    },
+    {
+      "type": "text",
+      "text": "{\"summary\": [{\"text\": \"A Redis data store answers at [ADDRESS-1] on TCP port 6380, and anyone on the internet can reach it.\", \"sources\": [\"S2\"]}, {\"text\": \"Redis trusts every client by default, so a s"
+    }
+  ],
+  "stop_reason": "max_tokens",
+  "stop_details": null,
+  "usage": {
+    "input_tokens": 1450,
+    "output_tokens": 420
+  }
+}

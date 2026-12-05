@@ -3,6 +3,7 @@ import socket
 
 import pytest
 import urllib3
+from django.conf import settings
 
 from core import netsafe
 
@@ -146,6 +147,70 @@ def test_transport_errors_become_fetch_errors(fake_pool):
 def test_unsafe_paths_are_rejected(path):
     with pytest.raises(ValueError, match="path"):
         netsafe.https_get("example.org", path)
+
+
+def test_https_request_posts_a_body_with_the_callers_headers(fake_pool):
+    netsafe.https_request(
+        "POST",
+        "example.org",
+        "/v1/messages?version=2",
+        body=b'{"a": 1}',
+        headers={
+            "accept": "application/json",
+            "X-Example": "1",
+            "Host": "elsewhere.example.net",
+            "user-agent": "something else",
+        },
+        timeout=60.0,
+    )
+    request, pool = fake_pool["request"], fake_pool["pool"]
+    assert (request["method"], request["url"], request["body"]) == (
+        "POST",
+        "/v1/messages?version=2",
+        b'{"a": 1}',
+    )
+    # The caller's Accept replaces the default one; Host and User-Agent stay the client's.
+    assert request["headers"] == {
+        "accept": "application/json",
+        "X-Example": "1",
+        "Host": "example.org",
+        "User-Agent": settings.OUTBOUND_USER_AGENT,
+        "Accept-Encoding": "identity",
+    }
+    assert (pool["timeout"].connect_timeout, pool["timeout"].read_timeout) == (10.0, 60.0)
+
+
+@pytest.mark.parametrize(
+    ("method", "headers", "message"),
+    [
+        ("PUT", {}, "only GET and POST"),
+        ("POST", {"X-Bad\r\nInjected": "1"}, "header"),
+        ("POST", {"X Example": "1"}, "header"),
+        ("POST", {"X-Example\n": "1"}, "header"),  # "$" would let a final newline through
+        ("POST", {"X-Example": "1\r\nInjected: header"}, "header"),
+        ("POST", {"X-Example": "1\x00"}, "header"),
+    ],
+)
+def test_https_request_refuses_other_methods_and_unsafe_headers(method, headers, message):
+    with pytest.raises(ValueError, match=message):
+        netsafe.https_request(method, "example.org", "/", headers=headers)
+
+
+def test_post_json_reaches_only_registered_hosts_and_sends_json(fake_pool, monkeypatch):
+    monkeypatch.setitem(netsafe._API_HOSTS, "example-api", lambda: ["API.Example.org."])
+    with pytest.raises(netsafe.UnsafeDestinationError, match="not an endpoint"):
+        netsafe.post_json("example-api", "https://other.example.org/v1", {})
+    netsafe.post_json(
+        "example-api",
+        "https://api.example.org/v1/items",
+        {"name": "x"},
+        headers={"content-type": "application/json; charset=utf-8"},
+    )
+    request = fake_pool["request"]
+    assert request["body"] == b'{"name": "x"}'
+    assert request["headers"]["content-type"] == "application/json; charset=utf-8"
+    assert "Content-Type" not in request["headers"]  # one content type, the caller's
+    assert request["headers"]["Accept"] == "application/json"
 
 
 def test_tls_probe_reads_the_handshake_and_legacy_versions(monkeypatch):

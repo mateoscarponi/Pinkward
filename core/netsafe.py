@@ -8,15 +8,23 @@ Follows the OWASP SSRF prevention guidance (research R8.4):
   rebinding cannot swap it), while TLS is verified for the original host name;
 * redirects are never followed; responses are size-limited and time-limited;
 * compression is refused so a small response cannot expand into a large one.
+
+Outside APIs (a model provider, ADR 0013) go through the same client, and only to the host names
+their connector registers while it is configured (``register_api``): a connector that is not set
+up allows nothing.
 """
 
 from __future__ import annotations
 
 import ipaddress
+import json
 import os
+import re
 import socket
 import ssl
+import urllib.parse
 import warnings
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 
@@ -78,8 +86,55 @@ def https_get(
     hostname: str, path: str, *, max_bytes: int = 4096, timeout: float = 5.0
 ) -> FetchResult:
     """GET ``https://<hostname><path>`` with the protections described above."""
+    return https_request("GET", hostname, path, max_bytes=max_bytes, timeout=timeout)
+
+
+_HEADER_NAME = re.compile(r"[A-Za-z0-9-]{1,64}")  # use fullmatch: "$" accepts a final newline
+# Set by the client itself: a caller cannot replace them.
+_FIXED_HEADERS = frozenset({"host", "user-agent", "accept-encoding", "content-length"})
+
+
+def valid_header(name: str, value: str) -> bool:
+    """A header the client can send as it is: a token for a name and a value on one line."""
+    return bool(_HEADER_NAME.fullmatch(name)) and not any(ch in str(value) for ch in "\r\n\0")
+
+
+def _merge_headers(*groups: dict[str, str] | None) -> dict[str, str]:
+    """The headers of every group; a later name replaces an earlier one whatever its case."""
+    merged: dict[str, str] = {}
+    for group in groups:
+        for name, value in (group or {}).items():
+            for existing in [key for key in merged if key.lower() == name.lower()]:
+                del merged[existing]
+            merged[name] = value
+    return merged
+
+
+def https_request(
+    method: str,
+    hostname: str,
+    path: str,
+    *,
+    body: bytes | None = None,
+    headers: dict[str, str] | None = None,
+    max_bytes: int = 4096,
+    timeout: float = 5.0,
+) -> FetchResult:
+    """``method`` to ``https://<hostname><path>`` with the protections described above.
+
+    ``headers`` are added to the client's own; ``Host``, ``User-Agent`` and ``Accept-Encoding``
+    stay the client's. The connection waits at most 10 seconds, the answer ``timeout``.
+    """
+    if method not in ("GET", "POST"):
+        raise ValueError("only GET and POST are sent")
     if not path.startswith("/") or "\\" in path or any(ch in path for ch in "\r\n"):
         raise ValueError("path must be an absolute path without control characters")
+    extra = {}
+    for name, value in (headers or {}).items():
+        if not valid_header(name, value):
+            raise ValueError("header names and values must be single-line tokens")
+        if name.lower() not in _FIXED_HEADERS:
+            extra[name] = str(value)
     address = resolve_public_addresses(hostname)[0]
     pool = urllib3.HTTPSConnectionPool(
         host=str(address),
@@ -88,20 +143,24 @@ def https_get(
         assert_hostname=hostname,
         cert_reqs="CERT_REQUIRED",
         ca_certs=certifi.where(),
-        timeout=urllib3.Timeout(connect=timeout, read=timeout),
+        timeout=urllib3.Timeout(connect=min(timeout, 10.0), read=timeout),
         retries=False,
         maxsize=1,
     )
     try:
         response = pool.urlopen(
-            "GET",
+            method,
             path,
-            headers={
-                "Host": hostname,
-                "User-Agent": settings.OUTBOUND_USER_AGENT,
-                "Accept": "text/plain, */*;q=0.1",
-                "Accept-Encoding": "identity",
-            },
+            body=body,
+            headers=_merge_headers(
+                {"Accept": "text/plain, */*;q=0.1"},
+                extra,
+                {
+                    "Host": hostname,
+                    "User-Agent": settings.OUTBOUND_USER_AGENT,
+                    "Accept-Encoding": "identity",
+                },
+            ),
             redirect=False,
             preload_content=False,
         )
@@ -121,6 +180,70 @@ def https_get(
         headers={
             key.lower(): value for key, value in (getattr(response, "headers", None) or {}).items()
         },
+    )
+
+
+# --- Outside APIs ----------------------------------------------------------------------------
+
+_API_HOSTS: dict[str, Callable[[], Iterable[str]]] = {}
+
+
+def register_api(name: str, hosts: Callable[[], Iterable[str]]) -> None:
+    """Let connector ``name`` reach the host names ``hosts()`` returns, read at every request."""
+    _API_HOSTS[name] = hosts
+
+
+def api_hosts(name: str) -> set[str]:
+    source = _API_HOSTS.get(name)
+    return {host.lower().rstrip(".") for host in source()} if source else set()
+
+
+def split_https_url(url: str) -> tuple[str, str]:
+    """``https://host[:443]/path`` as (host, path). Anything else is refused: another scheme or
+    port, an IP literal, credentials in the address, or a fragment."""
+    try:
+        parsed = urllib.parse.urlsplit(str(url).strip())
+        port = parsed.port
+    except ValueError:
+        raise UnsafeDestinationError("Not a valid address.") from None
+    if parsed.scheme != "https" or not parsed.hostname:
+        raise UnsafeDestinationError("Only https:// addresses with a host name are accepted.")
+    if parsed.username or parsed.password or parsed.fragment or port not in (None, 443):
+        raise UnsafeDestinationError("Only port 443, without credentials or fragments.")
+    host = parsed.hostname.lower().rstrip(".")
+    try:
+        ipaddress.ip_address(host)
+    except ValueError:
+        pass
+    else:
+        raise UnsafeDestinationError("IP literals are not accepted; use a host name.")
+    path = (parsed.path or "/") + (f"?{parsed.query}" if parsed.query else "")
+    return host, path
+
+
+def post_json(
+    api: str,
+    url: str,
+    payload: dict,
+    *,
+    headers: dict[str, str] | None = None,
+    max_bytes: int = 1024 * 1024,
+    timeout: float = 60.0,
+) -> FetchResult:
+    """POST ``payload`` as JSON to an outside API that connector ``api`` registered."""
+    host, path = split_https_url(url)
+    if host not in api_hosts(api):
+        raise UnsafeDestinationError(f"{host} is not an endpoint of a configured connector.")
+    return https_request(
+        "POST",
+        host,
+        path,
+        body=json.dumps(payload).encode("utf-8"),
+        headers=_merge_headers(
+            {"Content-Type": "application/json", "Accept": "application/json"}, headers
+        ),
+        max_bytes=max_bytes,
+        timeout=timeout,
     )
 
 

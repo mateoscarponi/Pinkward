@@ -66,6 +66,7 @@ INSTALLED_APPS = [
     "lookalikes",
     "networks",
     "dmarc",
+    "assistant",
 ]
 
 MIDDLEWARE = [
@@ -357,6 +358,24 @@ DMARC_IMAP_FOLDER = env_str("DMARC_IMAP_FOLDER", "INBOX") or "INBOX"
 DMARC_IMAP_MAX_MESSAGES = min(max(env_int("DMARC_IMAP_MAX_MESSAGES", 50), 1), 500)
 DMARC_IMAP_MAX_MESSAGE_BYTES = 10 * 1024 * 1024
 DMARC_IMAP_TIMEOUT = 30.0
+
+# --- Remediation assistant (ADR 0013) --------------------------------------------------------
+# Drafts that explain a finding and propose its fix, written only from the knowledge base and the
+# explanation of the priority. The built-in provider needs nothing. The hosted one is on only
+# when its key, its endpoint (https, port 443) and its model are all set; extra request headers,
+# such as the API version the provider requires, go in ASSISTANT_HOSTED_HEADERS as a JSON object.
+# The local one is an Ollama server on this computer that lists ASSISTANT_OLLAMA_MODEL. Keys come
+# from the environment only: never stored, logged or shown.
+ANTHROPIC_API_KEY = env_str("ANTHROPIC_API_KEY", "") or ""
+ASSISTANT_HOSTED_URL = env_str("ASSISTANT_HOSTED_URL", "") or ""
+ASSISTANT_HOSTED_MODEL = env_str("ASSISTANT_HOSTED_MODEL", "") or ""
+ASSISTANT_HOSTED_HEADERS = env_str("ASSISTANT_HOSTED_HEADERS", "") or ""
+ASSISTANT_OLLAMA_URL = env_str("ASSISTANT_OLLAMA_URL", "http://127.0.0.1:11434") or ""
+ASSISTANT_OLLAMA_MODEL = env_str("ASSISTANT_OLLAMA_MODEL", "") or ""
+# Drafts written by a model per organization and hour, and the most tokens one answer may use.
+# The token limit is a backstop, not a target: a model's hidden reasoning counts toward it too.
+ASSISTANT_DRAFTS_PER_HOUR = min(max(env_int("ASSISTANT_DRAFTS_PER_HOUR", 20), 1), 500)
+ASSISTANT_MAX_TOKENS = min(max(env_int("ASSISTANT_MAX_TOKENS", 16000), 500), 64000)
 
 # --- Imports and vulnerability context ------------------------------------------------------
 IMPORT_MAX_BYTES = env_int("IMPORT_MAX_BYTES", 10 * 1024 * 1024)

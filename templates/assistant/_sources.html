@@ -1,0 +1,13 @@
+{% load assistant_tags %}
+<ol class="sources">
+  {% for source in draft.sources %}
+    <li id="src-{{ draft.pk }}-{{ source.id }}">
+      <p class="source-head"><span class="source-id">{{ source.id }}</span> <b>{{ source.title }}</b></p>
+      <p class="small">{{ source.text|explain_acronyms }}</p>
+      <p class="small muted">From: {{ source.location }}</p>
+    </li>
+  {% endfor %}
+</ol>
+{% if draft.references %}
+  <p class="small muted">Further reading (no provider reads these): {% for ref in draft.references %}<a href="{{ ref.url }}" rel="noopener noreferrer">{{ ref.title }}</a>{% if not forloop.last %}; {% endif %}{% endfor %}.</p>
+{% endif %}

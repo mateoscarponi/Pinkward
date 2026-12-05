@@ -10,12 +10,12 @@ on PostgreSQL 17 with Python 3.12 and 3.13.
 
 | Check | Result |
 |-------|--------|
-| Automated tests | 792 passed locally (2026-12-05, with DMARC reports), none of them able to reach past the computer; green on PostgreSQL in CI |
-| Line and branch coverage | 95.3% (2026-12-05, now measuring look-alike domains, network discovery and DMARC reports too; CI minimum: 80%) |
+| Automated tests | 945 passed locally (2026-12-05, with the remediation assistant and its 53 evals), none of them able to reach past the computer or call a model; green on PostgreSQL in CI |
+| Line and branch coverage | 95.5% (2026-12-05, now measuring the remediation assistant too; CI minimum: 80%) |
 | `manage.py check --deploy` with production settings | No issues (one documented, silenced warning: HSTS preload is an operator decision) |
 | Pending migrations | None |
 | `pip-audit` on hash-pinned runtime dependencies | No known vulnerabilities |
-| CycloneDX SBOM (runtime) | Generated, 33 components (defusedxml added with the DMARC reports) |
+| CycloneDX SBOM (runtime) | Generated, 33 components (defusedxml added with the DMARC reports; none added with the remediation assistant) |
 | Knowledge base | 26 fingerprints in 8 packs and 27 Suricata rules, all valid; the 35 cited sources were checked and are reachable, and so were the 2 added with look-alike domains and the 2 RFCs the DMARC change types cite (2026-12-05) |
 | CI workflows | Parsed strictly by a test (`tests/test_workflows.py`); every action pinned to a commit |
 | Browser walk-through of the running application | Local mode with both training scenarios; 113 pages reached from the organizations list, all rendered with HTTP 200, none with an inline script, style or event handler under the strict CSP, and no console errors; every form and action exercised end to end, including both two-person approvals, a background test run ended by the emergency stop, and discovery in the background |
@@ -83,6 +83,13 @@ proves it. Abuse cases refer to [`threat-model.md`](threat-model.md).
 | 54 | Read another organization's senders, decide as a viewer, or send a decision about a made-up sender | 404 for non-members and for domains no longer verified; viewers read but cannot upload or decide; a decision must name a sender in a known form | `test_pages_of_another_organization_or_an_expired_domain_are_not_found`, `test_viewers_read_but_cannot_upload_or_decide`, `test_a_decision_must_be_readable` |
 | 55 | Read the mailbox without TLS, or leak its password or the server's words | Off without settings; implicit TLS with a verified certificate; the password lives in the environment only; errors keep their kind only | `test_the_mailbox_is_off_without_settings`, `test_the_default_connection_uses_verified_tls`, `test_mailbox_errors_keep_their_kind_only` |
 | 56 | Flood the uploads, or keep the addresses that sent mail for ever | 30 uploads an hour per organization, 20 files each; reports deleted after 180 days by the daily job | `test_uploads_are_rate_limited`, `test_retention_deletes_old_reports_and_the_daily_job_refreshes` |
+| 57 | Have the assistant send an organization's addresses and names to a model provider | Off until an administrator turns it on, with the built-in provider as the default; a provider that sends data elsewhere needs a second confirmation; names, addresses and e-mail addresses become placeholders first, and the page shows what was sent | `test_the_assistant_is_off_until_an_administrator_turns_it_on`, `test_a_hosted_provider_needs_its_configuration_and_a_confirmation`, `test_a_hosted_draft_sends_only_redacted_sources_and_restores_them`, `test_redaction_hides_addresses_names_and_the_organization` |
+| 58 | Get a model to invent a command, a setting, a weakness or a link, to cite nothing, or to skip the primary fix | The checks refuse the answer and keep it as *Failed* with its reasons; CI replays a recorded answer for each mistake | `test_each_recorded_answer_is_judged_by_the_right_check`, `test_a_failed_answer_is_kept_with_its_reasons_and_not_shown`, `test_each_check_catches_its_problem` |
+| 59 | Point the hosted provider at an internal address, another port, another host or a redirect | Only an https address on port 443 with a host name, set in the environment; requests go only to the host a connector registered, through the SSRF-safe client; Ollama only on loopback | `test_outside_apis_reach_only_the_hosts_their_connector_registered`, `test_only_plain_https_addresses_with_a_host_name_are_accepted`, `test_post_json_reaches_only_registered_hosts_and_sends_json`, `test_ollama_must_be_on_this_computer` |
+| 60 | Smuggle a header or another method through the client, or read the key in an error | Methods other than GET and POST, header names that are not tokens and values with line breaks are refused; the client's own headers cannot be replaced; errors keep the HTTP status or the error type | `test_https_request_refuses_other_methods_and_unsafe_headers`, `test_https_request_posts_a_body_with_the_callers_headers`, `test_hosted_failures_become_reasons_without_secrets` |
+| 61 | Run up the bill with drafts | One pending draft per finding and 20 model drafts an hour per organization; tokens, size and time bounded | `test_one_draft_at_a_time_per_finding_and_an_hourly_limit`, `test_hosted_transport_errors_and_oversized_answers` |
+| 62 | Change the assistant's settings, ask for or review drafts without the role, or read another organization's drafts | Administrators change settings, analysts ask and review, viewers read; 404 for non-members | `test_only_administrators_change_the_settings`, `test_viewers_read_drafts_but_cannot_ask_or_review`, `test_drafts_of_another_organization_are_not_found` |
+| 63 | Take an old or unreviewed draft for checked advice | Every draft is labelled *Draft* until reviewed, both decisions are audited, and the page says when the finding's priority changed since | `test_an_analyst_gets_an_offline_draft_to_review`, `test_reviewing_and_discarding_are_audited`, `test_a_draft_says_when_the_finding_changed` |
 
 ### Found by the local mode review
 
@@ -141,6 +148,11 @@ This is a self-review against the areas covered by OWASP ASVS 5.0, not a formal 
   (`test_a_rule_only_raises_and_never_past_immediate`); each rule has a test, a broken chain stops
   raising (`test_a_broken_chain_stops_raising_the_other_finding`), and the order is stable
   (`test_the_final_order_is_stable`).
+- **Remediation assistant.** The built-in provider's draft for every knowledge entry (every
+  fingerprint, every change type and each of its checks) passes all five checks and cites every
+  step of the plan; recorded answers of a hosted and a local model are judged by the check made for
+  their mistake (`tests/test_assistant_evals.py`). No test calls a model: how well a real model's
+  drafts read has not been measured yet.
 - **Detection content.** Suricata rules use only documented keywords. Sigma rules are validated for
   the required fields and keep stable identifiers across exports. False-positive rates on real
   traffic have not been measured yet.
@@ -171,6 +183,10 @@ deployments to be validated.
 - The DMARC report reader (ADR 0012) has been exercised with synthetic reports in both formats
   and a simulated mailbox; it needs reports from real receivers and a first run against the
   operator's IMAP server.
+- The remediation assistant (ADR 0013) has been exercised with its built-in provider and with
+  recorded answers of a hosted and a local model; it needs a run with a real model, reviewed by
+  people who know the systems. Redaction hides the names the platform knows and every address
+  and e-mail pattern; it was tested on the synthetic scenarios only.
 - Signed releases and SLSA build provenance are planned for the first tagged release.
 - Classification accuracy and detection false-positive rates need a labelled real-world dataset,
   ideally from a CERT pilot.

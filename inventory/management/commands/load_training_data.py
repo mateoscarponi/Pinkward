@@ -15,6 +15,7 @@ from django.db import transaction
 from django.utils import timezone
 from django.utils.text import slugify
 
+from assistant.training import enable as enable_assistant
 from inventory.importers import Row, parse_shadowserver
 from inventory.models import Asset, DiscoveryRun
 from inventory.services import run_import
@@ -125,6 +126,7 @@ class Command(BaseCommand):
         if scenario == "logistics":
             self._logistics(organization, user)
             if options["history"]:
+                from assistant.training import record_training_drafts
                 from dmarc.training import record_training_reports
                 from lookalikes.training import record_training_check
                 from monitoring.training import record_training_history
@@ -143,8 +145,12 @@ class Command(BaseCommand):
                     self.stdout.write("Check of the office network: a recorded first slice.")
                 if record_training_reports(organization, user):
                     self.stdout.write("Mail in your name: 14 days of DMARC reports.")
+                if record_training_drafts(organization, user):
+                    self.stdout.write("Remediation assistant: two drafts from the knowledge base.")
         else:
             self._water(organization, user)
+        # The assistant is on with the built-in provider: nothing leaves the computer.
+        enable_assistant(organization)
         self.stdout.write(
             self.style.SUCCESS(f"Training organization ready: /orgs/{organization.slug}/")
         )

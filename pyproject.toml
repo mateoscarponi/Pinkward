@@ -38,7 +38,7 @@ branch = true
 source = [
   "config", "core", "orgs", "scopes", "knowledge", "vulns", "inventory", "remediation",
   "notices", "metrics", "detection", "intel", "posture", "validation", "drills",
-  "reports", "monitoring", "lookalikes", "networks", "dmarc",
+  "reports", "monitoring", "lookalikes", "networks", "dmarc", "assistant",
 ]
 omit = ["*/migrations/*", "config/wsgi.py", "config/asgi.py"]
 

@@ -24,11 +24,11 @@ def test_the_dashboard_lists_scopes_that_lapse_or_lapsed(client, member):
 
     body = _page(client, user, org)
 
-    assert "Proof of ownership needs attention" in body
+    assert "We need you to confirm again that these are yours" in body
     assert "example.org" in body
-    assert "unless it is renewed" in body
+    assert "unless you renew it" in body
     assert "example.net" in body
-    assert "Its data are hidden" in body
+    assert "we hide its" in body
 
 
 def test_no_warning_while_every_proof_is_healthy(client, member):
@@ -36,4 +36,4 @@ def test_no_warning_while_every_proof_is_healthy(client, member):
     healthy = Scope.objects.create(organization=org, kind=Scope.Kind.DOMAIN, value="example.org")
     _proof(healthy, user, method=Method.DNS_TXT, valid_for_days=60)
 
-    assert "Proof of ownership needs attention" not in _page(client, user, org)
+    assert "We need you to confirm again that these are yours" not in _page(client, user, org)

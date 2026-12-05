@@ -8,47 +8,61 @@ from __future__ import annotations
 
 from django.urls import reverse
 
+# Each group has a tone (docs/colors.md) that colours its heading and marker in the sidebar.
+TONES = {
+    "": "accent",
+    "What is exposed": "blue",
+    "Safety checks": "amber",
+    "Fix it": "red",
+    "Prove it": "green",
+}
+
 # (group, [(label, url name, namespace, url names that belong to the item; empty means all)])
 SECTIONS = (
-    ("", (("Overview", "orgs:dashboard", "orgs", ()),)),
+    ("", (("Home", "orgs:dashboard", "orgs", ()),)),
     (
-        "Exposure",
+        "What is exposed",
         (
-            ("Scopes", "scopes:list", "scopes", ()),
-            ("Attack surface", "inventory:surface", "inventory", ("surface", "discover")),
-            ("Changes", "monitoring:changes", "monitoring", ()),
-            ("Services", "inventory:assets", "inventory", ("assets", "asset", "asset_update")),
-            ("Imports", "inventory:imports", "inventory", ("imports", "import_upload", "batch")),
+            ("My domains and networks", "scopes:list", "scopes", ()),
+            ("What the internet sees", "inventory:surface", "inventory", ("surface", "discover")),
+            ("What changed", "monitoring:changes", "monitoring", ()),
+            ("Open services", "inventory:assets", "inventory", ("assets", "asset", "asset_update")),
+            (
+                "Upload data",
+                "inventory:imports",
+                "inventory",
+                ("imports", "import_upload", "batch"),
+            ),
         ),
     ),
     (
-        "Testing",
+        "Safety checks",
         (
-            ("Posture", "posture:overview", "posture", ()),
-            ("Active testing", "validation:overview", "validation", ()),
-            ("Detection drills", "drills:overview", "drills", ()),
+            ("Security settings", "posture:overview", "posture", ()),
+            ("Safe tests", "validation:overview", "validation", ()),
+            ("Alarm drills", "drills:overview", "drills", ()),
         ),
     ),
     (
-        "Response",
+        "Fix it",
         (
-            ("Findings", "remediation:list", "remediation", ()),
-            ("Notices", "notices:list", "notices", ()),
-            ("Detection rules", "detection:overview", "detection", ()),
-            ("Decoys", "intel:overview", "intel", ()),
+            ("Problems to fix", "remediation:list", "remediation", ()),
+            ("Warnings sent", "notices:list", "notices", ()),
+            ("Alarm rules", "detection:overview", "detection", ()),
+            ("Traps for attackers", "intel:overview", "intel", ()),
         ),
     ),
     (
-        "Reporting",
+        "Prove it",
         (
             (
-                "Report",
+                "Summary report",
                 "reports:executive",
                 "reports",
                 ("executive", "findings_csv", "checks_csv", "json", "evidence"),
             ),
-            ("Audit log", "reports:audit", "reports", ("audit",)),
-            ("Metrics", "metrics:organization", "metrics", ()),
+            ("Activity record", "reports:audit", "reports", ("audit",)),
+            ("Numbers over time", "metrics:organization", "metrics", ()),
         ),
     ),
 )
@@ -74,7 +88,7 @@ def organization_menu(request) -> list[dict]:
                     "key": name.split(":")[0],
                 }
             )
-        menu.append({"group": group, "links": links})
+        menu.append({"group": group, "tone": TONES.get(group, "accent"), "links": links})
     return menu
 
 

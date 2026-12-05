@@ -207,6 +207,7 @@ def start_tutorial(stdout=None) -> threading.Thread | None:
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     handler = partial(module.Handler, directory=str(path.parent))
+
     class Server(http.server.ThreadingHTTPServer):
         # Without address reuse a second server on the same port fails, on Windows too.
         allow_reuse_address = False

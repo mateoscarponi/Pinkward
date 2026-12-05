@@ -10,13 +10,13 @@ on PostgreSQL 17 with Python 3.12 and 3.13.
 
 | Check | Result |
 |-------|--------|
-| Automated tests | 542 passed locally (2026-12-01, with the search-engine connector); green on PostgreSQL in CI |
-| Line and branch coverage | 94% (CI minimum: 80%) |
+| Automated tests | 628 passed locally (2026-12-05, with look-alike domains); green on PostgreSQL in CI |
+| Line and branch coverage | 94.8% (2026-12-05; CI minimum: 80%) |
 | `manage.py check --deploy` with production settings | No issues (one documented, silenced warning: HSTS preload is an operator decision) |
 | Pending migrations | None |
 | `pip-audit` on hash-pinned runtime dependencies | No known vulnerabilities |
 | CycloneDX SBOM (runtime) | Generated, 32 components |
-| Knowledge base | 26 fingerprints in 8 packs and 27 Suricata rules, all valid; the 35 cited sources were checked and are reachable |
+| Knowledge base | 26 fingerprints in 8 packs and 27 Suricata rules, all valid; the 35 cited sources were checked and are reachable, and so were the 2 added with look-alike domains (2026-12-05) |
 | CI workflows | Parsed strictly by a test (`tests/test_workflows.py`); every action pinned to a commit |
 | Browser walk-through of the running application | Local mode with both training scenarios; 113 pages reached from the organizations list, all rendered with HTTP 200, none with an inline script, style or event handler under the strict CSP, and no console errors; every form and action exercised end to end, including both two-person approvals, a background test run ended by the emergency stop, and discovery in the background |
 

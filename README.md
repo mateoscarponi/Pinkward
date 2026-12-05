@@ -23,7 +23,8 @@ language, close it and prove that it stays closed.
 
 - **Proves ownership before anything else.** Detailed data and every test are limited to networks
   and domains your organization has proven it controls: a text record in its DNS (the internet's
-  name system), a file on its HTTPS web site, a reverse-DNS record, or an attestation by your CERT.
+  name system), a file on its HTTPS web site, a reverse-DNS record, public registry and reverse-DNS
+  records that already name you, or an attestation by your CERT.
   Everyone else sees aggregates.
 - **Maps your surface in minutes.** Type your domain, publish one DNS TXT record, and Breakwater
   starts by itself: it lists your host names, mail servers, aliases and address blocks from
@@ -40,10 +41,16 @@ language, close it and prove that it stays closed.
   can host a site or send mail. The dangerous ones become findings with the usual priority model;
   you mark the rest as yours or harmless, and prepare a takedown request for the registrar that a
   second person approves. Nothing is ever sent to the look-alike itself.
-- **Sees you from the outside, without sending a packet.** A search-engine connector (Shodan)
+- **Finds your networks, with no account anywhere.** From the addresses you already have, it
+  reads public registry records (RDAP) and routing records (BGP, through Team Cymru and RIPEstat)
+  to list the address blocks that may be yours, and leaves out cloud and hosting blocks shared
+  with other customers. A block is added only when the registry names you and its reverse DNS
+  (the name each address points back to) leads to your verified domains. Then, inside your signed
+  rules, a level-1 check walks the addresses nobody listed, a slice at a time, and marks every
+  service it finds there as *Not in your inventory*.
+- **Can also ask a search engine, without sending a packet.** An optional connector (Shodan)
   asks, one address at a time and only about your verified scopes, what the internet already
-  indexed, and marks every service nobody else knew about as *Not in your inventory*. It is off
-  until you set an API key.
+  indexed. It is off until you set an API key, and nothing else needs it.
 - **Checks the basics every company needs.** Mail authentication (SPF, DKIM, DMARC, MTA-STS),
   TLS versions, cipher suites and certificates, web security headers, `security.txt`, DNSSEC and aliases that point nowhere, each with a
   plain-language result and the first fix.
@@ -115,7 +122,7 @@ flowchart LR
 |------|--------|
 | Research, impact analysis, design and threat model | Done |
 | Secure foundation: settings, tenancy, audit log, CI | Done |
-| Ownership verification: DNS, HTTPS, reverse DNS, staff attestation | Done |
+| Ownership verification: DNS, HTTPS, reverse DNS, registry and reverse DNS, staff attestation | Done |
 | Passive analysis: scope-locked imports, knowledge base, KEV/EPSS, prioritisation, remediation plans | Done |
 | Notices (two-person approval, RDAP and security.txt contacts) and remediation metrics with k-anonymous public statistics | Done |
 | Detection rules (Suricata, Sigma), decoy guidance and STIX 2.1 export | Done |
@@ -133,6 +140,7 @@ flowchart LR
 | Landing page (`site/`) with an interactive, synthetic demo | Done |
 | Search-engine connector (Shodan) for verified scopes, with "not in your inventory" findings | Done |
 | Look-alike domains: certificate logs and public DNS, prioritised findings, two-person takedown requests | Done |
+| Network discovery without accounts: registry and routing records, ownership proof, level-1 check of whole networks | Done |
 | Signed releases and build provenance | Planned |
 
 ## Quick start
@@ -176,11 +184,13 @@ steps, such as approving a notice or level 3 testing, need a second person, and 
 switches between them. Test runs, discovery and monitoring work in the background, and the
 periodic jobs (KEV and EPSS, posture checks, the score history, the weekly monitoring) run inside
 the server. Saltmarsh Logistics comes with a week of surface monitoring, so the overview already
-shows what changed since last week. Settings refuse local
+shows what changed since last week, plus its networks found from recorded registry and routing
+records and a first check of its office network. Settings refuse local
 mode outside development or with any host name but this computer's, and it answers only requests
 from this computer.
 
-To turn on the search-engine connector, add your Shodan API key to the environment (in
+The search-engine connector is optional: *Find my networks* and the check of a whole network
+find services nobody listed without it. To turn it on, add your Shodan API key to the environment (in
 development, to `.env`) and restart; it then runs every day and from *Query now* on the Imports
 page. The key is never stored in the database. Training organizations use recorded answers and
 need no key.

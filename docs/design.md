@@ -70,11 +70,12 @@ front-end dependencies, so a strict Content-Security-Policy is possible.
 | `notices` | Contact discovery and the notice workflow | 4 |
 | `metrics` | Remediation tracking and public aggregate statistics | 4 |
 | `posture` | Mail, TLS, HTTP, security.txt, DNSSEC and dangling-alias checks | 8 |
-| `validation` | Testing policies, egress guard, levels 1–3, retest, emergency stop | 9 |
+| `validation` | Testing policies, egress guard, levels 1–3, retest, emergency stop, check of a whole network | 9, 18 |
 | `drills` | Detection drills, alert confirmation webhook, coverage by technique | 10 |
 | `reports` | Posture score history, executive report, NIST CSF 2.0 and CIS v8 mapping, exports | 11 |
 | `monitoring` | Dated photos of the surface, the changes between them, weekly monitoring and its findings | 12 |
 | `lookalikes` | Domains that imitate the verified ones: certificate logs, public DNS, findings, takedown requests | 17 |
+| `networks` | The organization's networks from registry and routing records, and their proof by registry record and reverse DNS | 18 |
 | `detection` | Suricata and Sigma rule generation | 5 |
 | `intel` | Decoy event import, STIX 2.1 export, search-engine connector | 5, 16 |
 
@@ -101,6 +102,7 @@ identifier with a random challenge ([ADR 0001](adr/0001-owner-verified-access.md
 | DNS TXT | Domain | Publish `exposure-ownership=<token>` at `_exposure-ownership.<domain>` | Only the domain's DNS operator can publish it |
 | HTTPS file | Domain | Serve the token at `https://<domain>/.well-known/exposure-ownership/<challenge-id>` | Only the operator of the HTTPS origin can serve it |
 | Reverse DNS TXT | CIDR | Publish the TXT record at the reverse-DNS name of the network address, for every /24 in the scope | Reverse zones are delegated to the address holder. Classless (RFC 2317) delegations work because resolvers follow the CNAME. |
+| Registry record and reverse DNS | CIDR | Nothing to publish: an administrator presses *Check and add* on a network found by *Find my networks*, or picks the method on the scope page | Every condition at once: the registry names the organization, the block is not a shared provider's, and reverse names of its addresses lead back to the verified domains and nowhere else (reverse zones are run by the block's holder; [ADR 0011](adr/0011-network-discovery.md)) |
 | Attestation | Any | A staff member other than the requester records why the organization controls the scope (for example a CERT mandate or confirmation from the ISP) | Accountable human decision, fully audited |
 
 - Tokens are 32 random bytes (`secrets.token_urlsafe`). Challenges expire after 7 days; proofs are
@@ -108,8 +110,8 @@ identifier with a random challenge ([ADR 0001](adr/0001-owner-verified-access.md
 - A scope shows a warning when its renewal needs someone: an attestation in its last 30 days, or
   an automated proof whose re-check failed. A lapse hides the scope's data and stops collection
   and tests, so every lapse is also recorded in the audit log.
-- Size limits stop anyone from claiming huge ranges: reverse DNS covers IPv4 /20 to /32 and IPv6
-  /48 to /128; attestations cover IPv4 /16 or smaller and IPv6 /32 or smaller.
+- Size limits stop anyone from claiming huge ranges: both reverse-DNS methods cover IPv4 /20 to /32
+  and IPv6 /48 to /128; attestations cover IPv4 /16 or smaller and IPv6 /32 or smaller.
 - HTTPS proofs use the SSRF-safe client (`D8.3`): resolve, reject non-global addresses, pin the
   checked IP, verify TLS for the original host name, no redirects, a 4 KB limit and short timeouts.
 
@@ -230,9 +232,12 @@ without sending a packet to the organization's systems.
 - **Import.** The rows are imported with source `shodan`: scope lock, classification,
   prioritisation and exposure chains, like any import. Absence from an answer never resolves a
   finding.
-- **Not in your inventory.** A service that only the engine has seen (no observation from the
-  inventory, a report or a test) opens a finding of the change type `not-in-inventory`
-  (`knowledge/changes.yaml`), with its plan; it closes when another source sees the service.
+- **Not in your inventory.** A service that only the outside views have seen (this engine or the
+  check of a whole network, `DISCOVERY_SOURCES`; no observation from the inventory, a report or
+  a test) opens a finding of the change type `not-in-inventory` (`knowledge/changes.yaml`), with
+  its plan; it closes when another source sees the service.
+- **Optional.** The connector needs a paid key and stays off without one. The check of a whole
+  network (ADR 0011) answers the same question from the inside, and the Imports page says so.
 - **Schedule and page.** A daily beat entry (`intel.refresh_search_engine`) and *Query now* on the
   Imports page, which shows the last query (when, addresses asked and reused, services kept, how
   many were not in the inventory) or, without a key, how to turn the connector on. Training
@@ -345,6 +350,53 @@ which lists look-alikes that need attention, are watched, were decided or are go
 checks. Training organizations answer from recordings (`lookalikes/training.py`, `.test` names and
 documentation addresses), loaded with the monitoring history.
 
+## Finding the organization's networks (`networks`)
+
+Implements [ADR 0011](adr/0011-network-discovery.md): the address blocks around the organization's
+own addresses, from public records that need no account, and a proof that a block is its own.
+
+**Sources** (`networks/sources.py`). RDAP through the IANA bootstrap (the registered block, its
+name and the entity with the `registrant` role, with its handle); Team Cymru's IP to ASN mapping
+over DNS (`origin`, `origin6` and `AS<n>.asn.cymru.com` TXT records: the routed prefix, the origin
+AS and its name); RIPEstat's `announced-prefixes` (every prefix an AS announces, JSON capped at
+2 MB and 500 prefixes); and DNS for reverse names. Every source returns plain data; callers keep
+only the type of an error. `NETWORK_ANNOUNCED_PREFIXES` turns RIPEstat off (its terms ask for
+written permission for commercial products) and `RIPESTAT_SOURCEAPP` identifies regular users.
+
+**Search.** *Find my networks* (an analyst, at most 10 an hour per organization, in the
+background) and every weekly monitoring run start from the organization's addresses that pass the
+search-engine rule (`intel.connectors.base.authorize`): inside a verified network or pointed to by
+a name under a verified domain, at most 50. Each one gets a routing lookup and, up to 25, a
+registry lookup. When an AS name holds every word of the organization's name and the AS is not a
+shared provider's, RIPEstat lists its prefixes: up to 3 AS numbers and 50 announced blocks per
+search. Blocks known only from routing get their registry record afterwards, within the same cap.
+Each block is stored as a `NetworkCandidate` (how it was found, holder and handle, AS, up to 20 of
+the organization's addresses in it), and each search as a `NetworkSearch` with its counts, errors
+and trigger.
+
+**Status.** *Verified* when an active scope of the organization holds the block; *shared* when
+its holder, network name, AS name or AS number matches a provider in `knowledge/networks.yaml`;
+*too large* beyond the proof limits; *not proven* after a failed check; otherwise *may be yours*.
+The provider list (cloud, content delivery and hosting, by AS number and name words) and the
+legal-form words ignored in names are validated at start-up and in CI (`knowledge.E005`).
+
+**Proof** (`check_ownership`, method `registry_rdns`). An administrator presses *Check and add*;
+four conditions must hold at that moment: the size limits of the reverse-DNS proof; no shared
+provider; a registrant with the handle of a network verified another way, or whose name holds
+every word of the organization's name; and reverse DNS of up to 16 addresses (the known ones
+first, then spread evenly) with at least 2 names under a verified domain that resolve back to the
+same address and none under another domain. Success creates the scope and a verified proof with
+the evidence; the proof is re-checked before expiry like any automated method. A failure marks the
+candidate *not proven* and names the condition that failed. A network can be checked
+`OWNERSHIP_CHECKS_PER_HOUR` (20) times an hour, the same limit as a proof check.
+
+**Pages.** *Find my networks* (*What is exposed*) lists the networks with their holder, AS,
+the organization's addresses in each and their status, and the recent searches; a network's page
+shows what the public records say, the four conditions with their results, the reverse names that
+were read and, once verified, the link to its rules of engagement. Training organizations answer
+from recordings (`networks/training.py`: documentation AS numbers and prefixes, reverse names
+under the scenario's domains), loaded with the monitoring history.
+
 ## Active validation (`validation`)
 
 Implements [ADR 0006](adr/0006-owner-authorized-active-validation.md).
@@ -374,9 +426,23 @@ including refusals, is written to the probe log first.
 
 Ports used only by protected packs, assets classified there and assets marked safety-critical
 stay untested unless a maintenance exception is open. Targets are the addresses already known
-inside the scope (from imports and discovery), at most `ACTIVE_TESTING_MAX_TARGETS`, so a run never
-sweeps a whole block. Probes are paced to the policy rate. Results enter through the importer with
+inside the scope (from imports, reports, tests and discovery; an address only an outside view
+has seen is left to the check of the whole network), at most `ACTIVE_TESTING_MAX_TARGETS`, so a
+test run never walks a whole block. Probes are paced to the policy rate. Results enter through the importer with
 source `active`, so they pass the same scope lock, classification and prioritisation as imports.
+
+**Check of a whole network** ([ADR 0011](adr/0011-network-discovery.md)). For a verified IPv4
+network with rules signed at level 1 or higher, a run of kind `sweep`, always at level 1, walks
+the addresses nobody listed: `ACTIVE_TESTING_SWEEP_ADDRESSES` (16, at most 256) per run, from the
+cursor on the policy (`sweep_next`). It connects to every knowledge-base TCP port, reads the
+banner and identifies web services with one request, all through the egress guard. A protected
+port is skipped; any other refusal ends the run at that address and the cursor stays there; a
+closed window or the emergency stop discard the slice. An hourly beat entry
+(`validation.check_networks`) starts the next slice while the window is open until the block is
+covered, and a new pass a week after the last one; administrators start one from the rules page,
+which shows the ports, the known addresses and where the cursor stands. Open services enter
+through the importer with source `sweep`, an outside view: a service no other source has seen
+opens a *Not in your inventory* finding. IPv6 networks are not walked.
 
 **Rules of engagement document.** Each scope has a printable document with the scope, the requested and allowed level, the window, the rate, the contact who can stop the tests, any exception for protected equipment, the limits no signature can change, and both signatures.
 
@@ -743,3 +809,4 @@ Valkey requires a password. Containers run as a non-root user.
 | [0008](adr/0008-tamper-evident-audit-log.md) | Tamper-evident audit log and evidence packs |
 | [0009](adr/0009-search-engine-connector.md) | A search-engine connector for verified scopes |
 | [0010](adr/0010-lookalike-domains.md) | Look-alike domains from certificate logs |
+| [0011](adr/0011-network-discovery.md) | Finding the organization's networks without a search-engine account |

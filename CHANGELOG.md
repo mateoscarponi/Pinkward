@@ -6,6 +6,46 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added (DMARC reports)
+
+- A *Mail in your name* page under *Safety checks*. It reads DMARC aggregate reports, the daily XML
+  files mail receivers send to the address in a domain's DMARC record (`rua`), and shows who sends
+  mail with the organization's domain in the From line: its own servers, the services that sign
+  with its domain, mailing lists that forward its mail, and the sources that forge it. Each sender
+  is *passing*, *forwarded*, *yours, but failing*, *not recognized* or *not yours*, with its
+  addresses and what fails (SPF, DKIM or both). A person marks unknown senders as *yours* or *not
+  yours*, with a note; every decision is audited.
+- Reports come from uploads (XML, `.xml.gz` or `.zip`, up to 20 files at a time and 30 uploads an
+  hour) or from a mailbox read every hour over IMAP with implicit TLS. The mailbox is off unless
+  `DMARC_IMAP_HOST`, `DMARC_IMAP_USER` and `DMARC_IMAP_PASSWORD` are set in the environment; it
+  reads unread messages only, marks them read and never deletes one. Only reports about verified
+  domains are stored, once per reporter and report id; nothing in a report is looked up.
+- Files are read safely: defusedxml with document types, entities and external references refused,
+  a 5 MB cap per file, decompression in a stream capped at 20 MB, at most 10 members per zip and no
+  nested or encrypted one, at most 20,000 rows per report, and nothing written to disk. Reports are
+  deleted after `DMARC_RETENTION_DAYS` (180), because they hold the addresses that sent mail.
+- A guided path per domain from `p=none` to `p=reject`, after RFC 9989: publish a record, ask for
+  reports, fix your own senders, quarantine, reject. The next record is proposed only with 14 days
+  of reports from at least 2 receivers, every sender of yours passing and a decision on every
+  unknown sender with 1 % or more of the mail; reject also needs 14 days at quarantine. The page
+  shows the exact record to publish and never changes DNS.
+- Two findings through the explainable model: *Forged mail in your name was delivered*, raised to
+  Urgent while the policy does not ask receivers to stop it, and *Your own mail fails DMARC*,
+  raised to Urgent once it does. They close when two weeks of reports no longer show the problem.
+  A new signal, `enforced`, lets the combination rules read the policy.
+- `knowledge/mail_senders.yaml` names common mail services by their signing and bounce domains,
+  validated at start-up and in CI. A service is named, never taken as yours.
+- The training scenario gets two weeks of reports from two receivers, in both formats, that match
+  its posture history; they load with the monitoring history and in local mode.
+- ADR 0012, sources R11.14 and R11.15, decision D11.6, and threat-model rows for hostile report
+  files, forged reports, the mailbox password and the addresses in reports.
+
+### Changed (DMARC reports)
+
+- The DMARC posture check cites RFC 9989, which replaced RFC 7489 in 2026, and warns when a
+  quarantine or reject policy is in testing mode (`t=y`), because receivers then apply one level
+  less.
+
 ### Added (network discovery without accounts)
 
 - A *Find my networks* page under *What is exposed*. From the organization's own addresses (inside

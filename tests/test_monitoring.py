@@ -17,6 +17,7 @@ from knowledge import changes as catalog
 from knowledge.schema import SchemaError
 from monitoring import compare, services, tasks
 from monitoring.models import MonitoringRun, SurfaceSnapshot
+from networks.sources import Sources
 from orgs.models import Membership, Organization
 from posture import checks
 from posture import services as posture
@@ -27,6 +28,17 @@ from tests.test_inventory_import import verified_scope
 
 pytestmark = pytest.mark.django_db
 SEED = "example.com"
+# Answers for the steps a test does not look at: nothing leaves the computer.
+OFFLINE = {
+    "lookalike_sources": {"ct": lambda query: [], "lookup": lambda name, rdtype: []},
+    "network_sources": Sources(
+        registry=lambda ip: {},
+        routing=lambda ip: {},
+        as_name=lambda asn: "",
+        announced=lambda asn: [],
+        dns=lambda name, rdtype: [],
+    ),
+}
 BASE = {
     "www.example.com": {"a": ["192.0.2.80"]},
     "vpn.example.com": {"a": ["192.0.2.10"]},
@@ -534,6 +546,40 @@ def test_run_now_needs_an_analyst_and_a_verified_domain(client, member, org, mon
     assert "Verify a domain first" in response.content.decode()
 
 
+def test_a_monitoring_run_looks_up_the_networks_too(org, monkeypatch):
+    from networks import services as networks
+    from networks.models import NetworkSearch
+    from tests.test_discovery import SOURCES
+    from tests.test_posture import GOOD_HEADERS, lookup_from, page
+    from tests.test_posture import tls as probe
+
+    posture_sources = {
+        "lookup": lookup_from({}),
+        "fetch": lambda h, p: page(**GOOD_HEADERS),
+        "probe": probe(),
+    }
+
+    def monitor(trigger=MonitoringRun.Trigger.SCHEDULE):
+        run = MonitoringRun.objects.create(organization=org, trigger=trigger)
+        services.run(run, discovery_sources=SOURCES, posture_sources=posture_sources, **OFFLINE)
+        run.refresh_from_db()
+        return run
+
+    assert not monitor().errors
+    search = NetworkSearch.objects.get(organization=org)
+    assert search.trigger == NetworkSearch.Trigger.SCHEDULE
+    assert search.finished_at is not None
+    NetworkSearch.objects.create(organization=org, trigger=NetworkSearch.Trigger.MANUAL)
+    assert "A search for your networks was already running." in monitor().errors
+    NetworkSearch.objects.update(finished_at=timezone.now())
+
+    def broken(organization, **kwargs):
+        raise RuntimeError("bug")
+
+    monkeypatch.setattr(networks, "search_networks", broken)
+    assert "The search for your networks failed." in monitor(MonitoringRun.Trigger.MANUAL).errors
+
+
 def test_a_monitoring_run_discovers_each_domain_then_checks_posture(org):
     from tests.test_discovery import SOURCES
     from tests.test_posture import GOOD_HEADERS, lookup_from, page
@@ -545,7 +591,7 @@ def test_a_monitoring_run_discovers_each_domain_then_checks_posture(org):
         "fetch": lambda h, p: page(**GOOD_HEADERS),
         "probe": probe(),
     }
-    services.run(run, discovery_sources=SOURCES, posture_sources=posture_sources)
+    services.run(run, discovery_sources=SOURCES, posture_sources=posture_sources, **OFFLINE)
     run.refresh_from_db()
     assert run.finished_at is not None
     assert run.domains == 1
@@ -559,7 +605,7 @@ def test_a_monitoring_run_discovers_each_domain_then_checks_posture(org):
 
     # A second pass compares with the photo taken before it started.
     again = MonitoringRun.objects.create(organization=org, trigger=MonitoringRun.Trigger.SCHEDULE)
-    services.run(again, discovery_sources=SOURCES, posture_sources=posture_sources)
+    services.run(again, discovery_sources=SOURCES, posture_sources=posture_sources, **OFFLINE)
     again.refresh_from_db()
     assert again.baseline == run.snapshot
     assert again.changes == 0
@@ -645,11 +691,19 @@ def test_the_training_scenario_has_a_week_of_monitoring(make_user):
         ("check_fixed", "www.example.com"),
         ("certificate_expiring", "vpn.example.com"),
     } <= found_kinds
-    services_findings = org.findings.filter(asset__kind=Asset.Kind.SERVICE).count()
-    assert services_findings == 6  # the landing page's six exposed services are unchanged
+    services_findings = org.findings.filter(asset__kind=Asset.Kind.SERVICE)
+    swept = {"192.0.2.3", "192.0.2.5"}  # what the check of the office network found (ADR 0011)
+    # The landing page's six exposed services are unchanged.
+    assert services_findings.exclude(asset__ip__in=swept).count() == 6
+    assert set(services_findings.values_list("asset__ip", flat=True)) >= swept
     lookalikes = change_findings(org).filter(fingerprint_id__startswith="change:lookalike-domain:")
     titles = set(change_findings(org).exclude(pk__in=lookalikes).values_list("title", flat=True))
-    assert titles == {"New host name", "DMARC got worse", "Certificate expires soon"}
+    assert titles == {
+        "New host name",
+        "DMARC got worse",
+        "Certificate expires soon",
+        "Not in your inventory",  # what the check of the office network found (ADR 0011)
+    }
     assert lookalikes.count() == 4  # the look-alike domains monitoring found (ADR 0010)
     call_command("load_training_data", username="trainer", history=True)  # once only
     assert SurfaceSnapshot.objects.filter(organization=org).count() == 4

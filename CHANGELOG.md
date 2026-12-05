@@ -6,6 +6,51 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added (network discovery without accounts)
+
+- A *Find my networks* page under *What is exposed*. From the organization's own addresses (inside
+  its verified networks, or pointed to by its verified domains), Breakwater reads public registry
+  records (RDAP) and routing records (Team Cymru's IP to ASN mapping over DNS, and RIPEstat's list
+  of the prefixes an AS announces when that AS carries the organization's name) and lists the
+  address blocks that may be its own, with their holder, their AS and the organization's addresses
+  in each. No account or key is needed. A search asks about at most 50 addresses, 25 registry
+  records, 3 AS numbers and 50 announced blocks; analysts can start 10 an hour, and the weekly
+  monitoring run searches again.
+- RIPEstat's terms do not allow commercial products built on its data without written
+  permission: `NETWORK_ANNOUNCED_PREFIXES=false` turns that source off, and
+  `RIPESTAT_SOURCEAPP` identifies regular users as RIPEstat asks.
+- Blocks of cloud, content-delivery and hosting providers are marked *shared* and never added. The
+  providers live in `knowledge/networks.yaml`, validated at start-up and in CI.
+- A new ownership proof, *Registry record and reverse DNS*, behind *Check and add*: the block is
+  small enough, not a shared provider's, registered to the organization, and reverse DNS of up to
+  16 of its addresses leads back to the verified domains (at least 2, and none elsewhere). The
+  network's page shows each condition with its result and the reverse names that were read; a
+  refusal names the condition that failed. The method is also offered on a network typed by hand,
+  and it is re-checked before expiry like the other automated proofs.
+- The check of a whole network: for a verified IPv4 network with signed rules, a level-1 run that
+  connects to the knowledge-base ports of the addresses nobody listed, 16 addresses at a time
+  (`ACTIVE_TESTING_SWEEP_ADDRESSES`), every probe through the egress guard. An hourly job continues
+  it while the testing window is open, and it starts again a week after each pass; the rules page
+  shows where it stands and starts a slice by hand. A refused probe stops the run at that address,
+  and the next run starts there.
+- Services it finds are an outside view, like the search engine: a service no other source knows
+  opens a *Not in your inventory* finding, and a new combination rule raises it when the same
+  address carries a known risk. Test runs leave addresses only an outside view knows to the check,
+  so they never close the finding they would confirm.
+- The search-engine connector is optional and stays off without a key; the Imports page says that
+  the check of the whole network answers the same question.
+- The training scenario finds its networks from recorded answers (documentation AS numbers and
+  prefixes only) and carries a first check of its office network, which goes through the guard
+  and the probe log without opening a socket. Both load with the monitoring history, so the base
+  scenario keeps its six exposed services.
+- ADR 0011, sources R3.8 to R3.11 and decision D3.5 in `docs/research.md`, and threat-model rows
+  for network discovery, the new proof, the check of a whole network and look-alike domains.
+
+### Fixed (network discovery without accounts)
+
+- A monitoring test asked the real certificate-transparency service. The test suite now refuses
+  every connection and name lookup that leaves the computer, and fails the test that tries one.
+
 ### Added (look-alike domains)
 
 - A *Look-alike domains* page under *What is exposed*. Breakwater looks in the public certificate

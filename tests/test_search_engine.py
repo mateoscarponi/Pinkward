@@ -91,6 +91,10 @@ def test_without_a_key_the_connector_is_off_and_nothing_breaks(client, org):
     page = client.get(reverse("inventory:imports", args=[org.slug])).content.decode()
     assert "The Shodan connector is off: no API key is set" in page
     assert "Query now" not in page
+    # Optional: the check of a whole network answers the same question without it (ADR 0011).
+    assert "It is optional" in page
+    assert reverse("networks:list", args=[org.slug]) in page
+    assert "message-warning" not in page
     response = client.post(reverse("intel:search_run", args=[org.slug]), follow=True)
     assert "SHODAN_API_KEY" in response.content.decode()
     assert refresh_search_engine()["off"] >= 1
@@ -252,8 +256,13 @@ def test_a_run_imports_what_is_in_scope_and_marks_what_nobody_else_knew(org, eng
     )
     assert panel.priority == "immediate"
     assert [c["rule"] for c in panel.decision["combinations"]] == [
-        "admin-panel-with-exploited-flaw"
+        "admin-panel-with-exploited-flaw",
+        "unlisted-service-with-known-risk",  # nobody listed the panel's service (ADR 0011)
     ]
+    jenkins.refresh_from_db()
+    chain = jenkins.decision["combinations"][0]
+    assert chain["rule"] == "unlisted-service-with-known-risk"
+    assert chain["raised"]
     elastic = Finding.objects.get(
         organization=org, asset__port=9200, fingerprint_id="elasticsearch"
     )

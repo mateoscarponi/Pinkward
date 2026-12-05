@@ -92,6 +92,7 @@ def prepare(stdout=None) -> list:
         users = ensure_local_users()
     _add_monitoring_history(users[0])
     _add_lookalikes(users[0])
+    _add_networks(users[0])
     return users
 
 
@@ -122,12 +123,28 @@ def _add_lookalikes(user) -> None:
         record_training_check(organization, user)
 
 
+def _add_networks(user) -> None:
+    """Give the logistics training scenario its network search and the first check of its office
+    network, once, also in a database created before they existed."""
+    from inventory.management.commands.load_training_data import DEFAULT_NAMES
+    from networks.training import record_training_search
+    from validation.training import record_training_sweep
+
+    organization = Organization.objects.filter(
+        name=DEFAULT_NAMES["logistics"], is_training=True
+    ).first()
+    if organization is not None:
+        record_training_search(organization, user)
+        record_training_sweep(organization)
+
+
 def _end_interrupted_jobs() -> None:
     """Background jobs run inside the local server: any still marked as running were cut short."""
     from django.utils import timezone
 
     from inventory.models import DiscoveryRun
     from lookalikes.models import LookalikeCheck
+    from networks.models import NetworkSearch
     from validation.models import TestRun
 
     now = timezone.now()
@@ -137,6 +154,7 @@ def _end_interrupted_jobs() -> None:
     )
     DiscoveryRun.objects.filter(finished_at__isnull=True).update(errors=[note], finished_at=now)
     LookalikeCheck.objects.filter(finished_at__isnull=True).update(errors=[note], finished_at=now)
+    NetworkSearch.objects.filter(finished_at__isnull=True).update(errors=[note], finished_at=now)
 
 
 def _sign_in(request, user) -> None:

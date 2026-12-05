@@ -138,6 +138,7 @@ class OwnershipProof(models.Model):
         DNS_TXT = "dns_txt", "DNS TXT record"
         HTTPS_FILE = "https_file", "HTTPS file"
         REVERSE_DNS_TXT = "reverse_dns_txt", "Reverse DNS TXT record"
+        REGISTRY_RDNS = "registry_rdns", "Registry record and reverse DNS"
         ATTESTATION = "attestation", "Attestation by a staff member"
 
     class Status(models.TextChoices):
@@ -147,7 +148,9 @@ class OwnershipProof(models.Model):
         REJECTED = "rejected", "Rejected"
         REVOKED = "revoked", "Revoked"
 
-    AUTOMATED_METHODS = frozenset({Method.DNS_TXT, Method.HTTPS_FILE, Method.REVERSE_DNS_TXT})
+    AUTOMATED_METHODS = frozenset(
+        {Method.DNS_TXT, Method.HTTPS_FILE, Method.REVERSE_DNS_TXT, Method.REGISTRY_RDNS}
+    )
 
     scope = models.ForeignKey(Scope, on_delete=models.CASCADE, related_name="proofs")
     method = models.CharField(max_length=20, choices=Method.choices)

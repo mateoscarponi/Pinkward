@@ -2,6 +2,7 @@ from datetime import timedelta
 
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.db.models import Count
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
@@ -13,7 +14,7 @@ from orgs.models import Membership
 
 from . import engine, tasks
 from .forms import PolicyForm, SimulationForm
-from .models import Level, TestingControl, TestRun
+from .models import Level, Probe, TestingControl, TestRun
 
 ANALYST = Membership.Role.ANALYST
 ADMIN = Membership.Role.ADMIN
@@ -128,6 +129,8 @@ def policy(request, scope_id):
             and current.signed_by_id != request.user.pk
             and not current.level3_approved,
             "simulation_form": SimulationForm() if is_admin and current.level3_approved else None,
+            "sweep": engine.sweep_status(scope, current),
+            "is_admin": is_admin,
         },
     )
 
@@ -155,10 +158,8 @@ def approve_level3(request, scope_id):
     return redirect("validation:policy", request.organization.slug, scope.pk)
 
 
-@require_POST
-@org_member_required(ADMIN)
-def start(request, scope_id):
-    scope = get_object_or_404(request.organization.scopes.active(), pk=scope_id)
+def _cannot_start(request, scope):
+    """A redirect that explains why no test can start now, or None."""
     if _control(request.organization).stopped:
         messages.error(request, "Testing is stopped. Resume it first.")
         return redirect("validation:overview", request.organization.slug)
@@ -178,6 +179,16 @@ def start(request, scope_id):
     if running is not None:
         messages.info(request, "A test is already running on this scope.")
         return redirect("validation:run", request.organization.slug, running.pk)
+    return None
+
+
+@require_POST
+@org_member_required(ADMIN)
+def start(request, scope_id):
+    scope = get_object_or_404(request.organization.scopes.active(), pk=scope_id)
+    refusal = _cannot_start(request, scope)
+    if refusal is not None:
+        return refusal
     try:
         run = engine.start_run(scope, user=request.user)
     except ValidationError as exc:
@@ -192,6 +203,31 @@ def start(request, scope_id):
     )
     background.start(tasks.execute_run, run.pk)
     messages.success(request, f"Test started at level {run.level}.")
+    return redirect("validation:run", request.organization.slug, run.pk)
+
+
+@require_POST
+@org_member_required(ADMIN)
+def sweep(request, scope_id):
+    """The check of a whole verified network: level 1 on the next addresses nobody listed."""
+    scope = get_object_or_404(request.organization.scopes.active(), pk=scope_id)
+    refusal = _cannot_start(request, scope)
+    if refusal is not None:
+        return refusal
+    try:
+        run = engine.start_sweep(scope, user=request.user)
+    except ValidationError as exc:
+        messages.error(request, " ".join(exc.messages))
+        return redirect("validation:policy", request.organization.slug, scope.pk)
+    record(
+        "testing.sweep_started",
+        request=request,
+        organization=request.organization,
+        target=run,
+        network=scope.value,
+    )
+    background.start(tasks.execute_run, run.pk)
+    messages.success(request, "Check of the whole network started, at level 1.")
     return redirect("validation:run", request.organization.slug, run.pk)
 
 
@@ -220,6 +256,15 @@ def emergency_stop(request):
 @org_member_required()
 def run_detail(request, run_id):
     run = get_object_or_404(TestRun.objects.filter(organization=request.organization), pk=run_id)
+    if run.status == TestRun.Status.RUNNING:
+        # The counters are saved when the run ends; while it runs, the probe log has them.
+        counts = dict(
+            run.probes.values_list("outcome").annotate(total=Count("id")).order_by("outcome")
+        )
+        run.probes_denied = counts.get(Probe.Outcome.DENIED, 0)
+        run.probes_sent = sum(counts.values()) - run.probes_denied
+        run.open_services = run.probes.filter(action="tcp", outcome=Probe.Outcome.OPEN).count()
+        run.issues_found = counts.get(Probe.Outcome.ISSUE, 0)
     return render(
         request,
         "validation/run.html",

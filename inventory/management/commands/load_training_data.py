@@ -70,6 +70,8 @@ LOGISTICS_SERVICES = (
 # The landing page's demo runs its tests at 14:02 UTC with the window open: the signed window
 # below contains that time, and the text says only what the policy enforces.
 WINDOW = (time(8, 0), time(18, 0))
+# Enough for the recorded check of the office network (8 addresses, 34 ports each) in one minute.
+TRAINING_PROBES_PER_MINUTE = 300
 RULES = (
     "Tests of the office network at level 2, every day from 08:00 to 18:00 UTC, while the IT lead "
     "is on call and can press the emergency stop. Training scenario on documentation addresses."
@@ -125,6 +127,8 @@ class Command(BaseCommand):
             if options["history"]:
                 from lookalikes.training import record_training_check
                 from monitoring.training import record_training_history
+                from networks.training import record_training_search
+                from validation.training import record_training_sweep
 
                 if record_training_history(organization, user):
                     self.stdout.write("Surface monitoring: last week's photo and today's.")
@@ -132,6 +136,10 @@ class Command(BaseCommand):
                     self.stdout.write(
                         "Look-alike domains: a recorded check of the certificate logs."
                     )
+                if record_training_search(organization, user):
+                    self.stdout.write("Find my networks: recorded registry and routing records.")
+                if record_training_sweep(organization):
+                    self.stdout.write("Check of the office network: a recorded first slice.")
         else:
             self._water(organization, user)
         self.stdout.write(
@@ -259,6 +267,7 @@ class Command(BaseCommand):
                     "window_start": WINDOW[0],
                     "window_end": WINDOW[1],
                     "contact": "it-lead@example.com",
+                    "max_probes_per_minute": TRAINING_PROBES_PER_MINUTE,
                     "signed_by": user,
                     "signed_at": now,
                 },

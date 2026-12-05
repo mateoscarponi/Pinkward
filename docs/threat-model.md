@@ -16,7 +16,7 @@ flowchart LR
   W --> DB[("PostgreSQL")]
   W --> Q[("Valkey: broker + cache")]
   Q --> K["Workers (Celery)"]
-  K -- "TB2" --> EXT["Public services: KEV, EPSS, RDAP, DNS, Shodan"]
+  K -- "TB2" --> EXT["Public services: KEV, EPSS, RDAP, DNS, Team Cymru, RIPEstat, Shodan"]
   K -- "TB3" --> OWN["Owner HTTPS origins (ownership proofs, security.txt)"]
   K -- "TB4" --> SMTP["SMTP relay"]
   F["Uploaded CSV / JSON files"] -- "TB5" --> W
@@ -65,12 +65,15 @@ flowchart LR
 | Banner rendering | **T**ampering/**E**levation via stored XSS from device responses | Auto-escaping everywhere (a test fails if any template disables it); strict CSP with no inline script; banners truncated and stripped of control characters | `tests/test_security_headers.py` |
 | Notices | **S**poofing: fake notices; **R**epudiation | Two-person approval; fixed templates; recipients only from authoritative sources; audit trail of every transition | `tests/test_notices.py`, `tests/test_contacts.py` |
 | Celery and Valkey | **T**ampering via deserialisation | JSON-only serialisation; Valkey password; never published on the host network | settings, `docker-compose.yml` |
-| External data (KEV, EPSS, RDAP) | **T**ampering in transit | TLS verification always on; no `verify=False` anywhere | code review + CodeQL |
+| External data (KEV, EPSS, RDAP, RIPEstat) | **T**ampering in transit | TLS verification always on; no `verify=False` anywhere | code review + CodeQL |
 | Whole app | **D**enial of service | Upload size limits, request timeouts, bounded Celery task time | settings |
 | Audit log | **R**epudiation; tampering by administrators or anyone with database access | Append-only in the admin interface; a SHA-256 hash chain per organization (ADR 0008) shows a changed, deleted or reordered event; the purge leaves an anchor; the head hash is published in every evidence pack | `tests/test_audit.py`, `tests/test_audit_chain.py` |
 | Search-engine connector (ADR 0009) | **E**levation: the platform used to look up other people's systems | Every address is authorized against the organization's verified scopes before the call; no search query is ever sent; queries never come from typed text | `tests/test_search_engine.py` |
 | Search-engine connector | **I**nformation disclosure: answers about shared addresses describe third parties; the key leaks | Only rows inside the verified scopes are stored, the cache keeps no rows; the key lives in the environment only and never reaches the database, logs or error messages | `tests/test_search_engine.py` |
 | Search-engine connector | **D**enial of service or cost: runaway API use | At most 100 addresses per run, one request per second, answers reused for 7 days | `tests/test_search_engine.py` |
+| Look-alike domains (ADR 0010) | **E**levation: the platform used to watch someone else's brand, or to send takedown requests in its name | Names to watch come only from verified domain scopes; certificate logs and public DNS only, nothing is sent to the look-alike; a takedown request needs a second administrator, is sent by a person, and is addressed only to the abuse contacts that RDAP lists for the registrar and the hosting provider | `tests/test_lookalikes.py` |
+| Network discovery (ADR 0011) | **E**levation: mapping someone else's networks | Searches start only from the organization's own addresses under the connector rule, never from typed text; RIPEstat is asked only about an AS that carries the organization's name; at most 50 addresses, 25 registry lookups, 3 AS numbers and 50 announced blocks per search, 10 searches an hour; candidates are seen by members only and never tested | `tests/test_networks.py` |
+| Registry and reverse-DNS proof (ADR 0011) | **S**poofing: claiming a block that is not yours | Administrators only; four conditions at once (size limits, no shared provider, a registrant that names the organization, reverse names that lead to verified domains and none elsewhere); renewed at expiry; audited with the evidence. Residual: a resolver that lies could fake reverse names, as for every DNS-based proof | `tests/test_networks.py` |
 | Evidence packs | **T**ampering: a file of a pack is changed after it was handed out | `manifest.json` and `SHA256SUMS` list the SHA-256 of every file; members only; every export audited | `tests/test_audit_chain.py` |
 | Risk acceptance | **E**levation and **R**epudiation: one person hides a finding by accepting its risk, for ever | A second administrator must approve; nobody approves their own request; at most 365 days; the finding reopens with a retest when it ends; every step audited | `tests/test_remediation_lifecycle.py` |
 | Response deadlines | **D**enial of service: missed deadlines trigger a burst of tests | One action per missed deadline; retests only within signed rules and their window, through the egress guard; none for training data | `tests/test_remediation_lifecycle.py` |
@@ -116,6 +119,7 @@ flowchart LR
 | Test engine | **E**levation: the platform used to attack a third party | Egress guard re-resolves every destination and refuses anything outside the organization's active verified scopes; no target accepted from free text | `tests/test_validation.py` |
 | Test engine | **T**ampering via DNS rebinding between check and connect | Connect to the address that was checked; re-check before each connection | `tests/test_validation.py` |
 | Shared infrastructure | **E**levation: port tests against a CDN or hosting provider because one host name was verified | Port tests need the address block itself verified; host-name scopes get HTTP checks only | `tests/test_validation.py` |
+| Check of a whole network (ADR 0011) | **E**levation and **D**enial of service: walking a block reaches third parties or fragile devices | Verified IPv4 networks with signed rules only; level 1 whatever the rules allow; 16 addresses per run; every probe through the egress guard (scope, window, protected packs, rate, emergency stop, probe log); a refusal stops the run; blocks of shared providers cannot be proven by registry and reverse DNS | `tests/test_network_check.py` |
 | Fragile devices | **D**enial of service against controllers or medical devices | Protected packs stay at level 0; rate limits; maintenance windows; emergency stop | `tests/test_validation.py` |
 | Level 3 simulation | **R**epudiation; misuse as a password guesser | One attempt per account, vendor defaults only, second-person approval, every probe audited | `tests/test_validation.py` |
 | Ownership attestation | **S**poofing now authorizes traffic, not only visibility | Second-person attestation, size limits, expiry, audit; rules of engagement signed per scope | `tests/test_scopes_verification.py` |

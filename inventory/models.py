@@ -13,6 +13,7 @@ class ImportBatch(models.Model):
         INVENTORY = "inventory", "Own inventory (CSV)"
         SHODAN = "shodan", "Shodan (verified scopes only)"
         ACTIVE = "active", "Owner-authorized active test"
+        SWEEP = "sweep", "Check of a whole verified network"
 
     organization = models.ForeignKey(
         Organization, on_delete=models.CASCADE, related_name="import_batches"

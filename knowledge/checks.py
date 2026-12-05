@@ -3,14 +3,15 @@ from django.core import checks
 from .changes import load_changes
 from .combinations import load_rules
 from .lookalikes import load as load_lookalikes
+from .networks import load as load_networks
 from .registry import load_directory
 from .schema import SchemaError
 
 
 @checks.register()
 def knowledge_base_is_valid(app_configs=None, **kwargs):
-    """Fail ``manage.py check`` (and CI) on an invalid fingerprint, change type, rule or the
-    look-alike data."""
+    """Fail ``manage.py check`` (and CI) on an invalid fingerprint, change type, rule, the
+    look-alike data or the network ownership data."""
     errors = []
     try:
         load_directory()
@@ -28,4 +29,8 @@ def knowledge_base_is_valid(app_configs=None, **kwargs):
         load_lookalikes()
     except (SchemaError, OSError) as exc:
         errors.append(checks.Error(f"Invalid look-alike data: {exc}", id="knowledge.E004"))
+    try:
+        load_networks()
+    except (SchemaError, OSError) as exc:
+        errors.append(checks.Error(f"Invalid network data: {exc}", id="knowledge.E005"))
     return errors

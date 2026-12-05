@@ -53,6 +53,8 @@ class TestingPolicy(models.Model):
     )
     maintenance_start = models.DateTimeField(null=True, blank=True)
     maintenance_end = models.DateTimeField(null=True, blank=True)
+    # Where the next check of the whole network starts, as a position in the list of its addresses.
+    sweep_next = models.PositiveIntegerField(default=0)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
@@ -130,6 +132,7 @@ class TestRun(models.Model):
     class Kind(models.TextChoices):
         SCOPE = "scope", "Scope test"
         RETEST = "retest", "Retest of one finding"
+        SWEEP = "sweep", "Check of a whole network"
 
     organization = models.ForeignKey(
         Organization, on_delete=models.CASCADE, related_name="test_runs"
@@ -151,6 +154,8 @@ class TestRun(models.Model):
     open_services = models.PositiveIntegerField(default=0)
     issues_found = models.PositiveIntegerField(default=0)
     summary = models.TextField(blank=True)
+    # For a check of a whole network: which addresses this run covered (ADR 0011).
+    sweep = models.JSONField(default=dict, blank=True)
 
     class Meta:
         ordering = ["-started_at"]

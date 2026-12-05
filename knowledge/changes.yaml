@@ -122,9 +122,10 @@ changes:
   not-in-inventory:
     name: Not in your inventory
     summary: >
-      A search engine sees this service on one of your addresses, and nothing else you use
-      (your inventory, a report, a test) knows about it. Forgotten services are not patched or
-      watched, and attackers find them in the same search engines.
+      An outside view sees this service on one of your addresses (a search engine, or the check
+      of a whole verified network), and nothing else you use (your inventory, a report, a test of
+      a known address) knows about it. Forgotten services are not patched or watched, and
+      attackers find them the same way.
     exploitation: {level: none, evidence: []}
     automatable: false
     human_impact: medium

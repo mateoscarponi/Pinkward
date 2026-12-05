@@ -5,7 +5,7 @@
 <header class="page-head">
   <div>
     <p class="eyebrow"><a href="{% url 'validation:overview' organization.slug %}">Active testing</a></p>
-    <h1>{{ run.get_kind_display }} of <code>{{ run.scope.value }}</code></h1>
+    <h1>{% if run.kind == "sweep" %}Check of the whole network <code>{{ run.scope.value }}</code>{% else %}{{ run.get_kind_display }} of <code>{{ run.scope.value }}</code>{% endif %}</h1>
     <p class="meta">
       {% include "validation/_run_status.html" %}
       <span>Level {{ run.level }}</span>
@@ -19,6 +19,13 @@
   <p class="message" role="status">The test is running: probes are paced by the rate in the rules. This page updates by itself, and the emergency stop on Active testing ends it at once.</p>
 {% elif run.summary %}
   <p class="message{% if run.status == 'completed' %} message-success{% elif run.status == 'refused' %} message-warning{% endif %}">{{ run.summary }}</p>
+{% endif %}
+
+{% if run.kind == "sweep" and run.sweep %}
+  <p class="section-note">{% if run.sweep.addresses %}Addresses checked: {{ run.sweep.addresses }}, from <code>{{ run.sweep.first }}</code> to <code>{{ run.sweep.last }}</code>.{% else %}No address was checked.{% endif %}
+    {{ run.sweep.known }} addresses already in your records were skipped.
+    {% if run.sweep.complete %}This run reached the end of the network: the next check starts again from the beginning.{% else %}Progress: address {{ run.sweep.position }} of {{ run.sweep.total }}; the next run continues from there.{% endif %}
+    A service found here and nowhere else becomes a "Not in your inventory" finding.</p>
 {% endif %}
 
 <ul class="cards">

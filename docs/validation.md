@@ -10,8 +10,8 @@ on PostgreSQL 17 with Python 3.12 and 3.13.
 
 | Check | Result |
 |-------|--------|
-| Automated tests | 628 passed locally (2026-12-05, with look-alike domains); green on PostgreSQL in CI |
-| Line and branch coverage | 94.8% (2026-12-05; CI minimum: 80%) |
+| Automated tests | 704 passed locally (2026-12-05, with network discovery), none of them able to reach past the computer; green on PostgreSQL in CI |
+| Line and branch coverage | 95.0% (2026-12-05, now measuring look-alike domains and network discovery too; CI minimum: 80%) |
 | `manage.py check --deploy` with production settings | No issues (one documented, silenced warning: HSTS preload is an operator decision) |
 | Pending migrations | None |
 | `pip-audit` on hash-pinned runtime dependencies | No known vulnerabilities |
@@ -69,6 +69,12 @@ proves it. Abuse cases refer to [`threat-model.md`](threat-model.md).
 | 40 | Make the platform contact, or tip off, a look-alike's owner | Only certificate logs, the configured DNS resolver and, when a person asks, RDAP registries are queried; takedown contacts never come from the look-alike's own servers; a training check opens no connection at all | `test_takedown_contacts_come_from_registries_only`, `test_rdap_finds_the_registrar_and_the_host`, `test_a_training_check_never_opens_a_connection` |
 | 41 | Send a takedown request alone, or slip exposure data into one | Fixed template with the evidence, look-alike findings only, the same two-person approval, never sent by itself | `test_takedown_requests_follow_the_two_person_workflow`, `test_takedown_requests_hold_lookalikes_only` |
 | 42 | Overload the public certificate logs | At most 30 questions per check for all brands, two seconds apart, 8 MB per answer, and three failures in a row stop the check | `test_questions_share_one_budget_and_rotate`, `test_collect_stops_when_the_logs_stop_answering` |
+| 43 | Use *Find my networks* to map an organization you do not belong to, or to look up typed text | Searches start only from the organization's own addresses that pass the connector rule, never from typed text; RIPEstat is asked only about an AS that carries the organization's name; non-members get 404 and only analysts search | `test_the_search_starts_from_the_organizations_own_addresses`, `test_members_see_the_networks_and_only_analysts_search` |
+| 44 | Add a block you do not hold through the registry and reverse-DNS proof | All four conditions must hold at once (size, no shared provider, the registry names you, reverse DNS leads to your verified domains and none elsewhere); a refusal names the condition, and a block proven only this way cannot vouch for another | `test_every_refusal_names_the_condition_that_failed`, `test_a_block_proven_only_this_way_is_not_an_anchor`, `test_shared_and_large_blocks_cannot_be_added` |
+| 45 | Use the check of a whole network to probe outside the signed rules: past the window, after the stop, on protected equipment or faster than allowed | Every probe asks the egress guard and is written to the probe log; a refusal ends the run at that address; a closed window or the stop keep the cursor and discard the slice | `test_every_probe_goes_through_the_guard_and_the_probe_log`, `test_a_refusal_ends_the_run_where_it_happened`, `test_a_closed_window_ends_the_run_and_keeps_the_cursor`, `test_the_emergency_stop_ends_a_sweep` |
+| 46 | Make a test run close the *Not in your inventory* finding it should confirm | Addresses only an outside view has seen are not test targets, and outside views never close these findings | `test_known_addresses_leave_out_what_only_outside_views_saw`, `test_a_listed_service_closes_the_finding` |
+| 47 | Overload the public registry and routing services | At most 50 addresses, 25 registry lookups, 3 AS numbers and 50 announced blocks per search, one search at a time and 10 an hour; errors keep their type only | `test_the_search_caps_its_lookups`, `test_announced_blocks_are_capped_per_search`, `test_find_my_networks_starts_one_search_at_a_time`, `test_source_errors_keep_only_their_type` |
+| 48 | Let a test ask a real service | The suite refuses every connection and name lookup that leaves the computer, and fails the test that tries one | `test_the_suite_never_reaches_the_network` |
 
 ### Found by the local mode review
 
@@ -151,6 +157,9 @@ deployments to be validated.
 - MFA is not built in; deploy behind an identity provider or reverse proxy that enforces it.
 - The search-engine connector (ADR 0009) has been exercised with recorded answers only; it
   needs a run with a real Shodan key on a verified network.
+- *Find my networks*, the registry and reverse-DNS proof and the check of a whole network
+  (ADR 0011) have been exercised with recorded answers only; they need a first run on networks
+  an organization owns, with its operators watching.
 - Signed releases and SLSA build provenance are planned for the first tagged release.
 - Classification accuracy and detection false-positive rates need a labelled real-world dataset,
   ideally from a CERT pilot.

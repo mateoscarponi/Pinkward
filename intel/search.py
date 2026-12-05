@@ -41,6 +41,8 @@ from .models import SearchEngineLookup, SearchEngineRun
 
 logger = logging.getLogger(__name__)
 NOT_IN_INVENTORY = key_for("not-in-inventory")
+# Outside views: what they see alone is "not in your inventory" (ADR 0009, ADR 0011).
+DISCOVERY_SOURCES = ("shodan", "sweep")
 BLOCK_LIMIT = 256  # whole networks are walked only up to this many addresses
 
 
@@ -186,12 +188,22 @@ def run(
 
 
 def known_elsewhere(asset) -> bool:
-    """True when a source other than the search engine has seen the service."""
-    return Observation.objects.filter(asset=asset).exclude(source="shodan").exists()
+    """True when a source other than the outside views has seen the service."""
+    return Observation.objects.filter(asset=asset).exclude(source__in=DISCOVERY_SOURCES).exists()
 
 
-def mark_not_in_inventory(organization, batch, *, when) -> int:
-    """Open a *Not in your inventory* finding on every service only the engine has seen."""
+def _seen_by(source: str, asset) -> str:
+    product = f" ({asset.product})" if asset.product else ""
+    if source == "sweep":
+        network = asset.scope.value if asset.scope else "your network"
+        return (
+            f"The check of {network} found {asset.endpoint}{product}, and no other source knows it."
+        )
+    return f"Shodan sees {asset.endpoint}{product}, and no other source does."
+
+
+def mark_not_in_inventory(organization, batch, *, when, source: str = "shodan") -> int:
+    """Open a *Not in your inventory* finding on every service only the outside views have seen."""
     kind = definition(NOT_IN_INVENTORY)
     opened = 0
     assets = {
@@ -219,11 +231,11 @@ def mark_not_in_inventory(organization, batch, *, when) -> int:
         finding.last_seen = max(finding.last_seen, asset.last_seen)
         finding.change = {
             "kind": "not_in_inventory",
-            "source": "the search-engine connector",
+            "source": "the check of the whole network"
+            if source == "sweep"
+            else "the search-engine connector",
             "subject": asset.endpoint,
-            "text": f"Shodan sees {asset.endpoint}"
-            + (f" ({asset.product})" if asset.product else "")
-            + ", and no other source does.",
+            "text": _seen_by(source, asset),
             "detected_at": when.isoformat(),
         }
         remediation.assess(finding, asset, kind, reported_cves=[])
@@ -240,7 +252,7 @@ def mark_not_in_inventory(organization, batch, *, when) -> int:
 
 def resolve_inventoried(organization, assets, *, source: str) -> int:
     """A service another source has now seen is in the inventory: its finding closes."""
-    if source == "shodan":
+    if source in DISCOVERY_SOURCES:
         return 0
     findings = Finding.objects.filter(
         organization=organization,

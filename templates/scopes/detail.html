@@ -47,6 +47,8 @@
         <pre>{{ ins.txt_value }}</pre>
         <p>at {% if ins.txt_names|length > 1 %}each of these names{% else %}this name{% endif %}:</p>
         <ul>{% for name in ins.txt_names %}<li><code>{{ name }}</code></li>{% endfor %}</ul>
+      {% elif ins.registry %}
+        <p>Nothing to publish. We read the registry record of the block (RDAP) and the reverse names of up to 16 of its addresses: the registry must name your organization, at least two addresses must point to one of your verified domains and back, and none to another domain. Cloud and hosting blocks are never added this way.</p>
       {% elif ins.https_url %}
         <p>Serve a plain-text file at</p>
         <pre>{{ ins.https_url }}</pre>

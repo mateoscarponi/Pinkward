@@ -344,6 +344,7 @@ section.message { display: block; }
 .steps > li::before { content: counter(step); display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--surface-2); color: var(--text-2); font-size: 12.5px; font-weight: 600; }
 .steps > li.done::before { content: "✓"; background: var(--green-bg); color: var(--green); }
 .steps > li.done strong { color: var(--text-2); }
+.steps > li.failed::before { content: "✕"; background: var(--red-bg); color: var(--red); }
 .steps p { margin: 2px 0 0; color: var(--text-2); }
 .steps form { margin: 0; }
 .checklist { list-style: none; counter-reset: item; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }

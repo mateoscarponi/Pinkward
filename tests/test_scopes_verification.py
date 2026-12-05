@@ -39,7 +39,11 @@ def test_methods_depend_on_scope_type_and_size(make_org):
         Method.HTTPS_FILE,
         Method.ATTESTATION,
     ]
-    assert verification.methods_for(small) == [Method.REVERSE_DNS_TXT, Method.ATTESTATION]
+    assert verification.methods_for(small) == [
+        Method.REVERSE_DNS_TXT,
+        Method.REGISTRY_RDNS,
+        Method.ATTESTATION,
+    ]
     assert verification.methods_for(large) == [Method.ATTESTATION]
     assert verification.methods_for(v6) == [Method.ATTESTATION]
 

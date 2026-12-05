@@ -68,6 +68,7 @@ def test_the_rules_file_names_real_fingerprints_and_cited_sources():
         "admin-panel-with-exploited-flaw",
         "open-data-store-on-public-address",
         "remote-access-beside-industrial-protocol",
+        "unlisted-service-with-known-risk",
         "lookalike-domain-with-mail",
         "lookalike-domain-with-fresh-site",
         "lookalike-domain-ready-for-phishing",

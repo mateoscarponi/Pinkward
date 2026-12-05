@@ -29,6 +29,8 @@ def _instructions(proof: OwnershipProof) -> dict:
             "txt_names": verification.reverse_dns_names(ipaddress.ip_network(scope.value)),
             "txt_value": verification.expected_txt(proof),
         }
+    if proof.method == OwnershipProof.Method.REGISTRY_RDNS:
+        return {"registry": True}
     if proof.method == OwnershipProof.Method.HTTPS_FILE:
         return {
             "https_url": f"https://{scope.value}{verification.https_path(proof)}",

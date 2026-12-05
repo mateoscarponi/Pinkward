@@ -49,6 +49,7 @@ def methods_for(scope: Scope) -> list[str]:
     low, high = REVERSE_DNS_PREFIX[network.version]
     if low <= network.prefixlen <= high:
         methods.append(OwnershipProof.Method.REVERSE_DNS_TXT)
+        methods.append(OwnershipProof.Method.REGISTRY_RDNS)
     methods.append(OwnershipProof.Method.ATTESTATION)
     return methods
 
@@ -121,10 +122,22 @@ def _check_reverse_dns(proof: OwnershipProof) -> CheckResult:
     return CheckResult(False, f"Missing TXT record at {missing[0]} ({len(missing)} missing).")
 
 
+def _check_registry_rdns(proof: OwnershipProof) -> CheckResult:
+    """Nothing to publish: the registry must name the organization and reverse DNS must point to
+    its verified domains, and nowhere else (ADR 0011)."""
+    from networks.services import check_ownership, failed_condition
+
+    result = check_ownership(proof.scope.organization, proof.scope.value)
+    if result["ok"]:
+        return CheckResult(True, "The registry names you and reverse DNS points to your domains.")
+    return CheckResult(False, failed_condition(result))
+
+
 _CHECKS = {
     OwnershipProof.Method.DNS_TXT: _check_dns_txt,
     OwnershipProof.Method.HTTPS_FILE: _check_https_file,
     OwnershipProof.Method.REVERSE_DNS_TXT: _check_reverse_dns,
+    OwnershipProof.Method.REGISTRY_RDNS: _check_registry_rdns,
 }
 
 

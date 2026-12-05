@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}{{ candidate.network }} · {{ organization.name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'networks:list' organization.slug %}">Find my networks</a></p>
+    <h1><code>{{ candidate.network }}</code></h1>
+    <p class="meta">
+      {% if candidate.status == "verified" %}<span class="badge badge-ok">Verified</span>
+      {% elif candidate.status == "candidate" %}<span class="badge badge-info">May be yours</span>
+      {% elif candidate.status == "not_proven" %}<span class="badge badge-warn">Not proven</span>
+      {% else %}<span class="badge badge-neutral">{{ candidate.get_status_display }}</span>{% endif %}
+      {% if candidate.network_name %}<span>{{ candidate.network_name }}</span>{% endif %}
+      <span>IPv{{ candidate.version }}</span>
+    </p>
+  </div>
+  {% if can_verify %}
+    <form method="post" action="{% url 'networks:verify' organization.slug candidate.pk %}" class="actions">
+      {% csrf_token %}
+      <button type="submit">Check and add</button>
+    </form>
+  {% endif %}
+</header>
+
+<div class="detail-grid">
+  <div>
+    <section class="card" aria-labelledby="records-title">
+      <h2 id="records-title">What the public records say</h2>
+      <dl class="kv">
+        <dt>Registered to</dt>
+        <dd>{{ candidate.holder|default:"—" }}{% if candidate.holder_handle %} <span class="muted small">({{ candidate.holder_handle }})</span>{% endif %}</dd>
+        <dt>Registry</dt>
+        <dd>{% if candidate.registry %}<code class="small">{{ candidate.registry }}</code>{% else %}—{% endif %}</dd>
+        <dt>Carried by</dt>
+        <dd>{% if candidate.origin_asn %}AS{{ candidate.origin_asn }}{% if candidate.as_name %} <span class="small">{{ candidate.as_name }}</span>{% endif %}{% else %}—{% endif %}</dd>
+        <dt>Found through</dt>
+        <dd>{% for how in candidate.found_via %}{% if how == "rdap" %}the registry record of your addresses{% elif how == "routing" %}the routing record of your addresses{% elif how == "announced" %}the blocks your AS announces (RIPEstat){% else %}{{ how }}{% endif %}{% if not forloop.last %}; {% endif %}{% endfor %}</dd>
+        <dt>Your addresses in it</dt>
+        <dd>{% for address in candidate.addresses %}<code>{{ address }}</code>{% if not forloop.last %}, {% endif %}{% empty %}None you know of yet{% endfor %}</dd>
+        {% if candidate.provider %}<dt>Shared provider</dt><dd>{{ candidate.provider }}: blocks shared by many customers are never added.</dd>{% endif %}
+        <dt>First seen</dt><dd>{{ candidate.first_seen|date:"Y-m-d" }}</dd>
+        <dt>Last seen</dt><dd>{{ candidate.last_seen|date:"Y-m-d" }}</dd>
+      </dl>
+      <p class="muted small">From public registry and routing records. Nothing was sent to this network.</p>
+    </section>
+
+    <section class="card" aria-labelledby="proof-title">
+      <h2 id="proof-title">Is it yours?</h2>
+      {% if conditions %}
+        <p class="small muted">Last checked {{ candidate.checked_at|date:"Y-m-d H:i" }}. All four must hold.</p>
+        <ol class="steps">
+          {% for condition in conditions %}
+            <li class="{% if condition.ok %}done{% else %}failed{% endif %}">
+              <div><strong>{{ condition.label }}</strong><p>{{ condition.detail }}</p></div>
+            </li>
+          {% endfor %}
+        </ol>
+        {% if reverse_names %}
+          <h3>Reverse names we read</h3>
+          <div class="table-wrap">
+            <table>
+              <caption class="visually-hidden">Reverse DNS names of the sampled addresses</caption>
+              <thead><tr><th scope="col">Address</th><th scope="col">Points back to</th><th scope="col">Result</th></tr></thead>
+              <tbody>
+                {% for row in reverse_names %}
+                  <tr><td><code>{{ row.address }}</code></td><td><code>{{ row.name }}</code></td>
+                    <td>{% if row.result == "points back" %}<span class="badge badge-ok">Your domain, and back</span>{% elif row.result == "another domain" %}<span class="badge badge-fail">Another domain</span>{% else %}<span class="badge badge-warn">Does not point back</span>{% endif %}</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% endif %}
+      {% elif candidate.status == "shared" %}
+        <p>No. {{ candidate.provider|default:"A cloud or hosting provider" }} holds or carries this block, and thousands of its customers share blocks like it. Your own addresses there keep the usual rule: web checks of your verified names only.</p>
+      {% elif candidate.status == "too_large" %}
+        <p>It is too large to prove this way. Prove the smaller blocks you use, or add the network yourself and attest it in <a href="{% url 'scopes:list' organization.slug %}">My domains and networks</a>.</p>
+      {% else %}
+        <p>Not checked yet. {% if can_verify %}"Check and add" checks four things now: it is small enough, it is not a shared provider's, the registry names you, and reverse DNS of up to {{ limits.sample }} of its addresses leads to your verified domains, at least {{ limits.confirmed }} of them and none elsewhere.{% else %}An administrator can check it.{% endif %}</p>
+      {% endif %}
+    </section>
+  </div>
+
+  <aside>
+    {% if scope %}
+      <section class="card" aria-labelledby="scope-title">
+        <h3 id="scope-title">Verified network</h3>
+        <p class="small"><a href="{% url 'scopes:detail' organization.slug scope.pk %}"><code>{{ scope.value }}</code></a></p>
+        {% if policy and policy.is_signed %}
+          <p class="small"><a href="{% url 'validation:policy' organization.slug scope.pk %}">Rules of engagement and the check of the whole network</a></p>
+        {% else %}
+          <p class="small muted">Nothing is tested until an administrator signs rules of engagement for it.</p>
+          <p class="small"><a href="{% url 'validation:policy' organization.slug scope.pk %}">Sign rules of engagement</a></p>
+        {% endif %}
+      </section>
+    {% endif %}
+    <section class="card" aria-labelledby="why-title">
+      <h3 id="why-title">Why reverse DNS proves it</h3>
+      <p class="small muted">The names a block's addresses point back to are set by whoever runs the block. Nobody else can make them lead to your verified domains, and a hosting provider that names one customer's address fails the "none elsewhere" rule.</p>
+    </section>
+  </aside>
+</div>
+{% endblock %}

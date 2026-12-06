@@ -10,8 +10,8 @@ on PostgreSQL 17 with Python 3.12 and 3.13.
 
 | Check | Result |
 |-------|--------|
-| Automated tests | 1,228 passed locally (2026-12-06, with the vendor access register), none of them able to reach past the computer, call a model or reach AWS; green on PostgreSQL in CI |
-| Line and branch coverage | 96.3% (2026-12-06, now measuring the attack path map and the vendor register too, which the coverage settings had left out; CI minimum: 80%) |
+| Automated tests | 1,272 passed locally (2026-12-06, with consultant mode), none of them able to reach past the computer, call a model or reach AWS; green on PostgreSQL in CI |
+| Line and branch coverage | 96.3% (2026-12-06, with consultant mode; CI minimum: 80%) |
 | `manage.py check --deploy` with production settings | No issues (one documented, silenced warning: HSTS preload is an operator decision) |
 | Pending migrations | None |
 | `pip-audit` on hash-pinned runtime dependencies | No known vulnerabilities |

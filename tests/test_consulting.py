@@ -69,7 +69,8 @@ SIGNED_HOOKS = {"drills.views.webhook"}
 PARAMETER = re.compile(r"<(?:\w+:)?(\w+)>")
 # What would show that the logistics company leaked: its name and address, and the mark the
 # isolation fixture puts on its problems, vendors and networks.
-MARKERS = (b"zq7", b"saltmarsh")
+# Long enough that no random token (a CSRF token, a nonce) contains one by chance.
+MARKERS = (b"zq7mark", b"saltmarsh")
 
 
 # --- Helpers ------------------------------------------------------------------------------------
@@ -331,11 +332,11 @@ def isolation(make_user, member):
         mode=Drill.Mode.values[0],
     )
     grant(b, make_consultant(make_user, username="elsewhere", firm="Elsewhere Partners"), READ)
-    b.name = f"{b.name} ZQ7"
+    b.name = f"{b.name} ZQ7MARK"
     b.save(update_fields=["name"])
-    Finding.objects.filter(organization=b).update(title=Concat(Value("ZQ7 "), "title"))
-    Vendor.objects.filter(organization=b).update(name=Concat(Value("ZQ7 "), "name"))
-    Scope.objects.filter(organization=b).update(label=Concat(Value("ZQ7 "), "label"))
+    Finding.objects.filter(organization=b).update(title=Concat(Value("ZQ7MARK "), "title"))
+    Vendor.objects.filter(organization=b).update(name=Concat(Value("ZQ7MARK "), "name"))
+    Scope.objects.filter(organization=b).update(label=Concat(Value("ZQ7MARK "), "label"))
     return a, b, a_admin, consultant
 
 
@@ -403,7 +404,8 @@ def test_no_page_download_or_menu_shows_another_organization(client, isolation):
                 seen += 1
                 content = body(response).lower()
                 for marker in MARKERS:
-                    assert marker not in content, (person.username, path, marker)
+                    at = content.find(marker)
+                    assert at == -1, (person.username, path, content[max(at - 80, 0) : at + 80])
         assert seen > 40
 
 

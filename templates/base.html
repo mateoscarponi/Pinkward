@@ -46,7 +46,7 @@
                     {% csrf_token %}
                     <input type="hidden" name="username" value="{{ username }}">
                     <input type="hidden" name="next" value="{% if request.method == 'GET' %}{{ request.get_full_path }}{% endif %}">
-                    <button type="submit" class="secondary small">Act as {{ label }}</button>
+                    <button type="submit" class="secondary small" title="Act as {{ label }}"><span class="switch-verb">Act as </span>{{ label }}</button>
                   </form>
                 {% endfor %}
               </li>

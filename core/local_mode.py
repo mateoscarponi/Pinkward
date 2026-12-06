@@ -95,6 +95,7 @@ def prepare(stdout=None) -> list:
     _add_networks(users[0])
     _add_dmarc(users[0])
     _add_assistant(users[0])
+    _add_cloud(users[0])
     return users
 
 
@@ -165,11 +166,25 @@ def _add_assistant(user) -> None:
             record_training_drafts(organization, user)
 
 
+def _add_cloud(user) -> None:
+    """Give the logistics training scenario its recorded AWS account and first check, once, also
+    in a database created before the cloud connector existed."""
+    from cloud.training import record_training_check
+    from inventory.management.commands.load_training_data import DEFAULT_NAMES
+
+    organization = Organization.objects.filter(
+        name=DEFAULT_NAMES["logistics"], is_training=True
+    ).first()
+    if organization is not None:
+        record_training_check(organization, user)
+
+
 def _end_interrupted_jobs() -> None:
     """Background jobs run inside the local server: any still marked as running were cut short."""
     from django.utils import timezone
 
     from assistant.models import Draft
+    from cloud.models import CloudCheck
     from inventory.models import DiscoveryRun
     from lookalikes.models import LookalikeCheck
     from networks.models import NetworkSearch
@@ -185,6 +200,9 @@ def _end_interrupted_jobs() -> None:
     NetworkSearch.objects.filter(finished_at__isnull=True).update(errors=[note], finished_at=now)
     Draft.objects.filter(status=Draft.Status.PENDING).update(
         status=Draft.Status.FAILED, error=note, finished_at=now
+    )
+    CloudCheck.objects.filter(status=CloudCheck.Status.RUNNING).update(
+        status=CloudCheck.Status.FAILED, error=note, finished_at=now
     )
 
 

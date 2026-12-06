@@ -1,0 +1,282 @@
+{% extends "base.html" %}
+{% block head %}{% if running %}<meta http-equiv="refresh" content="5">{% endif %}{% endblock %}
+{% block title %}{{ account }} · Cloud accounts · {{ organization.name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'cloud:overview' organization.slug %}">Cloud accounts</a></p>
+    <h1>{{ account.label|default:"AWS account" }}</h1>
+    <p class="sub">AWS account <code>{{ account.account_id }}</code> ·
+      {% if account.access == "role" %}read through a read-only role{% else %}read with the platform's own keys{% endif %} ·
+      {% if account.regions %}regions {{ account.regions|join:", " }}{% else %}every region it has turned on{% endif %}
+      {% if not account.enabled %}· <span class="badge badge-neutral">Turned off</span>{% endif %}</p>
+  </div>
+  {% if can_check or can_admin %}
+    <div class="actions">
+      {% if can_admin %}
+        <form method="post" action="{% url 'cloud:test' organization.slug account.pk %}" class="inline">
+          {% csrf_token %}
+          <button type="submit" class="secondary" title="{% if account.access == 'role' %}Checks that the role requires its external ID, then asks AWS which account the platform reaches.{% else %}Asks AWS which account the platform's keys belong to.{% endif %} Reads nothing else.">Test the connection</button>
+        </form>
+      {% endif %}
+      {% if can_check %}
+        <form method="post" action="{% url 'cloud:check' organization.slug account.pk %}" class="inline">
+          {% csrf_token %}
+          <button type="submit"{% if running or not account.enabled %} class="secondary" disabled{% endif %}>Check now</button>
+        </form>
+      {% endif %}
+    </div>
+  {% endif %}
+</header>
+
+{% if running %}
+  <p class="message" role="status"><span class="badge badge-running">Running</span>
+    Reading the account. This page updates by itself.</p>
+{% endif %}
+{% if access_unavailable %}
+  <p class="message message-warning">{{ access_unavailable }}</p>
+{% endif %}
+{% if account.last_error %}
+  <p class="message message-warning"><span class="badge badge-fail">Problem</span> {{ account.last_error }}</p>
+{% endif %}
+{% if account.access == "role" and not account.verified_at %}
+  <p class="message">Next step: create the role with the two policies below, {% if not account.role_arn %}paste its ARN in the settings, {% endif %}then press <strong>Test the connection</strong>. The account is checked only after a test passes.</p>
+{% endif %}
+
+{% if latest %}
+<ul class="cards" aria-label="What the last check found">
+  <li class="tile {% if latest.counts.public_buckets %}tone-red{% else %}tone-green{% endif %}"><span class="tile-label">Buckets open to the internet</span><span class="stat">{{ latest.counts.public_buckets|default:0 }}<small> of {{ latest.counts.buckets|default:0 }}</small></span><span class="tile-foot">{% if latest.counts.unknown_buckets %}{{ latest.counts.unknown_buckets }} could not be judged{% else %}storage (S3) buckets{% endif %}</span></li>
+  <li class="tile {% if latest.counts.open_addresses %}tone-amber{% else %}tone-green{% endif %}"><span class="tile-label">Addresses with sensitive ports open</span><span class="stat">{{ latest.counts.open_addresses|default:0 }}<small> of {{ latest.counts.addresses|default:0 }}</small></span><span class="tile-foot">public addresses of machines</span></li>
+  <li class="tile {% if latest.counts.public_databases %}tone-amber{% else %}tone-green{% endif %}"><span class="tile-label">Databases with a public address</span><span class="stat">{{ latest.counts.public_databases|default:0 }}<small> of {{ latest.counts.databases|default:0 }}</small></span><span class="tile-foot">managed databases (RDS)</span></li>
+  <li class="tile tone-gray"><span class="tile-label">Unused firewalls open to everyone</span><span class="stat">{{ latest.counts.idle_groups|default:0 }}</span><span class="tile-foot">{{ latest.counts.balancers|default:0 }} public load balancer{{ latest.counts.balancers|default:0|pluralize }} · {{ latest.counts.regions|default:0 }} region{{ latest.counts.regions|default:0|pluralize }} read</span></li>
+</ul>
+<p class="section-note">Last check {{ latest.started_at|date:"Y-m-d H:i" }} UTC:
+  {% if latest.status == "done" %}<span class="badge badge-ok">Done</span>{% elif latest.status == "partial" %}<span class="badge badge-warn">Done, with gaps</span> some reads failed, so nothing they cover was closed.{% else %}<span class="badge badge-fail">Failed</span> {{ latest.error }}{% endif %}
+  {% if latest.findings_opened or latest.findings_resolved %}{{ latest.findings_opened }} finding{{ latest.findings_opened|pluralize }} opened, {{ latest.findings_resolved }} closed.{% elif latest.status != "failed" %}No finding opened or closed.{% endif %}</p>
+{% endif %}
+
+<div class="panel-head">
+  <h2>Problems found in this account</h2>
+  <a href="{% url 'remediation:list' organization.slug %}">All problems to fix</a>
+</div>
+{% if findings %}
+  <div class="table-wrap">
+    <table>
+      <caption class="visually-hidden">Open findings from this account</caption>
+      <thead><tr><th scope="col">Priority</th><th scope="col">Problem</th><th scope="col">Where</th><th scope="col">Fix by</th></tr></thead>
+      <tbody>
+        {% for finding in findings %}
+          <tr>
+            <td><span class="badge badge-{{ finding.priority }}">{{ finding.get_priority_display }}</span></td>
+            <td><a class="row-link" href="{% url 'remediation:detail' organization.slug finding.pk %}">{{ finding.title }}</a></td>
+            <td class="small"><code>{{ finding.asset.identifier }}</code><br><span class="muted">{{ finding.change.region }}</span></td>
+            <td class="nowrap small">{{ finding.due_at|date:"Y-m-d"|default:"—" }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty"><p>{% if latest %}No open problem from this account.{% else %}Nothing yet: the first check has not run.{% endif %}</p></div>
+{% endif %}
+
+{% if read %}
+<div class="panel-head">
+  <h2>What the last check read</h2>
+  <p class="muted small">{{ read.regions|length }} region{{ read.regions|length|pluralize }}: {{ read.regions|join:", "|default:"none" }}</p>
+</div>
+
+<h3>Storage buckets (S3)</h3>
+<p class="section-note">Block Public Access for the whole account:
+  {% if read.guardrails|length == 4 %}<span class="badge badge-ok">All four settings on</span>{% elif read.guardrails %}<span class="badge badge-warn">{{ read.guardrails|join:", " }} on</span>{% else %}<span class="badge badge-warn">Off</span> Each bucket relies on its own settings, so one can be opened by mistake.{% endif %}</p>
+{% if read.storage %}
+  <div class="table-wrap">
+    <table>
+      <caption class="visually-hidden">Buckets</caption>
+      <thead><tr><th scope="col">Bucket</th><th scope="col">Region</th><th scope="col">Open to the internet?</th><th scope="col">Why</th></tr></thead>
+      <tbody>
+        {% for item in read.storage %}
+          <tr>
+            <td><code>{{ item.bucket.name }}</code></td>
+            <td class="small">{{ item.bucket.region|default:"—" }}</td>
+            <td>{% if not item.bucket.complete %}<span class="badge badge-neutral">Could not judge</span>{% elif item.bucket.write %}<span class="badge badge-fail">Yes, anyone can write</span>{% elif item.bucket.public %}<span class="badge badge-warn">Yes, anyone can read</span>{% else %}<span class="badge badge-ok">No</span>{% endif %}</td>
+            <td class="small">{% for reason in item.bucket.reasons %}{{ reason }} {% endfor %}{% for reason in item.bucket.blocked %}<span class="muted">{{ reason }}</span> {% endfor %}{% if not item.bucket.complete %}<span class="muted">Some of its settings could not be read; see the reads below.</span>{% endif %}{% if not item.bucket.reasons and not item.bucket.blocked and item.bucket.complete %}<span class="muted">Nothing lets the public in{% if item.bucket.guardrails %}, and {{ item.bucket.guardrails|length }} of 4 Block Public Access settings are on{% endif %}.</span>{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty"><p>No bucket.</p></div>
+{% endif %}
+
+<h3>Machines with a public address (EC2)</h3>
+{% if read.machines %}
+  <div class="table-wrap">
+    <table>
+      <caption class="visually-hidden">Machines with a public address</caption>
+      <thead><tr><th scope="col">Machine</th><th scope="col">State</th><th scope="col">Public addresses</th><th scope="col">Firewalls (security groups)</th></tr></thead>
+      <tbody>
+        {% for item in read.machines %}
+          <tr>
+            <td>{{ item.machine.name|default:item.machine.id }}<br><span class="muted small"><code>{{ item.machine.id }}</code> · {{ item.machine.region }}</span></td>
+            <td>{% if item.machine.state == "running" %}<span class="badge badge-info">Running</span>{% else %}<span class="badge badge-neutral">{{ item.machine.state|capfirst }}</span>{% endif %}</td>
+            <td class="small">{% for address in item.addresses %}<code>{{ address.ip }}</code>{% if address.exposure %} <span class="badge badge-{% if address.exposure.signals.critical_port %}fail{% else %}warn{% endif %}">Open: {{ address.exposure.details.ports|length }} sensitive port{{ address.exposure.details.ports|length|pluralize }}</span>{% endif %}<br>{% endfor %}</td>
+            <td class="small">{% for group in item.groups %}<code>{{ group.id }}</code>{% if group.name %} {{ group.name }}{% endif %}{% if group.open %} <span class="muted">(opens ports to everyone)</span>{% endif %}<br>{% endfor %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="section-note">A stopped machine keeps its Elastic IP but answers nothing until it runs again; it opens no finding.</p>
+{% else %}
+  <div class="empty"><p>No machine with a public address.</p></div>
+{% endif %}
+{% if read.spare_addresses %}
+  <p class="small">Public addresses the account holds but no machine uses (Elastic IPs): {% for address in read.spare_addresses %}<code>{{ address.ip }}</code> <span class="muted">({{ address.region }}{% if address.attached_to %}, {{ address.attached_to }}{% endif %})</span>{% if not forloop.last %}, {% endif %}{% endfor %}.</p>
+{% endif %}
+
+<h3>Load balancers that face the internet</h3>
+{% if read.balancers %}
+  <div class="table-wrap">
+    <table>
+      <caption class="visually-hidden">Public load balancers</caption>
+      <thead><tr><th scope="col">Name</th><th scope="col">Kind</th><th scope="col">Public name</th><th scope="col">Ports</th></tr></thead>
+      <tbody>
+        {% for balancer in read.balancers %}
+          <tr><td>{{ balancer.name }}<br><span class="muted small">{{ balancer.region }}</span></td><td class="small">{{ balancer.kind|capfirst }}</td><td class="small"><code>{{ balancer.dns_name }}</code></td><td class="small">{{ balancer.ports|join:", "|default:"—" }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty"><p>No public load balancer.</p></div>
+{% endif %}
+
+<h3>Databases (RDS)</h3>
+{% if read.databases %}
+  <div class="table-wrap">
+    <table>
+      <caption class="visually-hidden">Databases</caption>
+      <thead><tr><th scope="col">Database</th><th scope="col">Engine</th><th scope="col">Address</th><th scope="col">Public?</th></tr></thead>
+      <tbody>
+        {% for item in read.databases %}
+          <tr>
+            <td>{{ item.database.id }}<br><span class="muted small">{{ item.database.region }}</span></td>
+            <td class="small">{{ item.database.engine|default:"—" }}</td>
+            <td class="small"><code>{{ item.database.host|default:"—" }}{% if item.database.port %}:{{ item.database.port }}{% endif %}</code></td>
+            <td>{% if not item.database.public %}<span class="badge badge-ok">No</span>{% elif item.exposure.signals.reachable %}<span class="badge badge-fail">Yes, anyone can try</span>{% else %}<span class="badge badge-warn">Yes, firewall limits who</span>{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty"><p>No database.</p></div>
+{% endif %}
+
+{% if read.idle_groups %}
+  <h3>Unused firewalls open to everyone</h3>
+  <p class="section-note">No running machine or public database uses them now, so they open no finding. Anything that starts using one is open at once: delete them, or close their rules.</p>
+  <div class="table-wrap">
+    <table>
+      <caption class="visually-hidden">Unused security groups with sensitive ports open</caption>
+      <thead><tr><th scope="col">Security group</th><th scope="col">Region</th><th scope="col">Opens to everyone</th></tr></thead>
+      <tbody>
+        {% for group in read.idle_groups %}
+          <tr><td><code>{{ group.group }}</code>{% if group.name %} {{ group.name }}{% endif %}</td><td class="small">{{ group.region }}</td><td class="small">{{ group.ports }}{% if group.critical %} <span class="badge badge-warn">includes remote administration or databases</span>{% endif %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endif %}
+
+<details class="explain"{% if read.errors %} open{% endif %}>
+  <summary>Every read of the last check{% if read.errors %}: {{ read.errors|length }} failed{% endif %}</summary>
+  <p class="small">Signed in as <code>{{ read.identity|default:"—" }}</code>.{% if read.truncated %} Stopped at the limit: {{ read.truncated|join:", " }}.{% endif %} A failed read keeps every finding it covers open: we close a finding only after a complete read.</p>
+  <div class="table-wrap">
+    <table>
+      <caption class="visually-hidden">Reads of the last check</caption>
+      <thead><tr><th scope="col">Read</th><th scope="col">Region</th><th scope="col" class="num">Requests</th><th scope="col">Permission</th><th scope="col">Result</th></tr></thead>
+      <tbody>
+        {% for call in read.calls %}
+          <tr><td class="small">{{ call.service }} {{ call.operation }}</td><td class="small">{{ call.region|default:"—" }}</td><td class="num">{{ call.count }}</td><td class="small"><code>{{ call.permission|default:"none needed" }}</code></td><td>{% if call.error %}<span class="badge badge-fail">{{ call.error }}</span>{% else %}<span class="badge badge-ok">Read</span>{% endif %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</details>
+{% endif %}
+
+{% if account.access == "role" %}
+<details class="explain"{% if not account.verified_at %} open{% endif %}>
+  <summary>Set up the read-only role in AWS</summary>
+  <ol>
+    <li>In the AWS console, open <strong>IAM</strong> (Identity and Access Management) → <strong>Roles</strong> → <strong>Create role</strong> → <strong>Custom trust policy</strong>, and paste the trust policy. It lets only the platform's identity{% if principal %} (<code>{{ principal }}</code>){% endif %} in, and only with your external ID <code>{{ account.external_id }}</code>.
+      <pre><code>{{ trust_policy }}</code></pre></li>
+    <li>Add a permissions policy with the reads below, and nothing else (an inline policy is enough):
+      <pre><code>{{ read_policy }}</code></pre></li>
+    <li>Name the role, for example <code>BreakwaterReadOnly</code>, create it, and copy its ARN (AWS's full name for it, shown on the role's page) into the settings below.</li>
+    <li>Press <strong>Test the connection</strong>. We first ask AWS to let us in without the external ID: AWS must refuse. Then we come in with it and ask who we are.</li>
+  </ol>
+  <p class="small muted">The external ID is not a secret: it makes sure the platform reads this account only for {{ organization.name }}. In AWS's logs (CloudTrail), the platform's sessions are named <code>{{ account.session_name }}</code>.</p>
+</details>
+{% endif %}
+
+<div class="panel-head"><h2>Recent checks</h2></div>
+{% if checks %}
+  <div class="table-wrap">
+    <table>
+      <caption class="visually-hidden">Recent checks of this account</caption>
+      <thead><tr><th scope="col">Started</th><th scope="col">By</th><th scope="col" class="num">Reads</th><th scope="col" class="num">Opened</th><th scope="col" class="num">Closed</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+        {% for check in checks %}
+          <tr>
+            <td class="nowrap">{{ check.started_at|date:"Y-m-d H:i" }}</td>
+            <td>{% if check.started_by %}{{ check.started_by.first_name|default:check.started_by.username }}{% else %}{{ check.get_trigger_display }}{% endif %}</td>
+            <td class="num">{{ check.counts.calls|default:"—" }}</td>
+            <td class="num">{{ check.findings_opened }}</td>
+            <td class="num">{{ check.findings_resolved }}</td>
+            <td>{% if check.status == "done" %}<span class="badge badge-ok">Done</span>{% elif check.status == "partial" %}<span class="badge badge-warn">Done, with gaps</span>{% elif check.status == "failed" %}<span class="badge badge-fail" title="{{ check.error }}">Failed</span>{% elif check.started_at < stale_after %}<span class="badge badge-monitor">Did not finish</span>{% else %}<span class="badge badge-running">Running</span>{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty"><p>No check yet.</p></div>
+{% endif %}
+
+{% if can_admin %}
+<div class="grid-2">
+  <section aria-labelledby="settings-title">
+    <div class="panel-head"><h2 id="settings-title">Settings</h2></div>
+    <form method="post" action="{% url 'cloud:update' organization.slug account.pk %}" class="card form-card">
+      {% csrf_token %}
+      <label for="label">Name</label>
+      <input type="text" id="label" name="label" value="{{ account.label }}" maxlength="80">
+      {% if account.access == "role" %}
+        <label for="role_arn">Role ARN</label>
+        <input type="text" id="role_arn" name="role_arn" value="{{ account.role_arn }}" maxlength="600" placeholder="arn:aws:iam::{{ account.account_id }}:role/BreakwaterReadOnly" autocomplete="off">
+        <p class="helptext">Another role must pass the connection test again before the next check.</p>
+      {% endif %}
+      <label for="regions">Regions to read</label>
+      <select id="regions" name="regions" multiple size="6">
+        {% for region in regions %}<option value="{{ region }}"{% if region in account.regions %} selected{% endif %}>{{ region }}</option>{% endfor %}
+      </select>
+      <p class="helptext">Leave empty to read every region the account has turned on. A finding in a region you stop reading stays open until you close it.</p>
+      <div><input type="checkbox" id="enabled" name="enabled"{% if account.enabled %} checked{% endif %}><label for="enabled">Check this account every day</label></div>
+      <button type="submit">Save</button>
+    </form>
+  </section>
+  <section aria-labelledby="remove-title">
+    <div class="panel-head"><h2 id="remove-title">Remove the account</h2></div>
+    <form method="post" action="{% url 'cloud:remove' organization.slug account.pk %}" class="card form-card" onsubmit="return confirm('Remove this account? What it reported will no longer be shown.');">
+      {% csrf_token %}
+      <p class="small">What it reported is no longer shown and its checks are deleted. The activity record keeps what happened. Delete the role in AWS too.</p>
+      <button type="submit" class="danger">Remove</button>
+    </form>
+  </section>
+</div>
+{% endif %}
+{% endblock %}

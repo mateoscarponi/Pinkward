@@ -74,6 +74,9 @@ def test_the_rules_file_names_real_fingerprints_and_cited_sources():
         "lookalike-domain-ready-for-phishing",
         "forged-mail-delivered-without-enforcement",
         "own-mail-failing-under-enforcement",
+        "public-bucket-anyone-can-write",
+        "cloud-firewall-opens-critical-port",
+        "public-database-open-to-everyone",
     ]
     for rule in rules:
         for condition in rule.when:

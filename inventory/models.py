@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.db import models
+from django.utils import timezone
 
 from orgs.models import Organization
 from scopes.models import Scope
@@ -46,8 +47,14 @@ class ImportBatch(models.Model):
         return f"{self.get_source_display()} import {self.created_at:%Y-%m-%d %H:%M}"
 
 
+# Sources that are cloud accounts (ADR 0014): what they report is confirmed by the account's own
+# API, not by a scope, and is never tested or looked up.
+CLOUD_SOURCES = frozenset({"aws"})
+
+
 class Asset(models.Model):
-    """Something an organization exposes to the internet, inside a verified scope.
+    """Something an organization exposes to the internet, inside a verified scope or reported by
+    one of its connected cloud accounts (ADR 0014).
 
     Most assets are network services (address, port, transport). Other kinds describe the rest of
     an organization's attack surface: its domains and host names, addresses, certificates, mail
@@ -65,7 +72,7 @@ class Asset(models.Model):
         CODE_REPOSITORY = "code_repository", "Code repository"
 
     class Status(models.TextChoices):
-        CONFIRMED = "confirmed", "Confirmed (inside a verified scope)"
+        CONFIRMED = "confirmed", "Confirmed (a verified scope or a connected cloud account)"
         CANDIDATE = "candidate", "Candidate (not verified yet)"
 
     class Transport(models.TextChoices):
@@ -82,6 +89,15 @@ class Asset(models.Model):
     organization = models.ForeignKey(Organization, on_delete=models.CASCADE, related_name="assets")
     scope = models.ForeignKey(
         Scope, null=True, blank=True, on_delete=models.SET_NULL, related_name="assets"
+    )
+    # The connected cloud account that reports it (ADR 0014). It shows the asset like a verified
+    # scope would, but allows no test, check or lookup of it.
+    cloud_account = models.ForeignKey(
+        "cloud.CloudAccount",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="assets",
     )
     kind = models.CharField(max_length=16, choices=Kind.choices, default=Kind.SERVICE)
     identifier = models.CharField(
@@ -147,6 +163,16 @@ class Asset(models.Model):
         return self.endpoint
 
     @property
+    def is_cloud(self) -> bool:
+        return self.cloud_account_id is not None or self.discovered_via in CLOUD_SOURCES
+
+    def status_with(self, scope) -> str:
+        """Its status once ``scope`` is known: a cloud account confirms it without one."""
+        return (
+            self.Status.CONFIRMED if scope is not None or self.is_cloud else self.Status.CANDIDATE
+        )
+
+    @property
     def is_service(self) -> bool:
         return self.kind == self.Kind.SERVICE
 
@@ -156,6 +182,16 @@ class Asset(models.Model):
             return self.identifier
         host = f"[{self.ip}]" if ":" in self.ip else self.ip
         return f"{host}:{self.port}/{self.transport}"
+
+
+def visible(prefix: str = "", now=None) -> models.Q:
+    """What an organization sees (ADR 0001): an asset inside a verified scope, or one that a
+    connected cloud account reports (ADR 0014). ``prefix`` reaches the asset from another model,
+    as ``asset__``."""
+    now = now or timezone.now()
+    return models.Q(**{f"{prefix}scope__verified_until__gt": now}) | models.Q(
+        **{f"{prefix}cloud_account__isnull": False}
+    )
 
 
 class Observation(models.Model):

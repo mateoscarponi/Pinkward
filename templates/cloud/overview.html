@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block head %}{% if running %}<meta http-equiv="refresh" content="5">{% endif %}{% endblock %}
+{% block title %}Cloud accounts · {{ organization.name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">What is exposed</p>
+    <h1>Cloud accounts</h1>
+    <p class="sub">What your accounts at Amazon Web Services (AWS) put on the internet, read from the accounts themselves: storage open to anyone, firewall rules that open sensitive ports to everyone, public addresses, load balancers and databases. We only read. Nothing in the account is changed, and nothing found in it is tested or looked up.</p>
+  </div>
+</header>
+
+{% if running %}
+  <p class="message" role="status"><span class="badge badge-running">Running</span>
+    Reading an account. This page updates by itself.</p>
+{% endif %}
+
+<details class="explain">
+  <summary>How it works, and what we can and cannot see</summary>
+  <ul>
+    <li>You create a <strong>role</strong> in your AWS account: an identity the platform may use for a few minutes at a time. Its <strong>policy</strong> (the list of what it may do, written for AWS's access system, IAM) allows only the {{ permissions|length }} reads below. AWS itself refuses anything else.</li>
+    <li>The role trusts the platform only when it brings your <strong>external ID</strong>, a code we make for each account. So another customer of this platform cannot point it at your account. Before the first check we prove that AWS refuses the platform without that code.</li>
+    <li>Each session lasts {{ limits.session_minutes }} minutes and carries its own copy of the read-only policy, so even a role with more rights reads only this. No key of yours is ever stored.</li>
+    <li>Every account is checked once a day, and whenever you press <strong>Check now</strong>. What it exposes joins your inventory and opens findings, prioritised like every other finding. A finding closes by itself, as verified fixed, when a later check reads the same place completely and no longer sees the problem.</li>
+    <li>We never read the contents of a bucket, a database or a machine: only how they are set up.</li>
+  </ul>
+</details>
+
+{% if not configured %}
+  <div class="card">
+    <p><span class="badge badge-neutral">Off</span> Your operator has not connected the platform to AWS yet. Until then no account can be read, and the platform cannot reach AWS at all.</p>
+    <p class="small muted">For operators: set <code>CLOUD_AWS_ACCESS_KEY_ID</code> and <code>CLOUD_AWS_SECRET_ACCESS_KEY</code> in the environment, for an AWS identity that may only assume roles (<code>sts:AssumeRole</code>). The keys are never stored in the database.</p>
+  </div>
+{% endif %}
+
+<div class="panel-head">
+  <h2>Accounts</h2>
+  {% if accounts %}<p class="muted small">{{ accounts|length }} connected</p>{% endif %}
+</div>
+{% if accounts %}
+  <div class="table-wrap">
+    <table>
+      <caption class="visually-hidden">Connected cloud accounts</caption>
+      <thead><tr><th scope="col">Account</th><th scope="col">How we read it</th><th scope="col">Regions</th><th scope="col">Last check</th><th scope="col" class="num">Public buckets</th><th scope="col" class="num">Open addresses</th><th scope="col" class="num">Public databases</th></tr></thead>
+      <tbody>
+        {% for account in accounts %}
+          <tr>
+            <td><a class="row-link" href="{% url 'cloud:account' organization.slug account.pk %}">{{ account.label|default:"AWS account" }}</a><br><span class="muted small"><code>{{ account.account_id }}</code></span></td>
+            <td class="small">{% if account.access == "role" %}Read-only role{% else %}The platform's keys{% endif %}
+              {% if not account.enabled %}<br><span class="badge badge-neutral">Turned off</span>{% elif account.verified_at %}<br><span class="badge badge-ok">Connection tested</span>{% else %}<br><span class="badge badge-warn">Not tested yet</span>{% endif %}</td>
+            <td class="small">{% if account.regions %}{{ account.regions|join:", " }}{% else %}Every region it has turned on{% endif %}</td>
+            <td class="small nowrap">{% if account.is_running %}<span class="badge badge-running">Running</span>
+              {% elif account.latest %}{{ account.latest.started_at|date:"Y-m-d H:i" }}<br>
+                {% if account.latest.status == "done" %}<span class="badge badge-ok">Done</span>{% elif account.latest.status == "partial" %}<span class="badge badge-warn">Done, with gaps</span>{% elif account.latest.status == "failed" %}<span class="badge badge-fail" title="{{ account.latest.error }}">Failed</span>{% else %}<span class="badge badge-monitor">Did not finish</span>{% endif %}
+              {% else %}<span class="muted">Not yet</span>{% endif %}</td>
+            <td class="num">{{ account.latest.counts.public_buckets|default_if_none:"—" }}</td>
+            <td class="num">{{ account.latest.counts.open_addresses|default_if_none:"—" }}</td>
+            <td class="num">{{ account.latest.counts.public_databases|default_if_none:"—" }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty"><p>No account connected yet.{% if can_connect and configured %} Connect one below.{% elif not can_connect %} An administrator of {{ organization.name }} can connect one.{% endif %}</p></div>
+{% endif %}
+
+{% if can_connect and configured %}
+<div class="grid-2">
+  <section aria-labelledby="connect-title">
+    <div class="panel-head"><h2 id="connect-title">Connect an AWS account</h2></div>
+    <form method="post" action="{% url 'cloud:connect' organization.slug %}" class="card form-card">
+      {% csrf_token %}
+      <label for="account_id">AWS account number</label>
+      <input type="text" id="account_id" name="account_id" value="{{ form.account_id|default:'' }}" inputmode="numeric" pattern="[0-9]{12}" maxlength="12" required autocomplete="off">
+      <p class="helptext">The 12 digits AWS shows under your account name, top right in the AWS console.</p>
+      <label for="label">Name <span class="muted small">(optional)</span></label>
+      <input type="text" id="label" name="label" value="{{ form.label|default:'' }}" maxlength="80" placeholder="Production">
+      <fieldset class="choices">
+        <legend>How the platform reads it</legend>
+        {% for option in access %}
+          <label class="choice{% if option.why %} unavailable{% endif %}"><input type="radio" name="access" value="{{ option.value }}"{% if form.access == option.value %} checked{% endif %}{% if option.why %} disabled{% endif %}>
+            <span><b>{% if option.value == "role" %}A read-only role in your account (recommended){% else %}The platform's own keys{% endif %}</b>
+              <span class="small muted">{% if option.why %}{{ option.why }}{% elif option.value == "role" %}You create the role; we show its two policies once the account is connected.{% else %}For an operator who runs the platform for one organization: the keys in the environment belong to this account.{% endif %}</span></span></label>
+        {% endfor %}
+      </fieldset>
+      <label for="role_arn">Role ARN <span class="muted small">(for a role)</span></label>
+      <input type="text" id="role_arn" name="role_arn" value="{{ form.role_arn|default:'' }}" maxlength="600" placeholder="arn:aws:iam::123456789012:role/BreakwaterReadOnly" autocomplete="off">
+      <p class="helptext">An ARN is AWS's full name for something. Leave it empty for now: the role needs the external ID we make when you connect, and the account's page shows how to create it.</p>
+      <label for="regions">Regions to read <span class="muted small">(optional)</span></label>
+      <select id="regions" name="regions" multiple size="6">
+        {% for region in regions %}<option value="{{ region }}"{% if region in form.regions %} selected{% endif %}>{{ region }}</option>{% endfor %}
+      </select>
+      <p class="helptext">Leave empty to read every region the account has turned on. Hold Ctrl (or Cmd) to choose several.</p>
+      <button type="submit">Connect</button>
+    </form>
+  </section>
+  {% include "cloud/_reads.html" %}
+</div>
+{% else %}
+  {% if training_full %}<p class="muted small">This training organization reads one recorded account, connected above. In your own organization, an administrator connects each AWS account here, and its page shows the role to create.</p>{% endif %}
+  {% include "cloud/_reads.html" %}
+{% endif %}
+{% endblock %}

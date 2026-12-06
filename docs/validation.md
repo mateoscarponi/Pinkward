@@ -10,12 +10,12 @@ on PostgreSQL 17 with Python 3.12 and 3.13.
 
 | Check | Result |
 |-------|--------|
-| Automated tests | 945 passed locally (2026-12-05, with the remediation assistant and its 53 evals), none of them able to reach past the computer or call a model; green on PostgreSQL in CI |
-| Line and branch coverage | 95.5% (2026-12-05, now measuring the remediation assistant too; CI minimum: 80%) |
+| Automated tests | 1,014 passed locally (2026-12-05, with the cloud connector, read from recordings and from moto, an AWS simulator), none of them able to reach past the computer, call a model or reach AWS; green on PostgreSQL in CI |
+| Line and branch coverage | 95.8% (2026-12-05, now measuring the cloud connector too; CI minimum: 80%) |
 | `manage.py check --deploy` with production settings | No issues (one documented, silenced warning: HSTS preload is an operator decision) |
 | Pending migrations | None |
 | `pip-audit` on hash-pinned runtime dependencies | No known vulnerabilities |
-| CycloneDX SBOM (runtime) | Generated, 33 components (defusedxml added with the DMARC reports; none added with the remediation assistant) |
+| CycloneDX SBOM (runtime) | Generated, 35 components (botocore and jmespath added with the cloud connector) |
 | Knowledge base | 26 fingerprints in 8 packs and 27 Suricata rules, all valid; the 35 cited sources were checked and are reachable, and so were the 2 added with look-alike domains and the 2 RFCs the DMARC change types cite (2026-12-05) |
 | CI workflows | Parsed strictly by a test (`tests/test_workflows.py`); every action pinned to a commit |
 | Browser walk-through of the running application | Local mode with both training scenarios; 113 pages reached from the organizations list, all rendered with HTTP 200, none with an inline script, style or event handler under the strict CSP, and no console errors; every form and action exercised end to end, including both two-person approvals, a background test run ended by the emergency stop, and discovery in the background |
@@ -90,6 +90,12 @@ proves it. Abuse cases refer to [`threat-model.md`](threat-model.md).
 | 61 | Run up the bill with drafts | One pending draft per finding and 20 model drafts an hour per organization; tokens, size and time bounded | `test_one_draft_at_a_time_per_finding_and_an_hourly_limit`, `test_hosted_transport_errors_and_oversized_answers` |
 | 62 | Change the assistant's settings, ask for or review drafts without the role, or read another organization's drafts | Administrators change settings, analysts ask and review, viewers read; 404 for non-members | `test_only_administrators_change_the_settings`, `test_viewers_read_drafts_but_cannot_ask_or_review`, `test_drafts_of_another_organization_are_not_found` |
 | 63 | Take an old or unreviewed draft for checked advice | Every draft is labelled *Draft* until reviewed, both decisions are audited, and the page says when the finding's priority changed since | `test_an_analyst_gets_an_offline_draft_to_review`, `test_reviewing_and_discarding_are_audited`, `test_a_draft_says_when_the_finding_changed` |
+| 64 | Connect a role that trusts the platform without the external ID, so another customer could read the account | The connection test asks for the role without the external ID first and refuses a role that AWS lets in; no check runs before a passed test, and another role needs a new test | `test_a_role_passes_the_test_only_when_it_requires_the_external_id`, `test_a_failed_test_says_why_and_is_recorded`, `test_changing_the_role_means_testing_the_connection_again` |
+| 65 | Read an account with credentials of another one, or with the platform's own keys for another organization | Every read compares the account the credentials answer for; the platform's keys read directly only for the organization named in the environment | `test_credentials_of_another_account_read_nothing`, `test_the_platforms_keys_read_only_the_organization_they_belong_to`, `test_the_ways_in_depend_on_the_platform` |
+| 66 | Use a broad role to read files or change the account | Every session carries the read policy as its session policy and lasts 15 minutes; only read calls exist, and the policy has no wildcard or object read | `test_a_role_session_is_short_and_limited_to_the_reads`, `test_the_policies_allow_only_reads_and_trust_only_the_platform_with_the_external_id`, `test_the_readme_shows_the_minimal_read_policy` |
+| 67 | Make the connector reach another host, or AWS while it is not configured | botocore's client is replaced; requests go through netsafe to the AWS endpoints only, one label at most in front, and to none while the keys are missing; a refusal is not retried | `test_the_guard_lets_through_aws_endpoints_only_while_the_connector_is_configured`, `test_live_calls_are_signed_by_botocore_and_sent_only_through_the_guard`, `test_api_requests_reach_only_registered_hosts_and_keep_the_query`, `test_botocore_sends_through_the_guard_and_its_errors_become_botocore_errors` |
+| 68 | Close a finding by making a read fail, by cutting a list, or by no longer reading a region | Closing needs a complete read of the same service and region; buckets also need the whole list and the account's settings | `test_an_incomplete_read_closes_nothing`, `test_a_list_cut_at_the_limit_leaves_its_region_unread`, `test_without_the_whole_list_of_buckets_the_account_storage_stays_unread`, `test_without_the_account_settings_no_bucket_is_judged` |
+| 69 | Connect, test, check, change or remove an account without the role, or open another organization's account | Administrators connect, test, change and remove; analysts check, six an hour; viewers read; 404 for other organizations | `test_viewers_see_the_account_and_what_its_check_read`, `test_analysts_start_checks_within_limits`, `test_administrators_connect_test_change_check_and_remove_accounts` |
 
 ### Found by the local mode review
 
@@ -153,6 +159,11 @@ This is a self-review against the areas covered by OWASP ASVS 5.0, not a formal 
   step of the plan; recorded answers of a hosted and a local model are judged by the check made for
   their mistake (`tests/test_assistant_evals.py`). No test calls a model: how well a real model's
   drafts read has not been measured yet.
+- **Cloud connector.** Every recorded answer is checked against botocore's description of the call
+  (`test_the_recordings_have_the_shapes_aws_answers_with`), and the same reader reads an account
+  built in moto, an AWS simulator, through the real botocore clients
+  (`test_the_reader_understands_aws_answers`). How S3 judges public access was written from AWS's
+  documentation (R13.1) and covered case by case; it has not been compared with a real account.
 - **Detection content.** Suricata rules use only documented keywords. Sigma rules are validated for
   the required fields and keep stable identifiers across exports. False-positive rates on real
   traffic have not been measured yet.
@@ -187,6 +198,9 @@ deployments to be validated.
   recorded answers of a hosted and a local model; it needs a run with a real model, reviewed by
   people who know the systems. Redaction hides the names the platform knows and every address
   and e-mail pattern; it was tested on the synthetic scenarios only.
+- The cloud connector (ADR 0014) has read a recorded account and moto's simulation only; it needs a
+  first read of a real account with the documented role, and the two policies should pass IAM
+  Access Analyzer's policy validation in that account.
 - Signed releases and SLSA build provenance are planned for the first tagged release.
 - Classification accuracy and detection false-positive rates need a labelled real-world dataset,
   ideally from a CERT pilot.

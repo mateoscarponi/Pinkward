@@ -15,6 +15,7 @@ from datetime import timedelta
 from django.utils import timezone
 
 from drills import services as drills
+from inventory.models import visible
 from knowledge.registry import definition
 from metrics.compute import organization_summary
 from posture import services as posture
@@ -175,7 +176,7 @@ def evidence(organization) -> dict:
             ],
         }
         add(["GV.RR-02"], [18], item, gap=False)
-    assets = organization.assets.filter(scope__verified_until__gt=timezone.now()).count()
+    assets = organization.assets.filter(visible()).count()
     if assets:
         add(["ID.AM-01"], [1], {"type": "asset_inventory", "assets": assets}, gap=False)
     return {"csf": csf, "cis": cis}

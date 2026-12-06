@@ -29,6 +29,7 @@ flowchart LR
     SS["Shadowserver report CSV"]
     INV["Own inventory CSV"]
     SH["Search engine (Shodan): one verified address at a time"]
+    CL["Own cloud accounts (AWS): a read-only role"]
   end
   subgraph Platform
     SC["Scope lock: drop anything outside verified scopes"]
@@ -44,6 +45,7 @@ flowchart LR
   SS --> SC
   INV --> SC
   SH --> SC
+  CL --> PR
   SC --> KB --> PR
   VI --> PR
   PR --> RM --> OWN
@@ -78,6 +80,7 @@ front-end dependencies, so a strict Content-Security-Policy is possible.
 | `networks` | The organization's networks from registry and routing records, and their proof by registry record and reverse DNS | 18 |
 | `dmarc` | DMARC aggregate reports from uploads or a mailbox, who sends mail in the domain's name, the guided path to `p=reject`, findings | 19 |
 | `assistant` | Plain-language drafts of a finding and its fix from the knowledge base, with citations, checks, redaction and interchangeable providers | 20 |
+| `cloud` | Read-only cloud connector, AWS first: accounts, the read through the egress guard, exposure rules, inventory and findings | 21 |
 | `detection` | Suricata and Sigma rule generation | 5 |
 | `intel` | Decoy event import, STIX 2.1 export, search-engine connector | 5, 16 |
 
@@ -826,6 +829,69 @@ shows the answer, the checks and what left the platform. Acronyms carry their me
 use. Training organizations have the built-in assistant on, and the logistics scenario comes with
 two drafts, one of them reviewed (`assistant/training.py`).
 
+## Cloud accounts (`cloud`)
+
+Implements [ADR 0014](adr/0014-cloud-connector.md): what an organization's AWS accounts expose,
+read from the accounts' own API with read-only credentials (D13.1 to D13.4).
+
+**Credentials** (`cloud/services.py`). The platform's identity is in the environment only
+(`CLOUD_AWS_ACCESS_KEY_ID`, `CLOUD_AWS_SECRET_ACCESS_KEY`, `CLOUD_AWS_SESSION_TOKEN`). An
+administrator connects an account by its number; the platform makes an external ID for it, and
+the account's page shows the trust policy (the platform's identity, read with `GetCallerIdentity`,
+and that external ID) and the read policy. Once the role's ARN is pasted, *Test the connection*
+asks for the role without the external ID, which AWS must refuse, then with it, and compares the
+account the session answers for. A check assumes the role for 15 minutes with the read policy as
+its session policy. With `CLOUD_AWS_KEYS_ORGANIZATION`, the keys read that one organization's
+account directly.
+
+**Reading** (`cloud/providers/aws.py`). botocore builds, signs and parses the calls of ADR 0014,
+section 1, from a session that reads no file or profile; its HTTP client is replaced by
+`GuardedHttp`, which sends through `netsafe.api_request`. netsafe lets the connector
+(`register_api("aws", ...)`) reach the regional endpoints of STS, EC2, Elastic Load Balancing,
+RDS, S3 and S3 Control in the 34 regions of the commercial partition, with one more label for a
+bucket or an account number, and only while keys are configured. Pages of 100, at most 1,000
+buckets and 2,000 of each other resource per region, 5 MB and 30 seconds per answer, three tries
+with a growing wait when AWS throttles. The reader keeps, per call, how many requests it made, the
+error code and the permission it needed, and which services and regions it read completely. What
+a provider returns is defined in `cloud/providers/base.py`, so Azure and Google Cloud need a
+reader and nothing else.
+
+**Exposure** (`cloud/analysis.py`). Buckets that S3 itself lets anyone reach (bucket policy, access
+control list, Block Public Access of the bucket and of the account, ACLs turned off); running
+machines whose public address a security group opens to `0.0.0.0/0` (IPv4) or `::/0` (IPv6) on a
+sensitive port, from EC2.19's 24 and the knowledge base's own; databases with a public address,
+and whether a rule opens their port too. Groups open to anyone that nothing public uses are listed
+apart, without a finding. A finding's fix names the group and the rules to remove.
+
+**Findings** (`cloud/findings.py`). Each bucket, public address, internet-facing load balancer and
+public database becomes an asset tied to its account (`Asset.cloud_account`), shown like an asset
+of a verified scope (`inventory.models.visible`) and never tested. Three change types open findings
+through the model of ADR 0003, raised by the signals `writable`, `critical_port` and `reachable`
+(`knowledge/combinations.yaml`). A finding closes as verified fixed when a later check read its
+service and region completely and no longer sees it, and reopens if it comes back.
+
+| Situation | What the check does |
+|-----------|---------------------|
+| A call failed, or a list was cut at its limit | Nothing in that service and region closes; the check is *Done, with gaps* |
+| The list of buckets, or the account's Block Public Access settings, could not be read | No bucket finding closes, and no bucket is judged without the account's settings |
+| A region is no longer read | Its findings stay open |
+| The credentials answer for another account | Nothing is read; the check fails |
+| A finding was reported fixed, but the check still sees it | It is open again, with a note |
+
+**Checks** (`cloud/tasks.py`). A daily job checks every enabled account that is ready; an analyst
+can start one (six an hour per account, one at a time), and a finding's retest is a check of its
+account. Connecting, testing, changing and removing are for administrators, and every step is
+audited (`cloud.account_connected`, `cloud.connection_tested`, `cloud.account_updated`,
+`cloud.account_removed`, `cloud.check_started`). Only the latest check keeps what it read.
+
+**Pages.** *Cloud accounts* (under *What is exposed*) lists the accounts with their last check,
+the form to connect one and what the role may read. An account's page shows its findings, what the
+last check read (buckets, machines and their groups, spare addresses, load balancers, databases,
+unused open groups), every call with its permission and result, and the steps to create the role
+with both policies. *What the internet sees* lists the assets of each account. The training
+organization connects a recorded account (`cloud/recordings/aws`) and checks it once
+(`cloud/training.py`).
+
 ## Notices (`notices`)
 
 - **Contacts (`D5.1`):** `security.txt` on the owner's domain, the RDAP `abuse` role for the IP
@@ -938,3 +1004,4 @@ Valkey requires a password. Containers run as a non-root user.
 | [0011](adr/0011-network-discovery.md) | Finding the organization's networks without a search-engine account |
 | [0012](adr/0012-dmarc-reports.md) | Reading DMARC aggregate reports and the guided path to enforcement |
 | [0013](adr/0013-remediation-assistant.md) | A remediation assistant that drafts only from the knowledge base |
+| [0014](adr/0014-cloud-connector.md) | A read-only cloud connector, AWS first |

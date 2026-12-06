@@ -21,6 +21,8 @@
           <a class="button secondary" href="{% url 'lookalikes:takedown' organization.slug finding.change.lookalike %}">Prepare a takedown request</a>
         {% elif finding.change.mail_domain %}
           <a class="button secondary" href="{% url 'dmarc:domain' organization.slug finding.change.mail_domain %}">Open the senders and the path</a>
+        {% elif finding.change.cloud_account %}
+          {% if finding.asset.cloud_account_id %}<a class="button secondary" href="{% url 'cloud:account' organization.slug finding.asset.cloud_account_id %}">Open the cloud account</a>{% endif %}
         {% else %}
           <a class="button secondary" href="{% url 'notices:contacts' organization.slug finding.pk %}">Prepare a notice</a>
         {% endif %}
@@ -35,7 +37,10 @@
   {% endif %}
 </header>
 
-{% if finding.verified_fixed_at and finding.verification.source == "monitoring" %}
+{% if finding.verified_fixed_at and finding.verification.source == "cloud" %}
+  <p class="message message-success"><span class="badge badge-ok">Verified fixed</span> by a check of AWS account {{ finding.verification.account }} on {{ finding.verified_fixed_at|date:"Y-m-d H:i" }} UTC.
+    {{ finding.resolution }}</p>
+{% elif finding.verified_fixed_at and finding.verification.source == "monitoring" %}
   <p class="message message-success"><span class="badge badge-ok">Verified fixed</span> by the posture checks on {{ finding.verified_fixed_at|date:"Y-m-d H:i" }} UTC.
     {{ finding.resolution }}</p>
 {% elif finding.verified_fixed_at %}
@@ -51,11 +56,11 @@
 
     {% if finding.change %}
       <section class="card change-card" aria-labelledby="what-changed">
-        <h2 id="what-changed">What changed</h2>
+        <h2 id="what-changed">{% if finding.change.cloud_account %}What the account shows{% else %}What changed{% endif %}</h2>
         <p>{{ finding.change.text }}</p>
         <p class="muted small">Seen by {{ finding.change.source|default:"surface monitoring" }} on {{ finding.change.detected_at|slice:":10" }}.
           {% if finding.status == "resolved" %}{{ finding.resolution }}{% endif %}
-          {% if finding.change.type == "lookalike-domain" and finding.change.lookalike %}<a href="{% url 'lookalikes:detail' organization.slug finding.change.lookalike %}">The look-alike and its evidence</a>{% elif finding.change.mail_domain %}<a href="{% url 'dmarc:domain' organization.slug finding.change.mail_domain %}">The senders and the reports</a>{% else %}<a href="{% url 'monitoring:changes' organization.slug %}">All changes</a>{% endif %}</p>
+          {% if finding.change.type == "lookalike-domain" and finding.change.lookalike %}<a href="{% url 'lookalikes:detail' organization.slug finding.change.lookalike %}">The look-alike and its evidence</a>{% elif finding.change.mail_domain %}<a href="{% url 'dmarc:domain' organization.slug finding.change.mail_domain %}">The senders and the reports</a>{% elif finding.change.cloud_account %}{% if finding.asset.cloud_account_id %}<a href="{% url 'cloud:account' organization.slug finding.asset.cloud_account_id %}">The account and everything its last check read</a>{% else %}The cloud account that reported it is no longer connected.{% endif %}{% else %}<a href="{% url 'monitoring:changes' organization.slug %}">All changes</a>{% endif %}</p>
       </section>
     {% endif %}
 

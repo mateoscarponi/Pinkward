@@ -1,0 +1,10 @@
+<section aria-labelledby="reads-title">
+  <div class="panel-head"><h2 id="reads-title">What the platform may read</h2></div>
+  <div class="card">
+    <p class="small">The role's policy allows these reads and nothing else. Each one only describes how something is set up.</p>
+    <ul class="small check-list">
+      {% for permission in permissions %}<li><code>{{ permission.action }}</code> <span class="muted">{{ permission.reads }}</span></li>{% endfor %}
+    </ul>
+    <p class="small muted">Limits of one check: up to {{ limits.buckets }} buckets and {{ limits.items }} of each other kind of resource per region; an answer of AWS may not exceed {{ limits.answer_megabytes }} MB or take longer than {{ limits.timeout }} seconds.</p>
+  </div>
+</section>

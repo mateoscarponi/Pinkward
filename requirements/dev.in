@@ -7,6 +7,8 @@ pip-tools
 pytest
 pytest-django
 pytest-cov
+# An in-memory AWS for the cloud connector's tests: no account, nothing leaves the computer.
+moto[ec2,elb,elbv2,rds,s3,s3control,sts]>=5.2,<6
 ruff
 pip-audit
 cyclonedx-bom

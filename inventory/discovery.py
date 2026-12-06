@@ -339,7 +339,7 @@ def _upsert(organization, *, kind, identifier, scope, source, details, now) -> t
         },
     )
     if not created:
-        asset.scope, asset.status, asset.last_seen = scope, status, now
+        asset.scope, asset.status, asset.last_seen = scope, asset.status_with(scope), now
         asset.details = {**asset.details, **details}
         asset.save(update_fields=["scope", "status", "last_seen", "details"])
     return asset, created
@@ -464,7 +464,7 @@ def reconcile(organization) -> int:
             scope = _in_scope(scopes, ip=asset.identifier)
         else:
             scope = _in_scope(scopes, hostname=asset.identifier)
-        status = Asset.Status.CONFIRMED if scope else Asset.Status.CANDIDATE
+        status = asset.status_with(scope)
         if asset.status != status or asset.scope_id != (scope.pk if scope else None):
             asset.status, asset.scope = status, scope
             asset.save(update_fields=["status", "scope"])
@@ -554,6 +554,7 @@ ROLE = {
     "dns_txt": "Named in SPF",
     "dns_cname": "Alias target",
     "dns": "Address",
+    "aws": "In your AWS account",
 }
 
 

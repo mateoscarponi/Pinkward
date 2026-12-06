@@ -129,6 +129,7 @@ class Command(BaseCommand):
                 from assistant.training import record_training_drafts
                 from cloud.training import record_training_check as record_training_cloud
                 from dmarc.training import record_training_reports
+                from integrations.training import record_training_integrations
                 from lookalikes.training import record_training_check
                 from monitoring.training import record_training_history
                 from networks.training import record_training_search
@@ -150,6 +151,10 @@ class Command(BaseCommand):
                     self.stdout.write("Remediation assistant: two drafts from the knowledge base.")
                 if record_training_cloud(organization, user):
                     self.stdout.write("Cloud accounts: a recorded AWS account and its first check.")
+                if record_training_integrations(organization, user):
+                    self.stdout.write(
+                        "Tickets and chat: a recorded GitHub repository and Slack channel."
+                    )
         else:
             self._water(organization, user)
         # The assistant is on with the built-in provider: nothing leaves the computer.

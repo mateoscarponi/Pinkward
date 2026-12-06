@@ -6,6 +6,7 @@ from django.urls import include, path
 from core import local_mode
 from core import views as core_views
 from drills import views as drill_views
+from integrations import views as integration_views
 from metrics import views as metrics_views
 
 urlpatterns = [
@@ -25,6 +26,7 @@ urlpatterns = [
     path("orgs/<slug:org_slug>/cloud/", include("cloud.urls")),
     path("orgs/<slug:org_slug>/findings/", include("remediation.urls")),
     path("orgs/<slug:org_slug>/assistant/", include("assistant.urls")),
+    path("orgs/<slug:org_slug>/tickets/", include("integrations.urls")),
     path("orgs/<slug:org_slug>/notices/", include("notices.urls")),
     path("orgs/<slug:org_slug>/metrics/", include("metrics.urls")),
     path("orgs/<slug:org_slug>/detection/", include("detection.urls")),
@@ -34,6 +36,11 @@ urlpatterns = [
     path("orgs/<slug:org_slug>/drills/", include("drills.urls")),
     path("orgs/<slug:org_slug>/reports/", include("reports.urls")),
     path("hooks/drills/<slug:org_slug>", drill_views.webhook, name="drill_webhook"),
+    path(
+        "hooks/integrations/<str:reference>",
+        integration_views.inbound,
+        name="integration_hook",
+    ),
     path("staff/", include("scopes.staff_urls")),
     # Answers only in local mode (core/local_mode.py); 404 everywhere else.
     path("local/switch", local_mode.switch_user, name="local_switch"),

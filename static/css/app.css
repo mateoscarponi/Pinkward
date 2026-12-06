@@ -331,6 +331,8 @@ caption { text-align: left; }
 }
 .message-success { border-left-color: var(--green-dot); }
 .message-warning { border-left-color: var(--amber-dot); }
+.ticket-row + .ticket-row { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 10px; }
+.ticket-row p { margin: 2px 0; }
 .message-error { border-left-color: var(--red-dot); }
 .message h2 { margin: 0 0 4px; font-size: 0.95rem; }
 .message .badge { margin-right: 8px; }

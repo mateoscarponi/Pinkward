@@ -80,6 +80,12 @@ language, close it and prove that it stays closed.
   the databases with a public address. Each one joins your inventory and opens a prioritised
   finding, which closes as *Verified fixed* when a later check no longer sees it. The role may make
   13 reads of how things are set up, and never reads a file.
+- **Sends each fix where your team already works, and keeps it in step.** Each finding above the
+  priority you choose becomes an issue in GitHub or Jira, a message in Slack or Microsoft Teams,
+  or a signed message to your own system. The platform updates the ticket when the priority or the
+  deadline changes, closes it when a retest verifies the fix and reopens it if the problem comes
+  back. When someone closes it as done in the tracker, that only reports a fix: a retest decides.
+  Tokens stay in the server's environment, and every message back must be signed.
 - **Explains each finding in plain words, and shows where every sentence comes from.** An
   optional assistant writes what is going on, why the finding has its priority and what to do
   first with the product you actually run, citing the knowledge base and the explanation of the
@@ -165,6 +171,7 @@ flowchart LR
 | DMARC reports: uploads or a mailbox, who sends mail in your name, guided path to `p=reject` | Done |
 | Remediation assistant: cited drafts from the knowledge base, built-in, hosted or local model, redaction, checks and evals in CI | Done |
 | Cloud connector, AWS first: read-only role with an external ID, public storage, open firewall rules, public addresses and databases, verified fixes | Done |
+| Ticket and chat integrations: GitHub Issues, Jira, Slack, Teams and signed webhooks, kept in step both ways, retest before closing | Done |
 | Signed releases and build provenance | Planned |
 
 ## Quick start
@@ -210,9 +217,10 @@ periodic jobs (KEV and EPSS, posture checks, the score history, the weekly monit
 the server. Saltmarsh Logistics comes with a week of surface monitoring, so the overview already
 shows what changed since last week, plus its networks found from recorded registry and routing
 records, a first check of its office network, two weeks of DMARC reports, two explanations from
-the remediation assistant and a recorded AWS account with its first check. Settings refuse local
-mode outside development or with any host name but this computer's, and it answers only requests
-from this computer.
+the remediation assistant, a recorded AWS account with its first check, and a GitHub repository
+and a Slack channel that answer from recordings, where two issues were already closed by its team.
+Settings refuse local mode outside development or with any host name but this computer's, and it
+answers only requests from this computer.
 
 The search-engine connector is optional: *Find my networks* and the check of a whole network
 find services nobody listed without it. To turn it on, add your Shodan API key to the environment (in
@@ -289,6 +297,18 @@ policy:
     }
   ]
 }
+```
+
+Ticket and chat integrations read their secrets from the environment, under names that carry each
+integration's reference, which its page shows with the steps to set it up in the tool. Restart the
+platform after setting them:
+
+```bash
+INTEGRATION_7KQ2M9XD_TOKEN=github_pat_your-token    # GitHub: a fine-grained token, Issues read and write
+INTEGRATION_7KQ2M9XD_SECRET=your-webhook-secret     # optional: to hear when issues close or reopen
+INTEGRATION_3HD8W2PL_USER=you@example.com           # Jira: the account's e-mail address
+INTEGRATION_3HD8W2PL_TOKEN=your-api-token           # and its API token
+INTEGRATION_5RT6Y7UI_URL=https://hooks.slack.com/services/your-webhook  # Slack or Teams: the address
 ```
 
 Try it with synthetic data (documentation address ranges only, see [`examples/`](examples/)):

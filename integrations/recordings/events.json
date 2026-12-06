@@ -1,0 +1,57 @@
+{
+  "_about": "What a tracker sends back when someone closes or reopens a ticket, in the shapes of GitHub's issues event (R14.2), Jira's jira:issue_updated webhook (R14.3) and the platform's own signed webhook, trimmed to what the platform reads. Training simulations read these with the same parser as a real message. A value written as {name} is filled in when simulating.",
+  "github": {
+    "ping": {
+      "headers": {"X-GitHub-Event": "ping", "X-GitHub-Delivery": "{delivery}"},
+      "body": {
+        "hook_id": 500000001,
+        "hook": {"type": "Repository", "events": ["issues"], "active": true, "config": {"content_type": "json"}},
+        "repository": {"full_name": "{repository}", "private": true},
+        "sender": {"login": "{by}", "type": "User"}
+      }
+    },
+    "issue": {
+      "headers": {"X-GitHub-Event": "issues", "X-GitHub-Delivery": "{delivery}"},
+      "body": {
+        "action": "{action}",
+        "issue": {
+          "number": "{number}",
+          "title": "{title}",
+          "state": "{state}",
+          "state_reason": "{state_reason}",
+          "html_url": "https://github.com/{repository}/issues/{number}",
+          "updated_at": "{at}",
+          "closed_at": "{closed_at}"
+        },
+        "repository": {"full_name": "{repository}", "private": true},
+        "sender": {"login": "{by}", "type": "User"}
+      }
+    }
+  },
+  "jira": {
+    "issue": {
+      "headers": {"X-Atlassian-Webhook-Identifier": "{delivery}"},
+      "body": {
+        "timestamp": "{timestamp}",
+        "webhookEvent": "jira:issue_updated",
+        "issue_event_type_name": "issue_generic",
+        "user": {"displayName": "{by}", "accountType": "atlassian"},
+        "issue": {
+          "key": "{key}",
+          "fields": {
+            "summary": "{title}",
+            "status": {"name": "{status}", "statusCategory": {"key": "{category}"}},
+            "resolution": "{resolution}"
+          }
+        },
+        "changelog": {"items": [{"field": "status", "fieldtype": "jira", "fromString": "{was}", "toString": "{status}"}]}
+      }
+    }
+  },
+  "webhook": {
+    "task": {
+      "headers": {},
+      "body": {"id": "{delivery}", "sent_at": "{at}", "task": "{task}", "status": "{status}", "by": "{by}"}
+    }
+  }
+}

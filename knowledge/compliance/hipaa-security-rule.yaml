@@ -1,0 +1,73 @@
+# HIPAA Security Rule (ADR 0016): which sections the platform's evidence speaks to. Reviewed as
+# data, validated at start-up and in CI.
+#
+# Identifiers are the rule's own section numbers. Every title is our own short description, not
+# the rule's text: read the regulation for what a section requires. A section listed here is one
+# a piece of evidence supports (a fix, a passed check) or works against (an open finding, a failed
+# check); the platform never says a section is met.
+#
+# evidence: the kinds of evidence that count, as named in knowledge/controls.py.
+# note:     shown with the section when the evidence says less than its title suggests.
+# unmapped: the kinds of evidence this framework has no section for, and why.
+version: 1
+
+framework:
+  id: hipaa
+  name: HIPAA Security Rule
+  edition: 45 CFR Part 164, Subpart C, as amended in 2013
+  owner: U.S. Department of Health and Human Services
+  source: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-C
+  checked: "2026-12-05"
+  about: >
+    For health plans, clearinghouses, providers who bill electronically and their business
+    associates, about health information they keep or send electronically. A proposed update
+    (90 FR 898, January 2025) is not final, so this map follows the rule in force.
+
+controls:
+  - id: "164.308(a)(1)(ii)(A)"
+    title: Know which systems hold health information and what threatens them
+    evidence: [inventory, "change:new-host", "change:not-in-inventory", "check:dangling_cname"]
+  - id: "164.308(a)(1)(ii)(B)"
+    title: Bring risks and weak points down to a reasonable level
+    evidence:
+      - service
+      - known-vulnerability
+      - verified-fix
+      - "check:spf"
+      - "check:dkim"
+      - "check:dmarc"
+      - "check:dnssec"
+      - "check:headers"
+      - "change:lookalike-domain"
+      - "change:dmarc-spoofing"
+      - "change:dmarc-sender-failing"
+  - id: "164.308(a)(1)(ii)(D)"
+    title: Look at activity records, such as logs and alerts, on a regular basis
+    evidence: [drill]
+  - id: "164.308(a)(8)"
+    title: Test the safeguards from time to time, and again after changes
+    evidence: [rules-of-engagement, drill]
+  - id: "164.312(a)(1)"
+    title: Let only authorised people and programs reach systems with health information
+    evidence:
+      - access-service
+      - data-store
+      - "change:cloud-storage-public"
+      - "change:cloud-firewall-open"
+      - "change:cloud-database-public"
+  - id: "164.312(b)"
+    title: Record and examine what happens on those systems
+    evidence: [drill]
+  - id: "164.312(d)"
+    title: Confirm that whoever signs in is who they claim to be
+    evidence: [access-service]
+    note: The platform sees a way in from the internet; it cannot tell how sign-in is checked.
+  - id: "164.312(e)(1)"
+    title: Protect health information sent over networks, for example by encrypting it
+    evidence: ["check:tls", "check:mta_sts", "change:certificate-expiring"]
+
+unmapped:
+  "check:bimi": A brand logo in inboxes is not a safeguard the rule names.
+  "check:security_txt": The rule has no section on reports from outside researchers.
+  "change:name-servers-changed": The rule does not speak to name servers.
+  "change:mail-servers-changed": The rule does not speak to mail routing.

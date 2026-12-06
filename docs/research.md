@@ -345,6 +345,26 @@ Checked on 2026-12-05 against the publishers' pages.
 
 ---
 
+## 15. Compliance frameworks
+
+Checked on 2026-12-05 against the publishers' pages. Only identifiers and facts about the frameworks are used; their text is not copied.
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R15.1 | [eCFR: 45 CFR Part 164, Subpart C](https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-C) | Office of the Federal Register; rule by the U.S. Department of Health and Human Services (HHS) | up to date as of 2026-12-03 | V | The Security Rule applies to covered entities and business associates and their electronic protected health information. Its standards are in 164.308 (administrative), 164.310 (physical), 164.312 (technical), 164.314 (organizational) and 164.316 (policies and documentation), and go down to implementation specifications such as 164.308(a)(1)(ii)(A) and (B), each required or addressable. 164.306 lets an entity weigh its size, capabilities and costs when choosing measures, so compliance rests on its own risk analysis. |
+| R15.2 | [Federal Register: HIPAA Security Rule To Strengthen the Cybersecurity of Electronic Protected Health Information](https://www.federalregister.gov/documents/2025/01/06/2024-30983/hipaa-security-rule-to-strengthen-the-cybersecurity-of-electronic-protected-health-information) | HHS Office for Civil Rights | 2025-01-06 (90 FR 898) | V | A proposed rule, not a final one: among other changes it would end the difference between required and addressable specifications and ask for an asset inventory, regular vulnerability scans and penetration tests. Secondary sources (V2) report that HHS's regulatory agenda lists its final action as a long-term action, so the rule in force is what applies today. |
+| R15.3 | PCI SSC: [PCI DSS](https://www.pcisecuritystandards.org/standards/pci-dss/), [Just published: PCI DSS v4.0.1](https://blog.pcisecuritystandards.org/just-published-pci-dss-v4-0-1) | PCI Security Standards Council | June 2024 | V (edition), V2 (requirement numbers) | v4.0.1 is a limited revision of v4.0: corrections and clarifications, no requirements added or deleted. The standard itself comes from the Council's document library after accepting a licence agreement, which was not done; requirement numbers were checked against the Council's self-assessment questionnaire material and secondary sources. It applies to the cardholder data environment and the systems connected to it; compliance is validated by a Qualified Security Assessor or a self-assessment, and the external vulnerability scans of 11.3.2 must come from an Approved Scanning Vendor. |
+| R15.4 | AICPA & CIMA: [2017 Trust Services Criteria (With Revised Points of Focus – 2022)](https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022) | AICPA | 2017, points of focus 2022 | V2 ([Vanta](https://www.vanta.com/resources/soc-2s-trust-service-criteria), [Secureframe](https://secureframe.com/hub/soc-2/common-criteria)) | The criteria are published as a download, which was not made; their identifiers were checked against two secondary sources. The criteria (TSP section 100) have five categories: security, availability, processing integrity, confidentiality and privacy. Security is the common criteria, CC1 to CC9 (33 criteria), which every SOC 2 examination includes. Only a CPA firm's examination leads to a SOC 2 report. |
+| R15.5 | ISO: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001), [Amendment 1:2024](https://www.iso.org/standard/88435.html); ANSI: [ISO/IEC 27001 2013 and 2022 compared](https://blog.ansi.org/anab/iso-iec-27001-2013-2022-comparison/) | ISO and IEC | 2022, amended 2024 | V | The third edition (2022) is current; Amendment 1:2024 adds climate-action changes. Annex A lists 93 controls in four themes: organizational (5.1 to 5.37), people (6.1 to 6.8), physical (7.1 to 7.14) and technological (8.1 to 8.34), down from 114 in the 2013 edition. An organization chooses its controls through risk treatment and its statement of applicability; certification comes from an accredited body's audit of the whole management system. |
+
+**Design decisions.**
+- `D15.1` Each framework is one reviewed data file with identifiers, titles in our own words and the kinds of evidence that count; every kind of evidence is mapped or listed as unmapped with a reason. See [ADR 0016](adr/0016-compliance-mapping.md).
+- `D15.2` Identifiers only: no framework text is copied, and a test compares every title with the official short titles (R15.3, R15.4, R15.5).
+- `D15.3` The platform never says a control is met: a control has open problems, an accepted risk, support or no evidence yet, and notes say where the evidence is narrower than the control, such as the approved scanning vendor of PCI DSS 11.3.2 (R15.3) and the entity's own risk analysis under HIPAA (R15.1).
+- `D15.4` The mapping follows the editions in force: the HIPAA Security Rule without the 2025 proposal (R15.1, R15.2), PCI DSS v4.0.1 (R15.3), the SOC 2 common criteria only (R15.4) and ISO/IEC 27001:2022 Annex A (R15.5).
+
+---
+
 ## Glossary
 
 | Term | Meaning |
@@ -392,3 +412,8 @@ Checked on 2026-12-05 against the publishers' pages.
 | **HMAC** | A keyed hash: a short code computed from a message and a shared secret, which only holders of the secret can make. A signature on a webhook proves who sent it and that nobody changed it. |
 | **Rate limit** | How many requests a service accepts in a given time; past it, the service answers "too many requests" and may say when to come back (`Retry-After`). |
 | **JQL / Adaptive Card** | Jira Query Language, Jira's way to select issues; and the card format Microsoft Teams shows in a channel. |
+| **HIPAA Security Rule** | The U.S. rule (45 CFR Part 164, Subpart C) on how health plans, health care providers, clearinghouses and their business associates protect health information they keep or send electronically. |
+| **PCI DSS / QSA / ASV** | Payment Card Industry Data Security Standard: the card industry's rules for anyone who stores, processes or transmits payment card data. A Qualified Security Assessor checks compliance; an Approved Scanning Vendor runs the required external vulnerability scans. |
+| **SOC 2 / Trust Services Criteria** | A report a CPA (certified public accountant) firm writes after examining a service organization's controls against the AICPA's Trust Services Criteria. The common criteria (CC) are its security part. |
+| **ISO/IEC 27001 / Annex A** | The international standard for an information security management system. Its Annex A lists 93 reference controls; certification comes from an accredited body's audit. |
+| **Control / requirement / criterion** | One item of a framework that an organization must have in place, named by the framework's identifier, such as PCI DSS 6.3.3 or ISO/IEC 27001 A.8.8. |

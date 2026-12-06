@@ -321,6 +321,12 @@ caption { text-align: left; }
 @keyframes blink { 50% { opacity: 0.25; } }
 .gap { color: var(--red); font-weight: 600; }
 .met { color: var(--green); }
+/* What counts for each control of a compliance framework (ADR 0016). */
+dl.counts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 4px 0 0; }
+dl.counts dt, dl.counts dd { margin: 0; }
+dl.counts dd { color: var(--text-2); }
+/* Section links land below the fixed top bar. */
+section[id], h2[id], h3[id] { scroll-margin-top: calc(var(--topbar) + 16px); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 
 /* Messages ------------------------------------------------------------------------------------- */
@@ -525,6 +531,8 @@ a.tile[class*="tone-"]:hover { border-color: var(--tone-line); border-top-color:
   .topnav .hide-sm { display: none; }
   .switcher > summary { max-width: 160px; }
   .local-switch button { display: none; }
+  /* The menu sits under the top bar here, so section links land below both. */
+  section[id], h2[id], h3[id] { scroll-margin-top: calc(var(--topbar) + 66px); }
 }
 @media (max-width: 560px) {
   .brand span { display: none; }

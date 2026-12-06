@@ -1,4 +1,4 @@
-"""Posture score, its history, the executive report and the framework view.
+"""Posture score, its history, the executive report and the framework views.
 
 Score (0 to 100), averaged over the parts that have data:
 
@@ -23,7 +23,7 @@ from posture.models import CheckResult
 from remediation.models import Finding
 from validation.models import TestingPolicy
 
-from . import frameworks
+from . import compliance, frameworks
 from .models import ScoreSnapshot
 
 PENALTY = {"immediate": 25, "urgent": 10, "planned": 3, "monitor": 1}
@@ -92,10 +92,12 @@ def _iso(value) -> str:
 
 
 def evidence(organization) -> dict:
-    """Every piece of evidence for and against each CSF 2.0 subcategory and CIS v8 control.
+    """Every piece of evidence for and against each CSF 2.0 subcategory and CIS v8 control, and
+    each mapped control of the other frameworks (ADR 0016).
 
     Each item says what it is (a finding, a verified fix, a posture check, a drill, the signed
-    rules of engagement, the inventory), so an auditor can follow it back to the platform.
+    rules of engagement, the inventory), so an auditor can follow it back to the platform. A
+    finding whose risk was accepted counts on neither side: it is listed apart, as ``accepted``.
     """
     csf: dict[str, dict] = {
         code: {
@@ -104,23 +106,26 @@ def evidence(organization) -> dict:
             "function": frameworks.function_of(code),
             "gaps": [],
             "met": [],
+            "accepted": [],
         }
         for code, text in frameworks.CSF_SUBCATEGORIES.items()
     }
     cis: dict[int, dict] = {
-        number: {"number": number, "title": title, "gaps": [], "met": []}
+        number: {"number": number, "title": title, "gaps": [], "met": [], "accepted": []}
         for number, title in frameworks.CIS_CONTROLS.items()
     }
+    other = compliance.empty()
 
-    def add(codes, controls, item: dict, *, gap: bool):
-        key = "gaps" if gap else "met"
+    def add(codes, controls, item: dict, *, side: str, keys=()):
         for code in codes:
-            csf[code][key].append(item)
+            csf[code][side].append(item)
         for number in controls:
-            cis[number][key].append(item)
+            cis[number][side].append(item)
+        compliance.add(other, keys, item, side=side)
 
     for finding in _visible_findings(organization).order_by("pk"):
-        codes, controls = frameworks.finding_mapping(finding, definition(finding.fingerprint_id))
+        fingerprint = definition(finding.fingerprint_id)
+        codes, controls = frameworks.finding_mapping(finding, fingerprint)
         item = {
             "type": "finding",
             "id": finding.pk,
@@ -132,7 +137,13 @@ def evidence(organization) -> dict:
             "due_at": _iso(finding.due_at),
             "resolved_at": _iso(finding.resolved_at),
         }
-        add(codes, controls, item, gap=finding.status in Finding.ACTIVE_STATUSES)
+        if finding.status in Finding.ACTIVE_STATUSES:
+            side = "gaps"
+        elif finding.status == Finding.Status.ACCEPTED:
+            side = "accepted"
+        else:
+            side = "met"
+        add(codes, controls, item, side=side, keys=compliance.finding_keys(finding, fingerprint))
         if finding.verified_fixed_at:
             fix = {
                 "type": "verified_fix",
@@ -141,7 +152,7 @@ def evidence(organization) -> dict:
                 "at": _iso(finding.verified_fixed_at),
                 "by": finding.verification.get("source", "retest"),
             }
-            add(["RS.MI-02"], [], fix, gap=False)
+            add(["RS.MI-02"], [], fix, side="met", keys=["verified-fix"])
     for result in CheckResult.objects.filter(organization=organization).select_related("asset"):
         codes, controls = frameworks.POSTURE_MAP.get(result.check_id, ([], []))
         item = {
@@ -152,16 +163,17 @@ def evidence(organization) -> dict:
             "summary": result.summary,
             "checked_at": _iso(result.checked_at),
         }
+        keys = compliance.check_keys(result.check_id)
         if result.status in (CheckResult.Status.FAIL, CheckResult.Status.WARN):
-            add(codes, controls, item, gap=True)
+            add(codes, controls, item, side="gaps", keys=keys)
         elif result.status == CheckResult.Status.PASS:
-            add(codes, controls, item, gap=False)
+            add(codes, controls, item, side="met", keys=keys)
     for row in drills.coverage_by_technique(organization):
         item = {"type": "detection_drill", **{k: _plain(v) for k, v in row.items()}}
         if row["status"] == "covered":
-            add(["DE.CM-01"], [8, 13], item, gap=False)
+            add(["DE.CM-01"], [8, 13], item, side="met", keys=["drill"])
         elif row["status"] == "missed":
-            add(["DE.CM-01"], [8, 13], item, gap=True)
+            add(["DE.CM-01"], [8, 13], item, side="gaps", keys=["drill"])
     signed = list(
         TestingPolicy.objects.filter(scope__organization=organization, signed_at__isnull=False)
         .select_related("scope")
@@ -175,25 +187,23 @@ def evidence(organization) -> dict:
                 for p in signed
             ],
         }
-        add(["GV.RR-02"], [18], item, gap=False)
+        add(["GV.RR-02"], [18], item, side="met", keys=["rules-of-engagement"])
     assets = organization.assets.filter(visible()).count()
     if assets:
-        add(["ID.AM-01"], [1], {"type": "asset_inventory", "assets": assets}, gap=False)
-    return {"csf": csf, "cis": cis}
+        item = {"type": "asset_inventory", "assets": assets}
+        add(["ID.AM-01"], [1], item, side="met", keys=["inventory"])
+    return {"csf": csf, "cis": cis, "compliance": other}
 
 
 def _plain(value):
     return value.isoformat() if hasattr(value, "isoformat") else value
 
 
-def framework_view(organization) -> dict:
+def framework_view(organization, found: dict | None = None) -> dict:
     """How many pieces of evidence count for and against each CSF 2.0 subcategory and CIS
     control: the counts of ``evidence``."""
-    found = evidence(organization)
-    rows_by_code = {
-        code: {**row, "gaps": len(row["gaps"]), "met": len(row["met"])}
-        for code, row in found["csf"].items()
-    }
+    found = found or evidence(organization)
+    rows_by_code = {code: _counted(row) for code, row in found["csf"].items()}
     functions = []
     for prefix, name in frameworks.CSF_FUNCTIONS.items():
         rows = [row for code, row in rows_by_code.items() if code.startswith(prefix + ".")]
@@ -205,10 +215,12 @@ def framework_view(organization) -> dict:
                 "met": sum(r["met"] for r in rows),
             }
         )
-    cis = [
-        {**row, "gaps": len(row["gaps"]), "met": len(row["met"])} for row in found["cis"].values()
-    ]
+    cis = [_counted(row) for row in found["cis"].values()]
     return {"functions": functions, "cis": cis}
+
+
+def _counted(row: dict) -> dict:
+    return {**row, **{side: len(row[side]) for side in compliance.SIDES}}
 
 
 def executive_report(organization) -> dict:
@@ -226,6 +238,7 @@ def executive_report(organization) -> dict:
     )
     for finding in top:
         finding.frameworks = frameworks.for_finding(finding)
+    found = evidence(organization)
     return {
         "generated_at": timezone.now(),
         "score": current,
@@ -235,7 +248,8 @@ def executive_report(organization) -> dict:
         "metrics": organization_summary(organization),
         "top_findings": top,
         "recent": list(reversed(past[-8:])),
-        "frameworks": framework_view(organization),
+        "frameworks": framework_view(organization, found),
+        "compliance": compliance.view(found["compliance"]),
         "drills": drills.summary(organization),
     }
 
@@ -243,7 +257,8 @@ def executive_report(organization) -> dict:
 def findings_export(organization) -> list[dict]:
     rows = []
     for finding in _visible_findings(organization).select_related("asset").order_by("pk"):
-        codes, controls = frameworks.finding_mapping(finding, definition(finding.fingerprint_id))
+        fingerprint = definition(finding.fingerprint_id)
+        codes, controls = frameworks.finding_mapping(finding, fingerprint)
         rows.append(
             {
                 "id": finding.pk,
@@ -260,6 +275,7 @@ def findings_export(organization) -> list[dict]:
                 "cves": ";".join(c.get("id", "") for c in finding.cves),
                 "nist_csf": ";".join(codes),
                 "cis_controls": ";".join(str(c) for c in controls),
+                **compliance.codes(compliance.finding_keys(finding, fingerprint)),
             }
         )
     return rows
@@ -278,6 +294,7 @@ def checks_export(organization) -> list[dict]:
                 "checked_at": result.checked_at.isoformat(),
                 "nist_csf": ";".join(codes),
                 "cis_controls": ";".join(str(c) for c in controls),
+                **compliance.codes(compliance.check_keys(result.check_id)),
             }
         )
     return rows

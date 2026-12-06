@@ -2,6 +2,7 @@ from django.core import checks
 
 from .changes import load_changes
 from .combinations import load_rules
+from .controls import load as load_controls
 from .lookalikes import load as load_lookalikes
 from .mail_senders import load as load_mail_senders
 from .networks import load as load_networks
@@ -12,7 +13,8 @@ from .schema import SchemaError
 @checks.register()
 def knowledge_base_is_valid(app_configs=None, **kwargs):
     """Fail ``manage.py check`` (and CI) on an invalid fingerprint, change type, rule, the
-    look-alike data, the network ownership data or the catalog of mail services."""
+    look-alike data, the network ownership data, the catalog of mail services or a compliance
+    framework."""
     errors = []
     try:
         load_directory()
@@ -38,4 +40,8 @@ def knowledge_base_is_valid(app_configs=None, **kwargs):
         load_mail_senders()
     except (SchemaError, OSError) as exc:
         errors.append(checks.Error(f"Invalid mail services: {exc}", id="knowledge.E006"))
+    try:
+        load_controls()
+    except (SchemaError, OSError) as exc:
+        errors.append(checks.Error(f"Invalid compliance frameworks: {exc}", id="knowledge.E007"))
     return errors

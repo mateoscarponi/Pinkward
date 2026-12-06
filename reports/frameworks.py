@@ -107,10 +107,21 @@ def describe(codes, controls) -> dict:
 
 
 def for_finding(finding) -> dict:
+    """The finding's CSF subcategories and CIS controls, and the controls of the other
+    frameworks it counts for (ADR 0016)."""
     from knowledge.registry import definition
 
-    return describe(*finding_mapping(finding, definition(finding.fingerprint_id)))
+    from . import compliance
+
+    fingerprint = definition(finding.fingerprint_id)
+    shown = describe(*finding_mapping(finding, fingerprint))
+    shown["compliance"] = compliance.mapping(compliance.finding_keys(finding, fingerprint))
+    return shown
 
 
 def for_check(check_id: str) -> dict:
-    return describe(*POSTURE_MAP.get(check_id, ([], [])))
+    from . import compliance
+
+    shown = describe(*POSTURE_MAP.get(check_id, ([], [])))
+    shown["compliance"] = compliance.mapping(compliance.check_keys(check_id))
+    return shown

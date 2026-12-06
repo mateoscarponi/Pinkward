@@ -68,7 +68,7 @@ front-end dependencies, so a strict Content-Security-Policy is possible.
 | `core` | Security headers, rate limiting, tamper-evident audit log, SSRF-safe HTTP client, shared utilities | 1–2, 14 |
 | `orgs` | Organizations (tenants), memberships, roles, tenant isolation | 1 |
 | `scopes` | Networks and domains an organization claims, and proofs of control | 2 |
-| `knowledge` | Fingerprint knowledge base, organized in packs, loader and validator | 3, 6 |
+| `knowledge` | Fingerprint knowledge base, organized in packs, loader and validator; compliance framework files | 3, 6, 23 |
 | `inventory` | Assets of every kind, observations, importers, scope lock, surface discovery | 3, 6, 7 |
 | `vulns` | KEV and EPSS synchronisation | 3 |
 | `remediation` | Findings, prioritisation, remediation steps | 3 |
@@ -77,7 +77,7 @@ front-end dependencies, so a strict Content-Security-Policy is possible.
 | `posture` | Mail, TLS, HTTP, security.txt, DNSSEC and dangling-alias checks | 8 |
 | `validation` | Testing policies, egress guard, levels 1–3, retest, emergency stop, check of a whole network | 9, 18 |
 | `drills` | Detection drills, alert confirmation webhook, coverage by technique | 10 |
-| `reports` | Posture score history, executive report, NIST CSF 2.0 and CIS v8 mapping, exports | 11 |
+| `reports` | Posture score history, executive report, NIST CSF 2.0 and CIS v8 mapping, HIPAA, PCI DSS, SOC 2 and ISO/IEC 27001 view, exports | 11, 23 |
 | `monitoring` | Dated photos of the surface, the changes between them, weekly monitoring and its findings | 12 |
 | `lookalikes` | Domains that imitate the verified ones: certificate logs, public DNS, findings, takedown requests | 17 |
 | `networks` | The organization's networks from registry and routing records, and their proof by registry record and reverse DNS | 18 |
@@ -567,7 +567,9 @@ formulas are neutralised) and the whole report as JSON.
 **Evidence pack.** A ZIP built with the standard library: `report.html` and `report.json`, the two
 CSV exports, one JSON file per CSF 2.0 subcategory (`evidence/nist-csf-2.0/`) and per CIS control
 (`evidence/cis-controls-v8/`) listing every piece of evidence for and against it (findings,
-verified fixes, posture checks, drills, signed rules of engagement, the inventory),
+verified fixes, posture checks, drills, signed rules of engagement, the inventory) and the
+findings whose risk was accepted, which count on neither side, one JSON file per mapped control
+of HIPAA, PCI DSS, SOC 2 and ISO/IEC 27001 (`evidence/<framework>/`),
 `audit/chain.json` with the verification of the organization's audit chain, `manifest.json` with
 the SHA-256 and size of every file and the chain's head, and `SHA256SUMS` for `sha256sum -c`. The
 framework view's counts are computed from the same evidence, so the page and the pack agree.
@@ -589,6 +591,29 @@ Controls v8** control:
 
 Recover has no automated evidence and the report says so. The mapping shows which outcome the
 evidence supports; it is not a full assessment.
+
+**HIPAA, PCI DSS, SOC 2 and ISO/IEC 27001** ([ADR 0016](adr/0016-compliance-mapping.md)).
+`knowledge/controls.py` loads one file per framework from `knowledge/compliance/`: the framework's
+edition, owner, source and the date it was checked, and the controls the platform's evidence
+speaks to, each with the framework's identifier, a title in our own words and the kinds of
+evidence that count. `reports/compliance.py` turns every item of `evidence` into kinds
+(`finding_keys`, `check_keys`: an exposed service, a way in, a data store, a known vulnerability,
+a change type, a posture check, a verified fix, a drill, the signed rules, the inventory) and
+fills each control:
+
+| State | When |
+|-------|------|
+| Open problems | An open finding, a failed check or a missed drill counts against it |
+| Risk accepted | No open problem, but a finding whose risk two people accepted |
+| Supported | Only fixes, passed checks, detected drills, the signed rules or the inventory |
+| No evidence yet | Nothing counts for or against it |
+
+The report shows one table per framework, the controls with open problems first by the most
+urgent priority among them (ADR 0003), under a visible note that it is guidance and not a
+certification. Each finding's page lists the controls it counts against; the CSV exports add
+`hipaa`, `pci_dss`, `soc2` and `iso_27001` columns; the JSON report and the evidence pack carry
+every framework. The platform never says a control is met, and an accepted risk is never support,
+in these views or in the CSF and CIS ones.
 
 The mapping is also visible item by item:
 - each finding's page lists its CSF subcategories and CIS controls by name;
@@ -660,7 +685,10 @@ references: [{title: ..., url: ...}]
 The knowledge base contains **no** search queries, exploit steps or credential lists.
 [ADR 0004](adr/0004-knowledge-base-format.md) explains the format. Next to the fingerprints,
 `knowledge/changes.yaml` describes the surface changes that open a finding (see *Surface
-monitoring*), with the same strict validation.
+monitoring*), and `knowledge/compliance/` holds one file per compliance framework (see
+*Reports*), with the same strict validation (`knowledge.E007` at start-up). Each compliance file
+must map every kind of evidence or list it as unmapped with a reason, so a new check or change type
+cannot be forgotten.
 
 **Classification confidence:**
 - *High*: the source reports the protocol by name, or vendor/product match.
@@ -1059,3 +1087,4 @@ Valkey requires a password. Containers run as a non-root user.
 | [0013](adr/0013-remediation-assistant.md) | A remediation assistant that drafts only from the knowledge base |
 | [0014](adr/0014-cloud-connector.md) | A read-only cloud connector, AWS first |
 | [0015](adr/0015-ticket-and-chat-integrations.md) | Ticket and chat integrations |
+| [0016](adr/0016-compliance-mapping.md) | Compliance mapping: HIPAA, PCI DSS, SOC 2 and ISO/IEC 27001 |

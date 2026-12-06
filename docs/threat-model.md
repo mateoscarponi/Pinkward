@@ -23,6 +23,8 @@ flowchart LR
   K -- "TB6 (ADR 0006)" --> G["Egress guard"] --> T["Owner's verified assets (active tests)"]
   K -- "TB7 (ADR 0013)" --> LM["Language model: a hosted endpoint, or Ollama on this computer"]
   K -- "TB8 (ADR 0014)" --> AWS["Cloud provider API (AWS), read-only"]
+  K -- "TB9 (ADR 0015)" --> TR["Trackers and chat: GitHub, Jira, Slack, Teams, signed webhooks"]
+  TR -- "TB9: signed messages back" --> W
 ```
 
 | Boundary | What crosses it | Main concern |
@@ -35,6 +37,7 @@ flowchart LR
 | TB6 | Active test traffic to the owner's verified assets (ADR 0006) | The platform used against a third party; disruption of fragile devices |
 | TB7 | Redacted finding sources sent to a language model, and its answers (ADR 0013) | Exposure data reaching a third party; prompt injection; invented advice |
 | TB8 | Signed read-only calls to the cloud provider's API with the platform's or a role's temporary keys, and its answers (ADR 0014) | Theft of the keys; reading another customer's account; changing the account; a failed read taken for a fix |
+| TB9 | Remediation tasks sent to a team's tracker or chat, their answers, and signed messages back about tickets (ADR 0015) | Theft of tokens and chat addresses; forged or replayed messages closing findings; the platform aimed at an internal service; flooding a tracker |
 
 ## Assets
 
@@ -44,7 +47,7 @@ flowchart LR
 | Verified scopes | Define who may see what |
 | Notices and contacts | Could be abused for phishing or harassment |
 | Audit log | Accountability; contains IP addresses (personal data) |
-| Secrets (`DJANGO_SECRET_KEY`, Shodan key, model API key, AWS keys, SMTP and DMARC mailbox credentials, database password) | Platform compromise |
+| Secrets (`DJANGO_SECRET_KEY`, Shodan key, model API key, AWS keys, tracker tokens, chat webhook addresses and integration signing secrets, SMTP and DMARC mailbox credentials, database password) | Platform compromise |
 | Public statistics | Must not re-identify organisations |
 
 ## Adversaries
@@ -90,6 +93,11 @@ flowchart LR
 | Cloud connector | **I**nformation disclosure of the keys; **E**levation through the platform's requests (SSRF) | Keys in the environment only, never stored, logged or shown, and errors keep the AWS error code; AWS's files, profiles, metadata endpoints and configured endpoints ignored; requests through netsafe, to the AWS endpoints only and only while the connector is configured | `tests/test_cloud.py`, `tests/test_netsafe.py` |
 | Cloud connector | **T**ampering: a failed or cut read closes a real finding, or a forged answer hides one | A finding closes only after a complete read of its service and region; errors and cut lists are shown with the permission they needed; answers come over TLS from AWS's own endpoints | `tests/test_cloud.py` |
 | Cloud connector | **D**enial of service: a huge account, or repeated checks and tests | One check at a time per account, six an hour, ten tests an hour; 15 minutes per check; 5 MB and 30 seconds per answer; 1,000 buckets and 2,000 of each other resource per region | `tests/test_cloud.py` |
+| Ticket and chat integrations (ADR 0015) | **S**poofing and **T**ampering: a forged or replayed message closes a finding | The signature is checked with the integration's secret before the body is parsed (constant-time comparison, ASCII only); each delivery identifier is applied once; older changes than the last applied are ignored; a signed webhook's `sent_at` must be within 15 minutes; a close only reports a fix, and only a retest verifies it | `tests/test_integrations.py` |
+| Ticket and chat integrations | **I**nformation disclosure of tokens, chat addresses and secrets | Environment only, under each integration's own names; never stored, shown, logged or put in errors; pages say only whether each one is set | `tests/test_integrations.py` |
+| Ticket and chat integrations | **E**levation through the platform's requests (SSRF) | Fixed hosts per kind; webhook hosts inside a verified domain or the operator's list; the integration's own destination checked again before every request; the outbound guard, HTTPS on 443, no redirects, no private addresses | `tests/test_integrations.py`, `tests/test_netsafe.py` |
+| Ticket and chat integrations | **T**ampering: a tracker answer injects a link or a path | Issue numbers and keys are validated; the platform builds every link and path; links are never shown for training | `tests/test_integrations.py` |
+| Ticket and chat integrations | **D**enial of service against a tracker, or the platform banned by one | 25 new tickets and 20 messages per integration a minute, 200 an hour, 50 a minute in all; growing waits with jitter, 10 tries; the whole integration waits when asked to slow down; the inbound endpoint takes 120 messages a minute per integration, 512 KB each | `tests/test_integrations.py` |
 | Evidence packs | **T**ampering: a file of a pack is changed after it was handed out | `manifest.json` and `SHA256SUMS` list the SHA-256 of every file; members only; every export audited | `tests/test_audit_chain.py` |
 | Risk acceptance | **E**levation and **R**epudiation: one person hides a finding by accepting its risk, for ever | A second administrator must approve; nobody approves their own request; at most 365 days; the finding reopens with a retest when it ends; every step audited | `tests/test_remediation_lifecycle.py` |
 | Response deadlines | **D**enial of service: missed deadlines trigger a burst of tests | One action per missed deadline; retests only within signed rules and their window, through the egress guard; none for training data | `tests/test_remediation_lifecycle.py` |
@@ -108,6 +116,7 @@ flowchart LR
 | A8 | Remove the safeguards in a fork | Open-source code cannot prevent this. Since ADR 0006 the platform sends test traffic, but deliberately less than common open-source scanners: a connection and banner, one TLS handshake and web request, read-only checks and one login with a credential the owner supplies. There are no exploits, credential lists, brute force or internet-wide search to unlock. | Accepted: a fork gains less than freely available tools already offer |
 | A9 | Reach a local-mode instance, which needs no sign-in, from another computer or a malicious web page | Settings refuse `LOCAL_MODE` outside development and with any host name but `localhost`, `127.0.0.1` and `[::1]` (no DNS rebinding); the middleware refuses requests from non-loopback addresses; `runlocal` binds to loopback only; every change is a POST behind CSRF protection; `check --deploy` reports it as an error | Anyone with an account on the same computer can use it, as with any local development server |
 | A10 | Use the remediation assistant to send an organization's data to a model, or to draw attack instructions out of it | Off by default; an administrator turns it on, with a second confirmation for a hosted model; no chat box, so nothing typed reaches a model; names and addresses hidden first; an answer with a command that is not in the knowledge base is refused | What a provider keeps of the redacted text: the operator reads its data-retention terms before turning it on |
+| A12 | Close a finding without fixing it by closing its ticket, or by forging a tracker's message | A message back must carry the integration's signature; closing a ticket as done only reports a fix and schedules a retest, which reopens the ticket if the problem is still there; closing it without a fix changes nothing, since accepting a risk takes two people in the platform | Someone with write access to the tracker can close tickets as done: each one is retested |
 | A11 | Use the platform to read or change a cloud account that is not yours | The role must require the account's external ID, which the platform makes and shows only to that organization's members; account numbers are checked at every read; only read calls exist, each session limited by the read policy | An owner who gives the role broader rights: each session still reads only the 13 documented actions |
 
 ## Privacy review (LINDDUN-style)
@@ -118,6 +127,8 @@ flowchart LR
 | Identifiability | DMARC reports list the addresses and envelope domains that sent mail in the organization's name | Members of the organization only; failure reports (`ruf`), which carry message content, are never read; reports deleted after `DMARC_RETENTION_DAYS` (180) |
 | Disclosure | The remediation assistant can send a finding's sources to a model provider | Opt-in per organization; names, addresses and e-mail addresses become placeholders; what was sent is shown and audited; the built-in provider sends nothing |
 | Identifiability | Cloud resource names and the `Name` tag can contain people's names | Only identifiers, the `Name` tag, regions, addresses and settings are kept, for the organization's members; no other tag, object or log is read; only the latest check keeps its list of resources |
+| Identifiability | Messages from trackers name the person who closed or reopened a ticket | Only a user name is kept, for the organization's members; messages are deleted after `INTEGRATION_EVENT_RETENTION_DAYS` (180) |
+| Disclosure | Tickets carry finding details into a tracker or chat that more people read | The administrator picks the destination and the level of detail: *brief* sends only the title, priority, deadline and a link back, with no address, reasons or plan, for channels many people read; chat hears only news |
 | Linkability | Combining aggregates over time | Monthly granularity; suppression below k = 10 |
 | Disclosure | Medical servers could leak patient data | No images or patient metadata are ever stored or displayed |
 | Unawareness | Organizations unaware their data feed statistics | Public statistics are opt-in per organization |

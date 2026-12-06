@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Tickets and chat · {{ organization.name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">Fix it</p>
+    <h1>Tickets and chat</h1>
+    <p class="sub">Send each problem to fix where your team already works: an issue in GitHub or Jira, a message in Slack or Microsoft Teams, or a signed message to your own system. The platform keeps every ticket in step with its finding: it updates it when the priority or the deadline changes, closes it when a retest verifies the fix, and reopens it if the problem comes back.</p>
+  </div>
+</header>
+
+<details class="explain">
+  <summary>How it works, and what it never does</summary>
+  <ul>
+    <li><strong>What is sent.</strong> Every open finding at or above the priority you choose, at most {{ limits.new_per_run }} new ones a minute, so a new integration does not flood a tracker with the whole backlog. Each integration gets at most {{ limits.each_per_run }} messages a minute and {{ limits.each_per_hour }} an hour, well inside the limits the services publish: a large backlog takes a few hours. You can also send one finding by hand from its page.</li>
+    <li><strong>Closing a ticket in the tracker only reports a fix.</strong> The finding then waits for a retest, and only a retest closes it as verified fixed. If the problem is still there, the ticket reopens. Closing it without a fix (as <em>not planned</em> or <em>won't do</em>) changes nothing here: accepting a risk takes two administrators in the platform.</li>
+    <li><strong>Secrets stay on the server.</strong> Tokens, chat addresses and signing secrets live only in the server's environment variables, never in the database or on these pages. Each integration has its own names for them.</li>
+    <li><strong>Only known places are reached.</strong> GitHub's API, your Jira site, Slack, the workflow host of Teams, or a webhook inside a domain you verified. Every request goes through the platform's outbound guard, never follows a redirect and never reaches a private address.</li>
+    <li><strong>When the other side is busy</strong> or does not answer, the platform tries again after 1, 2, 4… minutes, at most {{ limits.longest_hours }} hours apart and {{ limits.attempts }} times. When it asks the platform to slow down, nothing more goes to it until the time it gave. When it refuses the token or the address, the integration pauses until an administrator fixes it and presses <strong>Try again</strong>.</li>
+    <li><strong>Messages coming back</strong> (from GitHub, Jira or your system) must carry a signature made with the integration's secret, or they are refused before being read. Each one is applied once, even if it arrives twice.</li>
+  </ul>
+</details>
+
+<div class="panel-head">
+  <h2>Integrations</h2>
+  {% if integrations %}<p class="muted small">{{ integrations|length }} in {{ organization.name }}</p>{% endif %}
+</div>
+{% if integrations %}
+  <div class="table-wrap">
+    <table>
+      <caption class="visually-hidden">Ticket and chat integrations</caption>
+      <thead><tr><th scope="col">Name</th><th scope="col">Where</th><th scope="col">Sends</th><th scope="col">State</th><th scope="col" class="num">Open tickets</th><th scope="col" class="num">Waiting</th><th scope="col" class="num">Failed</th></tr></thead>
+      <tbody>
+        {% for integration in integrations %}
+          <tr>
+            <td><a class="row-link" href="{% url 'integrations:detail' organization.slug integration.pk %}">{{ integration.name }}</a><br><span class="muted small">{{ integration.get_kind_display }}</span></td>
+            <td class="small">{% if integration.kind == "slack" or integration.kind == "teams" %}The channel of its address{% else %}<code>{{ integration.where|truncatechars:60 }}</code>{% endif %}</td>
+            <td class="small">{{ integration.get_min_priority_display }} and more urgent<br><span class="muted">{% if integration.detail == "full" %}Everything needed to fix it{% else %}Title, priority and deadline only{% endif %}</span></td>
+            <td><span class="badge badge-{{ integration.badge }}">{{ integration.state }}</span></td>
+            <td class="num">{{ integration.open_tickets }}</td>
+            <td class="num">{{ integration.waiting }}</td>
+            <td class="num">{% if integration.failed %}<span class="badge badge-fail">{{ integration.failed }}</span>{% else %}0{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty"><p>No integration yet.{% if can_add %} Add one below.{% else %} An administrator of {{ organization.name }} can add one.{% endif %}</p></div>
+{% endif %}
+
+{% if can_add %}
+<section aria-labelledby="add-title">
+  <div class="panel-head"><h2 id="add-title">Add an integration</h2></div>
+  <form method="post" action="{% url 'integrations:add' organization.slug %}" class="card form-card">
+    {% csrf_token %}
+    <fieldset class="choices">
+      <legend>Where the findings go</legend>
+      {% for option in kinds %}
+        <label class="choice"><input type="radio" name="kind" value="{{ option.value }}"{% if form.kind == option.value %} checked{% endif %} required>
+          <span><b>{{ option.label }}</b><span class="small muted">{{ option.does }}</span></span></label>
+      {% endfor %}
+    </fieldset>
+    <label for="name">Name</label>
+    <input type="text" id="name" name="name" value="{{ form.name|default:'' }}" maxlength="80" required placeholder="Infrastructure issues">
+    <p class="helptext">How the team calls it, such as the repository, the project or the channel.</p>
+
+    <div class="grid-2">
+      <div>
+        <h3>For GitHub Issues</h3>
+        <label for="repository">Repository</label>
+        <input type="text" id="repository" name="repository" value="{{ form.repository|default:'' }}" maxlength="140" placeholder="acme/infrastructure" autocomplete="off">
+        <p class="helptext">Its owner and name, as in its address on GitHub.</p>
+      </div>
+      <div>
+        <h3>For Jira Cloud</h3>
+        <label for="site">Site</label>
+        <input type="text" id="site" name="site" value="{{ form.site|default:'' }}" maxlength="253" placeholder="acme.atlassian.net" autocomplete="off">
+        <label for="project">Project key</label>
+        <input type="text" id="project" name="project" value="{{ form.project|default:'' }}" maxlength="20" placeholder="OPS" autocomplete="off">
+        <p class="helptext">The capital letters before each issue number, as in OPS-41.</p>
+        <label for="issue_type">Issue type <span class="muted small">(optional)</span></label>
+        <input type="text" id="issue_type" name="issue_type" value="{{ form.issue_type|default:'' }}" maxlength="60" placeholder="Task">
+      </div>
+    </div>
+    <h3>For a signed webhook</h3>
+    <label for="url">Address</label>
+    <input type="url" id="url" name="url" value="{{ form.url|default:'' }}" maxlength="500" placeholder="https://hooks.example.com/breakwater" autocomplete="off">
+    <p class="helptext">An https:// address inside a domain {{ organization.name }} verified{% if domains %} ({{ domains|join:", " }}){% endif %}{% if extra_hosts %}, or one of the hosts your operator allows ({{ extra_hosts|join:", " }}){% endif %}. Slack and Teams addresses are secrets: they go in the server's environment after you add the integration, not here.</p>
+
+    <div class="grid-2">
+      <div>
+        <label for="min_priority">Send findings from</label>
+        <select id="min_priority" name="min_priority">
+          {% for value, label in priorities %}<option value="{{ value }}"{% if form.min_priority == value %} selected{% endif %}>{{ label }} and more urgent</option>{% endfor %}
+        </select>
+        <p class="helptext">Lower priorities stay in the platform. You can send any one by hand from its page.</p>
+      </div>
+      <fieldset class="choices">
+        <legend>What each ticket says</legend>
+        {% for value, label in details %}
+          <label class="choice"><input type="radio" name="detail" value="{{ value }}"{% if form.detail == value %} checked{% endif %}>
+            <span>{{ label }}</span></label>
+        {% endfor %}
+        <p class="helptext">Leave it unchosen for the usual: everything for trackers and webhooks, the short version for chat, which many people read.</p>
+      </fieldset>
+    </div>
+    <button type="submit">Add the integration</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

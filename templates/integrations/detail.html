@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+{% block title %}{{ integration.name }} · Tickets and chat · {{ organization.name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'integrations:overview' organization.slug %}">Tickets and chat</a></p>
+    <h1>{{ integration.name }} <span class="badge badge-{{ badge }}">{{ state }}</span></h1>
+    <p class="sub">{{ integration.get_kind_display }}{% if integration.kind != "slack" and integration.kind != "teams" %} · <code>{{ integration.where }}</code>{% endif %} ·
+      sends {{ integration.get_min_priority_display }} and more urgent findings ·
+      {% if integration.detail == "full" %}with everything needed to fix them{% else %}with the title, priority and deadline only{% endif %}</p>
+  </div>
+  {% if can_admin or can_send %}
+    <div class="actions">
+      {% if can_admin %}
+        <form method="post" action="{% url 'integrations:test' organization.slug integration.pk %}" class="inline">
+          {% csrf_token %}
+          <button type="submit" class="secondary" title="{% if integration.is_chat %}Posts a short test message in the channel.{% elif integration.kind == 'webhook' %}Sends a signed test event (ping).{% else %}Reads the {% if integration.kind == 'github' %}repository{% else %}project and the token's account{% endif %}; changes nothing.{% endif %}">Test the connection</button>
+        </form>
+      {% endif %}
+      {% if can_send %}
+        <form method="post" action="{% url 'integrations:send' organization.slug integration.pk %}" class="inline">
+          {% csrf_token %}
+          <button type="submit"{% if not ready %} class="secondary" disabled{% endif %} title="Sends what changed now, instead of within the minute.">Send now</button>
+        </form>
+      {% endif %}
+    </div>
+  {% endif %}
+</header>
+
+{% if organization.is_training %}
+  <p class="message">Training: nothing leaves the platform. {{ integration.get_kind_display }} answers from recordings, in the shapes the real service answers with{% if integration.receives %}, and the panel below plays what it would send back when someone changes a ticket{% endif %}.</p>
+{% endif %}
+{% if integration.paused_reason %}
+  <div class="message message-warning">
+    <p><span class="badge badge-fail">Paused</span> Nothing is sent until an administrator fixes this and presses Try again: {{ integration.paused_reason }}</p>
+    {% if can_admin %}
+      <form method="post" action="{% url 'integrations:resume' organization.slug integration.pk %}" class="inline">
+        {% csrf_token %}<button type="submit" class="small">Try again</button>
+      </form>
+    {% endif %}
+  </div>
+{% elif integration.last_error %}
+  <div class="message message-warning">
+    <p><span class="badge badge-warn">Last message failed</span> {{ integration.last_error }}</p>
+    {% if can_admin and counts.failed %}
+      <form method="post" action="{% url 'integrations:resume' organization.slug integration.pk %}" class="inline">
+        {% csrf_token %}<button type="submit" class="small secondary">Send the failed messages again</button>
+      </form>
+    {% endif %}
+  </div>
+{% endif %}
+{% if integration.is_waiting and not integration.paused_reason %}
+  <p class="message"><span class="badge badge-info">Waiting</span> {{ service }} asked the platform to slow down, so nothing goes to it before {{ integration.waiting_until|time:"H:i T" }}. The messages wait in the queue: none is lost.</p>
+{% endif %}
+{% for problem in problems %}
+  <p class="message message-warning"><span class="badge badge-warn">To do</span> {{ problem }}</p>
+{% endfor %}
+{% if not integration.enabled %}
+  <p class="message"><span class="badge badge-neutral">Turned off</span> Nothing is sent{% if integration.receives %} and nothing is received{% endif %}. An administrator can turn it on in the settings below.</p>
+{% endif %}
+
+<ul class="cards" aria-label="Tickets of this integration">
+  <li class="tile tone-blue"><span class="tile-label">Open {{ integration.ticket_noun }}s</span><span class="stat">{{ counts.open }}</span><span class="tile-foot">{{ link_total }} finding{{ link_total|pluralize }} sent in all</span></li>
+  <li class="tile tone-green"><span class="tile-label">Closed</span><span class="stat">{{ counts.closed }}</span><span class="tile-foot">{% if counts.awaiting %}{{ counts.awaiting }} wait{{ counts.awaiting|pluralize:"s," }} for a retest{% else %}by a verified fix, an accepted risk or in the tracker{% endif %}</span></li>
+  <li class="tile tone-gray"><span class="tile-label">Messages waiting</span><span class="stat">{{ counts.waiting }}</span><span class="tile-foot">sent within the minute, or after a wait</span></li>
+  <li class="tile {% if counts.failed %}tone-red{% else %}tone-green{% endif %}"><span class="tile-label">Messages that failed</span><span class="stat">{{ counts.failed }}</span><span class="tile-foot">{% if counts.failed %}an administrator can send them again{% else %}none{% endif %}</span></li>
+</ul>
+
+<div class="panel-head">
+  <h2>{% if integration.is_chat %}Findings posted{% else %}{{ integration.ticket_noun|capfirst }}s{% endif %}</h2>
+  {% if link_total > links|length %}<p class="muted small">The {{ links|length }} most urgent of {{ link_total }}</p>{% endif %}
+</div>
+{% if links %}
+  <div class="table-wrap">
+    <table>
+      <caption class="visually-hidden">Findings sent to {{ integration.name }}</caption>
+      <thead><tr><th scope="col">Priority</th><th scope="col">Finding</th><th scope="col">{% if integration.is_chat %}Marker{% else %}{{ integration.ticket_noun|capfirst }}{% endif %}</th><th scope="col">State</th><th scope="col">Finding now</th></tr></thead>
+      <tbody>
+        {% for link in links %}
+          <tr>
+            <td><span class="badge badge-{{ link.finding.priority }}">{{ link.finding.get_priority_display }}</span></td>
+            <td><a class="row-link" href="{% url 'remediation:detail' organization.slug link.finding.pk %}">{{ link.finding.title|truncatechars:80 }}</a><br><span class="muted small"><code>{{ link.finding.asset.endpoint|truncatechars:50 }}</code></span></td>
+            <td class="small nowrap">{% if link.remote_id %}{% if link.remote_url and not organization.is_training %}<a href="{{ link.remote_url }}" rel="noopener noreferrer">{% if integration.kind == "github" %}#{% endif %}{{ link.remote_id }}</a>{% else %}{% if integration.kind == "github" %}#{% endif %}{{ link.remote_id }}{% endif %}{% else %}<code>{{ link.task_id }}</code>{% endif %}</td>
+            <td class="small">{% if link.state == "pending" %}<span class="badge badge-running">Not sent yet</span>
+              {% elif link.state == "open" %}<span class="badge badge-info">{% if integration.is_chat %}Posted{% else %}Open{% endif %}</span>
+              {% elif link.closed_by == "platform" %}<span class="badge badge-ok">Closed by the platform</span>
+              {% elif link.closed_by == "done" %}<span class="badge badge-ok">Closed as done there</span>{% if link.waits_for_retest %}<br><span class="muted">Waits for a retest</span>{% endif %}
+              {% else %}<span class="badge badge-neutral">Closed without a fix there</span><br><span class="muted">The finding stays open</span>{% endif %}</td>
+            <td class="small">{{ link.finding.get_status_display }}{% if link.finding.verified_fixed_at and link.finding.status == "resolved" %}<br><span class="muted">verified {{ link.finding.verified_fixed_at|date:"Y-m-d" }}</span>{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty"><p>Nothing sent yet.{% if ready %} Findings at or above {{ integration.get_min_priority_display }} go out within the minute.{% elif problems %} Finish the setup below first.{% endif %}</p></div>
+{% endif %}
+
+{% if simulated %}
+<section aria-labelledby="simulate-title">
+  <div class="panel-head"><h2 id="simulate-title">Pretend you work in {% if integration.kind == "github" %}GitHub{% elif integration.kind == "jira" %}Jira{% else %}your own system{% endif %}</h2></div>
+  {% if sent_links and can_send %}
+    <form method="post" action="{% url 'integrations:simulate' organization.slug integration.pk %}" class="card form-card">
+      {% csrf_token %}
+      <p class="small">Training only. This plays the signed message {% if integration.kind == "webhook" %}your system{% else %}{{ integration.get_kind_display }}{% endif %} would send, read by the same code as a real one. Try closing a ticket as done: its finding waits for a retest. Then press Retest on the finding: if the retest verifies the fix, the platform comments here; if not, it reopens the ticket.</p>
+      <label for="sim-link">{{ integration.ticket_noun|capfirst }}</label>
+      <select id="sim-link" name="link" required>
+        {% for link in sent_links %}<option value="{{ link.pk }}">{% if link.remote_id %}{% if integration.kind == "github" %}#{% endif %}{{ link.remote_id }}{% else %}{{ link.task_id }}{% endif %} · {{ link.finding.title|truncatechars:60 }} ({{ link.get_state_display|lower }})</option>{% endfor %}
+      </select>
+      <fieldset class="choices">
+        <legend>What happens to it</legend>
+        {% for value, label in changes.items %}
+          <label class="choice"><input type="radio" name="change" value="{{ value }}"{% if forloop.first %} checked{% endif %}><span>{{ label }}</span></label>
+        {% endfor %}
+      </fieldset>
+      <button type="submit">Send it to the platform</button>
+    </form>
+  {% else %}
+    <div class="empty"><p>{% if can_send %}Once a finding is sent, you can close or reopen its {{ integration.ticket_noun }} here as if you were in the tracker.{% else %}An analyst can play what the tracker sends back.{% endif %}</p></div>
+  {% endif %}
+</section>
+{% endif %}
+
+<div class="grid-2">
+  <section aria-labelledby="sent-title">
+    <div class="panel-head"><h2 id="sent-title">Messages sent</h2><p class="muted small">The last {{ deliveries|length }}</p></div>
+    {% if deliveries %}
+      <div class="table-wrap">
+        <table>
+          <caption class="visually-hidden">Messages sent to {{ integration.name }}</caption>
+          <thead><tr><th scope="col">When</th><th scope="col">What</th><th scope="col">Result</th></tr></thead>
+          <tbody>
+            {% for delivery in deliveries %}
+              <tr>
+                <td class="small nowrap">{{ delivery.sent_at|default:delivery.next_attempt_at|date:"Y-m-d H:i" }}</td>
+                <td class="small">{{ delivery.get_action_display }}{% if delivery.reason %} <span class="muted">({{ delivery.reason_text }})</span>{% endif %}{% if delivery.link %}<br><span class="muted">{{ delivery.link.finding.title|truncatechars:48 }}</span>{% endif %}</td>
+                <td class="small">{% if delivery.status == "sent" %}<span class="badge badge-ok">Sent</span>{% if delivery.attempts > 1 %} <span class="muted">after {{ delivery.attempts }} tries</span>{% endif %}
+                  {% elif delivery.status == "pending" %}<span class="badge badge-running">Waiting</span>{% if delivery.attempts %} <span class="muted">try {{ delivery.attempts|add:1 }} at {{ delivery.next_attempt_at|date:"H:i" }}</span>{% endif %}
+                  {% elif delivery.status == "failed" %}<span class="badge badge-fail">Failed</span>
+                  {% else %}<span class="badge badge-neutral">No longer needed</span>{% endif %}
+                  {% if delivery.last_error and delivery.status != "sent" %}<br><span class="muted">{{ delivery.last_error }}</span>{% endif %}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty"><p>No message yet.</p></div>
+    {% endif %}
+  </section>
+
+  <section aria-labelledby="received-title">
+    <div class="panel-head"><h2 id="received-title">Messages received</h2>{% if integration.receiving_at %}<p class="muted small">Last {{ integration.receiving_at|date:"Y-m-d H:i" }}</p>{% endif %}</div>
+    {% if not integration.receives %}
+      <div class="empty"><p>{{ integration.get_kind_display }} cannot tell the platform anything: the channel only receives. Close tickets in the platform, or use GitHub, Jira or a signed webhook to hear back.</p></div>
+    {% elif events %}
+      <div class="table-wrap">
+        <table>
+          <caption class="visually-hidden">Signed messages received from {{ integration.name }}</caption>
+          <thead><tr><th scope="col">When</th><th scope="col">What happened</th><th scope="col">Result</th></tr></thead>
+          <tbody>
+            {% for event in events %}
+              <tr>
+                <td class="small nowrap">{{ event.received_at|date:"Y-m-d H:i" }}</td>
+                <td class="small">{{ event.summary }}</td>
+                <td class="small">{% if event.outcome == "applied" %}<span class="badge badge-ok">Applied</span>{% else %}<span class="badge badge-neutral">Nothing to do</span>{% endif %}<br><span class="muted">{{ event.note }}</span></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty"><p>Nothing received yet.{% if not can_receive and not organization.is_training %} Set up the return path below to hear when someone closes or reopens one of its {{ integration.ticket_noun }}s.{% endif %}</p></div>
+    {% endif %}
+  </section>
+</div>
+
+{% include "integrations/_setup.html" %}
+
+{% if can_admin %}
+<div class="grid-2">
+  <section aria-labelledby="settings-title">
+    <div class="panel-head"><h2 id="settings-title">Settings</h2></div>
+    <form method="post" action="{% url 'integrations:update' organization.slug integration.pk %}" class="card form-card">
+      {% csrf_token %}
+      <label for="name">Name</label>
+      <input type="text" id="name" name="name" value="{{ integration.name }}" maxlength="80" required>
+      {% if integration.kind == "github" %}
+        <label for="repository">Repository</label>
+        <input type="text" id="repository" name="repository" value="{{ integration.repository }}" maxlength="140" required autocomplete="off">
+      {% elif integration.kind == "jira" %}
+        <label for="site">Site</label>
+        <input type="text" id="site" name="site" value="{{ integration.site }}" maxlength="253" required autocomplete="off">
+        <label for="project">Project key</label>
+        <input type="text" id="project" name="project" value="{{ integration.project }}" maxlength="20" required autocomplete="off">
+        <label for="issue_type">Issue type</label>
+        <input type="text" id="issue_type" name="issue_type" value="{{ integration.issue_type }}" maxlength="60">
+      {% elif integration.kind == "webhook" %}
+        <label for="url">Address</label>
+        <input type="url" id="url" name="url" value="{{ integration.url }}" maxlength="500" required autocomplete="off">
+        <p class="helptext">Inside a domain {{ organization.name }} verified{% if domains %} ({{ domains|join:", " }}){% endif %}.</p>
+      {% endif %}
+      <label for="min_priority">Send findings from</label>
+      <select id="min_priority" name="min_priority">
+        {% for value, label in priorities %}<option value="{{ value }}"{% if integration.min_priority == value %} selected{% endif %}>{{ label }} and more urgent</option>{% endfor %}
+      </select>
+      <fieldset class="choices">
+        <legend>What each {{ integration.ticket_noun }} says</legend>
+        {% for value, label in details %}
+          <label class="choice"><input type="radio" name="detail" value="{{ value }}"{% if integration.detail == value %} checked{% endif %}><span>{{ label }}</span></label>
+        {% endfor %}
+      </fieldset>
+      <label class="choice"><input type="checkbox" name="enabled"{% if integration.enabled %} checked{% endif %}><span>Turned on{% if integration.receives %}: sends, and accepts signed messages back{% endif %}</span></label>
+      <button type="submit">Save</button>
+    </form>
+  </section>
+  <section aria-labelledby="remove-title">
+    <div class="panel-head"><h2 id="remove-title">Remove</h2></div>
+    <div class="card">
+      <p class="small">The platform forgets this integration and stops changing its {{ integration.ticket_noun }}s. Nothing is deleted in {% if integration.is_chat %}the channel{% elif integration.kind == "webhook" %}your system{% else %}{{ integration.get_kind_display }}{% endif %}: the platform never deletes anything there. Remove the environment variables from the server too.</p>
+      <form method="post" action="{% url 'integrations:remove' organization.slug integration.pk %}" class="inline">
+        {% csrf_token %}<button type="submit" class="danger">Remove {{ integration.name }}</button>
+      </form>
+    </div>
+  </section>
+</div>
+{% endif %}
+{% endblock %}

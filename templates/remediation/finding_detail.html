@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load assistant_tags %}
+{% load assistant_tags integration_tags %}
 {% block head %}{% assistant_refresh finding %}{% endblock %}
 {% block title %}{{ finding.title }} · {{ organization.name }}{% endblock %}
 {% block content %}
@@ -175,6 +175,8 @@
       {% if finding.retest_note %}<p class="small muted">{{ finding.retest_note }}</p>{% endif %}
       <p class="small"><a href="{% url 'remediation:targets' organization.slug %}">Response targets</a></p>
     </section>
+
+    {% ticket_card finding %}
 
     <section class="card" aria-labelledby="acceptance-title">
       <h3 id="acceptance-title">Risk acceptance</h3>

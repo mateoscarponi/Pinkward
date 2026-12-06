@@ -6,6 +6,43 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added (ticket and chat integrations)
+
+- A *Tickets and chat* page under *Fix it*: each finding at or above a chosen priority becomes an
+  issue in GitHub Issues or Jira Cloud, a message in Slack or a Microsoft Teams channel, or an
+  event for a signed webhook (Standard Webhooks), with everything needed to fix it or, for
+  channels many people read, only the title, priority, deadline and a link back.
+- Kept in step by desired state: every minute the sync queues at most one message per ticket
+  (create, update the priority or the deadline, comment, close or reopen), written when it is sent
+  and skipped if no longer needed. A ticket closes only when a retest verifies the fix (GitHub:
+  *completed*) or two people accept the risk (*not planned*), and reopens if the problem comes
+  back. Chat hears only news.
+- Both ways, without giving a tracker the last word: a signed message back from GitHub, Jira or
+  your system that closes a ticket as done reports a fix and schedules a retest, which reopens the
+  ticket if the problem is still there; closing without a fix changes nothing; reopening withdraws
+  a fix reported through the tracker. `POST /hooks/integrations/<reference>` checks the signature
+  before reading the body, applies each message once, and takes 120 a minute, 512 KB each.
+- Secrets in the environment only, under names that carry each integration's reference
+  (`INTEGRATION_<REF>_TOKEN`, `_USER`, `_URL`, `_SECRET`); pages say only whether each one is set.
+- Every request goes through the outbound guard to the integration's own host, checked again each
+  time: GitHub's API, the organization's Jira site, Slack, a Teams workflow host
+  (`*.environment.api.powerplatform.com`, or `*.logic.azure.com` for older workflows), or a webhook
+  host inside a verified domain or `INTEGRATION_WEBHOOK_HOSTS`. No redirects, 30 seconds a request.
+- Within the services' limits: 25 new tickets and 20 messages per integration a minute, 200 an
+  hour; busy or silent services are tried again after 1, 2, 4… minutes with jitter, 10 times; a
+  service that asks to slow down (429, a rate-limited 403, 502 to 504, `Retry-After`, GitHub's
+  rate-limit reset) gets nothing until the time it gave; a refused token or address pauses the
+  integration until an administrator presses *Try again*. A lost answer never creates a ticket
+  twice: the platform looks for its marker first.
+- A finding's page shows its ticket in each integration and lets an analyst send it by hand.
+  Adding, testing, changing and removing integrations are for administrators, all audited.
+  Messages from trackers, with the user names they hold, are deleted after
+  `INTEGRATION_EVENT_RETENTION_DAYS` (180).
+- The training organization has a GitHub repository and a Slack channel that answer from
+  recordings: the Slack channel is busy once, one issue is closed as done (its retest is
+  scheduled) and another without a fix. Buttons on its pages play what the tracker would send back.
+- `core/netsafe.py` also sends `PATCH` and `PUT`, never `DELETE`.
+
 ### Added (cloud connector)
 
 - A *Cloud accounts* page under *What is exposed*: what an organization's Amazon Web Services

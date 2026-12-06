@@ -10,8 +10,8 @@ on PostgreSQL 17 with Python 3.12 and 3.13.
 
 | Check | Result |
 |-------|--------|
-| Automated tests | 1,014 passed locally (2026-12-05, with the cloud connector, read from recordings and from moto, an AWS simulator), none of them able to reach past the computer, call a model or reach AWS; green on PostgreSQL in CI |
-| Line and branch coverage | 95.8% (2026-12-05, now measuring the cloud connector too; CI minimum: 80%) |
+| Automated tests | 1,057 passed locally (2026-12-05, with the ticket and chat integrations, which talk to imitations of GitHub, Jira, Slack, Teams and a webhook at the last step of the outbound guard), none of them able to reach past the computer, call a model or reach AWS; green on PostgreSQL in CI |
+| Line and branch coverage | 96.0% (2026-12-05, now measuring the integrations too; CI minimum: 80%) |
 | `manage.py check --deploy` with production settings | No issues (one documented, silenced warning: HSTS preload is an operator decision) |
 | Pending migrations | None |
 | `pip-audit` on hash-pinned runtime dependencies | No known vulnerabilities |
@@ -96,6 +96,15 @@ proves it. Abuse cases refer to [`threat-model.md`](threat-model.md).
 | 67 | Make the connector reach another host, or AWS while it is not configured | botocore's client is replaced; requests go through netsafe to the AWS endpoints only, one label at most in front, and to none while the keys are missing; a refusal is not retried | `test_the_guard_lets_through_aws_endpoints_only_while_the_connector_is_configured`, `test_live_calls_are_signed_by_botocore_and_sent_only_through_the_guard`, `test_api_requests_reach_only_registered_hosts_and_keep_the_query`, `test_botocore_sends_through_the_guard_and_its_errors_become_botocore_errors` |
 | 68 | Close a finding by making a read fail, by cutting a list, or by no longer reading a region | Closing needs a complete read of the same service and region; buckets also need the whole list and the account's settings | `test_an_incomplete_read_closes_nothing`, `test_a_list_cut_at_the_limit_leaves_its_region_unread`, `test_without_the_whole_list_of_buckets_the_account_storage_stays_unread`, `test_without_the_account_settings_no_bucket_is_judged` |
 | 69 | Connect, test, check, change or remove an account without the role, or open another organization's account | Administrators connect, test, change and remove; analysts check, six an hour; viewers read; 404 for other organizations | `test_viewers_see_the_account_and_what_its_check_read`, `test_analysts_start_checks_within_limits`, `test_administrators_connect_test_change_check_and_remove_accounts` |
+| 70 | Close a finding without fixing it, by closing its ticket as done | A close only reports a fix and schedules a retest; only the retest closes the finding as verified fixed, and the ticket reopens with a comment if the problem is still there | `test_closing_an_issue_reports_a_fix_and_only_a_retest_confirms_it` |
+| 71 | Accept a risk, or make the platform and the team fight, by closing a ticket without a fix | Nothing changes in the platform, which does not reopen the ticket either; reopening it in the tracker withdraws a fix reported there | `test_closing_without_a_fix_or_reopening_never_fights_the_team` |
+| 72 | Forge, replay or inflate a tracker's message | The signature is checked with the integration's secret before parsing (ASCII only, constant time); each delivery identifier is applied once, even when two arrive together; older changes are ignored; a signed webhook's time must be within 15 minutes; bodies above 512 KB, unknown, turned-off and training integrations are refused; 120 a minute | `test_the_endpoint_reads_nothing_it_cannot_trust`, `test_jira_and_signed_webhooks_tell_the_platform_back`, `test_the_same_message_twice_at_once_is_applied_once`, `test_signatures_match_the_documented_test_vectors` |
+| 73 | Read a token, chat address or secret from the platform | Environment only, under each integration's own names; pages show only whether each one is set; nothing is stored, logged or put in an error | `test_secrets_live_in_the_environment_under_the_integrations_reference`, `test_pages_show_the_setup_but_never_a_secret` |
+| 74 | Aim an integration at an internal service, another organization's host, or a domain whose proof lapsed | Fixed hosts per kind; webhook hosts inside a verified domain or the operator's list; the integration's own destination computed again before every request; the outbound guard, HTTPS on 443, no redirects | `test_the_guard_lets_through_only_configured_integrations_at_their_own_hosts`, `test_each_request_goes_to_the_integrations_own_host_checked_again`, `test_the_guard_refusing_or_a_silent_host_are_handled` |
+| 75 | Plant a `javascript:` link or a path in a tracker's answer | Issue numbers and Jira keys are validated, and the platform builds every link and path itself | `test_github_issues_follow_their_findings`, `test_a_refused_message_fails_alone_and_odd_answers_are_refused` |
+| 76 | Flood a tracker, or keep sending while it asks the platform to slow down | 25 new tickets and 20 messages per integration a minute, 200 an hour; growing waits with jitter, 10 tries; when asked to slow down, the whole integration waits, a connection test included | `test_new_findings_come_a_few_at_a_time_and_one_can_be_sent_by_hand`, `test_each_integration_gets_a_few_messages_a_minute_and_an_hour`, `test_a_tracker_that_asks_to_slow_down_gets_nothing_until_the_time_it_gave`, `test_a_busy_tracker_is_tried_again_until_the_platform_gives_up` |
+| 77 | Create a ticket twice when an answer is lost | Before a create is tried again, the platform looks for its marker; a signed webhook carries the same `webhook-id` on every try | `test_a_create_whose_answer_was_lost_is_found_instead_of_made_twice`, `test_teams_and_webhooks_get_their_own_shapes` |
+| 78 | Add, change, test or remove an integration without the role, or send what training only simulates | Administrators manage integrations; analysts send now and send a finding by hand; viewers read; training integrations never send and their simulations are limited | `test_an_administrator_adds_tests_changes_and_removes_an_integration`, `test_limits_on_buttons_and_sending_one_finding_from_its_page`, `test_training_integrations_answer_from_recordings_and_never_send`, `test_simulations_have_limits_and_say_what_they_cannot_do` |
 
 ### Found by the local mode review
 
@@ -137,9 +146,9 @@ This is a self-review against the areas covered by OWASP ASVS 5.0, not a formal 
 | Access control | One tenant-resolution path; role checks for viewer, analyst and administrator; two-person rule for notices, attestations and level 3 testing. |
 | Input handling and output encoding | ORM only; CSV and JSON parsed with strict validation and length limits; YAML through `safe_load`; auto-escaping enforced by test. |
 | Configuration | Production refuses debug mode, missing secrets and wildcard hosts; HSTS and HTTPS redirect; strict CSP, Permissions-Policy, COOP and CORP. |
-| Outbound requests | One SSRF-safe client for user-supplied hosts, and one egress guard for all test traffic; TLS verification everywhere; timeouts and size limits on every download. |
-| Data protection | Minimised storage (banner excerpts of 256 characters, no payloads, no medical content, level 3 credentials never stored); daily retention purges for audit and decoy data, and a retention period for surface photos, where 0 keeps everything instead of deleting it. |
-| Logging | Tamper-evident audit log (a SHA-256 chain per organization) for authentication, proofs and their lapses, imports, sensitive views, notices, risk acceptances, exports, drill confirmations and late alerts; a probe log of every test connection, refusals included. |
+| Outbound requests | One SSRF-safe client for user-supplied hosts, and one egress guard for all test traffic; integrations reach only their own host, checked again before each request; TLS verification everywhere; timeouts and size limits on every download. |
+| Data protection | Minimised storage (banner excerpts of 256 characters, no payloads, no medical content, level 3 credentials never stored); daily retention purges for audit and decoy data and for messages from trackers, and a retention period for surface photos, where 0 keeps everything instead of deleting it. Integration tokens, chat addresses and signing secrets live in the environment only. |
+| Logging | Tamper-evident audit log (a SHA-256 chain per organization) for authentication, proofs and their lapses, imports, sensitive views, notices, risk acceptances, exports, drill confirmations and late alerts, and every integration change, failed message and ticket changed in a tracker; a probe log of every test connection, refusals included. |
 | Supply chain | Hash-pinned dependencies, SHA-pinned Actions, `pip-audit`, SBOM, Dependabot, CodeQL and Scorecard workflows. |
 
 ## 4. Quality
@@ -164,6 +173,11 @@ This is a self-review against the areas covered by OWASP ASVS 5.0, not a formal 
   built in moto, an AWS simulator, through the real botocore clients
   (`test_the_reader_understands_aws_answers`). How S3 judges public access was written from AWS's
   documentation (R13.1) and covered case by case; it has not been compared with a real account.
+- **Ticket and chat integrations.** Every service is imitated at the last step of the outbound
+  guard by a fake that answers in the shapes its documentation shows (R14.1 to R14.6), and the
+  signatures are checked against GitHub's and Jira's published test values, and Standard Webhooks
+  signatures against the specification's definition. No test reaches GitHub, Jira, Slack or Teams:
+  how a real tracker's workflow and limits behave has not been tried yet.
 - **Detection content.** Suricata rules use only documented keywords. Sigma rules are validated for
   the required fields and keep stable identifiers across exports. False-positive rates on real
   traffic have not been measured yet.
@@ -201,6 +215,11 @@ deployments to be validated.
 - The cloud connector (ADR 0014) has read a recorded account and moto's simulation only; it needs a
   first read of a real account with the documented role, and the two policies should pass IAM
   Access Analyzer's policy validation in that account.
+- The ticket and chat integrations (ADR 0015) have been exercised against imitations of GitHub,
+  Jira, Slack, Teams and a signed webhook only; they need a first run with a test repository, a
+  Jira project with its own workflow, and a Slack and a Teams channel. Jira tokens belong to the
+  platform's own operator: a hosted offering for several companies would need an OAuth 2.0 app
+  first (R14.3).
 - Signed releases and SLSA build provenance are planned for the first tagged release.
 - Classification accuracy and detection false-positive rates need a labelled real-world dataset,
   ideally from a CERT pilot.

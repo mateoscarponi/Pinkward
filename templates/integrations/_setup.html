@@ -1,0 +1,82 @@
+<section aria-labelledby="setup-title">
+  <div class="panel-head"><h2 id="setup-title">Setup</h2></div>
+  <div class="grid-2">
+    <div class="card">
+      <h3>Environment variables</h3>
+      {% if organization.is_training %}
+        <p class="small">Training needs none of them: nothing is sent. In your own organization, the server needs these, named after this integration's reference <code>{{ integration.reference }}</code>:</p>
+      {% else %}
+        <p class="small">Set these on the server that runs the platform (or in its <code>.env</code> file), then restart it. Their values never appear on these pages, in the database or in the activity record. The names carry this integration's reference, <code>{{ integration.reference }}</code>, so no other integration can read them.</p>
+      {% endif %}
+      <div class="table-wrap">
+        <table>
+          <caption class="visually-hidden">Environment variables of {{ integration.name }}</caption>
+          <thead><tr><th scope="col">Name</th><th scope="col">What it holds</th><th scope="col">Set?</th></tr></thead>
+          <tbody>
+            {% for variable in variables %}
+              <tr>
+                <td class="small"><code>{{ variable.name }}</code>{% if variable.for_receiving %}<br><span class="muted">only to hear back</span>{% endif %}</td>
+                <td class="small">{{ variable.meaning }}</td>
+                <td class="small">{% if organization.is_training %}<span class="badge badge-neutral">Not needed</span>{% elif variable.set %}<span class="badge badge-ok">Set</span>{% else %}<span class="badge badge-warn">Missing</span>{% endif %}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if suggested_secret %}
+        <p class="small">A random value you can use as the secret: <code>{{ suggested_secret }}</code><br><span class="muted">Made for this visit and never stored: copy it now, or reload for another.</span></p>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      {% if integration.kind == "github" %}
+        <h3>In GitHub</h3>
+        <ol class="steps">
+          <li><div><strong>A token that can only handle issues</strong>
+            <p>In GitHub, open Settings, Developer settings, Personal access tokens, Fine-grained tokens. Limit it to the repository <code>{{ integration.repository }}</code> and give it one permission: <em>Issues, read and write</em>. Put it in <code>{{ variables.0.name }}</code>. A token acts as the person who made it: make a new one if they leave.</p></div></li>
+          <li><div><strong>Hear when someone closes or reopens an issue</strong> <span class="muted small">(optional)</span>
+            <p>In the repository, open Settings, Webhooks, Add webhook. Payload URL: {% if receive_url %}<code>{{ receive_url }}</code>{% endif %}. Content type: <code>application/json</code>. Secret: the value you put in <code>{{ variables.1.name }}</code>. Events: choose <em>Let me select individual events</em>, then only <em>Issues</em>.</p></div></li>
+          <li><div><strong>Test it here</strong>
+            <p>Press Test the connection. GitHub also sends a hello (a ping) to a new webhook: it appears under Messages received. The platform uses version {{ github_version }} of GitHub's API, its programming interface.</p></div></li>
+        </ol>
+      {% elif integration.kind == "jira" %}
+        <h3>In Jira</h3>
+        <ol class="steps">
+          <li><div><strong>An account and its API token</strong>
+            <p>Use an account that may create, comment on and move issues in project <code>{{ integration.project }}</code>. In its Atlassian account settings, open Security, then API tokens, and create one. Put the account's e-mail address in <code>{{ variables.0.name }}</code> and the token in <code>{{ variables.1.name }}</code>. An API (application programming interface) token acts as that person. Atlassian asks software that serves many companies to use OAuth 2.0 instead, a way to let an app in without handing it a password; this integration is for a platform your own organization runs.</p></div></li>
+          <li><div><strong>Hear when someone moves an issue</strong> <span class="muted small">(optional)</span>
+            <p>In Jira settings, open System, then WebHooks, and create one. URL: {% if receive_url %}<code>{{ receive_url }}</code>{% endif %}. Secret: the value you put in <code>{{ variables.2.name }}</code>. Events: <em>Issue updated</em>. Filter (JQL, Jira's query language): <code>project = {{ integration.project }} AND labels = breakwater</code>.</p></div></li>
+          <li><div><strong>Test it here</strong>
+            <p>Press Test the connection: it reads the project and the token's account, and changes nothing. Issues move to the first status of the <em>done</em> group your workflow offers; if it offers none, the platform says so and you move it by hand.</p></div></li>
+        </ol>
+      {% elif integration.kind == "slack" %}
+        <h3>In Slack</h3>
+        <ol class="steps">
+          <li><div><strong>An incoming webhook for the channel</strong>
+            <p>Create a Slack app for your workspace, turn on <em>Incoming Webhooks</em> and add a new webhook to the channel. Copy its address, which starts with <code>https://hooks.slack.com/</code>, into <code>{{ variables.0.name }}</code>. Treat it as a password: whoever has it can post in the channel.</p></div></li>
+          <li><div><strong>Test it here</strong>
+            <p>Press Test the connection: a short test message appears in the channel. Slack only receives: to close a finding, fix it and let the retest confirm it.</p></div></li>
+        </ol>
+      {% elif integration.kind == "teams" %}
+        <h3>In Microsoft Teams</h3>
+        <ol class="steps">
+          <li><div><strong>A workflow that posts to the channel</strong>
+            <p>In the channel, open Workflows and choose the template that posts to a channel <em>when a Teams webhook request is received</em>. Copy the whole address it gives you, which can be longer than 255 characters, into <code>{{ variables.0.name }}</code>. Its host ends in <code>environment.api.powerplatform.com</code> (older workflows used <code>logic.azure.com</code>); if yours is on another host, your operator can allow it. Treat it as a password: whoever has it can post in the channel. (The older Office 365 connectors were retired.)</p></div></li>
+          <li><div><strong>Test it here</strong>
+            <p>Press Test the connection: a card appears in the channel. Teams only receives, through this workflow.</p></div></li>
+        </ol>
+      {% else %}
+        <h3>In your system</h3>
+        <ol class="steps">
+          <li><div><strong>Share a secret</strong>
+            <p>Put a long random value in <code>{{ variables.0.name }}</code>, such as the one suggested here, and give the same value to your system. It signs messages both ways.</p></div></li>
+          <li><div><strong>Receive one message per change</strong>
+            <p>Each change arrives as a <code>POST</code> with a JSON body (JSON is a common text format for data: here <code>type</code>, <code>timestamp</code> and <code>data</code>), signed as the Standard Webhooks specification describes: the headers <code>webhook-id</code> (the same on every try, so you can drop repeats), <code>webhook-timestamp</code> and <code>webhook-signature</code>. Give the secret as written to any Standard Webhooks library to check them. Answer with a success code (200 to 299) within 30 seconds; anything else is tried again later.</p>
+            <p class="small">Types: {% for action, name in event_types.items %}<code>{{ name }}</code>{% if not forloop.last %}, {% endif %}{% endfor %}.</p></div></li>
+          <li><div><strong>Tell the platform back</strong> <span class="muted small">(optional)</span>
+            <p><code>POST</code> to {% if receive_url %}<code>{{ receive_url }}</code>{% endif %} a JSON body with <code>id</code> (unique per message), <code>sent_at</code> (the time, within 15 minutes of now), <code>task</code> (the task's marker), <code>status</code> (<code>done</code>, <code>wont_fix</code> or <code>open</code>) and <code>by</code>. Sign it like GitHub does: the header <code>X-Signature-256</code> holds <code>sha256=</code> and the hexadecimal HMAC-SHA256 of the body, keyed with the secret exactly as written. HMAC is a keyed hash that only holders of the secret can make.</p></div></li>
+        </ol>
+      {% endif %}
+    </div>
+  </div>
+</section>

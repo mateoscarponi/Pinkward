@@ -9,9 +9,9 @@ Follows the OWASP SSRF prevention guidance (research R8.4):
 * redirects are never followed; responses are size-limited and time-limited;
 * compression is refused so a small response cannot expand into a large one.
 
-Outside APIs (a model provider, ADR 0013; a cloud provider, ADR 0014) go through the same client,
-and only to the host names their connector registers while it is configured (``register_api``): a
-connector that is not set up allows nothing.
+Outside APIs (a model provider, ADR 0013; a cloud provider, ADR 0014; trackers, chat and
+webhooks, ADR 0015) go through the same client, and only to the host names their connector
+registers while it is configured (``register_api``): a connector that is not set up allows nothing.
 """
 
 from __future__ import annotations
@@ -125,8 +125,9 @@ def https_request(
     ``headers`` are added to the client's own; ``Host``, ``User-Agent`` and ``Accept-Encoding``
     stay the client's. The connection waits at most 10 seconds, the answer ``timeout``.
     """
-    if method not in ("GET", "POST"):
-        raise ValueError("only GET and POST are sent")
+    # A tracker updates an issue with PATCH or PUT (ADR 0015). Nothing is ever deleted.
+    if method not in ("GET", "POST", "PATCH", "PUT"):
+        raise ValueError("only GET, POST, PATCH and PUT are sent")
     if not path.startswith("/") or "\\" in path or any(ch in path for ch in "\r\n"):
         raise ValueError("path must be an absolute path without control characters")
     extra = {}

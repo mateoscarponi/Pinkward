@@ -1,0 +1,105 @@
+{
+  "_about": "What GitHub, Jira, Slack, Teams and a webhook answer, in the shapes their documentation shows (ADR 0015, R14.1 to R14.6), trimmed to the fields the platform reads plus a few that set them in context. Training integrations get these answers instead of sending anything. A value written as {name} is filled in when answering.",
+  "github": {
+    "repository": {
+      "status": 200,
+      "body": {
+        "id": 700000001,
+        "name": "{name}",
+        "full_name": "{repository}",
+        "private": true,
+        "has_issues": true,
+        "open_issues_count": "{open}",
+        "html_url": "https://github.com/{repository}"
+      }
+    },
+    "issues": {"status": 200, "body": []},
+    "issue": {
+      "status": 201,
+      "headers": {"Location": "https://api.github.com/repos/{repository}/issues/{number}"},
+      "body": {
+        "id": "{id}",
+        "number": "{number}",
+        "title": "{title}",
+        "state": "open",
+        "state_reason": null,
+        "labels": [{"name": "breakwater", "color": "ededed"}],
+        "comments": 0,
+        "html_url": "https://github.com/{repository}/issues/{number}",
+        "created_at": "{now}",
+        "updated_at": "{now}"
+      }
+    },
+    "issue_changed": {
+      "status": 200,
+      "body": {
+        "number": "{number}",
+        "state": "{state}",
+        "state_reason": "{state_reason}",
+        "html_url": "https://github.com/{repository}/issues/{number}",
+        "updated_at": "{now}"
+      }
+    },
+    "comment": {
+      "status": 201,
+      "body": {
+        "id": "{id}",
+        "html_url": "https://github.com/{repository}/issues/{number}#issuecomment-{id}",
+        "created_at": "{now}"
+      }
+    },
+    "not_found": {
+      "status": 404,
+      "body": {"message": "Not Found", "status": "404"}
+    }
+  },
+  "jira": {
+    "myself": {
+      "status": 200,
+      "body": {
+        "accountId": "557058:0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0",
+        "accountType": "atlassian",
+        "displayName": "Security automation",
+        "active": true,
+        "timeZone": "UTC"
+      }
+    },
+    "project": {
+      "status": 200,
+      "body": {"id": "10010", "key": "{project}", "name": "Infrastructure", "projectTypeKey": "software"}
+    },
+    "created": {
+      "status": 201,
+      "body": {"id": "{id}", "key": "{key}", "self": "https://{site}/rest/api/3/issue/{id}"}
+    },
+    "status": {
+      "status": 200,
+      "body": {
+        "id": "{id}",
+        "key": "{key}",
+        "fields": {"status": {"name": "{status}", "statusCategory": {"key": "{category}"}}}
+      }
+    },
+    "transitions": {
+      "status": 200,
+      "body": {
+        "transitions": [
+          {"id": "11", "name": "To Do", "to": {"name": "To Do", "statusCategory": {"key": "new"}}},
+          {"id": "21", "name": "In Progress", "to": {"name": "In Progress", "statusCategory": {"key": "indeterminate"}}},
+          {"id": "31", "name": "Done", "to": {"name": "Done", "statusCategory": {"key": "done"}}}
+        ]
+      }
+    },
+    "search": {"status": 200, "body": {"issues": [], "isLast": true}},
+    "comment": {"status": 201, "body": {"id": "{id}", "created": "{now}"}},
+    "no_content": {"status": 204},
+    "not_found": {
+      "status": 404,
+      "body": {"errorMessages": ["Issue does not exist or you do not have permission to see it."], "errors": {}}
+    }
+  },
+  "slack": {"posted": {"status": 200, "headers": {"Content-Type": "text/html"}, "body": "ok"}},
+  "teams": {"posted": {"status": 202}},
+  "webhook": {"posted": {"status": 200}},
+  "busy": {"status": 503, "headers": {"Retry-After": "30"}}
+}

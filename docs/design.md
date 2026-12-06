@@ -42,6 +42,7 @@ flowchart LR
     DT["Detection rules + decoy guidance"]
   end
   OWN["Verified owner / CERT"]
+  TK["Team's tracker or chat (GitHub, Jira, Slack, Teams, a signed webhook)"]
   SS --> SC
   INV --> SC
   SH --> SC
@@ -49,6 +50,8 @@ flowchart LR
   SC --> KB --> PR
   VI --> PR
   PR --> RM --> OWN
+  RM --> TK
+  TK --> RM
   PR --> NT --> OWN
   RM --> MT
   KB --> DT --> OWN
@@ -81,6 +84,7 @@ front-end dependencies, so a strict Content-Security-Policy is possible.
 | `dmarc` | DMARC aggregate reports from uploads or a mailbox, who sends mail in the domain's name, the guided path to `p=reject`, findings | 19 |
 | `assistant` | Plain-language drafts of a finding and its fix from the knowledge base, with citations, checks, redaction and interchangeable providers | 20 |
 | `cloud` | Read-only cloud connector, AWS first: accounts, the read through the egress guard, exposure rules, inventory and findings | 21 |
+| `integrations` | Remediation tasks in GitHub Issues, Jira, Slack, Teams or a signed webhook, kept in step both ways | 22 |
 | `detection` | Suricata and Sigma rule generation | 5 |
 | `intel` | Decoy event import, STIX 2.1 export, search-engine connector | 5, 16 |
 
@@ -892,6 +896,55 @@ with both policies. *What the internet sees* lists the assets of each account. T
 organization connects a recorded account (`cloud/recordings/aws`) and checks it once
 (`cloud/training.py`).
 
+## Tickets and chat (`integrations`)
+
+Implements [ADR 0015](adr/0015-ticket-and-chat-integrations.md): each remediation task where the
+team works, kept in step with its finding in both directions (D14.1 to D14.5).
+
+**Integrations** (`integrations/models.py`, `services.py`). An administrator adds one of five
+kinds with a priority threshold and a level of detail; each gets a random reference that names its
+environment variables (`integrations/secrets.py`), which are never stored. `services.problems`
+says what is missing, and `services.destination` computes the one host an integration may reach:
+GitHub's API, its Jira site, `hooks.slack.com`, a Teams workflow host, or a webhook host inside a
+verified domain or `INTEGRATION_WEBHOOK_HOSTS`. `apps.py` registers the `integrations` API with
+netsafe, whose hosts are those of enabled, configured integrations, and `transport.send` checks
+the integration's own destination again before every request.
+
+**Sync** (`integrations/sync.py`, `tasks.py`). Every minute `reconcile` opens tickets for new
+findings at or above the threshold (25 per integration, most urgent first) and queues at most one
+message per ticket from `next_step`: create, update the priority or deadline, comment, close (a
+verified fix or an accepted risk) or reopen. `deliver_due` sends what is due, at most 20 messages
+per integration a minute, 200 an hour and 50 in all; each message is written at that moment
+(`content.py`) and skipped if no longer needed. Each kind (`kinds.py`) turns a message into its
+API calls and checks what comes back.
+
+| Answer | What happens |
+|--------|--------------|
+| 2xx | Sent; the ticket remembers what it was told |
+| 5xx, or no answer | The message waits 1, 2, 4… minutes (give or take a fifth, up to 6 hours, 10 tries); the integration's other messages wait for the next minute |
+| 429, a rate-limited 403, 502 to 504, or a `Retry-After` | The whole integration waits until the time given, longer each time in a row, an hour at most; a connection test waits too |
+| 401, another 403, 404 of the repository or project, 410, a redirect, the guard's refusal | The integration pauses until an administrator presses *Try again* |
+| Another 4xx, or an answer that makes no sense | That message fails; the ticket waits until the failed messages are sent again |
+
+**Messages back** (`views.inbound`, `sync.receive`). `POST /hooks/integrations/<reference>` is
+exempt from CSRF and accepts 120 messages a minute per integration, at most 512 KB each; the
+signature is checked before the body is parsed, and each message is applied once by its delivery
+identifier (`InboundEvent`, unique per integration). *Done* reports a fix and schedules a retest,
+*without a fix* changes nothing, and *reopened* withdraws a fix reported through the tracker. A
+daily job deletes messages older than `INTEGRATION_EVENT_RETENTION_DAYS` (180), with the tracker
+user names they hold.
+
+**Pages.** *Tickets and chat* (under *Fix it*) lists the integrations and the form to add one. An
+integration's page shows its state (working, waiting, paused, not set up), its tickets, the
+messages sent and received, its environment variables (set or missing, never their values) and the
+setup steps in its own tool. A finding's page shows its ticket in each integration and lets an
+analyst send it by hand. Adding, testing, changing, resuming and removing are for administrators;
+every step is audited (`integration.created`, `integration.tested`, `integration.updated`,
+`integration.resumed`, `integration.removed`, `integration.finding_sent`,
+`integration.delivery_failed`, `integration.ticket_changed`). The training organization's GitHub
+repository and Slack channel answer from recordings (`integrations/recordings`), and its pages
+have buttons that play what the tracker would send back (`integrations/training.py`).
+
 ## Notices (`notices`)
 
 - **Contacts (`D5.1`):** `security.txt` on the owner's domain, the RDAP `abuse` role for the IP
@@ -1005,3 +1058,4 @@ Valkey requires a password. Containers run as a non-root user.
 | [0012](adr/0012-dmarc-reports.md) | Reading DMARC aggregate reports and the guided path to enforcement |
 | [0013](adr/0013-remediation-assistant.md) | A remediation assistant that drafts only from the knowledge base |
 | [0014](adr/0014-cloud-connector.md) | A read-only cloud connector, AWS first |
+| [0015](adr/0015-ticket-and-chat-integrations.md) | Ticket and chat integrations |

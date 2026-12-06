@@ -68,6 +68,7 @@ INSTALLED_APPS = [
     "dmarc",
     "assistant",
     "cloud",
+    "integrations",
 ]
 
 MIDDLEWARE = [
@@ -389,6 +390,17 @@ CLOUD_AWS_SECRET_ACCESS_KEY = env_str("CLOUD_AWS_SECRET_ACCESS_KEY", "") or ""
 CLOUD_AWS_SESSION_TOKEN = env_str("CLOUD_AWS_SESSION_TOKEN", "") or ""
 CLOUD_AWS_KEYS_ORGANIZATION = env_str("CLOUD_AWS_KEYS_ORGANIZATION", "") or ""
 
+# --- Ticket and chat integrations (ADR 0015) ----------------------------------------------------
+# Each integration reads its secrets from variables named after its reference, such as
+# INTEGRATION_7KQ2M9XD_TOKEN (see integrations/secrets.py and .env.example); none are stored.
+# Integrations reach only GitHub's API, the organization's Jira site, Slack, the Teams workflow
+# hosts (*.environment.api.powerplatform.com, *.logic.azure.com) or, for a signed webhook, a
+# host inside a domain the organization
+# verified. Hosts listed here are also allowed for signed webhooks and Teams workflows.
+INTEGRATION_WEBHOOK_HOSTS = [
+    host.lower().rstrip(".") for host in env_list("INTEGRATION_WEBHOOK_HOSTS")
+]
+
 # --- Imports and vulnerability context ------------------------------------------------------
 IMPORT_MAX_BYTES = env_int("IMPORT_MAX_BYTES", 10 * 1024 * 1024)
 IMPORT_MAX_ROWS = env_int("IMPORT_MAX_ROWS", 50_000)
@@ -459,6 +471,15 @@ CELERY_BEAT_SCHEDULE = {
         "task": "dmarc.refresh",
         "schedule": 24 * 60 * 60,
     },
+    # What each ticket needs, then the messages to trackers and channels whose time has come.
+    "sync-ticket-integrations": {
+        "task": "integrations.sync",
+        "schedule": 60,
+    },
+    "purge-old-integration-events": {
+        "task": "integrations.purge_events",
+        "schedule": 24 * 60 * 60,
+    },
     # What every connected cloud account exposes (ADR 0014); nothing without one.
     "check-cloud-accounts": {
         "task": "cloud.check_accounts",
@@ -472,6 +493,9 @@ CELERY_BEAT_SCHEDULE = {
 }
 
 DECOY_EVENT_RETENTION_DAYS = env_int("DECOY_EVENT_RETENTION_DAYS", 180)
+# Messages from trackers name the person who closed or reopened a ticket (personal data). The
+# ticket's own state keeps what matters; the messages go after this many days. 0 keeps them.
+INTEGRATION_EVENT_RETENTION_DAYS = env_int("INTEGRATION_EVENT_RETENTION_DAYS", 180)
 # Photos of the surface hold IP addresses (personal data): keep them as long as trends need them.
 # 0 keeps every photo; the latest one is always kept.
 SURFACE_SNAPSHOT_RETENTION_DAYS = env_int("SURFACE_SNAPSHOT_RETENTION_DAYS", 180)

@@ -183,7 +183,7 @@ def test_https_request_posts_a_body_with_the_callers_headers(fake_pool):
 @pytest.mark.parametrize(
     ("method", "headers", "message"),
     [
-        ("PUT", {}, "only GET and POST"),
+        ("DELETE", {}, "only GET, POST, PATCH and PUT"),
         ("POST", {"X-Bad\r\nInjected": "1"}, "header"),
         ("POST", {"X Example": "1"}, "header"),
         ("POST", {"X-Example\n": "1"}, "header"),  # "$" would let a final newline through

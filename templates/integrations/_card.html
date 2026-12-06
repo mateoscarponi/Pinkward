@@ -1,0 +1,29 @@
+<section class="card" id="tickets" aria-labelledby="tickets-title">
+  <h3 id="tickets-title">Tickets and chat</h3>
+  {% for row in rows %}
+    <div class="ticket-row">
+      <p class="small"><b>{{ row.integration.name }}</b> <span class="muted">· {{ row.integration.get_kind_display }}</span></p>
+      {% if row.link %}
+        <p class="small">
+          {% if row.link.state == "pending" %}<span class="badge badge-running">Being sent</span>
+          {% elif row.link.state == "open" %}<span class="badge badge-info">{% if row.integration.is_chat %}Posted{% else %}Open{% endif %}</span>
+          {% elif row.link.closed_by == "platform" %}<span class="badge badge-ok">Closed by the platform</span>
+          {% elif row.link.closed_by == "done" %}<span class="badge badge-ok">Closed as done there</span>
+          {% else %}<span class="badge badge-neutral">Closed there without a fix</span>{% endif %}
+          {% if row.link.remote_id %}{% if row.link.remote_url and not organization.is_training %}<a href="{{ row.link.remote_url }}" rel="noopener noreferrer">{% if row.integration.kind == "github" %}#{% endif %}{{ row.link.remote_id }}</a>{% else %}{% if row.integration.kind == "github" %}#{% endif %}{{ row.link.remote_id }}{% endif %}{% endif %}
+        </p>
+        {% if row.link.waits_for_retest %}<p class="small muted">Closed as done in the tracker: a retest decides. If it still sees the problem, the {{ row.integration.ticket_noun }} reopens.</p>{% endif %}
+      {% elif can_send and row.integration.enabled %}
+        <form method="post" action="{% url 'integrations:send_finding' organization.slug row.integration.pk finding.pk %}" class="inline">
+          {% csrf_token %}
+          <button type="submit" class="secondary small">Send it there</button>
+        </form>
+        {% if row.below %}<p class="small muted">Below its threshold ({{ row.integration.get_min_priority_display }}), so it was not sent by itself.</p>{% endif %}
+      {% else %}
+        <p class="small muted">Not sent{% if row.below %}: below its threshold ({{ row.integration.get_min_priority_display }}){% endif %}.</p>
+      {% endif %}
+    </div>
+  {% empty %}
+    <p class="small muted">Send findings to GitHub Issues, Jira, Slack or Teams, and keep each ticket in step with its finding.{% if can_admin %} <a href="{% url 'integrations:overview' organization.slug %}">Add an integration</a>.{% endif %}</p>
+  {% endfor %}
+</section>

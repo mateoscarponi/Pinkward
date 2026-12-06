@@ -96,6 +96,7 @@ def prepare(stdout=None) -> list:
     _add_dmarc(users[0])
     _add_assistant(users[0])
     _add_cloud(users[0])
+    _add_integrations(users[0])
     return users
 
 
@@ -177,6 +178,19 @@ def _add_cloud(user) -> None:
     ).first()
     if organization is not None:
         record_training_check(organization, user)
+
+
+def _add_integrations(user) -> None:
+    """Give the logistics training scenario its recorded GitHub repository and Slack channel,
+    once, also in a database created before ticket integrations existed."""
+    from integrations.training import record_training_integrations
+    from inventory.management.commands.load_training_data import DEFAULT_NAMES
+
+    organization = Organization.objects.filter(
+        name=DEFAULT_NAMES["logistics"], is_training=True
+    ).first()
+    if organization is not None:
+        record_training_integrations(organization, user)
 
 
 def _end_interrupted_jobs() -> None:

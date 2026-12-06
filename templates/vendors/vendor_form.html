@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{% if vendor %}Edit {{ vendor.name }}{% else %}Add a vendor{% endif %} · Vendor access · {{ organization.name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'vendors:overview' organization.slug %}">Vendor access</a>{% if vendor %} · <a href="{% url 'vendors:vendor' organization.slug vendor.pk %}">{{ vendor.name }}</a>{% endif %}</p>
+    <h1>{% if vendor %}Edit {{ vendor.name }}{% else %}Add a vendor{% endif %}</h1>
+    <p class="sub">A company outside yours that can get in: an IT provider, the company that maintains your building or industrial controls, a software vendor with a key to your systems. Next you record how they get in.</p>
+  </div>
+</header>
+
+<form method="post" class="card form-card narrow-form">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  {% include "vendors/_field.html" with field=form.name %}
+  {% include "vendors/_field.html" with field=form.service %}
+  {% include "vendors/_field.html" with field=form.contact %}
+  {% include "vendors/_field.html" with field=form.notes %}
+  <button type="submit">{% if vendor %}Save{% else %}Add the vendor{% endif %}</button>
+</form>
+{% endblock %}

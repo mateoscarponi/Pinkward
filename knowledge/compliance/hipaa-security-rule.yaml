@@ -17,7 +17,7 @@ framework:
   edition: 45 CFR Part 164, Subpart C, as amended in 2013
   owner: U.S. Department of Health and Human Services
   source: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-C
-  checked: "2026-12-05"
+  checked: "2026-12-06"
   about: >
     For health plans, clearinghouses, providers who bill electronically and their business
     associates, about health information they keep or send electronically. A proposed update
@@ -44,9 +44,17 @@ controls:
   - id: "164.308(a)(1)(ii)(D)"
     title: Look at activity records, such as logs and alerts, on a regular basis
     evidence: [drill]
+  - id: "164.308(a)(4)(ii)(C)"
+    title: Set up, write down, review and change each user's access
+    evidence: [vendor-register, "change:vendor-access-expired", "change:vendor-access-unreviewed"]
+    note: Counts the vendor accesses in the register; the platform does not see other users' access.
   - id: "164.308(a)(8)"
     title: Test the safeguards from time to time, and again after changes
     evidence: [rules-of-engagement, drill]
+  - id: "164.308(b)(1)"
+    title: Get written promises from vendors who handle electronic health information
+    evidence: [vendor-agreement]
+    note: Counts an agreement someone uploaded; the platform does not read it.
   - id: "164.312(a)(1)"
     title: Let only authorised people and programs reach systems with health information
     evidence:
@@ -71,3 +79,4 @@ unmapped:
   "check:security_txt": The rule has no section on reports from outside researchers.
   "change:name-servers-changed": The rule does not speak to name servers.
   "change:mail-servers-changed": The rule does not speak to mail routing.
+  vendor-assurance: The rule asks for a written agreement with each business associate, not its audit report.

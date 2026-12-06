@@ -87,6 +87,7 @@ attack path map's, is the platform's own and is pinned by its hash (ADR 0017).
 | `cloud` | Read-only cloud connector, AWS first: accounts, the read through the egress guard, exposure rules, inventory and findings | 21 |
 | `integrations` | Remediation tasks in GitHub Issues, Jira, Slack, Teams or a signed webhook, kept in step both ways | 22 |
 | `attack_paths` | The attack path map: hosts, services, problems and exposure chains laid out on the server, with the platform's own script pinned by its hash | 24 |
+| `vendors` | The vendor access register: vendors, their ways in, reviews, reminders, findings for lapsed accesses, evidence files kept and never opened | 25 |
 | `detection` | Suricata and Sigma rule generation | 5 |
 | `intel` | Decoy event import, STIX 2.1 export, search-engine connector | 5, 16 |
 
@@ -839,6 +840,51 @@ Integrity. It makes the map one stop in the tab order (roving `tabindex`), moves
 keys, lights the path of the node hovered, focused or chosen, loads the details without a reload
 and keeps `?node=` in the address. Zoom changes the drawing's size and one CSS custom property.
 
+## Vendor access register (`vendors`)
+
+Implements [ADR 0018](adr/0018-vendor-remote-access.md): who outside the organization can get in,
+how, to which systems and until when, recorded by people and never looked up (D17.1 to D17.5).
+
+**The register** (`vendors/models.py`, `services.py`). A `Vendor` has accesses
+(`VendorAccess`): a method, what for, the name of the account, tool or key, the verified assets it
+reaches, the member who answers for it, its start and end dates, how often it is reviewed and when
+it last was. `state` says `expired`, `overdue`, `ending` or `review_soon` (within 14 days), `ok`
+or `ended`. A review (`AccessReview`) records the checks confirmed out of those of its method
+(`knowledge/vendor_access.yaml`, system check E008) and keeps the access, with a new end date if
+given, or ends it. Every change is audited (`vendors.vendor_added`, `vendors.vendor_changed`,
+`vendors.access_added`, `vendors.access_changed`, `vendors.access_reviewed`, `vendors.access_ended`)
+and followed by `refresh_access`.
+
+**Findings** (`vendors/findings.py`). `sync` opens, moves, reopens or closes
+`change:vendor-access-expired:<id>` and `change:vendor-access-unreviewed:<id>` from the register's
+state; `anchor` puts the finding on a reached asset whose open finding belongs to a pack of the
+vendor access file, then on a service, then on a name. The change types are `RECORDED`
+(`knowledge/changes.py`): `schedule_retest`, `run_due_retests` and `validation.engine.retest` refuse
+them, and the finding page links to the access instead of offering a retest or a reported fix. The
+rule `lapsed-vendor-access-on-remote-or-industrial-host` raises a lapse on remote access or an
+industrial host together with that host's problem.
+
+**Reminders** (`vendors/services.py`, `tasks.py`). Every day `vendors.check_accesses` refreshes each
+organization's findings and chains and sends each due reminder once per state and date
+(`reminders` on the access), to the person in charge or the administrators, never for a training
+organization or with `VENDOR_REMINDER_EMAILS` off; each is audited as `vendors.reminder`.
+
+**Evidence** (`vendors/uploads.py`). PDF, PNG or JPEG only, the signature matching the extension,
+at most `VENDOR_EVIDENCE_MAX_BYTES` (10 MB) read, `VENDOR_EVIDENCE_QUOTA_BYTES` (200 MB) per
+organization and `VENDOR_EVIDENCE_UPLOADS_PER_HOUR` (30) per person; the name is reduced to safe
+characters; the bytes and their SHA-256 are kept in the database and never opened. Analysts
+download a file as an `application/octet-stream` attachment with a sandboxing CSP, `nosniff` and
+`no-store`; administrators delete one; both are audited.
+
+**Pages** (`vendors/views.py`, `templates/vendors/`). *Vendor access* (under *What is exposed*)
+shows the accesses that need attention, the vendors, and the ways in with an open problem that no
+active access reaches. A vendor's page lists its accesses and evidence; an access's page shows its
+state, the systems it reaches with their open problems, its findings, its reviews and the checks
+of its method. A finding of the remote access or industrial packs lists the vendors that reach its
+system. The summary report and the compliance views count the register through
+`reports.services.vendor_evidence`. The logistics training organization gets four vendors
+(`vendors/training.py`).
+
 ## Remediation assistant (`assistant`)
 
 Implements [ADR 0013](adr/0013-remediation-assistant.md): a plain-language explanation of a
@@ -1128,3 +1174,4 @@ Valkey requires a password. Containers run as a non-root user.
 | [0015](adr/0015-ticket-and-chat-integrations.md) | Ticket and chat integrations |
 | [0016](adr/0016-compliance-mapping.md) | Compliance mapping: HIPAA, PCI DSS, SOC 2 and ISO/IEC 27001 |
 | [0017](adr/0017-attack-path-map.md) | Attack path map |
+| [0018](adr/0018-vendor-remote-access.md) | Vendor remote access register |

@@ -17,7 +17,7 @@ framework:
   edition: Version 4.0.1, June 2024
   owner: PCI Security Standards Council
   source: https://www.pcisecuritystandards.org/standards/pci-dss/
-  checked: "2026-12-05"
+  checked: "2026-12-06"
   about: >
     For anyone who stores, processes or transmits payment card data, and only for the systems in
     that environment or connected to it. Whether an entity complies is decided by an assessment
@@ -58,6 +58,14 @@ controls:
   - id: "6.5.1"
     title: Changes to live systems follow an agreed procedure
     evidence: ["change:name-servers-changed", "change:mail-servers-changed"]
+  - id: "7.2.4"
+    title: Every account and its rights, vendors' too, are reviewed twice a year
+    evidence: [vendor-register, "change:vendor-access-unreviewed"]
+    note: Counts only the vendor accesses in the register.
+  - id: "8.2.7"
+    title: Third-party remote access is on only while needed, and watched
+    evidence: [vendor-register, "change:vendor-access-expired"]
+    note: The platform holds the dates people record; it cannot see whether an account is really off.
   - id: "8.4.3"
     title: Remote access from outside the network asks for more than one factor
     evidence: [access-service]
@@ -75,6 +83,17 @@ controls:
   - id: "12.5.1"
     title: An up-to-date list of the systems in scope is kept
     evidence: [inventory, "change:new-host", "change:not-in-inventory", "check:dangling_cname"]
+  - id: "12.8.1"
+    title: A list of service providers, and of what each one does, is kept
+    evidence: [vendor-register]
+  - id: "12.8.2"
+    title: Providers accept in writing their part in keeping card data safe
+    evidence: [vendor-agreement]
+    note: Counts an agreement someone uploaded; the platform does not read it.
+  - id: "12.8.4"
+    title: Each provider's PCI DSS status is checked at least once a year
+    evidence: [vendor-assurance]
+    note: Counts a report or attestation someone uploaded; the platform does not read it.
 
 unmapped:
   "check:bimi": A brand logo in inboxes is not a requirement.

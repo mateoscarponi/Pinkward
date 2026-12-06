@@ -10,8 +10,8 @@ on PostgreSQL 17 with Python 3.12 and 3.13.
 
 | Check | Result |
 |-------|--------|
-| Automated tests | 1,132 passed locally (2026-12-06, with the attack path map), none of them able to reach past the computer, call a model or reach AWS; green on PostgreSQL in CI |
-| Line and branch coverage | 96.1% (2026-12-06, now measuring the attack path map too; CI minimum: 80%) |
+| Automated tests | 1,228 passed locally (2026-12-06, with the vendor access register), none of them able to reach past the computer, call a model or reach AWS; green on PostgreSQL in CI |
+| Line and branch coverage | 96.3% (2026-12-06, now measuring the attack path map and the vendor register too, which the coverage settings had left out; CI minimum: 80%) |
 | `manage.py check --deploy` with production settings | No issues (one documented, silenced warning: HSTS preload is an operator decision) |
 | Pending migrations | None |
 | `pip-audit` on hash-pinned runtime dependencies | No known vulnerabilities |
@@ -110,6 +110,12 @@ proves it. Abuse cases refer to [`threat-model.md`](threat-model.md).
 | 81 | See another organization's attack paths, or a node of them, by changing the address or guessing a key | Both views resolve the organization by membership; a key must match a strict pattern and is looked up in the organization's own graph only: the details answer 404 and the map ignores it | `test_another_organization_is_never_drawn_or_explained`, `test_an_unknown_node_is_not_found`, `test_people_who_are_not_signed_in_are_sent_to_sign_in` |
 | 82 | Run other code on the map's page: a script from elsewhere, a script changed on the server, or markup in a finding's title | The only script is the platform's own, served from the platform with its SHA-384 as Subresource Integrity; the CSP keeps `script-src 'self'` without `'unsafe-inline'`; titles are escaped; the script checks that the details it asked for carry their header | `test_the_only_script_is_the_platforms_own_pinned_by_its_hash`, `test_the_script_tag_carries_the_files_hash`, `test_the_hash_follows_the_file`, `test_the_script_reaches_nothing_but_the_platform` |
 | 83 | Draw problems the owner never verified, or closed and accepted ones, on the map | Only findings inside a verified scope or a connected cloud account, open or mitigated | `test_closed_accepted_and_unverified_problems_are_not_drawn` |
+| 84 | See or change another organization's vendors, accesses or files by changing the address or a form's values | Every query is filtered by the page's organization: objects of another organization answer 404, and forms offer and accept only the organization's own vendors, verified assets and members | `test_nothing_of_another_organization_can_be_reached`, `test_systems_and_vendors_of_another_organization_cannot_be_chosen` |
+| 85 | Upload a script or a disguised file, and have the platform or a colleague's browser run it | Only PDF, PNG and JPEG files whose first bytes match their extension; never parsed or previewed; served only to analysts as an `application/octet-stream` attachment with a sandboxing CSP, `nosniff` and `no-store`; names reduced to safe characters | `test_an_upload_is_refused_with_a_plain_reason`, `test_the_name_of_an_upload_is_made_safe`, `test_uploading_and_downloading_a_file` |
+| 86 | Fill the database with uploads | 10 MB per file, never more read; 200 MB per organization; 30 uploads an hour per person | `test_an_upload_has_a_size_limit_and_a_quota`, `test_uploads_are_rate_limited` |
+| 87 | Make a lapsed vendor access disappear: report it fixed, close its ticket, or retest it | No retest is scheduled or run, and the engine refuses one; *Report as fixed* is refused; a fix reported elsewhere is undone while the register shows the lapse; it closes only on a review, a later end date or the end of the access | `test_a_register_finding_is_never_retested`, `test_a_register_finding_cannot_be_reported_as_fixed`, `test_a_fix_reported_elsewhere_is_undone_while_the_register_shows_the_lapse` |
+| 88 | Keep a vendor's password or key in the register, or make the platform probe a vendor | Forms refuse values that look like a password or a key; nothing of a vendor's is scanned, tested or looked up | `test_a_secret_is_never_kept_where_a_name_belongs`, `test_the_access_form_refuses_what_does_not_belong` |
+| 89 | Flood people with reminders, or send mail from a training organization | Once per state and date, to the person in charge or else the administrators; a training organization or `VENDOR_REMINDER_EMAILS=false` records without sending | `test_a_reminder_goes_once_to_the_person_in_charge`, `test_a_training_organization_never_sends_mail`, `test_reminders_by_mail_can_be_turned_off` |
 
 ### Found by the local mode review
 
@@ -195,6 +201,12 @@ This is a self-review against the areas covered by OWASP ASVS 5.0, not a formal 
   600 of them drawn: 1,460 nodes, page ready in 0.25 s from a local server, about 1.3 ms to light a
   path on hover, 1.9 ms per arrow key, 16 ms to choose a node and 94 ms for its details; with the
   357 chains the engine then computed for it, 1,687 nodes ready in under 0.5 s.
+- **Vendor access register.** Each state of an access, each way its finding opens, moves, reopens
+  and closes, the chain with a remote access problem on the same host, reminders once per date,
+  the evidence counted in the reports and the training register are tested
+  (`tests/test_vendors.py`). The register knows only what people record, and whether its review
+  checks fit a given vendor is our reading of CISA's guidance and the frameworks (R17.1 to R17.10),
+  not an audit.
 - **Detection content.** Suricata rules use only documented keywords. Sigma rules are validated for
   the required fields and keep stable identifiers across exports. False-positive rates on real
   traffic have not been measured yet.

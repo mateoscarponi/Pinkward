@@ -58,6 +58,10 @@ BASE_EVIDENCE = {
     "verified-fix": "a fix that a retest confirmed",
     "drill": "a detection drill: an alarm that went off, or one that stayed silent",
     "rules-of-engagement": "the signed rules for the platform's tests",
+    # The vendor register (ADR 0018): what people record, never what the platform saw.
+    "vendor-register": "a vendor access in the register, reviewed on time and within its dates",
+    "vendor-assurance": "a vendor's security report or certificate on file, within its dates",
+    "vendor-agreement": "a signed agreement with a vendor on file",
 }
 TITLE_LENGTH = (10, 100)
 NOTE_LENGTH = 200
@@ -75,10 +79,11 @@ def _lower_first(text: str) -> str:
 
 def evidence_kinds() -> dict[str, str]:
     """Every kind of evidence, with what it is: the base kinds, one per posture check and one per
-    surface-change type. A regressed posture check counts as that check."""
+    surface-change type. A regressed posture check counts as that check, and a type that follows
+    the vendor register says so."""
     from posture.checks import CHECKS
 
-    from .changes import PREFIX, TYPES, resolve
+    from .changes import PREFIX, RECORDED, TYPES, resolve
 
     kinds = dict(BASE_EVIDENCE)
     for check_id, check in CHECKS.items():
@@ -86,7 +91,11 @@ def evidence_kinds() -> dict[str, str]:
     for type_id in TYPES:
         if type_id != "check-regressed":
             name = _lower_first(resolve(PREFIX + type_id).name)
-            kinds[f"change:{type_id}"] = f"a change found by monitoring: {name}"
+            kinds[f"change:{type_id}"] = (
+                f"the vendor access register shows a {name}"
+                if type_id in RECORDED
+                else f"a change found by monitoring: {name}"
+            )
     return kinds
 
 

@@ -29,6 +29,7 @@ SECTIONS = (
             ("What changed", "monitoring:changes", "monitoring", ()),
             ("Look-alike domains", "lookalikes:list", "lookalikes", ()),
             ("Cloud accounts", "cloud:overview", "cloud", ()),
+            ("Vendor access", "vendors:overview", "vendors", ()),
             ("Open services", "inventory:assets", "inventory", ("assets", "asset", "asset_update")),
             (
                 "Upload data",

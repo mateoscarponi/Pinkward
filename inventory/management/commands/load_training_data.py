@@ -134,6 +134,7 @@ class Command(BaseCommand):
                 from monitoring.training import record_training_history
                 from networks.training import record_training_search
                 from validation.training import record_training_sweep
+                from vendors.training import record_training_vendors
 
                 if record_training_history(organization, user):
                     self.stdout.write("Surface monitoring: last week's photo and today's.")
@@ -151,6 +152,8 @@ class Command(BaseCommand):
                     self.stdout.write("Remediation assistant: two drafts from the knowledge base.")
                 if record_training_cloud(organization, user):
                     self.stdout.write("Cloud accounts: a recorded AWS account and its first check.")
+                if record_training_vendors(organization, user):
+                    self.stdout.write("Vendor access: four vendors and how each one gets in.")
                 if record_training_integrations(organization, user):
                     self.stdout.write(
                         "Tickets and chat: a recorded GitHub repository and Slack channel."

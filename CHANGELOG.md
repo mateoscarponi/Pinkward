@@ -6,6 +6,30 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added (vendor remote access)
+
+- A *Vendor access* register under *What is exposed*: the outside companies that can get in, and
+  for each way in the method (VPN account, remote support tool, shared account, API key or another
+  way), what it is for, the name of the account, tool or key (never the secret), the verified
+  systems it reaches, who in the organization answers for it, its start and end dates, how often
+  it is reviewed and when it last was.
+- Reviews go through checks written per method in `knowledge/vendor_access.yaml`, checked at
+  start-up (system check E008), and keep the access with a new end date or end it.
+- A daily task reminds the person in charge, or the administrators, 14 days before a review or an
+  end date and when either passes, once per date; training organizations are never e-mailed.
+- An access past its end date or its review opens a finding on the system it reaches, prioritised
+  like every other and never retested; it closes when the register changes. A new combination rule
+  raises it together with the problem of a remote access or industrial host it lands on, and the
+  attack path map draws the chain. Findings of those packs list the vendors that reach their
+  system, and the register lists the ways in no vendor access covers.
+- Evidence files (a SOC 2 report, an ISO/IEC 27001 certificate, a PCI DSS attestation, an
+  agreement): PDF, PNG or JPEG, checked by signature, size, quota and upload rate, kept as they
+  came with their SHA-256, never opened, downloaded by analysts only as sandboxed attachments,
+  deleted by administrators, all audited.
+- The register counts as evidence in the summary report and the compliance views: NIST CSF 2.0
+  GV.SC-04, GV.SC-05 and GV.SC-07, CIS Control 15, and new mappings in the HIPAA, PCI DSS, SOC 2
+  and ISO/IEC 27001 files. The logistics training organization gets four made-up vendors.
+
 ### Added (attack path map)
 
 - An *Attack paths* page under *Fix it* draws the exposure chains the prioritisation engine

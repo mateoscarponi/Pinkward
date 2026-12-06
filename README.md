@@ -78,6 +78,13 @@ language, close it and prove that it stays closed.
   a node to see why it has its priority and the path through it; filter by priority or host. It
   works from the keyboard and without JavaScript, stays fluid with 600 problems, and its only
   script is the platform's own, pinned by its hash.
+- **Keeps track of how vendors get in.** *Vendor access* is a register of the outside companies
+  that can reach your systems: by VPN, a remote support tool, a shared account or an API key,
+  to which systems, who answers for each access, until when, and when it was last reviewed. It
+  reminds the person in charge before each review and end date, opens a problem to fix when an
+  access lapses (raised when it lands on remote access or an industrial controller), and keeps
+  the reports vendors send you, such as a SOC 2 report, without ever opening them. It never scans
+  or looks up anything of a vendor's.
 - **Reads what your cloud account exposes, without changing anything in it.** Connect an Amazon
   Web Services (AWS) account through a read-only role, and it lists the storage buckets anyone can
   open, the firewall rules (security groups) that let the whole internet reach remote
@@ -185,6 +192,7 @@ flowchart LR
 | Ticket and chat integrations: GitHub Issues, Jira, Slack, Teams and signed webhooks, kept in step both ways, retest before closing | Done |
 | Compliance mapping: HIPAA Security Rule, PCI DSS 4.0.1, SOC 2 and ISO/IEC 27001:2022 Annex A, guidance not certification | Done |
 | Attack path map: hosts, services, problems and exposure chains as a graph, keyboard use, filters, own script pinned by its hash | Done |
+| Vendor remote access register: ways in, reviews, reminders, findings for lapsed accesses, evidence kept and never opened | Done |
 | Signed releases and build provenance | Planned |
 
 ## Quick start

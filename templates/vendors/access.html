@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}{{ vendor.name }}: {{ access.get_method_display }} · Vendor access · {{ organization.name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'vendors:overview' organization.slug %}">Vendor access</a> · <a href="{% url 'vendors:vendor' organization.slug vendor.pk %}">{{ vendor.name }}</a></p>
+    <h1>{{ vendor.name }}: {{ access.get_method_display }}</h1>
+    <p class="sub">{{ access.purpose }} <span class="nowrap">· <span class="badge badge-{{ access.state_tone }}">{{ access.state_label }}</span></span></p>
+  </div>
+  {% if can_edit %}
+    <div class="actions">
+      <a class="button secondary" href="{% url 'vendors:access_edit' organization.slug access.pk %}">Edit</a>
+      <a class="button" href="{% url 'vendors:access_review' organization.slug access.pk %}">Review now</a>
+    </div>
+  {% endif %}
+</header>
+
+{% if access.current_state == "expired" %}
+  <p class="message message-warning"><span class="badge badge-fail">Past its end date</span> This access should have ended on {{ access.ends_on|date:"Y-m-d" }}. Turn it off where it lives and mark it as ended here, or record a review with a new end date if the vendor still needs it.</p>
+{% elif access.current_state == "overdue" %}
+  <p class="message message-warning"><span class="badge badge-warn">Review late</span> Its review was due on {{ access.next_review_on|date:"Y-m-d" }}. Check that it is still needed and still limited, then record the review.</p>
+{% elif access.current_state == "ending" %}
+  <p class="message">It ends on {{ access.ends_on|date:"Y-m-d" }}. Turn it off then, or record a review with a new end date.</p>
+{% elif access.current_state == "review_soon" %}
+  <p class="message">Its next review is due by {{ access.next_review_on|date:"Y-m-d" }}.</p>
+{% elif access.current_state == "ended" %}
+  <p class="message">This access was ended on {{ access.ended_on|date:"Y-m-d" }}{% if access.ended_by %} by {{ access.ended_by.get_full_name|default:access.ended_by.username }}{% endif %}.{% if access.end_note %} “{{ access.end_note }}”{% endif %}</p>
+{% endif %}
+
+<div class="detail-grid">
+  <div>
+    <div class="card">
+      <dl class="kv">
+        <dt>How they get in</dt><dd>{{ access.get_method_display }}{% if access.account %} · <span class="mono">{{ access.account }}</span>{% endif %}</dd>
+        <dt>Who answers for it</dt><dd>{% if access.owner %}{{ access.owner.get_full_name|default:access.owner.username }}{% else %}<span class="muted">Nobody yet: the reminders go to the administrators.</span>{% endif %}</dd>
+        <dt>Since</dt><dd>{{ access.starts_on|date:"Y-m-d" }}</dd>
+        <dt>Until</dt><dd>{{ access.ends_on|date:"Y-m-d" }}</dd>
+        <dt>Reviewed</dt><dd>{{ access.get_review_every_display }}; last on {{ access.last_reviewed_on|date:"Y-m-d" }}{% if access.is_active %}, next by {{ access.next_review_on|date:"Y-m-d" }}{% endif %}</dd>
+        <dt>Recorded</dt><dd>{{ access.created_at|date:"Y-m-d" }}{% if access.created_by %} by {{ access.created_by.get_full_name|default:access.created_by.username }}{% endif %}</dd>
+        {% if last_reminder %}<dt>Last reminder</dt><dd>{{ last_reminder.2|slice:":10" }}, about {% if last_reminder.0 == "review_soon" or last_reminder.0 == "overdue" %}the review due {{ last_reminder.1|date:"Y-m-d" }}{% else %}the end date {{ last_reminder.1|date:"Y-m-d" }}{% endif %}</dd>{% endif %}
+      </dl>
+    </div>
+
+    <div class="panel-head"><h2>What it reaches</h2></div>
+    <div class="table-wrap">
+      <table>
+        <caption class="visually-hidden">The systems this access reaches, with their open problems</caption>
+        <thead><tr><th scope="col">System</th><th scope="col">Open problems</th></tr></thead>
+        <tbody>
+          {% for row in reached %}
+            <tr>
+              <td><code>{{ row.asset.endpoint }}</code><br><span class="muted small">{{ row.asset.get_kind_display }}{% if row.asset.product %} · {{ row.asset.product }}{% endif %}</span>
+                {% if row.way_in %}<br><span class="badge badge-info" title="It offers remote access or speaks an industrial or building protocol.">A way in vendors use</span>{% endif %}
+                {% if not row.visible %}<br><span class="badge badge-neutral" title="Its domain or network is no longer verified, so the platform does not show or check it.">Not verified any more</span>{% endif %}</td>
+              <td>
+                {% for finding in row.problems %}
+                  <div><span class="badge badge-{{ finding.priority }}">{{ finding.get_priority_display }}</span> <a href="{% url 'remediation:detail' organization.slug finding.pk %}">{{ finding.title }}</a></div>
+                {% empty %}<span class="muted small">No open problem.</span>{% endfor %}
+                {% if row.more %}<div class="muted small">and {{ row.more }} more</div>{% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="panel-head"><h2>Problems to fix from this access</h2><a href="{% url 'remediation:list' organization.slug %}">All problems to fix</a></div>
+    {% if findings %}
+      <div class="table-wrap">
+        <table>
+          <caption class="visually-hidden">Findings opened by this access</caption>
+          <thead><tr><th scope="col">Priority</th><th scope="col">Problem</th><th scope="col">State</th><th scope="col">Opened</th></tr></thead>
+          <tbody>
+            {% for finding in findings %}
+              <tr>
+                <td><span class="badge badge-{{ finding.priority }}">{{ finding.get_priority_display }}</span></td>
+                <td><a class="row-link" href="{% url 'remediation:detail' organization.slug finding.pk %}">{{ finding.title }}</a><br><span class="muted small">on <code>{{ finding.asset.endpoint }}</code></span></td>
+                <td class="small">{{ finding.get_status_display }}{% if finding.resolution %}<br><span class="muted">{{ finding.resolution }}</span>{% endif %}</td>
+                <td class="small nowrap">{{ finding.opened_at|date:"Y-m-d" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty"><p>None. A problem opens here when the access passes its end date or its review.</p></div>
+    {% endif %}
+
+    <div class="panel-head"><h2>Reviews</h2></div>
+    {% if reviews %}
+      <ol class="review-list">
+        {% for review in reviews %}
+          <li class="card">
+            <p><b>{{ review.reviewed_on|date:"Y-m-d" }}</b> · {% if review.reviewer %}{{ review.reviewer.get_full_name|default:review.reviewer.username }}{% else %}someone no longer here{% endif %} ·
+              {% if review.decision == "keep" %}<span class="badge badge-ok">Still needed</span>{% else %}<span class="badge badge-neutral">Ended</span>{% endif %}
+              {% if review.decision == "keep" and review.ends_on %}<span class="muted small">until {{ review.ends_on|date:"Y-m-d" }}</span>{% endif %}</p>
+            <p class="small">Confirmed {{ review.confirmed|length }} of {{ review.checks }} checks.</p>
+            {% if review.confirmed_texts %}
+              <details class="history"><summary>What was confirmed</summary>
+                <ul>{% for text in review.confirmed_texts %}<li>{{ text }}</li>{% endfor %}</ul>
+              </details>
+            {% endif %}
+            {% if review.note %}<p class="small">{{ review.note|linebreaksbr }}</p>{% endif %}
+          </li>
+        {% endfor %}
+      </ol>
+    {% else %}
+      <div class="empty"><p>No review recorded on this platform yet. The last one, on {{ access.last_reviewed_on|date:"Y-m-d" }}, was recorded with the access.</p></div>
+    {% endif %}
+
+    {% if can_edit %}
+      <details class="explain">
+        <summary>End this access</summary>
+        <p>When the vendor no longer needs it. Turn it off where it lives first (the VPN, the support tool, the account or the key): the platform cannot do that for you, it only records it.</p>
+        <form method="post" action="{% url 'vendors:access_end' organization.slug access.pk %}">
+          {% csrf_token %}
+          {% include "vendors/_field.html" with field=end_form.note %}
+          <button type="submit" class="danger">Mark as ended</button>
+        </form>
+      </details>
+    {% endif %}
+  </div>
+
+  <aside>
+    {% if method %}
+      <div class="card">
+        <h3>{{ access.get_method_display }}</h3>
+        <p class="small">{{ method.summary }}</p>
+        <h3>What a review checks</h3>
+        <ol class="checklist small">{% for item in method.review %}<li>{{ item.text }}</li>{% endfor %}</ol>
+        <h3>Sources</h3>
+        <ul class="small">{% for ref in method.references %}<li><a href="{{ ref.url }}" rel="noopener noreferrer" target="_blank">{{ ref.title }}</a></li>{% endfor %}</ul>
+      </div>
+    {% endif %}
+    <div class="card">
+      <h3>What we never do</h3>
+      <p class="small">We never scan, test or look up anything that belongs to {{ vendor.name }}, and we never sign in anywhere with this access. Everything on this page is what your organization recorded.</p>
+    </div>
+  </aside>
+</div>
+{% endblock %}

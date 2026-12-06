@@ -8,13 +8,14 @@ from .mail_senders import load as load_mail_senders
 from .networks import load as load_networks
 from .registry import load_directory
 from .schema import SchemaError
+from .vendor_access import load as load_vendor_access
 
 
 @checks.register()
 def knowledge_base_is_valid(app_configs=None, **kwargs):
     """Fail ``manage.py check`` (and CI) on an invalid fingerprint, change type, rule, the
-    look-alike data, the network ownership data, the catalog of mail services or a compliance
-    framework."""
+    look-alike data, the network ownership data, the catalog of mail services, a compliance
+    framework or the vendor access methods."""
     errors = []
     try:
         load_directory()
@@ -44,4 +45,8 @@ def knowledge_base_is_valid(app_configs=None, **kwargs):
         load_controls()
     except (SchemaError, OSError) as exc:
         errors.append(checks.Error(f"Invalid compliance frameworks: {exc}", id="knowledge.E007"))
+    try:
+        load_vendor_access()
+    except (SchemaError, OSError) as exc:
+        errors.append(checks.Error(f"Invalid vendor access methods: {exc}", id="knowledge.E008"))
     return errors

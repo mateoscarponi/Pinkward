@@ -192,7 +192,68 @@ def evidence(organization) -> dict:
     if assets:
         item = {"type": "asset_inventory", "assets": assets}
         add(["ID.AM-01"], [1], item, side="met", keys=["inventory"])
+    for side, item, codes, keys in vendor_evidence(organization):
+        add(codes, [15], item, side=side, keys=keys)
     return {"csf": csf, "cis": cis, "compliance": other}
+
+
+def vendor_evidence(organization, on=None):
+    """What the vendor access register (ADR 0018) proves: each active access within its dates and
+    reviewed on time, and each vendor's latest report, certificate or agreement. Only what people
+    recorded about a file, never the file. A lapsed access is not listed here: its open finding
+    already counts against the same controls."""
+    from vendors.models import VendorAccess, VendorEvidence
+
+    on = on or timezone.localdate()
+    accesses = VendorAccess.objects.filter(
+        organization=organization, status=VendorAccess.Status.ACTIVE
+    ).select_related("vendor")
+    for access in accesses.order_by("vendor__name", "pk"):
+        if access.state(on) in ("expired", "overdue"):
+            continue
+        item = {
+            "type": "vendor_access",
+            "id": access.pk,
+            "vendor": access.vendor.name,
+            "method": access.method,
+            "ends_on": access.ends_on.isoformat(),
+            "last_reviewed_on": access.last_reviewed_on.isoformat(),
+            "next_review_on": access.next_review_on.isoformat(),
+        }
+        yield "met", item, ["GV.SC-04", "GV.SC-07"], ["vendor-register"]
+    files = (
+        VendorEvidence.objects.filter(organization=organization)
+        .select_related("vendor")
+        .defer("content")
+        .order_by("vendor__name", "-uploaded_at", "-pk")
+    )
+    latest: dict[tuple[int, bool], VendorEvidence] = {}
+    for evidence in files:
+        if evidence.kind == VendorEvidence.Kind.OTHER:
+            continue
+        group = (evidence.vendor_id, evidence.kind in VendorEvidence.ASSURANCE)
+        known = latest.get(group)
+        # A vendor's newest current file speaks for it; an old one only when none is current.
+        if known is None or (evidence.is_current(on) and not known.is_current(on)):
+            latest[group] = evidence
+    for (_, assurance), evidence in sorted(
+        latest.items(), key=lambda pair: (pair[1].vendor.name, not pair[0][1])
+    ):
+        item = {
+            "type": "vendor_evidence",
+            "id": evidence.pk,
+            "vendor": evidence.vendor.name,
+            "kind": evidence.kind,
+            "title": evidence.title,
+            "covers_until": evidence.covers_until.isoformat() if evidence.covers_until else None,
+            "uploaded_at": _iso(evidence.uploaded_at),
+            "sha256": evidence.sha256,
+        }
+        side = "met" if evidence.is_current(on) else "gaps"
+        if assurance:
+            yield side, item, ["GV.SC-07"], ["vendor-assurance"]
+        else:
+            yield side, item, ["GV.SC-05"], ["vendor-agreement"]
 
 
 def _plain(value):

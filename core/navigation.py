@@ -19,7 +19,14 @@ TONES = {
 
 # (group, [(label, url name, namespace, url names that belong to the item; empty means all)])
 SECTIONS = (
-    ("", (("Home", "orgs:dashboard", "orgs", ()),)),
+    (
+        "",
+        (
+            ("Home", "orgs:dashboard", "orgs", ()),
+            # Members only: never shown to a consultant (ADR 0019).
+            ("Consultants", "consulting:grants", "consulting", ()),
+        ),
+    ),
     (
         "What is exposed",
         (
@@ -83,10 +90,15 @@ def organization_menu(request) -> list[dict]:
     match = getattr(request, "resolver_match", None)
     namespace = match.namespace if match else ""
     url_name = match.url_name if match else ""
+    from consulting.access import consultant_grant
+
+    as_consultant = consultant_grant(request) is not None
     menu = []
     for group, items in SECTIONS:
         links = []
         for label, name, item_namespace, url_names in items:
+            if as_consultant and item_namespace == "consulting":
+                continue
             current = namespace == item_namespace and (not url_names or url_name in url_names)
             links.append(
                 {
@@ -111,13 +123,29 @@ def open_findings(request) -> int | None:
 
 
 def my_organizations(request):
-    """The person's organizations, for the switcher. Evaluated only if a page shows it."""
+    """The person's organizations, for the switcher: those they belong to, then those a grant
+    lets them advise (ADR 0019). Evaluated only if a page shows it."""
+    from consulting.services import active_grants
+
     user = getattr(request, "user", None)
     if user is None or not user.is_authenticated:
         return []
-    return [
+    mine = [
         membership.organization
         for membership in user.memberships.select_related("organization").order_by(
             "organization__name"
         )
     ]
+    known = {organization.pk for organization in mine}
+    for grant in active_grants(user):
+        if grant.organization.pk not in known:
+            grant.organization.via_grant = True
+            mine.append(grant.organization)
+    return mine
+
+
+def is_consultant(request) -> bool:
+    """Whether the header shows the portfolio link. Evaluated only if a page asks."""
+    from consulting.services import consultant_for
+
+    return consultant_for(getattr(request, "user", None)) is not None

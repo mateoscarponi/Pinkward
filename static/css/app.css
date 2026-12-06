@@ -157,6 +157,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 1.5rem 0; }
 .topnav a:hover { color: var(--text); }
 .topnav a.button { color: var(--on-accent); }
 .inline-form, form.inline { display: inline; margin: 0; }
+.local-switches { display: flex; align-items: center; gap: 8px; }
 .local-switch { display: flex; align-items: center; gap: 8px; margin: 0; }
 .local-pill {
   display: inline-flex; align-items: center; gap: 7px; padding: 3px 10px; border-radius: 999px;
@@ -448,6 +449,18 @@ details.history ul { margin-top: 6px; }
 .sparkline { width: 320px; max-width: 100%; height: 64px; }
 .sparkline polyline { fill: none; stroke: var(--accent); stroke-width: 2; }
 .sparkline line { stroke: var(--line-2); stroke-width: 1; }
+
+/* Consultant portfolio (ADR 0019) ------------------------------------------------------------- */
+.portfolio th[scope="row"] { font-weight: 600; min-width: 200px; }
+.portfolio td { vertical-align: top; }
+.block { display: block; }
+.badges { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.num-strong { font-size: 1.15rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.num-strong small { font-size: 12px; font-weight: 500; color: var(--text-3); }
+.score-cell { display: flex; align-items: center; gap: 12px; }
+.sparkline.spark-sm { width: 120px; height: 32px; }
+.trend-up { color: var(--green); }
+.trend-down { color: var(--red); }
 .document { max-width: 860px; }
 
 /* Landing (signed out) ------------------------------------------------------------------------- */

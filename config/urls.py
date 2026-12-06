@@ -3,6 +3,7 @@ from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.urls import include, path
 
+from consulting import views as consulting_views
 from core import local_mode
 from core import views as core_views
 from drills import views as drill_views
@@ -17,6 +18,7 @@ urlpatterns = [
     path("accounts/login/", core_views.RateLimitedLoginView.as_view(), name="login"),
     path("accounts/logout/", auth_views.LogoutView.as_view(), name="logout"),
     path("orgs/", include("orgs.urls")),
+    path("portfolio/", consulting_views.portfolio, name="portfolio"),
     path("orgs/<slug:org_slug>/scopes/", include("scopes.urls")),
     path("orgs/<slug:org_slug>/inventory/", include("inventory.urls")),
     path("orgs/<slug:org_slug>/changes/", include("monitoring.urls")),
@@ -37,6 +39,7 @@ urlpatterns = [
     path("orgs/<slug:org_slug>/testing/", include("validation.urls")),
     path("orgs/<slug:org_slug>/drills/", include("drills.urls")),
     path("orgs/<slug:org_slug>/reports/", include("reports.urls")),
+    path("orgs/<slug:org_slug>/consultants/", include("consulting.urls")),
     path("hooks/drills/<slug:org_slug>", drill_views.webhook, name="drill_webhook"),
     path(
         "hooks/integrations/<str:reference>",

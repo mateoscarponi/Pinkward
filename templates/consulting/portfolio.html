@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Portfolio · {{ platform_name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">Consultant · {{ consultant.firm }}</p>
+    <h1>Your portfolio</h1>
+    <p class="sub">The organizations that let you in, side by side: what is open, what is late and how their Security score moves. Each one let you in until a date and can take it back; each sees what you change in its activity record.</p>
+  </div>
+</header>
+
+{% if ending_soon %}
+  <p class="message message-warning" role="status"><span class="badge badge-warn">Access ending soon</span> {% for row in ending_soon %}{{ row.organization.name }} ({% if row.days_left == 0 %}today{% else %}in {{ row.days_left }} day{{ row.days_left|pluralize }}{% endif %}){% if not forloop.last %}, {% endif %}{% endfor %}. If the work goes on, ask its administrators to extend your grant.</p>
+{% endif %}
+
+<details class="explain">
+  <summary>What each column means</summary>
+  <ul>
+    <li><strong>Open problems</strong>: what is not fixed yet, by how urgent it is (Immediate, Urgent, Planned, Monitor), as on each organization's home page.</li>
+    <li><strong>Late</strong>: open problems past the deadline the organization set for their priority; <em>due soon</em> are close to it.</li>
+    <li><strong>Fixed on time</strong>: of the problems fixed in the last {{ portfolio_days }} days that had a deadline, how many were fixed by it.</li>
+    <li><strong>Security score</strong>: from 0 to 100, made of the open problems (half), the security settings checks (30%) and the alarm drills (20%), as on each organization's summary report. The line shows the last {{ portfolio_days }} days; the change compares today with {{ trend_days }} days ago.</li>
+    <li>Nothing is added up across organizations: each row is read from that organization alone, through its own grant.</li>
+  </ul>
+</details>
+
+{% if rows %}
+  <div class="panel-head">
+    <h2>{{ rows|length }} organization{{ rows|length|pluralize }}</h2>
+    <nav class="segmented" aria-label="Sort the organizations">
+      {% for value, label in sorts %}
+        <a href="?sort={{ value }}"{% if value == sort %} aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+  </div>
+  <div class="table-wrap">
+    <table class="portfolio">
+      <caption class="visually-hidden">The organizations you advise, compared</caption>
+      <thead>
+        <tr>
+          <th scope="col">Organization</th>
+          <th scope="col">Open problems</th>
+          <th scope="col">Late</th>
+          <th scope="col">Fixed on time<br><span class="muted small">last {{ portfolio_days }} days</span></th>
+          <th scope="col">Security score</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            <th scope="row">
+              <a href="{% url 'orgs:dashboard' row.organization.slug %}">{{ row.organization.name }}</a>
+              <span class="small muted block">{{ row.grant.get_level_display }} · until {{ row.grant.ends_on|date:"Y-m-d" }}</span>
+              {% if row.ending_soon %}<span class="badge badge-warn">{% if row.days_left == 0 %}Ends today{% else %}{{ row.days_left }} day{{ row.days_left|pluralize }} left{% endif %}</span>{% endif %}
+            </th>
+            <td>
+              {% if row.open %}
+                <span class="badges">{% for value, label, count in row.priorities %}{% if count %}<span class="badge badge-{{ value }}">{{ count }} {{ label }}</span>{% endif %}{% endfor %}</span>
+                <a class="small block" href="{% url 'remediation:list' row.organization.slug %}">{{ row.open }} to fix</a>
+              {% else %}<span class="muted">Nothing open</span>{% endif %}
+            </td>
+            <td>
+              {% if row.overdue %}<a class="badge badge-fail" href="{% url 'remediation:list' row.organization.slug %}?status=overdue">{{ row.overdue }} late</a>{% else %}<span class="muted">None late</span>{% endif %}
+              {% if row.due_soon %}<a class="small block" href="{% url 'remediation:list' row.organization.slug %}?status=due_soon">{{ row.due_soon }} due soon</a>{% endif %}
+            </td>
+            <td>
+              {% if row.fixed %}
+                <span class="num-strong">{{ row.on_time_percent }}%</span>
+                <span class="small muted block">{{ row.on_time }} of {{ row.fixed }} fixed by the deadline</span>
+              {% else %}<span class="muted">Nothing fixed yet</span>{% endif %}
+            </td>
+            <td>
+              <div class="score-cell">
+                <span class="num-strong">{{ row.score }}<small> / 100</small></span>
+                {% if row.sparkline %}
+                  <svg class="sparkline spark-sm" viewBox="0 0 120 32" role="img" aria-label="Security score of {{ row.organization.name }} over the last {{ row.points|length }} recorded points, from {{ row.points.0 }} to {{ row.score }}">
+                    <line x1="0" y1="32" x2="120" y2="32"></line>
+                    <polyline points="{{ row.sparkline }}"></polyline>
+                  </svg>
+                {% endif %}
+              </div>
+              {% if row.score_change is not None %}
+                <span class="small block {% if row.score_change > 0 %}trend-up{% elif row.score_change < 0 %}trend-down{% else %}muted{% endif %}">{% if row.score_change > 0 %}+{% endif %}{{ row.score_change }} since {{ row.score_since|date:"Y-m-d" }}</span>
+              {% else %}<span class="small muted block">No score from {{ trend_days }} days ago yet</span>{% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty"><p>No organization has let you in yet. An administrator of an organization you advise does it from its Consultants page, with your username: {{ user.username }}.</p></div>
+{% endif %}
+{% endblock %}

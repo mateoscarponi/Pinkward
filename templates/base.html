@@ -23,7 +23,7 @@
         <summary><span class="visually-hidden">Organization: </span>{{ request.organization.name }}</summary>
         <ul class="menu">
           {% for org in my_organizations %}
-            <li><a href="{% url 'orgs:dashboard' org.slug %}"{% if org.pk == request.organization.pk %} aria-current="page"{% endif %}>{{ org.name }}</a></li>
+            <li><a href="{% url 'orgs:dashboard' org.slug %}"{% if org.pk == request.organization.pk %} aria-current="page"{% endif %}>{{ org.name }}{% if org.via_grant %} <span class="small muted">as a consultant</span>{% endif %}</a></li>
           {% endfor %}
           <li class="menu-foot"><a href="{% url 'orgs:list' %}">All organizations</a></li>
         </ul>
@@ -34,18 +34,21 @@
         {% if tutorial_url %}<li class="hide-sm"><a href="{{ tutorial_url }}" target="_blank" rel="noopener noreferrer" title="A hands-on tour of every screen, with training data">Learn</a></li>{% endif %}
         <li class="hide-sm"><a href="{% url 'public_stats' %}">Public statistics</a></li>
         {% if user.is_authenticated %}
+          {% if is_consultant %}<li><a href="{% url 'portfolio' %}">Portfolio</a></li>{% endif %}
           {% if user.is_staff %}<li class="hide-sm"><a href="{% url 'staff:attestations' %}">Attestations</a></li>{% endif %}
           {% if user.is_superuser %}<li class="hide-sm"><a href="{% url 'admin:index' %}">Admin</a></li>{% endif %}
           {% if local_mode %}
             {% if local_switch_to %}
-              <li>
-                <form method="post" action="{% url 'local_switch' %}" class="local-switch">
-                  {% csrf_token %}
-                  <span class="local-pill" title="Local mode: no sign-in on this computer. Steps such as approving a notice or level 3 need a second administrator: switch with the button."><span class="pulse" aria-hidden="true"></span>{{ user.first_name|default:user.username }}</span>
-                  <input type="hidden" name="username" value="{{ local_switch_to.0 }}">
-                  <input type="hidden" name="next" value="{% if request.method == 'GET' %}{{ request.get_full_path }}{% endif %}">
-                  <button type="submit" class="secondary small">Act as {{ local_switch_to.1 }}</button>
-                </form>
+              <li class="local-switches">
+                <span class="local-pill" title="Local mode: no sign-in on this computer. Steps such as approving a notice or level 3 need a second administrator, and the consultant sees only what the organizations granted: switch with the buttons."><span class="pulse" aria-hidden="true"></span>{{ user.first_name|default:user.username }}</span>
+                {% for username, label in local_switch_to %}
+                  <form method="post" action="{% url 'local_switch' %}" class="local-switch">
+                    {% csrf_token %}
+                    <input type="hidden" name="username" value="{{ username }}">
+                    <input type="hidden" name="next" value="{% if request.method == 'GET' %}{{ request.get_full_path }}{% endif %}">
+                    <button type="submit" class="secondary small">Act as {{ label }}</button>
+                  </form>
+                {% endfor %}
               </li>
             {% endif %}
           {% else %}

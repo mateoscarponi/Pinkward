@@ -71,6 +71,7 @@ INSTALLED_APPS = [
     "integrations",
     "attack_paths",
     "vendors",
+    "consulting",
 ]
 
 MIDDLEWARE = [
@@ -413,6 +414,10 @@ VENDOR_EVIDENCE_UPLOADS_PER_HOUR = env_int("VENDOR_EVIDENCE_UPLOADS_PER_HOUR", 3
 # either passes. Never for training organizations; false turns them off everywhere.
 VENDOR_REMINDER_EMAILS = env_bool("VENDOR_REMINDER_EMAILS", True)
 
+# --- Consultants (ADR 0019) -------------------------------------------------------------------
+# The longest an organization's administrator can let a consultant in at once; they can extend it.
+CONSULTANT_GRANT_MAX_DAYS = env_int("CONSULTANT_GRANT_MAX_DAYS", 365)
+
 # --- Imports and vulnerability context ------------------------------------------------------
 IMPORT_MAX_BYTES = env_int("IMPORT_MAX_BYTES", 10 * 1024 * 1024)
 IMPORT_MAX_ROWS = env_int("IMPORT_MAX_ROWS", 50_000)
@@ -495,6 +500,11 @@ CELERY_BEAT_SCHEDULE = {
     # Vendor accesses past their end date or their review, and the reminders before (ADR 0018).
     "check-vendor-accesses": {
         "task": "vendors.check_accesses",
+        "schedule": 24 * 60 * 60,
+    },
+    # Consultant grants past their end date, or of closed accounts, are closed (ADR 0019).
+    "close-consultant-grants": {
+        "task": "consulting.close_lapsed_grants",
         "schedule": 24 * 60 * 60,
     },
     # What every connected cloud account exposes (ADR 0014); nothing without one.

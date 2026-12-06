@@ -9,6 +9,7 @@ from .access import org_member_required
 @require_GET
 @login_required
 def organization_list(request):
+    from consulting.services import active_grants, consultant_for
     from remediation.models import Finding
     from remediation.views import visible_findings
 
@@ -21,7 +22,22 @@ def organization_list(request):
             visible_findings(organization).filter(status__in=Finding.ACTIVE_STATUSES).count()
         )
         membership.verified_scopes = organization.scopes.active().count()
-    return render(request, "orgs/list.html", {"memberships": memberships})
+    # Organizations a grant lets this person advise (ADR 0019), apart from their own.
+    member_of = {membership.organization_id for membership in memberships}
+    grants = [g for g in active_grants(request.user) if g.organization_id not in member_of]
+    for grant in grants:
+        grant.open_findings = (
+            visible_findings(grant.organization).filter(status__in=Finding.ACTIVE_STATUSES).count()
+        )
+    return render(
+        request,
+        "orgs/list.html",
+        {
+            "memberships": memberships,
+            "grants": grants,
+            "is_consultant": consultant_for(request.user) is not None,
+        },
+    )
 
 
 @require_GET

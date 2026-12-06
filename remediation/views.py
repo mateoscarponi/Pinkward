@@ -6,6 +6,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from core.audit import record
+from inventory.models import visible
 from knowledge.registry import definition
 from orgs.access import org_member_required
 from orgs.models import Membership
@@ -35,9 +36,9 @@ FILTERS = {
 
 
 def visible_findings(organization):
-    return Finding.objects.filter(
-        organization=organization, asset__scope__verified_until__gt=timezone.now()
-    ).select_related("asset")
+    return Finding.objects.filter(visible("asset__"), organization=organization).select_related(
+        "asset"
+    )
 
 
 def deadline_counts(organization, now=None) -> dict[str, int]:

@@ -22,6 +22,7 @@ flowchart LR
   F["Uploaded CSV / JSON files"] -- "TB5" --> W
   K -- "TB6 (ADR 0006)" --> G["Egress guard"] --> T["Owner's verified assets (active tests)"]
   K -- "TB7 (ADR 0013)" --> LM["Language model: a hosted endpoint, or Ollama on this computer"]
+  K -- "TB8 (ADR 0014)" --> AWS["Cloud provider API (AWS), read-only"]
 ```
 
 | Boundary | What crosses it | Main concern |
@@ -33,6 +34,7 @@ flowchart LR
 | TB5 | Files supplied by users | Parser abuse, injection, out-of-scope data smuggling |
 | TB6 | Active test traffic to the owner's verified assets (ADR 0006) | The platform used against a third party; disruption of fragile devices |
 | TB7 | Redacted finding sources sent to a language model, and its answers (ADR 0013) | Exposure data reaching a third party; prompt injection; invented advice |
+| TB8 | Signed read-only calls to the cloud provider's API with the platform's or a role's temporary keys, and its answers (ADR 0014) | Theft of the keys; reading another customer's account; changing the account; a failed read taken for a fix |
 
 ## Assets
 
@@ -42,7 +44,7 @@ flowchart LR
 | Verified scopes | Define who may see what |
 | Notices and contacts | Could be abused for phishing or harassment |
 | Audit log | Accountability; contains IP addresses (personal data) |
-| Secrets (`DJANGO_SECRET_KEY`, Shodan key, model API key, SMTP and DMARC mailbox credentials, database password) | Platform compromise |
+| Secrets (`DJANGO_SECRET_KEY`, Shodan key, model API key, AWS keys, SMTP and DMARC mailbox credentials, database password) | Platform compromise |
 | Public statistics | Must not re-identify organisations |
 
 ## Adversaries
@@ -83,6 +85,11 @@ flowchart LR
 | Remediation assistant | **T**ampering: prompt injection through finding data, or an answer with an invented command, weakness or link, or without the right fix | Banners and typed text are never sources; answers are data, held to a JSON schema and five checks (run as evals in CI over recorded answers) and rendered escaped, never run; *Draft* until a person reviews it; a draft never changes a finding | `tests/test_assistant.py`, `tests/test_assistant_evals.py` |
 | Remediation assistant | **E**levation through the platform's requests (SSRF), or **I**nformation disclosure of the key | The endpoint comes from the environment only; HTTPS on port 443 to that host alone, public addresses only, the checked address pinned, TLS verified, no redirects; header names and values validated; Ollama on loopback only; the key is never stored, logged or shown, and errors keep the HTTP status or error type | `tests/test_assistant.py`, `tests/test_netsafe.py` |
 | Remediation assistant | **D**enial of service and cost: repeated drafts | Analysts only; one draft at a time per finding; 20 model drafts an hour per organization; 16,000 tokens, 1 MB and 120 seconds per answer | `tests/test_assistant.py` |
+| Cloud connector (ADR 0014) | **E**levation: one customer makes the platform read another customer's account (the confused deputy) | An external ID per account, made by the platform; the connection test refuses a role that accepts the platform without it; every check compares the account the session answers for; the platform's own keys read directly only for the organization named in the environment | `tests/test_cloud.py` |
+| Cloud connector | **T**ampering: the platform changes something in the account, or reads its files | Only read calls exist in the code; every session carries a session policy with the 13 reads, so even a role with broader rights reads only these; no object is listed or read | `tests/test_cloud.py` |
+| Cloud connector | **I**nformation disclosure of the keys; **E**levation through the platform's requests (SSRF) | Keys in the environment only, never stored, logged or shown, and errors keep the AWS error code; AWS's files, profiles, metadata endpoints and configured endpoints ignored; requests through netsafe, to the AWS endpoints only and only while the connector is configured | `tests/test_cloud.py`, `tests/test_netsafe.py` |
+| Cloud connector | **T**ampering: a failed or cut read closes a real finding, or a forged answer hides one | A finding closes only after a complete read of its service and region; errors and cut lists are shown with the permission they needed; answers come over TLS from AWS's own endpoints | `tests/test_cloud.py` |
+| Cloud connector | **D**enial of service: a huge account, or repeated checks and tests | One check at a time per account, six an hour, ten tests an hour; 15 minutes per check; 5 MB and 30 seconds per answer; 1,000 buckets and 2,000 of each other resource per region | `tests/test_cloud.py` |
 | Evidence packs | **T**ampering: a file of a pack is changed after it was handed out | `manifest.json` and `SHA256SUMS` list the SHA-256 of every file; members only; every export audited | `tests/test_audit_chain.py` |
 | Risk acceptance | **E**levation and **R**epudiation: one person hides a finding by accepting its risk, for ever | A second administrator must approve; nobody approves their own request; at most 365 days; the finding reopens with a retest when it ends; every step audited | `tests/test_remediation_lifecycle.py` |
 | Response deadlines | **D**enial of service: missed deadlines trigger a burst of tests | One action per missed deadline; retests only within signed rules and their window, through the egress guard; none for training data | `tests/test_remediation_lifecycle.py` |
@@ -101,6 +108,7 @@ flowchart LR
 | A8 | Remove the safeguards in a fork | Open-source code cannot prevent this. Since ADR 0006 the platform sends test traffic, but deliberately less than common open-source scanners: a connection and banner, one TLS handshake and web request, read-only checks and one login with a credential the owner supplies. There are no exploits, credential lists, brute force or internet-wide search to unlock. | Accepted: a fork gains less than freely available tools already offer |
 | A9 | Reach a local-mode instance, which needs no sign-in, from another computer or a malicious web page | Settings refuse `LOCAL_MODE` outside development and with any host name but `localhost`, `127.0.0.1` and `[::1]` (no DNS rebinding); the middleware refuses requests from non-loopback addresses; `runlocal` binds to loopback only; every change is a POST behind CSRF protection; `check --deploy` reports it as an error | Anyone with an account on the same computer can use it, as with any local development server |
 | A10 | Use the remediation assistant to send an organization's data to a model, or to draw attack instructions out of it | Off by default; an administrator turns it on, with a second confirmation for a hosted model; no chat box, so nothing typed reaches a model; names and addresses hidden first; an answer with a command that is not in the knowledge base is refused | What a provider keeps of the redacted text: the operator reads its data-retention terms before turning it on |
+| A11 | Use the platform to read or change a cloud account that is not yours | The role must require the account's external ID, which the platform makes and shows only to that organization's members; account numbers are checked at every read; only read calls exist, each session limited by the read policy | An owner who gives the role broader rights: each session still reads only the 13 documented actions |
 
 ## Privacy review (LINDDUN-style)
 
@@ -109,6 +117,7 @@ flowchart LR
 | Identifiability | IP addresses are personal data (R9.5) | Shown only to verified owners; never in public data; audit IPs purged after the retention period |
 | Identifiability | DMARC reports list the addresses and envelope domains that sent mail in the organization's name | Members of the organization only; failure reports (`ruf`), which carry message content, are never read; reports deleted after `DMARC_RETENTION_DAYS` (180) |
 | Disclosure | The remediation assistant can send a finding's sources to a model provider | Opt-in per organization; names, addresses and e-mail addresses become placeholders; what was sent is shown and audited; the built-in provider sends nothing |
+| Identifiability | Cloud resource names and the `Name` tag can contain people's names | Only identifiers, the `Name` tag, regions, addresses and settings are kept, for the organization's members; no other tag, object or log is read; only the latest check keeps its list of resources |
 | Linkability | Combining aggregates over time | Monthly granularity; suppression below k = 10 |
 | Disclosure | Medical servers could leak patient data | No images or patient metadata are ever stored or displayed |
 | Unawareness | Organizations unaware their data feed statistics | Public statistics are opt-in per organization |

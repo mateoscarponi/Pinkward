@@ -127,6 +127,7 @@ class Command(BaseCommand):
             self._logistics(organization, user)
             if options["history"]:
                 from assistant.training import record_training_drafts
+                from cloud.training import record_training_check as record_training_cloud
                 from dmarc.training import record_training_reports
                 from lookalikes.training import record_training_check
                 from monitoring.training import record_training_history
@@ -147,6 +148,8 @@ class Command(BaseCommand):
                     self.stdout.write("Mail in your name: 14 days of DMARC reports.")
                 if record_training_drafts(organization, user):
                     self.stdout.write("Remediation assistant: two drafts from the knowledge base.")
+                if record_training_cloud(organization, user):
+                    self.stdout.write("Cloud accounts: a recorded AWS account and its first check.")
         else:
             self._water(organization, user)
         # The assistant is on with the built-in provider: nothing leaves the computer.

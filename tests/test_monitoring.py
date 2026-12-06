@@ -698,10 +698,13 @@ def test_the_training_scenario_has_a_week_of_monitoring(make_user):
     assert set(services_findings.values_list("asset__ip", flat=True)) >= swept
     lookalikes = change_findings(org).filter(fingerprint_id__startswith="change:lookalike-domain:")
     mail = change_findings(org).filter(fingerprint_id__startswith="change:dmarc-")
+    cloud = change_findings(org).filter(fingerprint_id__startswith="change:cloud-")
+    assert cloud.count() == 6  # what the recorded AWS account exposes (ADR 0014)
     titles = set(
         change_findings(org)
         .exclude(pk__in=lookalikes)
         .exclude(pk__in=mail)
+        .exclude(pk__in=cloud)
         .values_list("title", flat=True)
     )
     assert titles == {

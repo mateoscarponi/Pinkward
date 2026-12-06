@@ -9,9 +9,9 @@ Follows the OWASP SSRF prevention guidance (research R8.4):
 * redirects are never followed; responses are size-limited and time-limited;
 * compression is refused so a small response cannot expand into a large one.
 
-Outside APIs (a model provider, ADR 0013) go through the same client, and only to the host names
-their connector registers while it is configured (``register_api``): a connector that is not set
-up allows nothing.
+Outside APIs (a model provider, ADR 0013; a cloud provider, ADR 0014) go through the same client,
+and only to the host names their connector registers while it is configured (``register_api``): a
+connector that is not set up allows nothing.
 """
 
 from __future__ import annotations
@@ -188,14 +188,50 @@ def https_request(
 _API_HOSTS: dict[str, Callable[[], Iterable[str]]] = {}
 
 
+_LABEL = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?")
+
+
 def register_api(name: str, hosts: Callable[[], Iterable[str]]) -> None:
-    """Let connector ``name`` reach the host names ``hosts()`` returns, read at every request."""
+    """Let connector ``name`` reach the host names ``hosts()`` returns, read at every request.
+
+    A name that starts with ``*.`` allows exactly one more label in front of the rest, as in a TLS
+    certificate: an API that puts a bucket name or an account number in its host names.
+    """
     _API_HOSTS[name] = hosts
 
 
 def api_hosts(name: str) -> set[str]:
     source = _API_HOSTS.get(name)
     return {host.lower().rstrip(".") for host in source()} if source else set()
+
+
+def api_allows(name: str, host: str) -> bool:
+    """Whether connector ``name`` registered ``host``, as it is or under one of its ``*.`` names."""
+    hosts = api_hosts(name)
+    host = host.lower().rstrip(".")
+    if host in hosts:
+        return True
+    label, _, rest = host.partition(".")
+    return bool(rest) and bool(_LABEL.fullmatch(label)) and f"*.{rest}" in hosts
+
+
+def api_request(
+    api: str,
+    method: str,
+    url: str,
+    *,
+    body: bytes | None = None,
+    headers: dict[str, str] | None = None,
+    max_bytes: int = 1024 * 1024,
+    timeout: float = 60.0,
+) -> FetchResult:
+    """``method`` to an outside API that connector ``api`` registered, through ``https_request``."""
+    host, path = split_https_url(url)
+    if not api_allows(api, host):
+        raise UnsafeDestinationError(f"{host} is not an endpoint of a configured connector.")
+    return https_request(
+        method, host, path, body=body, headers=headers, max_bytes=max_bytes, timeout=timeout
+    )
 
 
 def split_https_url(url: str) -> tuple[str, str]:
@@ -231,13 +267,10 @@ def post_json(
     timeout: float = 60.0,
 ) -> FetchResult:
     """POST ``payload`` as JSON to an outside API that connector ``api`` registered."""
-    host, path = split_https_url(url)
-    if host not in api_hosts(api):
-        raise UnsafeDestinationError(f"{host} is not an endpoint of a configured connector.")
-    return https_request(
+    return api_request(
+        api,
         "POST",
-        host,
-        path,
+        url,
         body=json.dumps(payload).encode("utf-8"),
         headers=_merge_headers(
             {"Content-Type": "application/json", "Accept": "application/json"}, headers

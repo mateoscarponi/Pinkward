@@ -6,6 +6,47 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added (cloud connector)
+
+- A *Cloud accounts* page under *What is exposed*: what an organization's Amazon Web Services
+  (AWS) accounts put on the internet, read from the accounts themselves. Storage buckets anyone
+  can open, judged the way S3 decides it (bucket policy, access control lists, Block Public Access
+  of the bucket and of the account, ACLs turned off); security groups that open a sensitive port
+  to `0.0.0.0/0` or `::/0` on a running machine with a public address, each address judged with
+  the rules of its own family; databases with a public address, and whether a rule lets anyone
+  reach them. Elastic IPs and internet-facing load balancers join the inventory as facts, and
+  groups open to anyone that nothing public uses are listed apart.
+- Read-only by construction. The platform's own identity is in the environment only
+  (`CLOUD_AWS_ACCESS_KEY_ID`, `CLOUD_AWS_SECRET_ACCESS_KEY`, `CLOUD_AWS_SESSION_TOKEN`); AWS's
+  files, profiles and metadata services are never used. Each account gets its own external ID,
+  and its page shows the trust policy and the minimal read policy (13 read actions, also in the
+  README). *Test the connection* refuses a role that accepts the platform without the external
+  ID, and every check assumes the role for 15 minutes with the read policy as its session policy,
+  so a session reads only these even if the role may do more. With `CLOUD_AWS_KEYS_ORGANIZATION`,
+  the keys read that one organization's account directly.
+- Every request goes through the outbound guard: botocore signs and parses, `core/netsafe.py`
+  sends, only to AWS's endpoints and only while the connector is configured.
+- Three change types open findings through the explainable model, with three exposure chains: a
+  public bucket that anyone can also write to is Immediate; remote administration, a database or
+  an industrial protocol open to everyone, and a public database that its firewall lets everyone
+  reach, are Urgent. A finding closes as *Verified fixed* only when a later check read the same
+  service and region completely; a failed call or a list cut at its limit closes nothing. A
+  finding's retest is a check of its account.
+- A daily check of every ready account, *Check now* for analysts (six an hour per account), and
+  connecting, testing, changing and removing for administrators, all audited. Each check lists
+  every call it made, with the permission it needed and its result.
+- The assets of each account appear on *What the internet sees*, tied to it: they are shown while
+  it stays connected, and never tested, scanned or looked up.
+- The training organization connects a recorded AWS account (account 123456789012, documentation
+  addresses, names under `example.net`) and checks it once: two public buckets, one of them
+  writable, SSH and Remote Desktop open on a web server, Modbus open on a warehouse gateway, and
+  two public databases.
+- Tests without an AWS account: every recording is checked against botocore's description of the
+  answer, and the same reader runs against moto, an AWS simulator, inside the test.
+- ADR 0014 and research section 13 (S3 public access, Security Hub controls, IAM and STS, ATT&CK
+  T1530 and T1133).
+- Dependencies: botocore, with jmespath, at runtime; moto for tests only.
+
 ### Added (remediation assistant)
 
 - A *Remediation assistant* page under *Fix it*, and an explanation on every finding's page, under

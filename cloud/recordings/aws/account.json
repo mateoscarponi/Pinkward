@@ -1,0 +1,349 @@
+{
+  "_about": "Training data (ADR 0014): AWS's documentation account 123456789012, addresses from documentation ranges (RFC 5737, RFC 3849) and host names under example.net (RFC 2606). Nothing here is anyone's. Answers are in the shapes AWS answers with, keyed by service.Operation; bucket calls are keyed by bucket.",
+  "global": {
+    "sts.GetCallerIdentity": {
+      "UserId": "AROA3XFRBF23EXAMPLE:breakwater-training",
+      "Account": "123456789012",
+      "Arn": "arn:aws:sts::123456789012:assumed-role/BreakwaterReadOnly/breakwater-training"
+    },
+    "ec2.DescribeRegions": {
+      "Regions": [
+        {"RegionName": "eu-central-1", "OptInStatus": "opt-in-not-required"},
+        {"RegionName": "eu-west-1", "OptInStatus": "opt-in-not-required"},
+        {"RegionName": "us-east-1", "OptInStatus": "opt-in-not-required"}
+      ]
+    },
+    "s3.ListBuckets": {
+      "Buckets": [
+        {"Name": "example-saltmarsh-backups", "CreationDate": "2024-03-11T09:12:44Z"},
+        {"Name": "example-saltmarsh-invoices", "CreationDate": "2021-06-02T14:05:10Z", "BucketRegion": "eu-west-1"},
+        {"Name": "example-saltmarsh-logs", "CreationDate": "2023-01-17T08:30:00Z", "BucketRegion": "eu-west-1"},
+        {"Name": "example-saltmarsh-partner-share", "CreationDate": "2025-09-23T16:41:27Z", "BucketRegion": "eu-west-1"},
+        {"Name": "example-saltmarsh-website", "CreationDate": "2022-04-08T10:00:00Z", "BucketRegion": "eu-west-1"}
+      ],
+      "Owner": {"ID": "79a59df900b949e55d96a1e698fbacedfd6e09d98eacf8f8d5218e7cd47ef2be"}
+    },
+    "s3control.GetPublicAccessBlock": {
+      "Error": {"Code": "NoSuchPublicAccessBlockConfiguration", "Message": "The public access block configuration was not found"}
+    }
+  },
+  "regions": {
+    "eu-west-1": {
+      "ec2.DescribeSecurityGroups": {
+        "SecurityGroups": [
+          {
+            "GroupId": "sg-0a1b2c3d4e5f60001",
+            "GroupName": "web-public",
+            "Description": "Web traffic for the shop",
+            "OwnerId": "123456789012",
+            "VpcId": "vpc-0123456789abcdef0",
+            "IpPermissions": [
+              {"IpProtocol": "tcp", "FromPort": 80, "ToPort": 80, "IpRanges": [{"CidrIp": "0.0.0.0/0"}], "Ipv6Ranges": [{"CidrIpv6": "::/0"}], "PrefixListIds": [], "UserIdGroupPairs": []},
+              {"IpProtocol": "tcp", "FromPort": 443, "ToPort": 443, "IpRanges": [{"CidrIp": "0.0.0.0/0"}], "Ipv6Ranges": [{"CidrIpv6": "::/0"}], "PrefixListIds": [], "UserIdGroupPairs": []}
+            ],
+            "IpPermissionsEgress": [
+              {"IpProtocol": "-1", "IpRanges": [{"CidrIp": "0.0.0.0/0"}], "Ipv6Ranges": [], "PrefixListIds": [], "UserIdGroupPairs": []}
+            ]
+          },
+          {
+            "GroupId": "sg-0a1b2c3d4e5f60002",
+            "GroupName": "admin-access",
+            "Description": "Remote administration (temporary)",
+            "OwnerId": "123456789012",
+            "VpcId": "vpc-0123456789abcdef0",
+            "IpPermissions": [
+              {"IpProtocol": "tcp", "FromPort": 22, "ToPort": 22, "IpRanges": [{"CidrIp": "0.0.0.0/0", "Description": "SSH from anywhere"}], "Ipv6Ranges": [], "PrefixListIds": [], "UserIdGroupPairs": []},
+              {"IpProtocol": "tcp", "FromPort": 3389, "ToPort": 3389, "IpRanges": [{"CidrIp": "0.0.0.0/0", "Description": "RDP for the contractor"}], "Ipv6Ranges": [], "PrefixListIds": [], "UserIdGroupPairs": []}
+            ],
+            "IpPermissionsEgress": []
+          },
+          {
+            "GroupId": "sg-0a1b2c3d4e5f60003",
+            "GroupName": "warehouse-gateway",
+            "Description": "Bridge to the warehouse conveyors",
+            "OwnerId": "123456789012",
+            "VpcId": "vpc-0123456789abcdef0",
+            "IpPermissions": [
+              {"IpProtocol": "tcp", "FromPort": 502, "ToPort": 502, "IpRanges": [{"CidrIp": "0.0.0.0/0"}], "Ipv6Ranges": [], "PrefixListIds": [], "UserIdGroupPairs": []},
+              {"IpProtocol": "tcp", "FromPort": 443, "ToPort": 443, "IpRanges": [{"CidrIp": "198.51.100.0/24", "Description": "Office"}], "Ipv6Ranges": [], "PrefixListIds": [], "UserIdGroupPairs": []},
+              {"IpProtocol": "icmp", "FromPort": -1, "ToPort": -1, "IpRanges": [{"CidrIp": "0.0.0.0/0"}], "Ipv6Ranges": [], "PrefixListIds": [], "UserIdGroupPairs": []}
+            ],
+            "IpPermissionsEgress": []
+          },
+          {
+            "GroupId": "sg-0a1b2c3d4e5f60004",
+            "GroupName": "orders-db",
+            "Description": "Orders database",
+            "OwnerId": "123456789012",
+            "VpcId": "vpc-0123456789abcdef0",
+            "IpPermissions": [
+              {"IpProtocol": "tcp", "FromPort": 5432, "ToPort": 5432, "IpRanges": [{"CidrIp": "0.0.0.0/0"}], "Ipv6Ranges": [], "PrefixListIds": [], "UserIdGroupPairs": []}
+            ],
+            "IpPermissionsEgress": []
+          },
+          {
+            "GroupId": "sg-0a1b2c3d4e5f60005",
+            "GroupName": "reports-db",
+            "Description": "Reports database, office only",
+            "OwnerId": "123456789012",
+            "VpcId": "vpc-0123456789abcdef0",
+            "IpPermissions": [
+              {"IpProtocol": "tcp", "FromPort": 3306, "ToPort": 3306, "IpRanges": [{"CidrIp": "198.51.100.0/24", "Description": "Office"}], "Ipv6Ranges": [], "PrefixListIds": [], "UserIdGroupPairs": []}
+            ],
+            "IpPermissionsEgress": []
+          },
+          {
+            "GroupId": "sg-0a1b2c3d4e5f60006",
+            "GroupName": "old-test",
+            "Description": "Load test, 2024",
+            "OwnerId": "123456789012",
+            "VpcId": "vpc-0123456789abcdef0",
+            "IpPermissions": [
+              {"IpProtocol": "-1", "IpRanges": [{"CidrIp": "0.0.0.0/0"}], "Ipv6Ranges": [{"CidrIpv6": "::/0"}], "PrefixListIds": [], "UserIdGroupPairs": []}
+            ],
+            "IpPermissionsEgress": []
+          },
+          {
+            "GroupId": "sg-0a1b2c3d4e5f60007",
+            "GroupName": "default",
+            "Description": "default VPC security group",
+            "OwnerId": "123456789012",
+            "VpcId": "vpc-0123456789abcdef0",
+            "IpPermissions": [
+              {"IpProtocol": "-1", "IpRanges": [], "Ipv6Ranges": [], "PrefixListIds": [], "UserIdGroupPairs": [{"GroupId": "sg-0a1b2c3d4e5f60007", "UserId": "123456789012"}]}
+            ],
+            "IpPermissionsEgress": []
+          }
+        ]
+      },
+      "ec2.DescribeInstances": {
+        "Reservations": [
+          {
+            "ReservationId": "r-0123456789abcdef0",
+            "OwnerId": "123456789012",
+            "Instances": [
+              {
+                "InstanceId": "i-0123456789abcdef0",
+                "InstanceType": "t3.medium",
+                "State": {"Code": 16, "Name": "running"},
+                "PrivateIpAddress": "10.0.1.10",
+                "PublicIpAddress": "203.0.113.10",
+                "SecurityGroups": [{"GroupId": "sg-0a1b2c3d4e5f60001", "GroupName": "web-public"}, {"GroupId": "sg-0a1b2c3d4e5f60002", "GroupName": "admin-access"}],
+                "Tags": [{"Key": "Name", "Value": "web-1"}, {"Key": "team", "Value": "shop"}],
+                "NetworkInterfaces": [
+                  {
+                    "NetworkInterfaceId": "eni-0123456789abcdef0",
+                    "PrivateIpAddress": "10.0.1.10",
+                    "Association": {"PublicIp": "203.0.113.10", "IpOwnerId": "amazon"},
+                    "Ipv6Addresses": [{"Ipv6Address": "2001:db8:c10d::10"}],
+                    "Groups": [{"GroupId": "sg-0a1b2c3d4e5f60001", "GroupName": "web-public"}, {"GroupId": "sg-0a1b2c3d4e5f60002", "GroupName": "admin-access"}]
+                  }
+                ]
+              },
+              {
+                "InstanceId": "i-0123456789abcdef1",
+                "InstanceType": "t3.small",
+                "State": {"Code": 16, "Name": "running"},
+                "PrivateIpAddress": "10.0.2.20",
+                "PublicIpAddress": "203.0.113.20",
+                "SecurityGroups": [{"GroupId": "sg-0a1b2c3d4e5f60003", "GroupName": "warehouse-gateway"}],
+                "Tags": [{"Key": "Name", "Value": "warehouse-gateway"}],
+                "NetworkInterfaces": [
+                  {
+                    "NetworkInterfaceId": "eni-0123456789abcdef1",
+                    "PrivateIpAddress": "10.0.2.20",
+                    "Association": {"PublicIp": "203.0.113.20", "IpOwnerId": "123456789012"},
+                    "Ipv6Addresses": [],
+                    "Groups": [{"GroupId": "sg-0a1b2c3d4e5f60003", "GroupName": "warehouse-gateway"}]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "ReservationId": "r-0123456789abcdef1",
+            "OwnerId": "123456789012",
+            "Instances": [
+              {
+                "InstanceId": "i-0123456789abcdef2",
+                "InstanceType": "c5.large",
+                "State": {"Code": 80, "Name": "stopped"},
+                "PrivateIpAddress": "10.0.3.30",
+                "SecurityGroups": [{"GroupId": "sg-0a1b2c3d4e5f60002", "GroupName": "admin-access"}],
+                "Tags": [{"Key": "Name", "Value": "build-server"}],
+                "NetworkInterfaces": [
+                  {
+                    "NetworkInterfaceId": "eni-0123456789abcdef2",
+                    "PrivateIpAddress": "10.0.3.30",
+                    "Association": {"PublicIp": "203.0.113.30", "IpOwnerId": "123456789012"},
+                    "Ipv6Addresses": [],
+                    "Groups": [{"GroupId": "sg-0a1b2c3d4e5f60002", "GroupName": "admin-access"}]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "ec2.DescribeAddresses": {
+        "Addresses": [
+          {"PublicIp": "203.0.113.20", "AllocationId": "eipalloc-0123456789abcdef0", "Domain": "vpc", "InstanceId": "i-0123456789abcdef1", "NetworkInterfaceId": "eni-0123456789abcdef1", "AssociationId": "eipassoc-0123456789abcdef0", "PrivateIpAddress": "10.0.2.20"},
+          {"PublicIp": "203.0.113.30", "AllocationId": "eipalloc-0123456789abcdef1", "Domain": "vpc", "InstanceId": "i-0123456789abcdef2", "NetworkInterfaceId": "eni-0123456789abcdef2", "AssociationId": "eipassoc-0123456789abcdef1", "PrivateIpAddress": "10.0.3.30"},
+          {"PublicIp": "203.0.113.44", "AllocationId": "eipalloc-0123456789abcdef2", "Domain": "vpc"}
+        ]
+      },
+      "elbv2.DescribeLoadBalancers": {
+        "LoadBalancers": [
+          {
+            "LoadBalancerArn": "arn:aws:elasticloadbalancing:eu-west-1:123456789012:loadbalancer/app/web-alb/0123456789abcdef",
+            "DNSName": "web-alb-1234567890.eu-west-1.elb.example.net",
+            "LoadBalancerName": "web-alb",
+            "Scheme": "internet-facing",
+            "VpcId": "vpc-0123456789abcdef0",
+            "State": {"Code": "active"},
+            "Type": "application",
+            "SecurityGroups": ["sg-0a1b2c3d4e5f60001"],
+            "IpAddressType": "ipv4"
+          },
+          {
+            "LoadBalancerArn": "arn:aws:elasticloadbalancing:eu-west-1:123456789012:loadbalancer/net/orders-internal/0123456789abcdef",
+            "DNSName": "orders-internal-0123456789abcdef.elb.eu-west-1.example.net",
+            "LoadBalancerName": "orders-internal",
+            "Scheme": "internal",
+            "VpcId": "vpc-0123456789abcdef0",
+            "State": {"Code": "active"},
+            "Type": "network",
+            "IpAddressType": "ipv4"
+          }
+        ]
+      },
+      "elb.DescribeLoadBalancers": {
+        "LoadBalancerDescriptions": [
+          {
+            "LoadBalancerName": "legacy-shop",
+            "DNSName": "legacy-shop-987654321.eu-west-1.elb.example.net",
+            "Scheme": "internet-facing",
+            "VPCId": "vpc-0123456789abcdef0",
+            "ListenerDescriptions": [
+              {"Listener": {"Protocol": "HTTP", "LoadBalancerPort": 80, "InstanceProtocol": "HTTP", "InstancePort": 80}, "PolicyNames": []},
+              {"Listener": {"Protocol": "HTTPS", "LoadBalancerPort": 443, "InstanceProtocol": "HTTP", "InstancePort": 80}, "PolicyNames": []}
+            ],
+            "SecurityGroups": ["sg-0a1b2c3d4e5f60001"],
+            "Instances": [{"InstanceId": "i-0123456789abcdef0"}]
+          }
+        ]
+      },
+      "rds.DescribeDBInstances": {
+        "DBInstances": [
+          {
+            "DBInstanceIdentifier": "orders-db",
+            "DBInstanceClass": "db.t3.medium",
+            "Engine": "postgres",
+            "EngineVersion": "16.4",
+            "DBInstanceStatus": "available",
+            "Endpoint": {"Address": "orders-db.c1example.eu-west-1.rds.example.net", "Port": 5432},
+            "PubliclyAccessible": true,
+            "VpcSecurityGroups": [{"VpcSecurityGroupId": "sg-0a1b2c3d4e5f60004", "Status": "active"}]
+          },
+          {
+            "DBInstanceIdentifier": "reports-db",
+            "DBInstanceClass": "db.t3.small",
+            "Engine": "mysql",
+            "EngineVersion": "8.0.39",
+            "DBInstanceStatus": "available",
+            "Endpoint": {"Address": "reports-db.c1example.eu-west-1.rds.example.net", "Port": 3306},
+            "PubliclyAccessible": true,
+            "VpcSecurityGroups": [{"VpcSecurityGroupId": "sg-0a1b2c3d4e5f60005", "Status": "active"}]
+          },
+          {
+            "DBInstanceIdentifier": "billing-db",
+            "DBInstanceClass": "db.t3.medium",
+            "Engine": "postgres",
+            "EngineVersion": "16.4",
+            "DBInstanceStatus": "available",
+            "Endpoint": {"Address": "billing-db.c1example.eu-west-1.rds.example.net", "Port": 5432},
+            "PubliclyAccessible": false,
+            "VpcSecurityGroups": [{"VpcSecurityGroupId": "sg-0a1b2c3d4e5f60007", "Status": "active"}]
+          }
+        ]
+      }
+    },
+    "us-east-1": {
+      "ec2.DescribeSecurityGroups": {
+        "SecurityGroups": [
+          {
+            "GroupId": "sg-0f1e2d3c4b5a60001",
+            "GroupName": "default",
+            "Description": "default VPC security group",
+            "OwnerId": "123456789012",
+            "VpcId": "vpc-0fedcba9876543210",
+            "IpPermissions": [
+              {"IpProtocol": "-1", "IpRanges": [], "Ipv6Ranges": [], "PrefixListIds": [], "UserIdGroupPairs": [{"GroupId": "sg-0f1e2d3c4b5a60001", "UserId": "123456789012"}]}
+            ],
+            "IpPermissionsEgress": []
+          }
+        ]
+      },
+      "ec2.DescribeInstances": {"Reservations": []},
+      "ec2.DescribeAddresses": {"Addresses": []},
+      "elbv2.DescribeLoadBalancers": {"LoadBalancers": []},
+      "elb.DescribeLoadBalancers": {"LoadBalancerDescriptions": []},
+      "rds.DescribeDBInstances": {"DBInstances": []}
+    }
+  },
+  "buckets": {
+    "example-saltmarsh-backups": {
+      "GetBucketLocation": {"LocationConstraint": null},
+      "GetPublicAccessBlock": {"PublicAccessBlockConfiguration": {"BlockPublicAcls": true, "IgnorePublicAcls": true, "BlockPublicPolicy": true, "RestrictPublicBuckets": true}},
+      "GetBucketPolicyStatus": {"Error": {"Code": "NoSuchBucketPolicy", "Message": "The bucket policy does not exist"}},
+      "GetBucketAcl": {
+        "Owner": {"ID": "79a59df900b949e55d96a1e698fbacedfd6e09d98eacf8f8d5218e7cd47ef2be"},
+        "Grants": [{"Grantee": {"Type": "CanonicalUser", "ID": "79a59df900b949e55d96a1e698fbacedfd6e09d98eacf8f8d5218e7cd47ef2be"}, "Permission": "FULL_CONTROL"}]
+      },
+      "GetBucketOwnershipControls": {"OwnershipControls": {"Rules": [{"ObjectOwnership": "BucketOwnerEnforced"}]}}
+    },
+    "example-saltmarsh-invoices": {
+      "GetPublicAccessBlock": {"Error": {"Code": "NoSuchPublicAccessBlockConfiguration", "Message": "The public access block configuration was not found"}},
+      "GetBucketPolicyStatus": {"Error": {"Code": "NoSuchBucketPolicy", "Message": "The bucket policy does not exist"}},
+      "GetBucketAcl": {
+        "Owner": {"ID": "79a59df900b949e55d96a1e698fbacedfd6e09d98eacf8f8d5218e7cd47ef2be"},
+        "Grants": [
+          {"Grantee": {"Type": "CanonicalUser", "ID": "79a59df900b949e55d96a1e698fbacedfd6e09d98eacf8f8d5218e7cd47ef2be"}, "Permission": "FULL_CONTROL"},
+          {"Grantee": {"Type": "Group", "URI": "http://acs.amazonaws.com/groups/global/AllUsers"}, "Permission": "READ"},
+          {"Grantee": {"Type": "Group", "URI": "http://acs.amazonaws.com/groups/global/AllUsers"}, "Permission": "WRITE"}
+        ]
+      },
+      "GetBucketOwnershipControls": {"OwnershipControls": {"Rules": [{"ObjectOwnership": "ObjectWriter"}]}}
+    },
+    "example-saltmarsh-logs": {
+      "GetPublicAccessBlock": {"Error": {"Code": "NoSuchPublicAccessBlockConfiguration", "Message": "The public access block configuration was not found"}},
+      "GetBucketPolicyStatus": {"Error": {"Code": "NoSuchBucketPolicy", "Message": "The bucket policy does not exist"}},
+      "GetBucketAcl": {
+        "Owner": {"ID": "79a59df900b949e55d96a1e698fbacedfd6e09d98eacf8f8d5218e7cd47ef2be"},
+        "Grants": [
+          {"Grantee": {"Type": "CanonicalUser", "ID": "79a59df900b949e55d96a1e698fbacedfd6e09d98eacf8f8d5218e7cd47ef2be"}, "Permission": "FULL_CONTROL"},
+          {"Grantee": {"Type": "Group", "URI": "http://acs.amazonaws.com/groups/global/AuthenticatedUsers"}, "Permission": "READ"}
+        ]
+      },
+      "GetBucketOwnershipControls": {"OwnershipControls": {"Rules": [{"ObjectOwnership": "BucketOwnerEnforced"}]}}
+    },
+    "example-saltmarsh-partner-share": {
+      "GetPublicAccessBlock": {"PublicAccessBlockConfiguration": {"BlockPublicAcls": true, "IgnorePublicAcls": true, "BlockPublicPolicy": false, "RestrictPublicBuckets": true}},
+      "GetBucketPolicyStatus": {"PolicyStatus": {"IsPublic": true}},
+      "GetBucketAcl": {
+        "Owner": {"ID": "79a59df900b949e55d96a1e698fbacedfd6e09d98eacf8f8d5218e7cd47ef2be"},
+        "Grants": [{"Grantee": {"Type": "CanonicalUser", "ID": "79a59df900b949e55d96a1e698fbacedfd6e09d98eacf8f8d5218e7cd47ef2be"}, "Permission": "FULL_CONTROL"}]
+      },
+      "GetBucketOwnershipControls": {"OwnershipControls": {"Rules": [{"ObjectOwnership": "BucketOwnerEnforced"}]}}
+    },
+    "example-saltmarsh-website": {
+      "GetPublicAccessBlock": {"Error": {"Code": "NoSuchPublicAccessBlockConfiguration", "Message": "The public access block configuration was not found"}},
+      "GetBucketPolicyStatus": {"PolicyStatus": {"IsPublic": true}},
+      "GetBucketAcl": {
+        "Owner": {"ID": "79a59df900b949e55d96a1e698fbacedfd6e09d98eacf8f8d5218e7cd47ef2be"},
+        "Grants": [{"Grantee": {"Type": "CanonicalUser", "ID": "79a59df900b949e55d96a1e698fbacedfd6e09d98eacf8f8d5218e7cd47ef2be"}, "Permission": "FULL_CONTROL"}]
+      },
+      "GetBucketOwnershipControls": {"OwnershipControls": {"Rules": [{"ObjectOwnership": "BucketOwnerEnforced"}]}}
+    }
+  }
+}

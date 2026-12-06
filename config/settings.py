@@ -67,6 +67,7 @@ INSTALLED_APPS = [
     "networks",
     "dmarc",
     "assistant",
+    "cloud",
 ]
 
 MIDDLEWARE = [
@@ -377,6 +378,17 @@ ASSISTANT_OLLAMA_MODEL = env_str("ASSISTANT_OLLAMA_MODEL", "") or ""
 ASSISTANT_DRAFTS_PER_HOUR = min(max(env_int("ASSISTANT_DRAFTS_PER_HOUR", 20), 1), 500)
 ASSISTANT_MAX_TOKENS = min(max(env_int("ASSISTANT_MAX_TOKENS", 16000), 500), 64000)
 
+# --- Cloud connector (ADR 0014) ---------------------------------------------------------------
+# The platform's own AWS keys, from the environment only (never the database, never AWS's own
+# files or profiles). With them the platform assumes each customer's read-only role, which must
+# require the external ID shown on its page. The keys read an account directly only for the one
+# organization named in CLOUD_AWS_KEYS_ORGANIZATION (its address name). Without keys the
+# connector is off and the guard lets no AWS endpoint through.
+CLOUD_AWS_ACCESS_KEY_ID = env_str("CLOUD_AWS_ACCESS_KEY_ID", "") or ""
+CLOUD_AWS_SECRET_ACCESS_KEY = env_str("CLOUD_AWS_SECRET_ACCESS_KEY", "") or ""
+CLOUD_AWS_SESSION_TOKEN = env_str("CLOUD_AWS_SESSION_TOKEN", "") or ""
+CLOUD_AWS_KEYS_ORGANIZATION = env_str("CLOUD_AWS_KEYS_ORGANIZATION", "") or ""
+
 # --- Imports and vulnerability context ------------------------------------------------------
 IMPORT_MAX_BYTES = env_int("IMPORT_MAX_BYTES", 10 * 1024 * 1024)
 IMPORT_MAX_ROWS = env_int("IMPORT_MAX_ROWS", 50_000)
@@ -445,6 +457,11 @@ CELERY_BEAT_SCHEDULE = {
     # reports past their retention deleted.
     "refresh-dmarc-reports": {
         "task": "dmarc.refresh",
+        "schedule": 24 * 60 * 60,
+    },
+    # What every connected cloud account exposes (ADR 0014); nothing without one.
+    "check-cloud-accounts": {
+        "task": "cloud.check_accounts",
         "schedule": 24 * 60 * 60,
     },
     # Discovery of every verified domain, then the posture checks, and what changed since.

@@ -73,6 +73,13 @@ language, close it and prove that it stays closed.
   does: the points of each input, what CISA's catalog added, and the exposure chains (an
   administration panel next to an exploited flaw, remote access next to a building controller)
   that raised it. The chains are rules in a versioned data file.
+- **Reads what your cloud account exposes, without changing anything in it.** Connect an Amazon
+  Web Services (AWS) account through a read-only role, and it lists the storage buckets anyone can
+  open, the firewall rules (security groups) that let the whole internet reach remote
+  administration or a database, the public addresses of your machines and load balancers, and
+  the databases with a public address. Each one joins your inventory and opens a prioritised
+  finding, which closes as *Verified fixed* when a later check no longer sees it. The role may make
+  13 reads of how things are set up, and never reads a file.
 - **Explains each finding in plain words, and shows where every sentence comes from.** An
   optional assistant writes what is going on, why the finding has its priority and what to do
   first with the product you actually run, citing the knowledge base and the explanation of the
@@ -157,6 +164,7 @@ flowchart LR
 | Network discovery without accounts: registry and routing records, ownership proof, level-1 check of whole networks | Done |
 | DMARC reports: uploads or a mailbox, who sends mail in your name, guided path to `p=reject` | Done |
 | Remediation assistant: cited drafts from the knowledge base, built-in, hosted or local model, redaction, checks and evals in CI | Done |
+| Cloud connector, AWS first: read-only role with an external ID, public storage, open firewall rules, public addresses and databases, verified fixes | Done |
 | Signed releases and build provenance | Planned |
 
 ## Quick start
@@ -201,9 +209,10 @@ switches between them. Test runs, discovery and monitoring work in the backgroun
 periodic jobs (KEV and EPSS, posture checks, the score history, the weekly monitoring) run inside
 the server. Saltmarsh Logistics comes with a week of surface monitoring, so the overview already
 shows what changed since last week, plus its networks found from recorded registry and routing
-records, a first check of its office network, two weeks of DMARC reports and two explanations from
-the remediation assistant. Settings refuse local mode outside development or with any host name but
-this computer's, and it answers only requests from this computer.
+records, a first check of its office network, two weeks of DMARC reports, two explanations from
+the remediation assistant and a recorded AWS account with its first check. Settings refuse local
+mode outside development or with any host name but this computer's, and it answers only requests
+from this computer.
 
 The search-engine connector is optional: *Find my networks* and the check of a whole network
 find services nobody listed without it. To turn it on, add your Shodan API key to the environment (in
@@ -236,6 +245,50 @@ ASSISTANT_HOSTED_URL=https://api.provider.example/v1/messages
 ASSISTANT_HOSTED_MODEL=model-id
 ASSISTANT_HOSTED_HEADERS={"api-version": "2026-01-01"}   # extra headers, if its API needs them
 ASSISTANT_OLLAMA_MODEL=your-model                        # or a model Ollama serves on this computer
+```
+
+The cloud connector is off until the platform has an AWS identity of its own in the environment;
+AWS's configuration files and profiles are never read. That identity only assumes roles: each
+organization connects its account on the *Cloud accounts* page, creates a role with the trust
+policy shown there (the platform's identity and the account's own external ID) and the minimal
+read policy below, pastes the role's ARN and tests the connection. Only for a platform that serves
+one organization, `CLOUD_AWS_KEYS_ORGANIZATION` lets the keys read that organization's account
+directly.
+
+```bash
+CLOUD_AWS_ACCESS_KEY_ID=your-key-id      # an identity that may call sts:AssumeRole, nothing more
+CLOUD_AWS_SECRET_ACCESS_KEY=your-secret
+```
+
+The minimal read policy of the role (ADR 0014), which every session also carries as its session
+policy:
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ExposureReadOnly",
+      "Effect": "Allow",
+      "Action": [
+        "ec2:DescribeAddresses",
+        "ec2:DescribeInstances",
+        "ec2:DescribeRegions",
+        "ec2:DescribeSecurityGroups",
+        "elasticloadbalancing:DescribeLoadBalancers",
+        "rds:DescribeDBInstances",
+        "s3:GetAccountPublicAccessBlock",
+        "s3:GetBucketAcl",
+        "s3:GetBucketLocation",
+        "s3:GetBucketOwnershipControls",
+        "s3:GetBucketPolicyStatus",
+        "s3:GetBucketPublicAccessBlock",
+        "s3:ListAllMyBuckets"
+      ],
+      "Resource": "*"
+    }
+  ]
+}
 ```
 
 Try it with synthetic data (documentation address ranges only, see [`examples/`](examples/)):

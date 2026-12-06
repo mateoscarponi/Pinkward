@@ -61,6 +61,27 @@
   <div class="empty"><p>Nothing confirmed yet.</p></div>
 {% endif %}
 
+{% if cloud %}
+<div class="panel-head"><h2>In your cloud accounts ({{ cloud|length }})</h2><a href="{% url 'cloud:overview' organization.slug %}">Cloud accounts</a></div>
+<p class="section-note">Reported by the cloud accounts you connected: their own records confirm them. Shown, but never tested or looked up.</p>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th scope="col">Type</th><th scope="col">Name</th><th scope="col">Account</th><th scope="col">What it is</th><th scope="col">Last seen</th></tr></thead>
+    <tbody>
+      {% for asset in cloud %}
+        <tr>
+          <td class="nowrap">{{ asset.get_kind_display }}</td>
+          <td><code>{{ asset.identifier }}</code></td>
+          <td class="small">{% if asset.cloud_account_id %}<a href="{% url 'cloud:account' organization.slug asset.cloud_account_id %}">{{ asset.details.cloud.account }}</a>{% else %}{{ asset.details.cloud.account|default:"—" }}{% endif %}</td>
+          <td class="small">{% with facts=asset.details.cloud %}{% if facts.type == "bucket" %}Storage bucket{% elif facts.type == "instance" %}Machine {{ facts.name|default:facts.instance }}{% if facts.state != "running" %} ({{ facts.state }}){% endif %}{% elif facts.type == "elastic-ip" %}Elastic IP{% if not facts.attached_to %}, unused{% endif %}{% elif facts.type == "load-balancer" %}Load balancer {{ facts.name }}{% elif facts.type == "database" %}Database {{ facts.database }}{% endif %}{% if facts.region %} · {{ facts.region }}{% endif %}{% endwith %}</td>
+          <td class="nowrap">{{ asset.last_seen|date:"Y-m-d" }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
 <div class="panel-head"><h2>To verify ({{ candidates|length }})</h2></div>
 <p class="section-note">Found from your domain but outside your verified scopes, for example at a hosting provider. Never tested until you prove they are yours.</p>
 {% if candidates %}

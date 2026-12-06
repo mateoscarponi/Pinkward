@@ -243,6 +243,105 @@ changes:
       - title: "RFC 9990: DMARC Aggregate Reporting"
         url: https://www.rfc-editor.org/rfc/rfc9990
 
+  cloud-storage-public:
+    name: A cloud storage bucket is open to the internet
+    summary: >
+      A connected cloud account reports a storage bucket that anyone on the internet can use,
+      through its bucket policy or its access control list, and no Block Public Access setting
+      stops it. Anyone who guesses or finds its name can list and download its files. One
+      finding per bucket (ADR 0014).
+    exploitation: {level: active, evidence: [R13.1, R13.5]}
+    automatable: true
+    human_impact: low
+    attack: {techniques: [T1530], mitigations: [M1022, M1047, M1041]}
+    frameworks: {csf: [PR.AA-05, PR.PS-01], cis: [3]}
+    remediation:
+      - title: Decide whether {name} must be public
+        detail: >
+          Ask who owns the bucket. A public website or a public download may need it; nothing
+          else does. If it must stay public, keep only public files in it and accept the risk on
+          this page, with a reason and an end date.
+      - title: Block public access to {name}
+        detail: "{fix}"
+      - title: Turn on Block Public Access for the whole account
+        detail: >
+          In the S3 console, turn on all four Block Public Access settings for the account, so a
+          new bucket cannot be opened by mistake. Buckets that must stay public then need a
+          separate account.
+      - title: Check who downloaded its files
+        detail: >
+          If the bucket held anything private, look at its access logs (server access logging or
+          CloudTrail data events) for downloads from addresses you do not know, and treat the
+          files as leaked if you find any.
+    references:
+      - title: "Amazon S3: Blocking public access to your Amazon S3 storage"
+        url: https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html
+      - title: "AWS Security Hub: S3.8 S3 general purpose buckets should block public access"
+        url: https://docs.aws.amazon.com/securityhub/latest/userguide/s3-controls.html
+      - title: "MITRE ATT&CK T1530: Data from Cloud Storage"
+        url: https://attack.mitre.org/techniques/T1530/
+
+  cloud-firewall-open:
+    name: A cloud firewall opens a sensitive port to everyone
+    summary: >
+      A connected cloud account reports a running machine with a public address whose security
+      group (the machine's firewall in the cloud) lets anyone on the internet reach a sensitive
+      port: remote administration, a database, file sharing, mail or an industrial protocol.
+      One finding per public address (ADR 0014).
+    exploitation: {level: public, evidence: [R13.2, R13.5]}
+    automatable: true
+    human_impact: low
+    attack: {techniques: [T1133, T1190], mitigations: [M1035, M1030, M1032]}
+    frameworks: {csf: [PR.IR-01, PR.PS-01], cis: [4, 12]}
+    remediation:
+      - title: Close the ports to everyone
+        detail: "{fix}"
+      - title: Allow only the addresses that need them
+        detail: >
+          If people or partners need these ports, add inbound rules for their own addresses only,
+          or reach the machine through a VPN or AWS Systems Manager Session Manager instead of
+          opening remote administration to the internet.
+      - title: Check the machine for unknown sign-ins
+        detail: >
+          While the ports were open, anyone could try passwords on {name}. Look at its sign-in
+          logs for attempts and sessions you do not recognize.
+    references:
+      - title: "AWS Security Hub: EC2.19 Security groups should not allow unrestricted access to ports with high risk"
+        url: https://docs.aws.amazon.com/securityhub/latest/userguide/ec2-controls.html
+      - title: "Amazon EC2: Security group rules"
+        url: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/security-group-rules.html
+      - title: "MITRE ATT&CK T1133: External Remote Services"
+        url: https://attack.mitre.org/techniques/T1133/
+
+  cloud-database-public:
+    name: A cloud database has a public address
+    summary: >
+      A connected cloud account reports a managed database (Amazon RDS) set as publicly
+      accessible: it has an address on the internet. When one of its security groups also opens
+      its port to everyone, anyone can try to connect, and only its password stands in the way.
+      One finding per database (ADR 0014).
+    exploitation: {level: public, evidence: [R13.2]}
+    automatable: true
+    human_impact: low
+    attack: {techniques: [T1190, T1110], mitigations: [M1035, M1030]}
+    frameworks: {csf: [PR.IR-01, PR.PS-01], cis: [3, 12]}
+    remediation:
+      - title: Make {name} private
+        detail: "{fix}"
+      - title: Reach it from inside your network
+        detail: >
+          Let the applications that use the database reach it inside the same network (VPC), and
+          give people access through a VPN or a bastion host instead of a public address.
+      - title: Check its sign-ins
+        detail: >
+          Look at the database's logs for failed and successful sign-ins from addresses you do
+          not know, and change its passwords if you find any.
+    references:
+      - title: "AWS Security Hub: RDS.2 RDS DB Instances should prohibit public access"
+        url: https://docs.aws.amazon.com/securityhub/latest/userguide/rds-controls.html
+      - title: "Amazon RDS: Working with a DB instance in a VPC"
+        url: https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_VPC.WorkingWithRDSInstanceinaVPC.html
+
   check-regressed:
     name: A posture check got worse
     summary: >

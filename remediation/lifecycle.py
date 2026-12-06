@@ -32,6 +32,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from core.audit import record
+from inventory.models import visible
 
 from . import combinations, sla
 from .models import Finding, ResponseTargets, RiskAcceptance
@@ -215,6 +216,10 @@ def _next_window(policy, now: datetime) -> datetime:
 def schedule_retest(finding, *, now) -> None:
     """Plan a retest of ``finding`` (in place): when it can run, or why it cannot."""
     asset = finding.asset
+    if asset.cloud_account_id is not None:
+        finding.retest_due_at = now
+        finding.retest_note = "The next check of its cloud account checks it again."
+        return
     if not asset.is_service:
         finding.retest_due_at = now
         finding.retest_note = "The next monitoring run checks it again."
@@ -243,7 +248,7 @@ def schedule_retest(finding, *, now) -> None:
 
 
 def _visible(queryset, now):
-    return queryset.filter(asset__scope__verified_until__gt=now)
+    return queryset.filter(visible("asset__", now))
 
 
 def expire_acceptances(now=None) -> int:
@@ -313,17 +318,22 @@ def enforce_deadlines(now=None) -> int:
 
 def run_due_retests(now=None) -> dict[str, int]:
     """Run the retests that are due. A service is retested through the egress guard; a change
-    found by surface monitoring waits for one monitoring run of its organization."""
+    found by surface monitoring waits for one monitoring run of its organization, and what a
+    cloud account reports for one check of that account (ADR 0014)."""
     from validation import engine
 
     now = now or timezone.now()
     due = _visible(
         Finding.objects.filter(status__in=Finding.ACTIVE_STATUSES, retest_due_at__lte=now), now
-    ).select_related("asset__scope", "organization")
-    counts = {"retested": 0, "refused": 0, "monitoring": 0}
+    ).select_related("asset__scope", "asset__cloud_account", "organization")
+    counts = {"retested": 0, "refused": 0, "monitoring": 0, "cloud": 0}
     organizations = {}
+    accounts = {}
     for finding in due:
-        if finding.asset.is_service:
+        if finding.asset.cloud_account_id is not None:
+            accounts[finding.asset.cloud_account_id] = finding.asset.cloud_account
+            note = "Checked again by a check of its cloud account."
+        elif finding.asset.is_service:
             try:
                 _, fixed = engine.retest(finding, user=None)
                 note = (
@@ -348,6 +358,9 @@ def run_due_retests(now=None) -> dict[str, int]:
     for organization in organizations.values():
         if _start_monitoring(organization):
             counts["monitoring"] += 1
+    for account in accounts.values():
+        if _start_cloud_check(account):
+            counts["cloud"] += 1
     return counts
 
 
@@ -362,6 +375,21 @@ def _start_monitoring(organization) -> bool:
         organization=organization, trigger=MonitoringRun.Trigger.SCHEDULE
     )
     monitor_organization.delay(organization.pk, run.pk)
+    return True
+
+
+def _start_cloud_check(account) -> bool:
+    from cloud import services as cloud
+    from cloud.models import CloudCheck
+    from cloud.tasks import check_account
+
+    if not account.enabled:
+        return False
+    try:
+        check = cloud.start_check(account, trigger=CloudCheck.Trigger.SCHEDULE)
+    except cloud.CloudError:  # one is already running: it checks the finding too
+        return False
+    check_account.delay(check.pk)
     return True
 
 

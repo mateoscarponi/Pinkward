@@ -124,3 +124,36 @@ rules:
       Mail you send from {host} fails DMARC, and the policy asks receivers to quarantine or reject
       such mail: invoices, password resets or newsletters go to spam or are refused.
     evidence: [R11.14]
+
+  - id: public-bucket-anyone-can-write
+    name: A public bucket that anyone can also write to
+    scope: service
+    when:
+      - {fingerprint: [change:cloud-storage-public], writable: true}
+    raise: {to: immediate}
+    explanation: >
+      Anyone on the internet can add, replace or delete the files of {host}, or change who may
+      use it: an attacker can plant malware where your customers download files, or wipe them.
+    evidence: [R13.1, R13.2]
+
+  - id: cloud-firewall-opens-critical-port
+    name: A cloud firewall opens remote administration, a database or an industrial protocol
+    scope: service
+    when:
+      - {fingerprint: [change:cloud-firewall-open], critical_port: true}
+    raise: {to: urgent}
+    explanation: >
+      A security group lets anyone on the internet reach remote administration, a database or an
+      industrial protocol on {host}: the ports attackers scan for and try passwords on first.
+    evidence: [R13.2, R13.5]
+
+  - id: public-database-open-to-everyone
+    name: A public database that its firewall lets everyone reach
+    scope: service
+    when:
+      - {fingerprint: [change:cloud-database-public], reachable: true}
+    raise: {to: urgent}
+    explanation: >
+      The database at {host} has a public address and a security group that lets anyone on the
+      internet try to connect to it.
+    evidence: [R13.2]

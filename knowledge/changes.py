@@ -47,6 +47,9 @@ TYPES = (
     "lookalike-domain",
     "dmarc-spoofing",
     "dmarc-sender-failing",
+    "cloud-storage-public",
+    "cloud-firewall-open",
+    "cloud-database-public",
 )
 # Types with one finding per subject on the same asset: the key ends with the subject's id, as
 # ``change:lookalike-domain:42`` (ADR 0010) or ``change:dmarc-spoofing:7`` for a verified domain

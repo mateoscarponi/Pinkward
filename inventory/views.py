@@ -18,7 +18,7 @@ from remediation.models import Finding
 from . import discovery, tasks
 from .forms import AssetContextForm, ImportForm
 from .importers import PARSERS, ImportFormatError, decode_upload
-from .models import Asset, DiscoveryRun
+from .models import Asset, DiscoveryRun, visible
 from .services import run_import
 
 ANALYST = Membership.Role.ANALYST
@@ -26,8 +26,9 @@ ADMIN = Membership.Role.ADMIN
 
 
 def visible_assets(organization):
-    """Assets are shown only while the scope that contains them is verified."""
-    return Asset.objects.filter(organization=organization, scope__verified_until__gt=timezone.now())
+    """Assets are shown only while the scope that contains them is verified, or while the cloud
+    account that reports them is connected (ADR 0014)."""
+    return Asset.objects.filter(visible(), organization=organization)
 
 
 def visible_services(organization):
@@ -174,11 +175,14 @@ def surface(request):
                 "scope_value": value,
             }
         )
-    confirmed = list(
+    shown = list(
         visible_assets(organization).exclude(kind=Asset.Kind.SERVICE).order_by("kind", "identifier")
     )
-    for asset in confirmed:
+    for asset in shown:
         asset.role = discovery.role(asset)
+    # What a cloud account reports without a verified scope is shown, never tested (ADR 0014).
+    confirmed = [asset for asset in shown if asset.scope_id is not None]
+    cloud = [asset for asset in shown if asset.scope_id is None]
     providers = sorted(
         {
             provider
@@ -192,6 +196,7 @@ def surface(request):
         {
             "organization": organization,
             "confirmed": confirmed,
+            "cloud": cloud,
             "candidates": candidates,
             "blocks": discovery.address_blocks(organization),
             "mail_providers": providers,

@@ -28,6 +28,7 @@ SECTIONS = (
             ("What the internet sees", "inventory:surface", "inventory", ("surface", "discover")),
             ("What changed", "monitoring:changes", "monitoring", ()),
             ("Look-alike domains", "lookalikes:list", "lookalikes", ()),
+            ("Cloud accounts", "cloud:overview", "cloud", ()),
             ("Open services", "inventory:assets", "inventory", ("assets", "asset", "asset_update")),
             (
                 "Upload data",

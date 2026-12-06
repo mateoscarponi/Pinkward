@@ -85,6 +85,12 @@ language, close it and prove that it stays closed.
   access lapses (raised when it lands on remote access or an industrial controller), and keeps
   the reports vendors send you, such as a SOC 2 report, without ever opening them. It never scans
   or looks up anything of a vendor's.
+- **Lets the consultants who advise you in, on your terms.** An administrator can let a
+  consultant, such as a managed security provider, see the organization (read only) or also work
+  on it (like an analyst), never as an administrator, for a purpose and until a date, and take
+  it back at once. Everything they do is in your activity record. A consultant gets a portfolio
+  that compares the organizations they advise: open problems by priority, late ones, fixes made
+  on time and how the Security score moves.
 - **Reads what your cloud account exposes, without changing anything in it.** Connect an Amazon
   Web Services (AWS) account through a read-only role, and it lists the storage buckets anyone can
   open, the firewall rules (security groups) that let the whole internet reach remote
@@ -193,6 +199,7 @@ flowchart LR
 | Compliance mapping: HIPAA Security Rule, PCI DSS 4.0.1, SOC 2 and ISO/IEC 27001:2022 Annex A, guidance not certification | Done |
 | Attack path map: hosts, services, problems and exposure chains as a graph, keyboard use, filters, own script pinned by its hash | Done |
 | Vendor remote access register: ways in, reviews, reminders, findings for lapsed accesses, evidence kept and never opened | Done |
+| Consultant mode: grants per organization, never administrator, until a date; portfolio; isolation tests over every organization URL | Done |
 | Signed releases and build provenance | Planned |
 
 ## Quick start

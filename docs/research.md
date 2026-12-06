@@ -410,6 +410,24 @@ reputable secondary sources, marked V2.
 - `D17.4` Reminders before and after each review and end date, and a register that counts as evidence for the controls that ask for a list of providers, reviewed access and providers' reports (R17.3 to R17.8).
 - `D17.5` Evidence files are checked by extension, signature, size and quota, named by the platform from safe characters, kept in the database with their SHA-256 and served by id to analysts only (R17.9). No antivirus is run: the platform never opens a file, and it serves each one only as an attachment, with a sandboxing Content Security Policy, so the browser never displays it (R16.6).
 
+## 18. Consultants across organizations
+
+Checked on 2026-12-06 against the publishers' pages.
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R18.1 | [Protecting Against Cyber Threats to Managed Service Providers and their Customers](https://www.cisa.gov/news-events/cybersecurity-advisories/aa22-131a) (AA22-131A) | Cybersecurity authorities of the United Kingdom, Australia, Canada, New Zealand and the United States (CISA, NSA, FBI) | 2022-05-11 | V | Attackers compromise a managed service provider (MSP) to reach many of its customers at once. Customers should require multi-factor authentication on the accounts the provider uses to reach them, give the provider the least privilege for the time needed, make sure they can see and audit the provider's presence and activity in their systems, and disable its accounts when the contract ends; providers should keep their customers' data apart and disable accounts nobody uses. |
+| R18.2 | [Multi-Tenant Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html) | OWASP | current | V | A tenant identifier in a request only selects: the tenant context must come from the person's membership or an explicit authorization. Test the authorization matrix across tenants, including the exact sharing path that is allowed; derive the routes and tables to test from the code and the schema, so that a new one cannot be missed; remove residual access when someone leaves; keep logs per tenant. |
+| R18.3 | [Authorization Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html) | OWASP | current | V | Enforce least privilege and deny by default; validate permissions on every request, on the server; log authorization events; create unit and integration tests for the authorization logic. |
+
+**Design decisions.**
+- `D18.1` A consultant reaches an organization only through a grant that one of its administrators gives, for a purpose and until a date, as a viewer or an analyst, never an administrator (R18.1, R18.3). See [ADR 0019](adr/0019-consultant-mode.md).
+- `D18.2` The grant goes through the same resolution path as a membership, for the organization it names only; the slug in the address only selects (R18.2).
+- `D18.3` Every grant, change and end, and everything a consultant changes, is in the organization's own audit chain, so the organization sees its provider's presence and activity (R18.1, R18.2).
+- `D18.4` Access ends at its date, and at once when it is taken back or the account is closed (R18.1, R18.2).
+- `D18.5` Isolation is tested from the URL configuration and the models themselves, with real data of two organizations, by GET and POST (R18.2, R18.3).
+- `D18.6` Integrations a consultant would run for many organizations stay out: they would need each customer's API token, which Atlassian forbids for apps that serve many customers (R14.3).
+
 ---
 
 ## Glossary
@@ -468,6 +486,10 @@ reputable secondary sources, marked V2.
 | **Graph / node / edge** | A drawing of things and the links between them: each thing is a node (a host, a service, a problem, a chain) and each link an edge. |
 | **CSP** | Content Security Policy: a header that tells the browser which scripts, styles and other files a page may load. Breakwater's allows only its own. |
 | **Subresource Integrity (SRI)** | A hash of a script written in the page; the browser refuses to run the script if its bytes do not match. |
+| **MSP / MSSP** | Managed service provider, managed security service provider: a company that runs, or watches over the security of, other organizations' systems. |
+| **MFA** | Multi-factor authentication: signing in with a second proof besides the password, such as a code from an app or a security key. |
+| **Least privilege** | Giving each person or program only the access it needs, for only as long as it needs it. |
+| **Tenant** | One organization on a platform that serves many; its data must never reach another tenant. |
 | **Roving tabindex** | A way to make a group of controls one stop for the Tab key: the arrow keys move between them. |
 | **VPN** | Virtual private network: an encrypted tunnel through which someone outside reaches an internal network. |
 | **RMM** | Remote monitoring and management: software IT providers use to watch and control their customers' computers from afar. |

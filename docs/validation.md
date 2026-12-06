@@ -116,6 +116,10 @@ proves it. Abuse cases refer to [`threat-model.md`](threat-model.md).
 | 87 | Make a lapsed vendor access disappear: report it fixed, close its ticket, or retest it | No retest is scheduled or run, and the engine refuses one; *Report as fixed* is refused; a fix reported elsewhere is undone while the register shows the lapse; it closes only on a review, a later end date or the end of the access | `test_a_register_finding_is_never_retested`, `test_a_register_finding_cannot_be_reported_as_fixed`, `test_a_fix_reported_elsewhere_is_undone_while_the_register_shows_the_lapse` |
 | 88 | Keep a vendor's password or key in the register, or make the platform probe a vendor | Forms refuse values that look like a password or a key; nothing of a vendor's is scanned, tested or looked up | `test_a_secret_is_never_kept_where_a_name_belongs`, `test_the_access_form_refuses_what_does_not_belong` |
 | 89 | Flood people with reminders, or send mail from a training organization | Once per state and date, to the person in charge or else the administrators; a training organization or `VENDOR_REMINDER_EMAILS=false` records without sending | `test_a_reminder_goes_once_to_the_person_in_charge`, `test_a_training_organization_never_sends_mail`, `test_reminders_by_mail_can_be_turned_off` |
+| 90 | Reach another organization's pages, files or exports from a consultant's or a member's account, by its address or by putting its ids in one's own | Every organization URL checks membership or a grant, and every page reads only the organization of the page; a test reads every organization URL from the URL configuration and fails on one without the check | `test_every_organization_url_checks_membership_or_a_grant`, `test_nobody_of_one_organization_reaches_another_by_its_address`, `test_nothing_of_another_organization_is_reached_through_its_ids`, `test_no_page_download_or_menu_shows_another_organization` |
+| 91 | Become an administrator of an organization through a consultant grant, or let oneself in | Grants are viewer or analyst only (a database constraint), only the organization's administrators give them, the admin site shows them read only, and a consultant never sees the grants page | `test_a_grant_can_never_name_an_administrator`, `test_read_and_work_reaches_an_analyst_page_but_never_an_administrator_page`, `test_a_consultant_never_sees_the_list_of_grants`, `test_closing_a_consultant_in_the_admin_ends_every_grant_at_once` |
+| 92 | Keep a consultant's access after the work ends | An end date at most 365 days away; access stops at the end of its last day, and at once when taken back or when the account is closed; the daily check closes the grant in the record | `test_access_stops_at_once`, `test_the_last_day_is_included`, `test_the_daily_check_closes_lapsed_grants_and_closed_accounts` |
+| 93 | Act through a grant without the organization seeing it | Every grant, change and end is in the organization's chain, and what a consultant does carries a mark shown in the activity record | `test_an_administrator_lets_a_consultant_in_and_it_is_recorded`, `test_what_a_consultant_does_is_marked_in_the_activity_record`, `test_the_consultant_changes_only_the_organization_that_let_them_in` |
 
 ### Found by the local mode review
 
@@ -207,6 +211,14 @@ This is a self-review against the areas covered by OWASP ASVS 5.0, not a formal 
   (`tests/test_vendors.py`). The register knows only what people record, and whether its review
   checks fit a given vendor is our reading of CISA's guidance and the frameworks (R17.1 to R17.10),
   not an audit.
+- **Consultants.** A test reads the 115 organization URLs from the URL configuration and fails on
+  one without the membership or grant check. With both training organizations loaded, every URL
+  is requested with the other organization's address and real ids, by GET and POST, every row of
+  that organization, in every table that leads to one, is compared before and after, and every
+  page and download a consultant and a member can open is searched for the other organization's
+  marks (`tests/test_consulting.py`). These tests found that the drill webhook created settings
+  on an unsigned request; it now only reads. A second factor for consultants depends on the
+  identity provider in front of the platform, which the tests do not cover.
 - **Detection content.** Suricata rules use only documented keywords. Sigma rules are validated for
   the required fields and keep stable identifiers across exports. False-positive rates on real
   traffic have not been measured yet.

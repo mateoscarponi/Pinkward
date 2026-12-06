@@ -6,6 +6,27 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added (consultant mode)
+
+- A *Consultants* page in each organization, where an administrator lets a consultant in: read
+  only or read and work, never administrator, for a purpose and until a date (at most
+  `CONSULTANT_GRANT_MAX_DAYS`, 365), changed or taken back at any time. Every step, and everything
+  the consultant changes, is in the organization's activity record, marked as a consultant's.
+- A *Portfolio* for consultants: the organizations they advise side by side, with open problems by
+  priority, late and due-soon problems, the share fixed by their deadline and the Security score
+  over 90 days.
+- Consultant accounts, marked by the instance operator in the admin site; closing one ends every
+  grant at once. A daily task closes the grants past their end date.
+- Isolation tests that read every organization URL from the URL configuration and request it with
+  another organization's real data, by GET and POST.
+- Training data: a local consultant account with grants on both training organizations, and twelve
+  weeks of Security scores.
+
+### Fixed (consultant mode)
+
+- The drill webhook no longer creates an organization's drill settings when it gets an unsigned
+  request.
+
 ### Added (vendor remote access)
 
 - A *Vendor access* register under *What is exposed*: the outside companies that can get in, and

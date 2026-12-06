@@ -10,8 +10,8 @@ on PostgreSQL 17 with Python 3.12 and 3.13.
 
 | Check | Result |
 |-------|--------|
-| Automated tests | 1,092 passed locally (2026-12-06, with the HIPAA, PCI DSS, SOC 2 and ISO/IEC 27001 mappings), none of them able to reach past the computer, call a model or reach AWS; green on PostgreSQL in CI |
-| Line and branch coverage | 96.1% (2026-12-06, now measuring the compliance mappings too; CI minimum: 80%) |
+| Automated tests | 1,132 passed locally (2026-12-06, with the attack path map), none of them able to reach past the computer, call a model or reach AWS; green on PostgreSQL in CI |
+| Line and branch coverage | 96.1% (2026-12-06, now measuring the attack path map too; CI minimum: 80%) |
 | `manage.py check --deploy` with production settings | No issues (one documented, silenced warning: HSTS preload is an operator decision) |
 | Pending migrations | None |
 | `pip-audit` on hash-pinned runtime dependencies | No known vulnerabilities |
@@ -107,6 +107,9 @@ proves it. Abuse cases refer to [`threat-model.md`](threat-model.md).
 | 78 | Add, change, test or remove an integration without the role, or send what training only simulates | Administrators manage integrations; analysts send now and send a finding by hand; viewers read; training integrations never send and their simulations are limited | `test_an_administrator_adds_tests_changes_and_removes_an_integration`, `test_limits_on_buttons_and_sending_one_finding_from_its_page`, `test_training_integrations_answer_from_recordings_and_never_send`, `test_simulations_have_limits_and_say_what_they_cannot_do` |
 | 79 | Make a control look supported: an accepted risk counted as support, a typo in an identifier, a new check or change type left out of a framework | An accepted risk counts on neither side, in every framework; identifiers are validated against each framework's shape; every kind of evidence must be mapped or listed as unmapped with a reason, or the platform does not start | `test_an_accepted_risk_is_never_counted_as_support`, `test_a_framework_file_is_refused_when_it_breaks_a_rule`, `test_the_four_frameworks_load_and_account_for_every_kind_of_evidence`, `test_the_system_check_names_a_broken_framework` |
 | 80 | Take the compliance view for a certification, or copy a framework's text into the platform | "Guidance, not a certification" on the report, the evidence pack and each finding's page; no "met" state; titles in our own words, compared with the official short titles | `test_the_executive_report_says_it_is_guidance_not_a_certification`, `test_exports_and_the_evidence_pack_carry_each_framework`, `test_titles_are_our_own_words_not_the_frameworks_short_titles` |
+| 81 | See another organization's attack paths, or a node of them, by changing the address or guessing a key | Both views resolve the organization by membership; a key must match a strict pattern and is looked up in the organization's own graph only: the details answer 404 and the map ignores it | `test_another_organization_is_never_drawn_or_explained`, `test_an_unknown_node_is_not_found`, `test_people_who_are_not_signed_in_are_sent_to_sign_in` |
+| 82 | Run other code on the map's page: a script from elsewhere, a script changed on the server, or markup in a finding's title | The only script is the platform's own, served from the platform with its SHA-384 as Subresource Integrity; the CSP keeps `script-src 'self'` without `'unsafe-inline'`; titles are escaped; the script checks that the details it asked for carry their header | `test_the_only_script_is_the_platforms_own_pinned_by_its_hash`, `test_the_script_tag_carries_the_files_hash`, `test_the_hash_follows_the_file`, `test_the_script_reaches_nothing_but_the_platform` |
+| 83 | Draw problems the owner never verified, or closed and accepted ones, on the map | Only findings inside a verified scope or a connected cloud account, open or mitigated | `test_closed_accepted_and_unverified_problems_are_not_drawn` |
 
 ### Found by the local mode review
 
@@ -186,6 +189,12 @@ This is a self-review against the areas covered by OWASP ASVS 5.0, not a formal 
   (`test_each_framework_shows_open_problems_first_by_priority`). Whether each control is the right
   one for its evidence is our reading of the official sources (R15.1 to R15.5); no auditor has
   reviewed it.
+- **Attack path map.** No two nodes of a column overlap, every service sits between its problems,
+  and the path through a node is the same in the server and in the script (`path_of`). Measured in
+  the desktop app's Chromium on a synthetic organization of 650 problems in documentation ranges,
+  600 of them drawn: 1,460 nodes, page ready in 0.25 s from a local server, about 1.3 ms to light a
+  path on hover, 1.9 ms per arrow key, 16 ms to choose a node and 94 ms for its details; with the
+  357 chains the engine then computed for it, 1,687 nodes ready in under 0.5 s.
 - **Detection content.** Suricata rules use only documented keywords. Sigma rules are validated for
   the required fields and keep stable identifiers across exports. False-positive rates on real
   traffic have not been measured yet.
@@ -243,5 +252,7 @@ deployments to be validated.
 - Roadmap items from the impact analysis: aggregate, model-level vendor feedback (CRA and ETSI
   EN 303 645), and a check of whether an organization's own addresses appear on public
   malicious-infrastructure lists.
-- A map view was deliberately left out: tables are more accessible and need no third-party scripts
-  under the strict CSP.
+- A geographic map of devices was deliberately left out: tables are more accessible and need no
+  third-party scripts or map tiles under the strict CSP. The attack path map (ADR 0017) is drawn by
+  the platform's own code and lists its chains as a table too; it was tried with a keyboard in one
+  Chromium-based browser and has not yet been tried with screen readers by the people who use them.

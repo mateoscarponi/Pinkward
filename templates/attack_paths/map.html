@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% load scripts %}
+{% block title %}Attack paths · {{ organization.name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">Fix it</p>
+    <h1>Attack paths</h1>
+    <p class="sub">How the problems found on your systems connect: each host, its services, their problems, and the chains that make problems worse than they look alone.</p>
+  </div>
+</header>
+
+<details class="explain">
+  <summary>How to read the map</summary>
+  <ul>
+    <li><b>Hosts</b> are addresses, or named assets such as a domain or a storage bucket. <b>Services</b> are an address and a port on a host. <b>Problems</b> are open findings. <b>Chains</b> are what makes a problem worse than it looks alone: problems on one host that feed each other, or facts about one problem that add up. The rules that find them are in <code>knowledge/combinations.yaml</code>.</li>
+    <li>Each node's colour and second line give its priority, from the same explainable model as every problem page: <span class="badge badge-immediate">Immediate</span> act now, <span class="badge badge-urgent">Urgent</span> act soon, <span class="badge badge-planned">Planned</span> plan it, <span class="badge badge-monitor">Monitor</span> keep an eye on it. A host, service or chain takes the priority of its most urgent problem. A chain also says how many of its problems it raised: it can join a problem that was already that urgent.</li>
+    <li>Choose a node to see its priority, why it has it, and the path through it: its host and service, its chains, and the other problems of those chains.</li>
+    <li>The map only draws what the platform already holds about systems your organization proved it controls. Drawing it never scans, tests or looks anything up.</li>
+  </ul>
+</details>
+
+<form method="get" class="paths-filters" aria-label="Filter the map">
+  <div>
+    <label for="paths-minimum">Priority</label>
+    <select id="paths-minimum" name="minimum">
+      {% for priority in priorities %}<option value="{{ priority }}"{% if filters.minimum == priority %} selected{% endif %}>{% if priority == "monitor" %}All priorities{% elif priority == "immediate" %}Immediate only{% else %}{{ priority|capfirst }} and more urgent{% endif %}</option>{% endfor %}
+    </select>
+  </div>
+  <div>
+    <label for="paths-host">Host</label>
+    <select id="paths-host" name="host">
+      <option value="">All hosts</option>
+      {% for key, label in graph.hosts %}<option value="{{ key }}"{% if filters.host == key %} selected{% endif %}>{{ label|truncatechars:60 }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="paths-check">
+    <input type="checkbox" id="paths-chains" name="chains" value="1"{% if filters.chains_only %} checked{% endif %}>
+    <label for="paths-chains">Only problems in a chain</label>
+  </div>
+  <div class="paths-apply">
+    <button type="submit" class="secondary">Show</button>
+    {% if query %}<a class="small" href="{% url 'attack_paths:map' organization.slug %}">Clear the filters</a>{% endif %}
+  </div>
+</form>
+
+{% if not graph.total %}
+  <div class="empty card">
+    <p><b>No open problems, so there is nothing to draw.</b> Problems appear here as discovery, imports, posture checks and monitoring find them.</p>
+  </div>
+{% elif not nodes %}
+  <div class="empty card">
+    <p><b>No problem matches these filters.</b> <a href="{% url 'attack_paths:map' organization.slug %}">Show every open problem</a>.</p>
+  </div>
+{% else %}
+  <p class="small paths-counts">Showing {{ counts.problems }} of {{ counts.total }} open problem{{ counts.total|pluralize }}, on {{ counts.hosts }} of {{ counts.all_hosts }} host{{ counts.all_hosts|pluralize }}, with {{ counts.chains }} chain{{ counts.chains|pluralize }} between them.{% if graph.truncated %} <b>Only the {{ counts.problems }} most urgent are drawn:</b> choose a priority or a host to see the rest.{% endif %}</p>
+
+  <div class="paths-layout">
+    <div class="paths-body">
+      <div class="paths-frame">
+        <div class="paths-bar">
+          <p class="paths-status"><span data-paths-status role="status">{% if selected %}Chosen: {{ selected_label }}.{% else %}Choose a node to see its priority and why.{% endif %}</span> <a href="#details" class="paths-to-details" data-paths-to-details{% if not selected %} hidden{% endif %}>See why</a></p>
+          <div class="paths-zoom" data-paths-zoom hidden>
+            <button type="button" class="secondary small" data-zoom="out" aria-label="Zoom out">−</button>
+            <output class="small" data-zoom-level aria-label="Zoom">100%</output>
+            <button type="button" class="secondary small" data-zoom="in" aria-label="Zoom in">+</button>
+            <button type="button" class="ghost small" data-zoom="reset">Actual size</button>
+          </div>
+        </div>
+        <div class="paths-scroll" data-attack-map data-details-url="{% url 'attack_paths:node' organization.slug 'NODE' %}" data-query="{{ query }}">
+          <div class="paths-columns" aria-hidden="true"><span>Hosts</span><span>Services</span><span>Problems</span><span>Chains</span></div>
+          <svg class="paths-map{% if selected %} has-selection{% endif %}" role="graphics-document" aria-roledescription="attack path map" aria-label="Attack paths of {{ organization.name }}: {{ nodes|length }} nodes" aria-describedby="paths-keys" width="{{ graph.width }}" height="{{ graph.height }}" viewBox="0 0 {{ graph.width }} {{ graph.height }}">
+            <defs><clipPath id="paths-box"><rect width="{{ node_w }}" height="{{ node_h }}" rx="6"/></clipPath></defs>
+            <g class="paths-edges" aria-hidden="true">
+              {% for edge in graph.paths %}<path d="{{ edge.d }}" data-from="{{ edge.source }}" data-to="{{ edge.target }}"{% if edge.source in path and edge.target in path %} class="on-path"{% endif %}/>{% endfor %}
+            </g>
+            <g class="paths-nodes">
+              {% for node in nodes %}<a href="?{% if query %}{{ query }}&amp;{% endif %}node={{ node.key }}#details" class="node node-{{ node.kind }} prio-{{ node.priority }}{% if node.key in path %} on-path{% endif %}{% if node.key == selected %} is-selected{% endif %}" data-key="{{ node.key }}" data-layer="{{ node.layer }}" data-y="{{ node.y }}" aria-label="{{ node.aria }}"{% if node.key == selected %} aria-current="true"{% endif %}><g transform="translate({{ node.x }} {{ node.y }})"><title>{{ node.title }}</title><rect class="node-box" width="{{ node_w }}" height="{{ node_h }}" rx="6"/><g clip-path="url(#paths-box)"><rect class="node-bar" width="6" height="{{ node_h }}"/><text class="node-name" x="15" y="16">{{ node.label }}</text><text class="node-meta" x="15" y="31">{% if node.kind == "chain" %}{{ node.priority_label }} · {% if node.chain.raised %}raised {{ node.chain.raised }} of {{ node.children|length }}{% else %}none raised{% endif %}{% elif node.kind == "problem" %}{{ node.priority_label }}{% if node.chains %} · in {{ node.chains }} chain{{ node.chains|pluralize }}{% endif %}{% else %}Most urgent: {{ node.priority_label }}{% endif %}</text></g></g></a>{% endfor %}
+            </g>
+          </svg>
+        </div>
+        <p id="paths-keys" class="help paths-keys">With a keyboard, the map is one stop: <kbd>↑</kbd> <kbd>↓</kbd> move within a column, <kbd>←</kbd> <kbd>→</kbd> follow a link to the next column, <kbd>Home</kbd> <kbd>End</kbd> jump to the ends, <kbd>Enter</kbd> shows the details and <kbd>Esc</kbd> clears them.</p>
+      </div>
+      <aside id="details" class="card paths-details" tabindex="-1" aria-label="Details">
+        <div data-details-body>{% include "attack_paths/_details.html" %}</div>
+      </aside>
+    </div>
+  </div>
+  <template id="paths-details-empty">{% include "attack_paths/_details.html" with details=None %}</template>
+
+  <details class="explain">
+    <summary>The chains as a list</summary>
+    {% if chain_rows %}
+      <div class="table-wrap"><table>
+        <caption class="visually-hidden">Problems that make each other worse, most urgent first</caption>
+        <thead><tr><th scope="col">Chain</th><th scope="col">Most urgent</th><th scope="col" class="num">Raised</th><th scope="col">Problems on this map</th></tr></thead>
+        <tbody>
+          {% for row in chain_rows %}
+            <tr>
+              <td><a href="?{% if query %}{{ query }}&amp;{% endif %}node={{ row.chain.key }}#details">{{ row.chain.title }}</a></td>
+              <td><span class="badge badge-{{ row.chain.priority }}">{{ row.chain.priority_label }}</span></td>
+              <td class="num">{{ row.chain.chain.raised }} of {{ row.problems|length }}</td>
+              <td class="small">{% for problem in row.problems %}<a href="{% url 'remediation:detail' organization.slug problem.finding.pk %}">{{ problem.title }}</a> <code>{{ problem.asset.endpoint }}</code>{% if not forloop.last %}; {% endif %}{% endfor %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table></div>
+    {% else %}
+      <p class="small">No chain among the problems shown.</p>
+    {% endif %}
+  </details>
+{% endif %}
+{% endblock %}
+{% block scripts %}{% if nodes %}{% script "js/attack-paths.js" %}{% endif %}{% endblock %}

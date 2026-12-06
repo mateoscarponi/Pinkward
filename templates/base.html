@@ -86,5 +86,7 @@
       {% block content %}{% endblock %}
     </main>
   </div>
+  {# Only the platform's own scripts, pinned by their hash: {% script %} in core/templatetags/scripts.py. #}
+  {% block scripts %}{% endblock %}
 </body>
 </html>

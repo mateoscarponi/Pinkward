@@ -6,6 +6,27 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added (attack path map)
+
+- An *Attack paths* page under *Fix it* draws the exposure chains the prioritisation engine
+  already computes as a graph in four columns: hosts (addresses, or named assets such as a domain
+  or a bucket), their services, their open problems, and the chains that make problems worse than
+  they look alone. Each node is coloured and labelled with its priority in the tones of the
+  palette; a host, service or chain takes the priority of its most urgent problem, and a chain
+  says how many of its problems it raised.
+- Choosing a node shows its priority and why (the score input by input and the chains for a
+  problem, what a chain did to each of its problems, a host's problems most urgent first) and
+  lights the path through it. Filters keep a priority and above, one host, or only problems in a
+  chain; at most 600 problems are drawn, the most urgent first. The chains are also listed as a
+  table.
+- Keyboard use: the map is one stop in the tab order, the arrow keys move within a column and
+  along the links to the next one, Enter chooses, Escape clears, and + and − zoom. Without
+  JavaScript every node is a link the server answers with the same details.
+- The page's script is the platform's own, served from the platform and pinned by its SHA-384 as
+  Subresource Integrity through a new `{% script %}` tag; the Content Security Policy is
+  unchanged and nothing on the page comes from elsewhere. Measured with 600 problems drawn
+  (1,460 nodes): about 2 ms per key press or hover and 16 ms to choose a node.
+
 ### Added (compliance mapping)
 
 - The executive report links the platform's evidence to four more frameworks, next to NIST CSF 2.0

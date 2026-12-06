@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ grant.consultant.display_name }} · Consultants · {{ organization.name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'consulting:grants' organization.slug %}">Consultants</a></p>
+    <h1>{{ grant.consultant.display_name }}</h1>
+    <p class="sub">{{ grant.consultant.firm }} · {{ grant.get_level_display|lower }} until {{ grant.ends_on|date:"Y-m-d" }} · let in by {% if grant.granted_by %}{{ grant.granted_by.first_name|default:grant.granted_by.username }}{% else %}an administrator{% endif %} on {{ grant.granted_at|date:"Y-m-d" }}</p>
+  </div>
+</header>
+
+<div class="grid-2">
+  <section>
+    <div class="panel-head"><h2>Change the grant</h2></div>
+    <form method="post" class="card form-card">
+      {% csrf_token %}
+      {% if form.errors %}<p class="form-errors" role="alert">Some answers need a second look: see the notes in red below.</p>{% endif %}
+      {{ form.non_field_errors }}
+      <fieldset class="choices">
+        <legend>{{ form.level.label }}</legend>
+        {% for option in form.level %}
+          <label class="choice" for="{{ option.id_for_label }}">{{ option.tag }}<span><b>{{ option.choice_label }}</b><span class="small muted">{% for value, text in form.level_help.items %}{% if value == option.data.value %}{{ text }}{% endif %}{% endfor %}</span></span></label>
+        {% endfor %}
+        {{ form.level.errors }}
+      </fieldset>
+      {% include "vendors/_field.html" with field=form.purpose %}
+      {% include "vendors/_field.html" with field=form.ends_on %}
+      <p class="helptext">At most {{ max_days }} days from today. The change goes in your activity record.</p>
+      <button type="submit">Save</button>
+    </form>
+  </section>
+  <section>
+    <div class="panel-head"><h2>End it now</h2></div>
+    <form method="post" action="{% url 'consulting:grant_end' organization.slug grant.pk %}" class="card form-card">
+      {% csrf_token %}
+      <p>{{ grant.consultant.display_name }} stops seeing {{ organization.name }} from their next page on. What they did stays in your activity record.</p>
+      {% include "vendors/_field.html" with field=end_form.note %}
+      <button type="submit" class="danger">Take back the access</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

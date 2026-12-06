@@ -19,7 +19,25 @@
       </li>
     {% endfor %}
   </ul>
-{% else %}
-  <div class="empty"><p>You are not a member of any organization yet. Ask an administrator of this instance to add you.</p></div>
+{% elif not grants %}
+  <div class="empty"><p>{% if is_consultant %}No organization has let you in yet. An administrator of an organization you advise does it from its Consultants page, with your username.{% else %}You are not a member of any organization yet. Ask an administrator of this instance to add you.{% endif %}</p></div>
+{% endif %}
+{% if grants %}
+  <div class="panel-head">
+    <h2>Organizations you advise</h2>
+    <a href="{% url 'portfolio' %}">Compare them in your portfolio</a>
+  </div>
+  <p class="section-note">You are not a member of these: each one's administrators let you in, until a date, and can take it back. They see what you do in their activity record.</p>
+  <ul class="grid plain">
+    {% for grant in grants %}
+      <li>
+        <a class="tile" href="{% url 'orgs:dashboard' grant.organization.slug %}">
+          <span class="tile-label">As a consultant · {{ grant.get_level_display }}</span>
+          <span class="stat org-name">{{ grant.organization.name }}</span>
+          <span class="tile-foot"><span>{{ grant.open_findings }} open finding{{ grant.open_findings|pluralize }}</span><span>Until {{ grant.ends_on|date:"Y-m-d" }}</span></span>
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
 {% endif %}
 {% endblock %}

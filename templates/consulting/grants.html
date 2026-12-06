@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Consultants · {{ organization.name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">Who can see it</p>
+    <h1>Consultants</h1>
+    <p class="sub">People outside your organization who help you, such as a managed security provider, can see {{ organization.name }} only if one of its administrators lets them in: for a purpose, until a date, and never as an administrator. Each grant, change and end goes in your activity record, and so does everything they change.</p>
+  </div>
+</header>
+
+<details class="explain">
+  <summary>What a consultant can and cannot do</summary>
+  <ul>
+    <li><strong>Read only</strong>: they see every page of {{ organization.name }}, like a viewer, and change nothing.</li>
+    <li><strong>Read and work</strong>: they can also update problems to fix, upload data, record reviews and run the safe tests your administrators already allowed, like an analyst.</li>
+    <li>Never an administrator: a consultant cannot let anyone else in, prove that a domain or network is yours, connect a cloud account, a tracker or a chat, or approve what needs a second administrator.</li>
+    <li>They see only the organizations that let them in, one at a time; nothing of {{ organization.name }} appears to another organization, and nothing of theirs here. They never see this page.</li>
+    <li>The access stops at the end of its last day, at once when an administrator takes it back, and when the operator of this platform closes their account. At most {{ max_days }} days at a time; you can extend it.</li>
+    <li>A consultant's account reaches several organizations, so it is worth more to an attacker: ask that it signs in with a second factor (multi-factor authentication, MFA), as security agencies advise for managed service providers.</li>
+  </ul>
+</details>
+
+<div class="panel-head">
+  <h2>Who can see it now</h2>
+  {% if current %}<p class="muted small">{{ current|length }} consultant{{ current|length|pluralize }}</p>{% endif %}
+</div>
+{% if current %}
+  <div class="table-wrap">
+    <table>
+      <caption class="visually-hidden">Consultants with access to {{ organization.name }}</caption>
+      <thead><tr><th scope="col">Consultant</th><th scope="col">Can</th><th scope="col">For</th><th scope="col">Until</th><th scope="col">Let in by</th><th scope="col">Last seen</th>{% if is_admin %}<th scope="col"><span class="visually-hidden">Action</span></th>{% endif %}</tr></thead>
+      <tbody>
+        {% for grant in current %}
+          <tr>
+            <td><b>{{ grant.consultant.display_name }}</b><br><span class="small muted">{{ grant.consultant.firm }}</span></td>
+            <td>{{ grant.get_level_display }}</td>
+            <td class="small">{{ grant.purpose }}</td>
+            <td class="nowrap">{{ grant.ends_on|date:"Y-m-d" }}<br>
+              {% if grant.current_state == "ending" %}<span class="badge badge-warn">{% if grant.left == 0 %}Ends today{% else %}{{ grant.left }} day{{ grant.left|pluralize }} left{% endif %}</span>
+              {% elif grant.current_state == "expired" %}<span class="badge badge-neutral">Past its end date</span>
+              {% elif grant.current_state == "suspended" %}<span class="badge badge-neutral">Account closed</span>
+              {% else %}<span class="badge badge-ok">Active</span>{% endif %}</td>
+            <td class="small">{% if grant.granted_by %}{{ grant.granted_by.first_name|default:grant.granted_by.username }}{% else %}<span class="muted">—</span>{% endif %}<br><span class="muted">{{ grant.granted_at|date:"Y-m-d" }}</span></td>
+            <td class="small nowrap">{% if grant.last_used_at %}{{ grant.last_used_at|date:"Y-m-d H:i" }}{% else %}<span class="muted">Not yet</span>{% endif %}</td>
+            {% if is_admin %}<td><a class="button secondary small" href="{% url 'consulting:grant_edit' organization.slug grant.pk %}">Change or end</a></td>{% endif %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty"><p>No consultant can see {{ organization.name }}.</p></div>
+{% endif %}
+
+{% if is_admin %}
+  <div class="panel-head"><h2>Let a consultant in</h2></div>
+  <form method="post" class="card form-card narrow-form">
+    {% csrf_token %}
+    {% if form.errors %}<p class="form-errors" role="alert">Some answers need a second look: see the notes in red below.</p>{% endif %}
+    {{ form.non_field_errors }}
+    {% include "vendors/_field.html" with field=form.consultant %}
+    <fieldset class="choices">
+      <legend>{{ form.level.label }}</legend>
+      {% for option in form.level %}
+        <label class="choice" for="{{ option.id_for_label }}">{{ option.tag }}<span><b>{{ option.choice_label }}</b><span class="small muted">{% for value, text in form.level_help.items %}{% if value == option.data.value %}{{ text }}{% endif %}{% endfor %}</span></span></label>
+      {% endfor %}
+      {{ form.level.errors }}
+    </fieldset>
+    {% include "vendors/_field.html" with field=form.purpose %}
+    {% include "vendors/_field.html" with field=form.ends_on %}
+    <button type="submit">Let them in</button>
+  </form>
+{% else %}
+  <p class="section-note">Only an administrator of {{ organization.name }} lets a consultant in, changes a grant or ends it.</p>
+{% endif %}
+
+{% if past %}
+  <div class="panel-head"><h2>Past grants</h2></div>
+  <div class="table-wrap">
+    <table>
+      <caption class="visually-hidden">Consultants who could see {{ organization.name }} before</caption>
+      <thead><tr><th scope="col">Consultant</th><th scope="col">Could</th><th scope="col">For</th><th scope="col">Ended</th><th scope="col">Why</th></tr></thead>
+      <tbody>
+        {% for grant in past %}
+          <tr>
+            <td><b>{{ grant.consultant.display_name }}</b><br><span class="small muted">{{ grant.consultant.firm }}</span></td>
+            <td>{{ grant.get_level_display }}</td>
+            <td class="small">{{ grant.purpose }}</td>
+            <td class="nowrap">{{ grant.ended_at|date:"Y-m-d" }}</td>
+            <td class="small">{{ grant.get_end_reason_display }}{% if grant.ended_by %} ({{ grant.ended_by.first_name|default:grant.ended_by.username }}){% endif %}{% if grant.end_note %}<br><span class="muted">{{ grant.end_note }}</span>{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endif %}
+{% endblock %}

@@ -105,8 +105,12 @@ def webhook(request, org_slug):
     if organization is None:
         return HttpResponseForbidden()
     body = request.body[:65536]
-    secret = services.drill_settings(organization).webhook_secret
-    if not services.verify_signature(secret, body, request.headers.get("X-Signature-256", "")):
+    # Read only: a request from outside never creates the settings, and so never a secret.
+    stored = DrillSettings.objects.filter(organization=organization).first()
+    secret = stored.webhook_secret if stored is not None else ""
+    if not secret or not services.verify_signature(
+        secret, body, request.headers.get("X-Signature-256", "")
+    ):
         return HttpResponseForbidden()
     source = (
         Drill.Source.WEBHOOK if request.content_type == "application/json" else Drill.Source.SYSLOG

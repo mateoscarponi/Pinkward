@@ -12,7 +12,8 @@ def platform(request):
         "open_findings_count": navigation.open_findings(request),
         # Called by the template only where the switcher is shown.
         "my_organizations": lambda: navigation.my_organizations(request),
+        "is_consultant": lambda: navigation.is_consultant(request),
     }
     if settings.LOCAL_MODE:
-        context["local_switch_to"] = local_mode.switch_target(getattr(request, "user", None))
+        context["local_switch_to"] = local_mode.switch_targets(getattr(request, "user", None))
     return context

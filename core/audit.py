@@ -49,6 +49,10 @@ def record(
         user = getattr(request, "user", None)
         if user is not None and user.is_authenticated:
             actor = user
+    # Done by a consultant through a grant (ADR 0019): the organization sees it in its record.
+    grant = getattr(getattr(request, "membership", None), "consultant_grant", None)
+    if grant is not None and organization is not None and grant.organization_id == organization.pk:
+        details.setdefault("consultant", True)
     from .audit_chain import append
 
     return append(

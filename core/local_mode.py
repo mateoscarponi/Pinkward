@@ -2,7 +2,9 @@
 
 Every request from this computer is served as a local administrator, so the whole platform can be
 tried in a browser in one step. There are two local administrators because attestations, notices
-and level 3 testing need a second person to approve; the header switches between them.
+and level 3 testing need a second person to approve; the header switches between them. A third
+local account is a consultant, who belongs to no organization and sees only what the training
+organizations granted it (ADR 0019).
 
 Three guards keep this to one computer:
 
@@ -33,11 +35,14 @@ from django.views.decorators.http import require_POST
 
 from orgs.models import Membership, Organization
 
-# (username, display name). Neither account has a usable password: nobody can sign in as them.
+# (username, display name). No local account has a usable password: nobody can sign in as them.
 LOCAL_USERS = (
     ("local-admin", "Local admin"),
     ("local-admin-2", "Second admin"),
 )
+# Not an administrator, not staff and a member of nothing: it reaches organizations by grants only.
+LOCAL_CONSULTANT = ("local-consultant", "Consultant")
+LOCAL_CONSULTANT_FIRM = "Tidewater Advisory (training)"
 TRAINING_SCENARIOS = ("logistics", "water")
 DAY = 24 * 60 * 60
 
@@ -99,6 +104,7 @@ def prepare(stdout=None) -> list:
     # Before the tickets: the training story sends the register's findings too.
     _add_vendors(users[0])
     _add_integrations(users[0])
+    _add_consulting(users[0])
     return users
 
 
@@ -208,6 +214,37 @@ def _add_vendors(user) -> None:
         record_training_vendors(organization, user)
 
 
+def ensure_local_consultant():
+    """The local consultant account and its consultant profile, never a member or staff."""
+    from consulting.models import Consultant
+
+    username, display_name = LOCAL_CONSULTANT
+    user, created = get_user_model().objects.get_or_create(
+        username=username, defaults={"first_name": display_name}
+    )
+    if created or user.has_usable_password() or user.is_staff or user.is_superuser:
+        user.set_unusable_password()
+        user.is_active = True
+        user.is_staff = user.is_superuser = False
+        user.save()
+    Consultant.objects.get_or_create(user=user, defaults={"firm": LOCAL_CONSULTANT_FIRM})
+    return user
+
+
+def _add_consulting(user) -> None:
+    """Give the training organizations a score history and let the local consultant in, once,
+    also in a database created before consultants existed."""
+    from consulting.training import record_training_grants, record_training_scores
+    from inventory.management.commands.load_training_data import DEFAULT_NAMES
+
+    organizations = list(
+        Organization.objects.filter(name__in=DEFAULT_NAMES.values(), is_training=True)
+    )
+    for organization in organizations:
+        record_training_scores(organization)
+    record_training_grants(ensure_local_consultant(), organizations, granted_by=user)
+
+
 def _end_interrupted_jobs() -> None:
     """Background jobs run inside the local server: any still marked as running were cut short."""
     from django.utils import timezone
@@ -267,11 +304,17 @@ def switch_user(request):
 @require_POST
 def _switch_user(request):
     users = {user.username: user for user in ensure_local_users()}
-    user = users.get(request.POST.get("username", ""))
+    wanted = request.POST.get("username", "")
+    if wanted == LOCAL_CONSULTANT[0]:
+        users[wanted] = ensure_local_consultant()
+    user = users.get(wanted)
     if user is None:
         raise Http404
     _sign_in(request, user)
     messages.info(request, f"You are now {user.first_name}.")
+    if user.username == LOCAL_CONSULTANT[0]:
+        # A consultant sees only what was granted: start from the portfolio, not this page.
+        return redirect("portfolio")
     next_url = request.POST.get("next", "")
     if not url_has_allowed_host_and_scheme(
         next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()
@@ -280,12 +323,15 @@ def _switch_user(request):
     return redirect(next_url)
 
 
-def switch_target(user) -> tuple[str, str] | None:
-    """The local administrator the header offers to switch to, if ``user`` is a local one."""
-    usernames = [username for username, _ in LOCAL_USERS]
-    if getattr(user, "username", None) not in usernames:
-        return None
-    return next(pair for pair in LOCAL_USERS if pair[0] != user.username)
+def switch_targets(user) -> list[tuple[str, str]]:
+    """The local accounts the header offers to switch to, if ``user`` is a local one: the other
+    administrator and the consultant, or back to the first administrator."""
+    username = getattr(user, "username", None)
+    if username == LOCAL_CONSULTANT[0]:
+        return [LOCAL_USERS[0]]
+    if username not in [name for name, _ in LOCAL_USERS]:
+        return []
+    return [pair for pair in LOCAL_USERS if pair[0] != username] + [LOCAL_CONSULTANT]
 
 
 # --- Periodic jobs ---------------------------------------------------------------------------

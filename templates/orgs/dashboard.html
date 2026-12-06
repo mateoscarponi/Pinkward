@@ -5,7 +5,7 @@
   <div>
     <p class="eyebrow">Home</p>
     <h1>{{ organization.name }}</h1>
-    <p class="meta"><span>{{ organization.get_kind_display }}</span><span>{{ organization.get_sector_display }}</span><span>You are: {{ membership.get_role_display }}</span></p>
+    <p class="meta"><span>{{ organization.get_kind_display }}</span><span>{{ organization.get_sector_display }}</span>{% if membership.consultant_grant %}<span>You are: a consultant · {{ membership.consultant_grant.get_level_display }} until {{ membership.consultant_grant.ends_on|date:"Y-m-d" }}</span>{% else %}<span>You are: {{ membership.get_role_display }}</span>{% endif %}</p>
   </div>
   <div class="actions">
     <a class="button secondary" href="{% url 'reports:executive' organization.slug %}">Summary report</a>

@@ -88,6 +88,7 @@ attack path map's, is the platform's own and is pinned by its hash (ADR 0017).
 | `integrations` | Remediation tasks in GitHub Issues, Jira, Slack, Teams or a signed webhook, kept in step both ways | 22 |
 | `attack_paths` | The attack path map: hosts, services, problems and exposure chains laid out on the server, with the platform's own script pinned by its hash | 24 |
 | `vendors` | The vendor access register: vendors, their ways in, reviews, reminders, findings for lapsed accesses, evidence files kept and never opened | 25 |
+| `consulting` | Consultants across organizations: grants that each organization gives, the portfolio, the daily close of lapsed grants | 26 |
 | `detection` | Suricata and Sigma rule generation | 5 |
 | `intel` | Decoy event import, STIX 2.1 export, search-engine connector | 5, 16 |
 
@@ -100,6 +101,10 @@ attack path map's, is the platform's own and is pinned by its hash (ADR 0017).
   scopes, approve notices).
 - **Isolation:** every organization-scoped view resolves the organization through
   `orgs.access.org_member_required`. Non-members get 404 (`D8.1`).
+- **Consultants:** a person outside the organization reaches it only through a grant that one of
+  its administrators gives: the viewer or analyst role, never administrator, until a date
+  ([ADR 0019](adr/0019-consultant-mode.md)). A test walks every organization URL and fails on a
+  view without the check.
 - **Accounts** are created by the instance operator. There is no self-service sign-up, which keeps
   the set of people who can hold verified scopes small and accountable.
 
@@ -885,6 +890,42 @@ system. The summary report and the compliance views count the register through
 `reports.services.vendor_evidence`. The logistics training organization gets four vendors
 (`vendors/training.py`).
 
+## Consultants (`consulting`)
+
+Implements [ADR 0019](adr/0019-consultant-mode.md): people outside an organization who advise it,
+such as a managed security service provider.
+
+**Accounts and grants** (`consulting/models.py`, `services.py`). The instance operator marks an
+account as a `Consultant`, with its firm, in the admin site; closing it ends all its grants at once.
+An administrator of the organization gives a `Grant` on its *Consultants* page: read only (viewer)
+or read and work (analyst), never administrator (a check constraint), with a purpose and an end
+date at most `CONSULTANT_GRANT_MAX_DAYS` (365) days away; one open grant per consultant and
+organization. Every grant, change and end is audited in the organization's chain
+(`consulting.access_granted`, `access_changed`, `access_revoked`, `access_expired`,
+`access_closed`), the operator's changes as `consulting.consultant_saved`. Every day
+`consulting.close_lapsed_grants` closes the grants past their end date and those of closed accounts.
+
+**Access** (`consulting/access.py`). `orgs.access.get_membership` asks for an active grant only when
+the person is not a member, and turns it into a membership for that request only, with the grant
+attached. `core.audit.record` adds `"consultant": true` to what a consultant does, and the activity
+record tags it. A consultant never sees the Consultants page (404), and the menu hides it.
+
+**Portfolio** (`consulting/services.py`, `templates/consulting/portfolio.html`). `/portfolio/`
+compares the organizations of a consultant's active grants, each read alone with the functions of
+its own pages: open findings by priority, overdue and due soon (`remediation.views.deadline_counts`),
+the share fixed by their deadline in 90 days (`remediation.sla.met`), and the Security score with
+its 30-day change and 90-day line (`reports.services`). Sorted by attention, score, late findings or
+name; nothing is added up across organizations.
+
+**Tests** (`tests/test_consulting.py`). Every organization URL in the URL configuration must carry
+`tenant_minimum_role`, which `org_member_required` sets, except the signed drill webhook. With both
+training organizations loaded, every URL is requested with the other organization's slug and real
+ids, by GET and POST; every row of that organization, in every table that leads to one, must stay
+the same, and no page or download of the consultant's organization may show anything of it.
+
+**Training data** (`consulting/training.py`). Twelve weekly Security scores per training
+organization, and the local consultant account (`local-consultant`) with a grant on each.
+
 ## Remediation assistant (`assistant`)
 
 Implements [ADR 0013](adr/0013-remediation-assistant.md): a plain-language explanation of a
@@ -1136,7 +1177,7 @@ matching `validation.engine`.
 
 | Risk (OWASP Top 10:2025) | Control |
 |--------------------------|---------|
-| A01 Broken access control | Single tenant-resolution path; 404 for non-members; two-person approval for notices; tests for every org-scoped view |
+| A01 Broken access control | Single tenant-resolution path; 404 for non-members; consultant grants (viewer or analyst, never administrator, until a date) checked in the same path; two-person approval for notices; a test walks every organization URL with real data of two organizations |
 | A02 Security misconfiguration | Secure-by-default settings; production refuses insecure values; `check --deploy` in CI |
 | A03 Software supply chain | Hash-pinned dependencies, SHA-pinned Actions, Dependabot, `pip-audit`, CycloneDX SBOM, CodeQL, Scorecard |
 | A04 Cryptographic failures | TLS verification always on; HSTS; secure cookies; tokens from `secrets` |
@@ -1175,3 +1216,4 @@ Valkey requires a password. Containers run as a non-root user.
 | [0016](adr/0016-compliance-mapping.md) | Compliance mapping: HIPAA, PCI DSS, SOC 2 and ISO/IEC 27001 |
 | [0017](adr/0017-attack-path-map.md) | Attack path map |
 | [0018](adr/0018-vendor-remote-access.md) | Vendor remote access register |
+| [0019](adr/0019-consultant-mode.md) | Consultants across organizations |

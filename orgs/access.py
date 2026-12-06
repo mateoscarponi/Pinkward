@@ -3,6 +3,10 @@
 Broken access control is the top risk for this kind of tool (OWASP Top 10:2025 A01): a
 leak across tenants would hand one organization's exposure data to another. Non-members get
 404 rather than 403 so the existence of an organization is not disclosed.
+
+A consultant reaches an organization only through a grant that one of its administrators gave,
+still open and within its dates (ADR 0019). The grant acts as a membership with the role it
+names, never administrator, and only for that organization.
 """
 
 from functools import wraps
@@ -20,6 +24,10 @@ def get_membership(user, org_slug: str, minimum: str = Membership.Role.VIEWER) -
         .filter(user=user, organization__slug=org_slug)
         .first()
     )
+    if membership is None:
+        from consulting.access import membership_from_grant
+
+        membership = membership_from_grant(user, org_slug)
     if membership is None:
         raise Http404("Organization not found.")
     if not membership.has_role(minimum):
@@ -39,6 +47,9 @@ def org_member_required(minimum: str = Membership.Role.VIEWER):
             request.organization = membership.organization
             return view(request, *args, **kwargs)
 
+        # Marks the view as checked for the tenant: a test walks every organization URL and
+        # fails on any that lacks it (ADR 0019).
+        wrapper.tenant_minimum_role = minimum
         return wrapper
 
     return decorator

@@ -92,8 +92,9 @@ class Command(BaseCommand):
             "--history",
             action="store_true",
             help=(
-                "Logistics only: add a week of surface monitoring (two photos and what changed) "
-                "and the look-alike domains it found."
+                "Add recorded history: twelve weeks of Security scores and, for logistics, a "
+                "week of surface monitoring, the look-alike domains it found and the other "
+                "recorded checks."
             ),
         )
 
@@ -160,6 +161,11 @@ class Command(BaseCommand):
                     )
         else:
             self._water(organization, user)
+        if options["history"]:
+            from consulting.training import record_training_scores
+
+            if record_training_scores(organization):
+                self.stdout.write("Security score: one recorded score a week for twelve weeks.")
         # The assistant is on with the built-in provider: nothing leaves the computer.
         enable_assistant(organization)
         self.stdout.write(

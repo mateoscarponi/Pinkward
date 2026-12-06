@@ -18,7 +18,7 @@ framework:
   edition: 2017 criteria, with points of focus revised in 2022
   owner: AICPA
   source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
-  checked: "2026-12-05"
+  checked: "2026-12-06"
   about: >
     The criteria a CPA firm uses to examine a service organization's controls. Only the common
     criteria of the security category are mapped here, and only that examination leads to a
@@ -43,6 +43,10 @@ controls:
       - "change:not-in-inventory"
       - "check:dangling_cname"
       - "change:cloud-storage-public"
+  - id: CC6.2
+    title: Registers people before giving them access, and removes it when it ends
+    evidence: [vendor-register, "change:vendor-access-expired"]
+    note: Counts only the vendor accesses in the register.
   - id: CC6.6
     title: Guards the system against threats from outside its boundaries
     evidence:
@@ -71,6 +75,14 @@ controls:
   - id: CC8.1
     title: Authorises, tests and approves changes before they take effect
     evidence: ["change:name-servers-changed", "change:mail-servers-changed"]
+  - id: CC9.2
+    title: Weighs and manages the risks that vendors and business partners bring
+    evidence:
+      - vendor-register
+      - vendor-assurance
+      - vendor-agreement
+      - "change:vendor-access-expired"
+      - "change:vendor-access-unreviewed"
 
 unmapped:
   "check:bimi": A brand logo in inboxes is not a security criterion.

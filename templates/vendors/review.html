@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Review · {{ vendor.name }} · Vendor access · {{ organization.name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'vendors:overview' organization.slug %}">Vendor access</a> · <a href="{% url 'vendors:access' organization.slug access.pk %}">{{ vendor.name }}: {{ access.get_method_display }}</a></p>
+    <h1>Review the access</h1>
+    <p class="sub">{{ access.purpose }} · until {{ access.ends_on|date:"Y-m-d" }} · last reviewed on {{ access.last_reviewed_on|date:"Y-m-d" }} <span class="nowrap">· <span class="badge badge-{{ access.state_tone }}">{{ access.state_label }}</span></span></p>
+  </div>
+</header>
+
+<form method="post" class="card form-card narrow-form">
+  {% csrf_token %}
+  {% if form.errors %}<p class="form-errors" role="alert">Some answers need a second look: see the notes in red below.</p>{% endif %}
+  {{ form.non_field_errors }}
+  <fieldset class="choices">
+    <legend>Go through each check with whoever runs the access</legend>
+    {% if method %}<p class="helptext">{{ method.summary }} Tick what you confirmed; leave the rest. The review records how many checks you confirmed, so a gap stays visible.</p>{% endif %}
+    {% for box in form.confirmed %}
+      <label class="choice" for="{{ box.id_for_label }}">{{ box.tag }}<span>{{ box.choice_label }}</span></label>
+    {% endfor %}
+  </fieldset>
+
+  <fieldset class="choices">
+    <legend>{{ form.decision.label }}</legend>
+    {% for radio in form.decision %}
+      <label class="choice" for="{{ radio.id_for_label }}">{{ radio.tag }}
+        <span><b>{{ radio.choice_label }}</b><span class="small muted">{% if radio.data.value == "keep" %}The next review falls due {{ access.review_every }} days from today.{% else %}It is marked as ended today. Turn it off where it lives too.{% endif %}</span></span></label>
+    {% endfor %}
+    {{ form.decision.errors }}
+  </fieldset>
+
+  {% include "vendors/_field.html" with field=form.ends_on %}
+  {% include "vendors/_field.html" with field=form.note %}
+  <button type="submit">Record the review</button>
+</form>
+{% endblock %}

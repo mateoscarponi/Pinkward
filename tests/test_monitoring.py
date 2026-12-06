@@ -693,18 +693,23 @@ def test_the_training_scenario_has_a_week_of_monitoring(make_user):
     } <= found_kinds
     services_findings = org.findings.filter(asset__kind=Asset.Kind.SERVICE)
     swept = {"192.0.2.3", "192.0.2.5"}  # what the check of the office network found (ADR 0011)
-    # The landing page's six exposed services are unchanged.
-    assert services_findings.exclude(asset__ip__in=swept).count() == 6
+    # The landing page's six exposed services are unchanged (the vendor access register's
+    # findings sit on two of them, ADR 0018).
+    exposed = services_findings.exclude(fingerprint_id__startswith="change:vendor-access-")
+    assert exposed.exclude(asset__ip__in=swept).count() == 6
     assert set(services_findings.values_list("asset__ip", flat=True)) >= swept
     lookalikes = change_findings(org).filter(fingerprint_id__startswith="change:lookalike-domain:")
     mail = change_findings(org).filter(fingerprint_id__startswith="change:dmarc-")
     cloud = change_findings(org).filter(fingerprint_id__startswith="change:cloud-")
     assert cloud.count() == 6  # what the recorded AWS account exposes (ADR 0014)
+    register = change_findings(org).filter(fingerprint_id__startswith="change:vendor-access-")
+    assert register.count() == 2  # what the vendor access register shows (ADR 0018)
     titles = set(
         change_findings(org)
         .exclude(pk__in=lookalikes)
         .exclude(pk__in=mail)
         .exclude(pk__in=cloud)
+        .exclude(pk__in=register)
         .values_list("title", flat=True)
     )
     assert titles == {

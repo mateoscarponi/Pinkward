@@ -7,6 +7,7 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 
 from core.audit import record
 from inventory.models import visible
+from knowledge.changes import is_recorded
 from knowledge.registry import definition
 from orgs.access import org_member_required
 from orgs.models import Membership
@@ -139,8 +140,16 @@ def finding_detail(request, finding_id):
             "own_request": bool(pending and pending.requested_by_id == request.user.pk),
             "action_form": FindingActionForm(),
             "acceptance_form": AcceptanceRequestForm(),
+            "vendor_access": _vendor_access(finding),
         },
     )
+
+
+def _vendor_access(finding) -> dict | None:
+    """What the vendor access register says about ``finding`` (ADR 0018), or None."""
+    from vendors.findings import on_finding_page
+
+    return on_finding_page(finding)
 
 
 @require_POST
@@ -161,6 +170,12 @@ def finding_action(request, finding_id):
         messages.error(request, "Unknown action.")
         return redirect("remediation:detail", request.organization.slug, finding.pk)
     action, note = form.cleaned_data["action"], form.cleaned_data["note"]
+    if action == "report_fixed" and is_recorded(finding.fingerprint_id):
+        messages.error(
+            request,
+            "This problem closes when the access is reviewed or ended in the vendor register.",
+        )
+        return redirect("remediation:detail", request.organization.slug, finding.pk)
     try:
         if action == "report_fixed":
             services.report_fixed(finding, user=request.user, note=note, request=request)

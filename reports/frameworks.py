@@ -19,6 +19,13 @@ CSF_FUNCTIONS = {
 CSF_SUBCATEGORIES = {
     "GV.RR-02": "Roles, responsibilities, and authorities related to cybersecurity risk "
     "management are established, communicated, understood, and enforced",
+    "GV.SC-04": "Suppliers are known and prioritized by criticality",
+    "GV.SC-05": "Requirements to address cybersecurity risks in supply chains are established, "
+    "prioritized, and integrated into contracts and other types of agreements with suppliers and "
+    "other relevant third parties",
+    "GV.SC-07": "The risks posed by a supplier, their products and services, and other third "
+    "parties are understood, recorded, prioritized, assessed, responded to, and monitored over the "
+    "course of the relationship",
     "ID.AM-01": "Inventories of hardware managed by the organization are maintained",
     "ID.AM-02": "Inventories of software, services, and systems managed by the organization are "
     "maintained",
@@ -47,6 +54,7 @@ CIS_CONTROLS = {
     9: "Email and Web Browser Protections",
     12: "Network Infrastructure Management",
     13: "Network Monitoring and Defense",
+    15: "Service Provider Management",
     16: "Application Software Security",
     17: "Incident Response Management",
     18: "Penetration Testing",

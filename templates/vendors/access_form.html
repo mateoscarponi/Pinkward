@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}{% if access %}Edit the access{% else %}Record an access{% endif %} · Vendor access · {{ organization.name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'vendors:overview' organization.slug %}">Vendor access</a>{% if vendor %} · <a href="{% url 'vendors:vendor' organization.slug vendor.pk %}">{{ vendor.name }}</a>{% endif %}</p>
+    <h1>{% if access %}Edit the access{% else %}Record an access{% endif %}</h1>
+    <p class="sub">One way a vendor gets in: how, to which of your systems, who in your organization answers for it, and until when it is needed. Write names only: never a password or a key.</p>
+  </div>
+</header>
+
+{% if not has_vendors %}
+  <div class="empty"><p>Add the vendor to the register first. <a href="{% url 'vendors:vendor_new' organization.slug %}">Add a vendor</a></p></div>
+{% else %}
+<form method="post" class="card form-card narrow-form">
+  {% csrf_token %}
+  {% if form.errors %}<p class="form-errors" role="alert">Some answers need a second look: see the notes in red below.</p>{% endif %}
+  {{ form.non_field_errors }}
+  {% include "vendors/_field.html" with field=form.vendor %}
+
+  <fieldset class="choices">
+    <legend>{{ form.method.label }}</legend>
+    {% for option in methods %}
+      <label class="choice"><input type="radio" name="method" value="{{ option.value }}"{% if form.method.value == option.value %} checked{% endif %} required>
+        <span><b>{{ option.label }}</b><span class="small muted">{{ option.summary }}</span></span></label>
+    {% endfor %}
+    {{ form.method.errors }}
+  </fieldset>
+
+  {% include "vendors/_field.html" with field=form.purpose %}
+  {% include "vendors/_field.html" with field=form.account %}
+
+  <fieldset class="choices">
+    <legend>{{ form.assets.label }}</legend>
+    <p class="helptext">Only systems your organization verified can be chosen. A lapse of this access opens its problem on the first one that offers remote access or speaks an industrial protocol.</p>
+    {% for group in groups %}
+      <details class="asset-group"{% if group.key == "ways_in" or group.checked %} open{% endif %}>
+        <summary><b>{{ group.title }}</b> <span class="muted small">{{ group.items|length }}{% if group.checked %}, {{ group.checked }} chosen{% endif %}</span></summary>
+        {% if group.why %}<p class="helptext">{{ group.why }}</p>{% endif %}
+        <div class="asset-options">
+          {% for item in group.items %}
+            <label class="choice" for="{{ item.box.id_for_label }}">{{ item.box.tag }}
+              <span><code>{{ item.asset.endpoint }}</code><span class="small muted">{{ item.asset.get_kind_display }}{% if item.asset.product %} · {{ item.asset.product }}{% endif %}{% if item.asset.hostname and item.asset.is_service %} · {{ item.asset.hostname }}{% endif %}</span></span></label>
+          {% endfor %}
+        </div>
+      </details>
+    {% empty %}
+      <p class="muted">Your organization has no verified system yet. Verify a domain or a network first.</p>
+    {% endfor %}
+    {{ form.assets.errors }}
+  </fieldset>
+
+  {% include "vendors/_field.html" with field=form.owner %}
+  <div class="field-row">
+    {% include "vendors/_field.html" with field=form.starts_on %}
+    {% include "vendors/_field.html" with field=form.ends_on %}
+  </div>
+  <div class="field-row">
+    {% include "vendors/_field.html" with field=form.review_every %}
+    {% include "vendors/_field.html" with field=form.last_reviewed_on %}
+  </div>
+  <button type="submit">{% if access %}Save{% else %}Record the access{% endif %}</button>
+</form>
+{% endif %}
+{% endblock %}

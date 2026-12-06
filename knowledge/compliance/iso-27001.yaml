@@ -17,7 +17,7 @@ framework:
   edition: Third edition, 2022 (its Amendment 1:2024 is about climate action)
   owner: ISO and IEC
   source: https://www.iso.org/standard/27001
-  checked: "2026-12-05"
+  checked: "2026-12-06"
   about: >
     The reference list of 93 controls an information security management system chooses from.
     Certification comes only from an accredited body's audit of the whole management system.
@@ -40,6 +40,20 @@ controls:
   - id: A.5.15
     title: Grant access by business need, under agreed rules
     evidence: [access-service, "change:cloud-storage-public"]
+  - id: A.5.18
+    title: Give, review and take back access rights as needs change
+    evidence: [vendor-register, "change:vendor-access-expired", "change:vendor-access-unreviewed"]
+    note: Counts only the vendor accesses in the register.
+  - id: A.5.19
+    title: Handle the security risks that come with each supplier
+    evidence: [vendor-register, "change:vendor-access-expired"]
+  - id: A.5.20
+    title: Write the security you expect into supplier agreements
+    evidence: [vendor-agreement]
+    note: Counts an agreement someone uploaded; the platform does not read it.
+  - id: A.5.22
+    title: Check suppliers' security, and changes to their services, on a regular basis
+    evidence: [vendor-assurance, "change:vendor-access-unreviewed"]
   - id: A.5.23
     title: Use cloud services securely
     evidence:

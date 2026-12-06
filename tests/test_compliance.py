@@ -142,7 +142,7 @@ def test_each_framework_checks_the_shape_of_its_own_identifiers():
         data["controls"][0]["id"] = bad
         with pytest.raises(SchemaError, match="identifier"):
             controls.parse(data, name=name)
-    assert controls.parse(_file("hipaa-security-rule.yaml")).checked == "2026-12-05"
+    assert controls.parse(_file("hipaa-security-rule.yaml")).checked == "2026-12-06"
     dated = _file("soc2.yaml")
     dated["framework"]["checked"] = timezone.localdate()  # YAML may give a date
     assert controls.parse(dated).checked == timezone.localdate().isoformat()

@@ -50,11 +50,24 @@ TYPES = (
     "cloud-storage-public",
     "cloud-firewall-open",
     "cloud-database-public",
+    "vendor-access-expired",
+    "vendor-access-unreviewed",
 )
 # Types with one finding per subject on the same asset: the key ends with the subject's id, as
-# ``change:lookalike-domain:42`` (ADR 0010) or ``change:dmarc-spoofing:7`` for a verified domain
-# (ADR 0012).
-PER_SUBJECT = frozenset({"lookalike-domain", "dmarc-spoofing", "dmarc-sender-failing"})
+# ``change:lookalike-domain:42`` (ADR 0010), ``change:dmarc-spoofing:7`` for a verified domain
+# (ADR 0012) or ``change:vendor-access-expired:5`` for a vendor access (ADR 0018).
+PER_SUBJECT = frozenset(
+    {
+        "lookalike-domain",
+        "dmarc-spoofing",
+        "dmarc-sender-failing",
+        "vendor-access-expired",
+        "vendor-access-unreviewed",
+    }
+)
+# Types that follow a record people keep, the vendor access register (ADR 0018): no scan, check
+# or retest can confirm them, and they close when the record changes.
+RECORDED = frozenset({"vendor-access-expired", "vendor-access-unreviewed"})
 PLACEHOLDERS = frozenset({"name", "before", "after", "date", "fix"})
 CSF_CODE = re.compile(r"^(GV|ID|PR|DE|RS|RC)\.[A-Z]{2}-\d{2}$")
 CHECK_ID = re.compile(r"^[a-z][a-z_]*$")
@@ -105,6 +118,11 @@ class ChangeType:
     @property
     def key(self) -> str:
         return PREFIX + self.id + (f":{self.check}" if self.check else "")
+
+    @property
+    def recorded(self) -> bool:
+        """True when the finding follows the vendor access register, not something seen."""
+        return self.id in RECORDED
 
     @property
     def technique_links(self) -> list[tuple[str, str]]:
@@ -325,6 +343,13 @@ def get_change_types() -> dict[str, ChangeType]:
 def key_for(type_id: str, check_id: str = "") -> str:
     """The finding key of a change: its type, then the posture check or the subject's id."""
     return PREFIX + type_id + (f":{check_id}" if check_id else "")
+
+
+def is_recorded(key: str) -> bool:
+    """True for the key of a finding that follows the vendor access register (ADR 0018)."""
+    if not key.startswith(PREFIX):
+        return False
+    return key[len(PREFIX) :].partition(":")[0] in RECORDED
 
 
 def resolve(key: str) -> ChangeType | None:

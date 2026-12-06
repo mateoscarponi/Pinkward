@@ -10,6 +10,8 @@
 # check's own fix. The loader (knowledge/changes.py) rejects any other key or placeholder.
 # A look-alike domain (ADR 0010) uses {name} for the look-alike and {before} for your domain.
 # The DMARC types (ADR 0012) use {name} for the domain the reports are about.
+# The vendor access types (ADR 0018) use {name} for the vendor and {date} for the end date or the
+# day the review was due.
 version: 1
 changes:
   new-host:
@@ -341,6 +343,69 @@ changes:
         url: https://docs.aws.amazon.com/securityhub/latest/userguide/rds-controls.html
       - title: "Amazon RDS: Working with a DB instance in a VPC"
         url: https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_VPC.WorkingWithRDSInstanceinaVPC.html
+
+  vendor-access-expired:
+    name: Vendor access past its end date
+    summary: >
+      The vendor register lists an access whose end date has passed, and nobody recorded that it
+      was turned off. An old vendor account is a way in that nobody watches; attackers who steal a
+      vendor's credentials, or the vendor's remote support tool, walk straight in. One finding per
+      access (ADR 0018).
+    exploitation: {level: public, evidence: [R17.1, R17.2]}
+    automatable: false
+    human_impact: high
+    attack: {techniques: [T1199, T1078, T1133], mitigations: [M1018, M1032, M1030]}
+    frameworks: {csf: [GV.SC-07, PR.AA-05], cis: [6, 15]}
+    remediation:
+      - title: Turn the access of {name} off, or confirm it is still needed
+        detail: >
+          Ask the person in charge whether the access still has work to do. If not, disable the
+          account, the key or the tool now and record the end in the register. If it does, record
+          a review with a new end date.
+      - title: Check what it did after {date}
+        detail: >
+          Read the sign-ins and sessions of this access since its end date. Anything you cannot
+          explain is an incident: change its credentials and follow your incident plan.
+      - title: Give every vendor access dates that match the work
+        detail: >
+          Agree a start and an end date with the vendor for each piece of work, and turn the
+          access on only for that time.
+    references:
+      - title: "CISA, NSA, FBI, MS-ISAC and INCD: Guide to Securing Remote Access Software"
+        url: https://www.cisa.gov/news-events/alerts/2023/06/06/cisa-and-partners-release-joint-guide-securing-remote-access-software
+      - title: "CIS Critical Security Control 15: Service Provider Management"
+        url: https://www.cisecurity.org/controls/service-provider-management
+
+  vendor-access-unreviewed:
+    name: Vendor access not reviewed in time
+    summary: >
+      Nobody recorded a review of this vendor access by its due date. Without reviews, an access
+      that is no longer needed, too broad or shared by several people stays open, and nobody
+      notices when it is misused. One finding per access (ADR 0018).
+    exploitation: {level: public, evidence: [R17.1, R17.3]}
+    automatable: false
+    human_impact: medium
+    attack: {techniques: [T1199, T1078], mitigations: [M1018, M1032]}
+    frameworks: {csf: [GV.SC-07, PR.AA-05], cis: [6, 15]}
+    remediation:
+      - title: Review the access of {name} now
+        detail: >
+          With the person in charge, go through the checks of its review, due on {date}, and record
+          it in the register: still needed and until when, or ended.
+      - title: Take away what it no longer needs
+        detail: >
+          Remove the systems it no longer works on, replace a shared login with named accounts
+          where the system allows it, and replace credentials that left with a former employee of
+          the vendor.
+      - title: Keep the reviews on a rhythm
+        detail: >
+          Review each vendor access at least every six months, and more often for remote access to
+          industrial or critical systems.
+    references:
+      - title: "PCI DSS v4.0.1: requirement 7.2.4 on reviews of every account, vendors' too"
+        url: https://www.pcisecuritystandards.org/standards/pci-dss/
+      - title: "CIS Critical Security Control 15: Service Provider Management"
+        url: https://www.cisecurity.org/controls/service-provider-management
 
   check-regressed:
     name: A posture check got worse

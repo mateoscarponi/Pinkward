@@ -39,7 +39,7 @@ source = [
   "config", "core", "orgs", "scopes", "knowledge", "vulns", "inventory", "remediation",
   "notices", "metrics", "detection", "intel", "posture", "validation", "drills",
   "reports", "monitoring", "lookalikes", "networks", "dmarc", "assistant", "cloud",
-  "integrations",
+  "integrations", "attack_paths", "vendors",
 ]
 omit = ["*/migrations/*", "config/wsgi.py", "config/asgi.py"]
 

@@ -1,0 +1,99 @@
+# Vendor remote access (ADR 0018): the ways a vendor gets into an organization, and what a review
+# of each one checks. Reviewed as data, like the rest of the knowledge base.
+#
+# The vendor register (vendors/) keeps what people record about each access, reminds the person in
+# charge before a review or an end date, and opens a finding when an access passes either one. It
+# never scans, tests or looks up anything of the vendor's (ADR 0001).
+#
+# packs:   the knowledge packs whose entries advise on vendors' remote access: remote access itself,
+#          and the industrial and building devices that integrators maintain from afar. A finding of
+#          one of these packs offers to record the vendor who uses that way in, and the access form
+#          lists those services first.
+# methods: one entry per way in, with the same ids as the register (vpn, remote_support,
+#          shared_account, api_key, other). summary: what it is and why it matters, in plain words.
+#          review: the checks of a review, 3 to 8, each an id and one sentence. references: at least
+#          one, https only. The loader (knowledge/vendor_access.py) rejects any other key.
+version: 1
+
+packs: [remote-access, industrial-and-building]
+
+methods:
+  vpn:
+    summary: >
+      The vendor signs in to your VPN (virtual private network) and reaches your systems as if it
+      were in your office. A VPN account that nobody watches is one of the most common ways in.
+    review:
+      - {id: named, text: "The account belongs to one named person at the vendor, not to a team."}
+      - {id: second-factor, text: "Every sign-in asks for a second factor (multi-factor authentication)."}
+      - {id: reach, text: "It reaches only the systems listed here: the firewall blocks the rest."}
+      - {id: only-when-needed, text: "It is on only while the vendor works, and off the rest of the time."}
+      - {id: sign-ins, text: "Its sign-ins since the last review were read, and none was unexpected."}
+      - {id: gateway, text: "The VPN gateway runs a supported version with its maker's fixes."}
+    references:
+      - title: "PCI DSS v4.0.1: requirement 8.2.7 on third-party remote access, and 7.2.4 on reviews"
+        url: https://www.pcisecuritystandards.org/standards/pci-dss/
+      - title: "CIS Critical Security Control 15: Service Provider Management"
+        url: https://www.cisecurity.org/controls/service-provider-management
+
+  remote_support:
+    summary: >
+      A remote support tool lets the vendor see and control your computers: screen sharing, remote
+      desktop or remote monitoring and management (RMM) software. Attackers use the same tools, and
+      security software rarely flags them because they are legitimate.
+    review:
+      - {id: approved-tool, text: "Only the tool you approved is installed, and no other remote support tool runs."}
+      - {id: someone-accepts, text: "Someone on your side accepts each session, or sessions run only in agreed hours."}
+      - {id: second-factor, text: "The vendor's account in the tool asks for a second factor."}
+      - {id: up-to-date, text: "The tool runs a version with its maker's latest security fixes."}
+      - {id: sessions, text: "Its session log since the last review was read, and every session was expected."}
+      - {id: removed-where-unused, text: "It was removed from the computers that no longer need it."}
+    references:
+      - title: "CISA, NSA, FBI, MS-ISAC and INCD: Guide to Securing Remote Access Software"
+        url: https://www.cisa.gov/news-events/alerts/2023/06/06/cisa-and-partners-release-joint-guide-securing-remote-access-software
+      - title: "CISA AA23-025A: Protecting Against Malicious Use of Remote Monitoring and Management Software"
+        url: https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-025a
+
+  shared_account:
+    summary: >
+      Several people use one login: the vendor's staff, or the vendor and yours. Nobody can tell who
+      did what, and the password stays with everyone who ever knew it.
+    review:
+      - {id: still-shared, text: "A shared login is still needed: the system cannot give each person their own."}
+      - {id: password-changed, text: "Its password was changed at this review and after anyone with it left."}
+      - {id: second-factor, text: "Sign-ins ask for a second factor where the system allows it."}
+      - {id: rights, text: "It has only the rights the vendor's work needs."}
+      - {id: sign-ins, text: "Its sign-ins since the last review were read, and none was unexpected."}
+    references:
+      - title: "PCI DSS v4.0.1: requirement 7.2.4 on reviews of every account, vendors' too"
+        url: https://www.pcisecuritystandards.org/standards/pci-dss/
+      - title: "CIS Critical Security Control 15: Service Provider Management"
+        url: https://www.cisecurity.org/controls/service-provider-management
+
+  api_key:
+    summary: >
+      The vendor's software calls one of your systems with a key: a payroll export, a booking feed,
+      a monitoring service. Whoever holds the key can do what it allows, from anywhere.
+    review:
+      - {id: permissions, text: "The key can do only what the integration needs, read-only where possible."}
+      - {id: replaced, text: "It was replaced in the last year, and after anyone who had it left."}
+      - {id: kept-secret, text: "The vendor keeps it in a secret store, not in mail, tickets or code."}
+      - {id: source-limited, text: "Where the system allows it, the key works only from the vendor's addresses."}
+      - {id: calls, text: "Its use since the last review was read, and nothing was unexpected."}
+    references:
+      - title: "OWASP Secrets Management Cheat Sheet"
+        url: https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html
+      - title: "CIS Critical Security Control 15: Service Provider Management"
+        url: https://www.cisecurity.org/controls/service-provider-management
+
+  other:
+    summary: >
+      Any other way the vendor gets in, such as a jump server, a cloud console role or an account
+      in one of your applications. The same questions apply: who, to what, until when.
+    review:
+      - {id: still-needed, text: "The vendor still needs this access for work you agreed on."}
+      - {id: reach, text: "It reaches only the systems listed here."}
+      - {id: second-factor, text: "Every sign-in asks for a second factor where the system allows it."}
+      - {id: activity, text: "Its use since the last review was read, and nothing was unexpected."}
+    references:
+      - title: "CIS Critical Security Control 15: Service Provider Management"
+        url: https://www.cisecurity.org/controls/service-provider-management

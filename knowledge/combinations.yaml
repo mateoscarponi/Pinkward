@@ -157,3 +157,16 @@ rules:
       The database at {host} has a public address and a security group that lets anyone on the
       internet try to connect to it.
     evidence: [R13.2]
+
+  - id: lapsed-vendor-access-on-remote-or-industrial-host
+    name: A lapsed vendor access lands on remote access or an industrial controller
+    scope: host
+    when:
+      - {fingerprint: [change:vendor-access-expired, change:vendor-access-unreviewed]}
+      - {pack: [remote-access, industrial-and-building]}
+    raise: {by: 1}
+    explanation: >
+      A vendor's access to {host} is past its end date or its review, and {host} offers remote
+      access or speaks an industrial or building protocol. Nobody watches an old vendor account,
+      and whoever holds it reaches what those services control.
+    evidence: [R17.1, R17.2]

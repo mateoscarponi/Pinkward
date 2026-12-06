@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}{{ vendor.name }} · Vendor access · {{ organization.name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'vendors:overview' organization.slug %}">Vendor access</a></p>
+    <h1>{{ vendor.name }}</h1>
+    <p class="sub">{{ vendor.service|default:"What this vendor does for you is not written down yet." }}</p>
+  </div>
+  {% if can_edit %}
+    <div class="actions">
+      <a class="button secondary" href="{% url 'vendors:vendor_edit' organization.slug vendor.pk %}">Edit</a>
+      <a class="button" href="{% url 'vendors:access_new' organization.slug %}?vendor={{ vendor.pk }}">Record an access</a>
+    </div>
+  {% endif %}
+</header>
+
+<div class="card">
+  <dl class="kv">
+    <dt>Security contact</dt><dd>{{ vendor.contact|default:"—" }}</dd>
+    {% if vendor.notes %}<dt>Notes</dt><dd>{{ vendor.notes|linebreaksbr }}</dd>{% endif %}
+    <dt>In the register since</dt><dd>{{ vendor.created_at|date:"Y-m-d" }}{% if vendor.created_by %}, added by {{ vendor.created_by.get_full_name|default:vendor.created_by.username }}{% endif %}</dd>
+  </dl>
+</div>
+
+<div class="panel-head">
+  <h2>How they get in</h2>
+  {% if accesses %}<p class="muted small">{{ accesses|length }} access{{ accesses|length|pluralize:"es" }}</p>{% endif %}
+</div>
+{% if accesses %}
+  <div class="table-wrap">
+    <table>
+      <caption class="visually-hidden">The ways {{ vendor.name }} gets in</caption>
+      <thead><tr><th scope="col">How</th><th scope="col">What for</th><th scope="col" class="num">Systems</th><th scope="col">State</th><th scope="col">Until</th><th scope="col">Next review</th><th scope="col">Who answers for it</th></tr></thead>
+      <tbody>
+        {% for access in accesses %}
+          <tr>
+            <td><a class="row-link" href="{% url 'vendors:access' organization.slug access.pk %}">{{ access.get_method_display }}</a>{% if access.account %}<br><span class="muted small">{{ access.account }}</span>{% endif %}</td>
+            <td class="small">{{ access.purpose }}</td>
+            <td class="num">{{ access.assets.all|length }}</td>
+            <td><span class="badge badge-{{ access.state_tone }}">{{ access.state_label }}</span></td>
+            <td class="small nowrap">{% if access.is_active %}{{ access.ends_on|date:"Y-m-d" }}{% else %}Ended {{ access.ended_on|date:"Y-m-d" }}{% endif %}</td>
+            <td class="small nowrap">{% if access.is_active %}{{ access.next_review_on|date:"Y-m-d" }}{% else %}—{% endif %}</td>
+            <td class="small">{% if access.owner %}{{ access.owner.get_full_name|default:access.owner.username }}{% else %}<span class="muted">Nobody yet</span>{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty"><p>No access recorded for {{ vendor.name }} yet.{% if can_edit %} <a href="{% url 'vendors:access_new' organization.slug %}?vendor={{ vendor.pk }}">Record how they get in</a>.{% endif %}</p></div>
+{% endif %}
+
+<div class="panel-head">
+  <h2>Evidence</h2>
+  {% if evidence %}<p class="muted small">{{ evidence|length }} file{{ evidence|length|pluralize }}</p>{% endif %}
+</div>
+<p class="section-note">Reports, certificates and agreements {{ vendor.name }} sent you. We keep each file exactly as it came and never open it: no preview, nothing read from it. Only analysts and administrators can download one, and each download goes to the activity record. A current report counts as evidence in the summary report and the compliance views; the file itself never leaves this page.</p>
+{% if evidence %}
+  <div class="table-wrap">
+    <table>
+      <caption class="visually-hidden">Evidence about {{ vendor.name }}</caption>
+      <thead><tr><th scope="col">Title</th><th scope="col">What it is</th><th scope="col">Covers until</th><th scope="col">Uploaded</th><th scope="col">File</th>{% if can_edit %}<th scope="col"><span class="visually-hidden">Actions</span></th>{% endif %}</tr></thead>
+      <tbody>
+        {% for item in evidence %}
+          <tr>
+            <td>{{ item.title }}</td>
+            <td class="small">{{ item.get_kind_display }}</td>
+            <td class="small nowrap">{{ item.covers_until|date:"Y-m-d"|default:"—" }}<br>
+              {% if item.current %}<span class="badge badge-ok">Current</span>{% else %}<span class="badge badge-warn">Out of date</span>{% endif %}</td>
+            <td class="small nowrap">{{ item.uploaded_at|date:"Y-m-d" }}{% if item.uploaded_by %}<br><span class="muted">{{ item.uploaded_by.get_full_name|default:item.uploaded_by.username }}</span>{% endif %}</td>
+            <td class="small"><span class="mono">{{ item.file_name }}</span><br><span class="muted">{{ item.size|filesizeformat }} · SHA-256 <span class="mono" title="{{ item.sha256 }}">{{ item.sha256|slice:":12" }}…</span></span></td>
+            {% if can_edit %}
+              <td class="nowrap">
+                <a href="{% url 'vendors:evidence_download' organization.slug item.pk %}" download>Download</a>
+                {% if can_admin %}
+                  <form method="post" action="{% url 'vendors:evidence_delete' organization.slug item.pk %}" class="inline">
+                    {% csrf_token %}<button type="submit" class="ghost small">Delete</button>
+                  </form>
+                {% endif %}
+              </td>
+            {% endif %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="muted small">SHA-256 is a fingerprint of the file: if anyone changed one byte, it would differ.</p>
+{% else %}
+  <div class="empty"><p>No file yet. Ask {{ vendor.name }} for its latest SOC 2 report (System and Organization Controls 2, an independent auditor's report), its ISO/IEC 27001 certificate (the international standard for managing information security) or, if it handles card payments, its PCI DSS attestation of compliance (AOC).</p></div>
+{% endif %}
+
+{% if can_edit %}
+  <section aria-labelledby="upload-title">
+    <div class="panel-head"><h2 id="upload-title">Upload a file</h2></div>
+    <form method="post" action="{% url 'vendors:evidence_upload' organization.slug vendor.pk %}" enctype="multipart/form-data" class="card form-card narrow-form">
+      {% csrf_token %}
+      {% include "vendors/_field.html" with field=evidence_form.kind %}
+      {% include "vendors/_field.html" with field=evidence_form.title %}
+      {% include "vendors/_field.html" with field=evidence_form.covers_until %}
+      {% include "vendors/_field.html" with field=evidence_form.file %}
+      <button type="submit">Upload</button>
+    </form>
+  </section>
+{% endif %}
+{% endblock %}

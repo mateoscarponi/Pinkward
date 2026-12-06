@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Vendor access · {{ organization.name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">What is exposed</p>
+    <h1>Vendor access</h1>
+    <p class="sub">The companies outside yours that can get in: how, to which systems, who in your organization answers for each access, until when it is needed and when it was last reviewed. You record it here; we remind the person in charge and open a problem to fix when an access passes its end date or its review. Nothing of a vendor's is ever scanned, tested or looked up.</p>
+  </div>
+  {% if can_edit %}
+    <div class="actions">
+      <a class="button secondary" href="{% url 'vendors:vendor_new' organization.slug %}">Add a vendor</a>
+      {% if vendors %}<a class="button" href="{% url 'vendors:access_new' organization.slug %}">Record an access</a>{% endif %}
+    </div>
+  {% endif %}
+</header>
+
+<ul class="cards" aria-label="The register in numbers">
+  <li class="tile tone-blue"><span class="tile-label">Vendors</span><span class="stat">{{ vendors|length }}</span><span class="tile-foot">{{ reports_current }} with a current security report</span></li>
+  <li class="tile tone-gray"><span class="tile-label">Active accesses</span><span class="stat">{{ active }}</span><span class="tile-foot">ways in that are still on</span></li>
+  <li class="tile {% if counts.expired %}tone-red{% else %}tone-green{% endif %}"><span class="tile-label">Past their end date</span><span class="stat">{{ counts.expired }}</span><span class="tile-foot">still listed as active</span></li>
+  <li class="tile {% if counts.overdue %}tone-amber{% else %}tone-green{% endif %}"><span class="tile-label">Reviews late</span><span class="stat">{{ counts.overdue }}</span><span class="tile-foot">{{ counts.ending|add:counts.review_soon }} more due in the next {{ soon_days }} days</span></li>
+</ul>
+
+<details class="explain">
+  <summary>How it works, and what we never do</summary>
+  <ul>
+    <li>Record each vendor and each way they get in: a <strong>VPN account</strong> (a virtual private network: a private tunnel into your network), a <strong>remote support tool</strong> (software that lets someone outside see and control a computer, like the remote monitoring and management tools, RMM, that IT providers use), a <strong>shared account</strong>, or an <strong>API key</strong> (a key that lets the vendor's software call yours; API stands for application programming interface).</li>
+    <li>For each access, choose what it reaches from the systems your organization verified, who answers for it, until when it is needed and how often it is reviewed.</li>
+    <li>{{ soon_days }} days before a review or an end date, and again when either passes, the person in charge gets an e-mail; the administrators do when nobody answers for it. Each reminder goes out once.</li>
+    <li>An access past its end date or its review opens a problem to fix on the system it reaches, prioritised like every other. On a system that offers remote access or speaks an industrial protocol it rises, because nobody watches an old vendor account. It closes when someone records a review or ends the access.</li>
+    <li>Upload what vendors send you, such as their <strong>SOC 2 report</strong> (System and Organization Controls 2: an independent auditor's report on how a service provider protects its customers' data). We keep the file as it came and never open it.</li>
+    <li>We never scan, test or look up a vendor's systems, addresses or domains. Everything here is what your organization records.</li>
+  </ul>
+</details>
+
+<div class="panel-head">
+  <h2>Needs attention</h2>
+  {% if attention %}<p class="muted small">{{ attention|length }} access{{ attention|length|pluralize:"es" }}</p>{% endif %}
+</div>
+{% if attention %}
+  <div class="table-wrap">
+    <table>
+      <caption class="visually-hidden">Vendor accesses past or near their end date or review</caption>
+      <thead><tr><th scope="col">Vendor</th><th scope="col">How they get in</th><th scope="col">State</th><th scope="col">Date</th><th scope="col">Who answers for it</th></tr></thead>
+      <tbody>
+        {% for access in attention %}
+          <tr>
+            <td><a class="row-link" href="{% url 'vendors:access' organization.slug access.pk %}">{{ access.vendor.name }}</a><br><span class="muted small">{{ access.purpose }}</span></td>
+            <td class="small">{{ access.get_method_display }}</td>
+            <td><span class="badge badge-{{ access.state_tone }}">{{ access.state_label }}</span></td>
+            <td class="small nowrap">{% if access.current_state == "expired" or access.current_state == "ending" %}Until {{ access.ends_on|date:"Y-m-d" }}{% else %}Review by {{ access.next_review_on|date:"Y-m-d" }}{% endif %}</td>
+            <td class="small">{% if access.owner %}{{ access.owner.get_full_name|default:access.owner.username }}{% else %}<span class="muted">Nobody yet</span>{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty"><p>{% if active %}Every active access is within its dates and reviewed on time.{% else %}No active access yet.{% endif %}</p></div>
+{% endif %}
+
+<div class="panel-head">
+  <h2>Vendors</h2>
+  {% if vendors %}<p class="muted small">{{ vendors|length }} in the register</p>{% endif %}
+</div>
+{% if vendors %}
+  <div class="table-wrap">
+    <table>
+      <caption class="visually-hidden">Vendors in the register</caption>
+      <thead><tr><th scope="col">Vendor</th><th scope="col">What they do for you</th><th scope="col" class="num">Active accesses</th><th scope="col">State</th><th scope="col">Security report</th></tr></thead>
+      <tbody>
+        {% for vendor in vendors %}
+          <tr>
+            <td><a class="row-link" href="{% url 'vendors:vendor' organization.slug vendor.pk %}">{{ vendor.name }}</a></td>
+            <td class="small">{{ vendor.service|default:"—" }}</td>
+            <td class="num">{{ vendor.active_count }}</td>
+            <td>{% if vendor.attention_count %}<span class="badge badge-warn">{{ vendor.attention_count }} need{{ vendor.attention_count|pluralize:"s," }} attention</span>{% elif vendor.active_count %}<span class="badge badge-ok">In order</span>{% else %}<span class="badge badge-neutral">No active access</span>{% endif %}</td>
+            <td class="small">{% if vendor.current_reports %}<span class="badge badge-ok">On file</span>{% else %}<span class="muted">None current</span>{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty"><p>No vendor in the register yet.{% if can_edit %} <a href="{% url 'vendors:vendor_new' organization.slug %}">Add the first one</a>: an IT provider, the company that maintains your building controls, a software vendor with a key to your systems.{% endif %}</p></div>
+{% endif %}
+
+<div class="panel-head">
+  <h2>Ways in with no vendor recorded</h2>
+  {% if unclaimed %}<p class="muted small">{{ unclaimed|length }} system{{ unclaimed|length|pluralize }}</p>{% endif %}
+</div>
+{% if unclaimed %}
+  <p class="section-note">These systems offer remote access or speak an industrial or building protocol, and have an open problem. Vendors often get in this way. If one does, record it: its access is then reviewed and reminded like the others, and a lapse raises the problem's priority.</p>
+  <div class="table-wrap">
+    <table>
+      <caption class="visually-hidden">Remote access and industrial systems that no vendor access reaches</caption>
+      <thead><tr><th scope="col">System</th><th scope="col">Open problem</th><th scope="col">Priority</th>{% if can_edit and vendors %}<th scope="col"><span class="visually-hidden">Action</span></th>{% endif %}</tr></thead>
+      <tbody>
+        {% for row in unclaimed %}
+          <tr>
+            <td><code>{{ row.asset.endpoint }}</code></td>
+            <td><a class="row-link" href="{% url 'remediation:detail' organization.slug row.finding.pk %}">{{ row.finding.title }}</a></td>
+            <td><span class="badge badge-{{ row.finding.priority }}">{{ row.finding.get_priority_display }}</span></td>
+            {% if can_edit and vendors %}<td class="nowrap"><a href="{% url 'vendors:access_new' organization.slug %}?asset={{ row.asset.pk }}">Record the vendor</a></td>{% endif %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty"><p>No open remote access or industrial service without a vendor recorded.</p></div>
+{% endif %}
+
+<details class="explain">
+  <summary>The ways in, and what each review checks</summary>
+  <dl class="kv">
+    {% for method in methods %}<dt>{{ method.label }}</dt><dd>{{ method.summary }}</dd>{% endfor %}
+  </dl>
+</details>
+{% endblock %}

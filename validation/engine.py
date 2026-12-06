@@ -14,6 +14,7 @@ from core.audit import record
 from inventory.importers import Row, clean_text
 from inventory.models import Asset, ImportBatch, Observation
 from inventory.services import run_import
+from knowledge.changes import is_recorded
 from knowledge.registry import get_knowledge_base
 from remediation.models import Finding
 from scopes.models import Scope
@@ -503,6 +504,12 @@ def _sweep_summary(run: TestRun, rows: list[Row]) -> str:
 
 
 def retest(finding: Finding, *, user, request=None, sleep=lambda _: None, resolver=resolve):
+    if is_recorded(finding.fingerprint_id):
+        # A vendor's access is not something to probe (ADR 0018).
+        raise ValidationError(
+            "This problem comes from the vendor access register: it closes when the access is "
+            "reviewed or ended there, not by a retest."
+        )
     asset = finding.asset
     if asset.kind != Asset.Kind.SERVICE or asset.scope is None:
         raise ValidationError("Only network services can be retested.")

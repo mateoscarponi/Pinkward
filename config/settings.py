@@ -70,6 +70,7 @@ INSTALLED_APPS = [
     "cloud",
     "integrations",
     "attack_paths",
+    "vendors",
 ]
 
 MIDDLEWARE = [
@@ -402,6 +403,16 @@ INTEGRATION_WEBHOOK_HOSTS = [
     host.lower().rstrip(".") for host in env_list("INTEGRATION_WEBHOOK_HOSTS")
 ]
 
+# --- Vendor access register (ADR 0018) -------------------------------------------------------
+# Evidence people upload about a vendor (its SOC 2 report, a signed agreement) is kept in the
+# database as it came and never opened: at most this big a file, and this much per organization.
+VENDOR_EVIDENCE_MAX_BYTES = env_int("VENDOR_EVIDENCE_MAX_BYTES", 10 * 1024 * 1024)
+VENDOR_EVIDENCE_QUOTA_BYTES = env_int("VENDOR_EVIDENCE_QUOTA_BYTES", 200 * 1024 * 1024)
+VENDOR_EVIDENCE_UPLOADS_PER_HOUR = env_int("VENDOR_EVIDENCE_UPLOADS_PER_HOUR", 30)
+# E-mail reminders to the person in charge of an access, before its review or end date and when
+# either passes. Never for training organizations; false turns them off everywhere.
+VENDOR_REMINDER_EMAILS = env_bool("VENDOR_REMINDER_EMAILS", True)
+
 # --- Imports and vulnerability context ------------------------------------------------------
 IMPORT_MAX_BYTES = env_int("IMPORT_MAX_BYTES", 10 * 1024 * 1024)
 IMPORT_MAX_ROWS = env_int("IMPORT_MAX_ROWS", 50_000)
@@ -479,6 +490,11 @@ CELERY_BEAT_SCHEDULE = {
     },
     "purge-old-integration-events": {
         "task": "integrations.purge_events",
+        "schedule": 24 * 60 * 60,
+    },
+    # Vendor accesses past their end date or their review, and the reminders before (ADR 0018).
+    "check-vendor-accesses": {
+        "task": "vendors.check_accesses",
         "schedule": 24 * 60 * 60,
     },
     # What every connected cloud account exposes (ADR 0014); nothing without one.

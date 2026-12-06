@@ -25,7 +25,8 @@ def csv_text(rows: list[dict]) -> str:
 
 
 def report_data(organization, report: dict) -> dict:
-    """The whole report as data: score, history, metrics, drills, frameworks and every item."""
+    """The whole report as data: score, history, metrics, drills, frameworks (with the guidance
+    view of HIPAA, PCI DSS, SOC 2 and ISO/IEC 27001) and every item."""
     return {
         "organization": organization.name,
         "generated_at": report["generated_at"].isoformat(),
@@ -48,6 +49,7 @@ def report_data(organization, report: dict) -> dict:
             for f in report["frameworks"]["functions"]
         ],
         "cis_controls": report["frameworks"]["cis"],
+        "compliance": report["compliance"],
         "findings": services.findings_export(organization),
         "posture_checks": services.checks_export(organization),
     }

@@ -214,7 +214,7 @@ def test_mapping_is_shown_for_each_finding_and_check(client, org):
     assert "CSF PR.DS-02" in posture_page  # the TLS check
     report = client.get(reverse("reports:executive", args=[organization.slug])).content.decode()
     assert "PR.PS-02" in report  # top finding with a CVE
-    assert frameworks.for_check("unknown") == {"csf": [], "cis": []}
+    assert frameworks.for_check("unknown") == {"csf": [], "cis": [], "compliance": []}
 
 
 def test_history_shows_each_part(client, org):

@@ -105,6 +105,12 @@ language, close it and prove that it stays closed.
   Standards and Technology (NIST CSF 2.0) and to the CIS Controls v8 of the Center for Internet
   Security, and CSV and JSON exports. One click downloads an evidence pack: the report, the
   evidence behind every outcome and control, and a manifest with the SHA-256 of each file.
+- **Points to the controls your auditors ask about.** The same evidence linked to the HIPAA
+  Security Rule (the US health-data rule), PCI DSS 4.0.1 (the payment card industry's standard),
+  SOC 2 (the Trust Services Criteria a CPA firm examines) and ISO/IEC 27001:2022 Annex A: for
+  each control, open problems first by priority, what fixes and passed checks support, and where
+  there is no evidence yet. Identifiers only, in our own words, and always marked as guidance,
+  not a certification.
 - **Keeps a log nobody can quietly rewrite.** Every audit event carries the hash of the one before
   it, per organization, so a changed, deleted or reordered event shows; the retention purge leaves
   an anchor, and `manage.py verify_audit_chain` and the *Audit log* page say where a chain breaks.
@@ -172,6 +178,7 @@ flowchart LR
 | Remediation assistant: cited drafts from the knowledge base, built-in, hosted or local model, redaction, checks and evals in CI | Done |
 | Cloud connector, AWS first: read-only role with an external ID, public storage, open firewall rules, public addresses and databases, verified fixes | Done |
 | Ticket and chat integrations: GitHub Issues, Jira, Slack, Teams and signed webhooks, kept in step both ways, retest before closing | Done |
+| Compliance mapping: HIPAA Security Rule, PCI DSS 4.0.1, SOC 2 and ISO/IEC 27001:2022 Annex A, guidance not certification | Done |
 | Signed releases and build provenance | Planned |
 
 ## Quick start

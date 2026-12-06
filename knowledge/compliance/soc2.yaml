@@ -1,0 +1,76 @@
+# SOC 2 Trust Services Criteria (ADR 0016): which criteria the platform's evidence speaks to.
+# Reviewed as data, validated at start-up and in CI.
+#
+# Identifiers are the criteria's own numbers. Every title is our own short description, not the
+# criteria's text, which is copyrighted: read the criteria for what each one says. Only the common
+# criteria (the security category) are mapped. A criterion listed here is one a piece of evidence
+# supports (a fix, a passed check) or works against (an open finding, a failed check); the
+# platform never says one is met.
+#
+# evidence: the kinds of evidence that count, as named in knowledge/controls.py.
+# note:     shown with the criterion when the evidence says less than its title suggests.
+# unmapped: the kinds of evidence this framework has no criterion for, and why.
+version: 1
+
+framework:
+  id: soc2
+  name: SOC 2 (Trust Services Criteria)
+  edition: 2017 criteria, with points of focus revised in 2022
+  owner: AICPA
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  checked: "2026-12-05"
+  about: >
+    The criteria a CPA firm uses to examine a service organization's controls. Only the common
+    criteria of the security category are mapped here, and only that examination leads to a
+    SOC 2 report.
+
+controls:
+  - id: CC2.3
+    title: Tells outside parties what they need to know about its controls, and hears from them
+    evidence: ["check:security_txt"]
+  - id: CC4.1
+    title: Checks, from time to time or all along, that its controls exist and work
+    evidence: [rules-of-engagement, drill]
+  - id: CC4.2
+    title: Reports weaknesses in time to those who fix them, and follows up
+    evidence: [verified-fix]
+  - id: CC6.1
+    title: Restricts logical access to its information, starting from an inventory
+    evidence:
+      - inventory
+      - access-service
+      - "change:new-host"
+      - "change:not-in-inventory"
+      - "check:dangling_cname"
+      - "change:cloud-storage-public"
+  - id: CC6.6
+    title: Guards the system against threats from outside its boundaries
+    evidence:
+      - service
+      - access-service
+      - data-store
+      - "change:cloud-firewall-open"
+      - "change:cloud-database-public"
+  - id: CC6.7
+    title: Protects information while it moves, and limits where it goes
+    evidence: ["check:tls", "check:mta_sts", "check:dnssec", "change:certificate-expiring"]
+  - id: CC7.1
+    title: Spots configuration changes that add weaknesses, and newly found vulnerabilities
+    evidence:
+      - known-vulnerability
+      - "check:headers"
+      - "check:spf"
+      - "check:dkim"
+      - "check:dmarc"
+      - "change:dmarc-sender-failing"
+      - "change:name-servers-changed"
+      - "change:mail-servers-changed"
+  - id: CC7.2
+    title: Watches its systems for signs of attacks, errors and failures
+    evidence: [drill, "change:dmarc-spoofing", "change:lookalike-domain"]
+  - id: CC8.1
+    title: Authorises, tests and approves changes before they take effect
+    evidence: ["change:name-servers-changed", "change:mail-servers-changed"]
+
+unmapped:
+  "check:bimi": A brand logo in inboxes is not a security criterion.

@@ -4,6 +4,8 @@
 * ``findings.csv`` and ``posture-checks.csv``;
 * ``evidence/nist-csf-2.0/<subcategory>.json`` and ``evidence/cis-controls-v8/control-NN.json``:
   every piece of evidence for and against each outcome and control;
+* ``evidence/<framework>/<control>.json`` for HIPAA, PCI DSS, SOC 2 and ISO/IEC 27001 (ADR 0016):
+  the same for each control the platform's evidence speaks to, marked as guidance;
 * ``audit/chain.json``: the verification of the organization's audit chain, with its head hash;
 * ``manifest.json``: the SHA-256 and size of every file, and the audit chain's head;
 * ``SHA256SUMS``: the same hashes, for ``sha256sum -c SHA256SUMS``.
@@ -25,11 +27,17 @@ from django.template.loader import render_to_string
 from django.utils import timezone
 
 from core import audit_chain
+from knowledge import controls
 
-from . import exports, services
+from . import compliance, exports, services
 
 FORMAT = "breakwater-evidence-pack"
 VERSION = 1
+GUIDANCE = (
+    "Guidance, not a certification: the platform's evidence linked to this control's identifier. "
+    "It never says the control is met. The title is our own short description: read the "
+    "framework's official text."
+)
 
 
 def _json(data) -> bytes:
@@ -74,6 +82,18 @@ def build(organization) -> tuple[bytes, dict]:
         files[f"evidence/nist-csf-2.0/{code}.json"] = _json(row)
     for number, row in found["cis"].items():
         files[f"evidence/cis-controls-v8/control-{number:02d}.json"] = _json(row)
+    for framework in controls.frameworks():
+        for control_id, row in found["compliance"][framework.id].items():
+            path = f"evidence/{framework.id}/{compliance.file_name(control_id)}.json"
+            files[path] = _json(
+                {
+                    "framework": framework.name,
+                    "edition": framework.edition,
+                    "source": framework.source,
+                    "guidance": GUIDANCE,
+                    **row,
+                }
+            )
     files["README.txt"] = render_to_string(
         "reports/evidence_readme.txt",
         {"organization": organization, "generated": generated, "chain": chain},

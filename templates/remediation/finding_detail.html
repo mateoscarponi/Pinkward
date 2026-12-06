@@ -244,7 +244,9 @@
       <ul class="small">
         {% for item in frameworks.csf %}<li><b>NIST CSF 2.0 {{ item.code }}</b> ({{ item.function }}): {{ item.text }}</li>{% endfor %}
         {% for item in frameworks.cis %}<li><b>CIS Controls v8, control {{ item.number }}</b>: {{ item.title }}</li>{% endfor %}
+        {% for framework in frameworks.compliance %}<li><b>{{ framework.name }}</b>: {% for control in framework.controls %}<code>{{ control.id }}</code> {{ control.title }}{% if not forloop.last %}; {% endif %}{% endfor %}</li>{% endfor %}
       </ul>
+      {% if frameworks.compliance %}<p class="muted small">HIPAA, PCI DSS, SOC 2 and ISO/IEC 27001 descriptions are our own words. Guidance, not a certification.</p>{% endif %}
     </section>
 
     {% if fingerprint.references %}

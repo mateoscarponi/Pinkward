@@ -48,7 +48,7 @@
   {% endif %}
 
   <h2>NIST CSF 2.0</h2>
-  <p>Evidence for ("met") and against ("gaps") each subcategory. The files in <code>evidence/nist-csf-2.0/</code> list every item.</p>
+  <p>Evidence for ("met") and against ("gaps") each subcategory; accepted risks are listed apart ("accepted"). The files in <code>evidence/nist-csf-2.0/</code> list every item.</p>
   <table>
     <thead><tr><th scope="col">Subcategory</th><th scope="col">Outcome</th><th scope="col">Gaps</th><th scope="col">Met</th></tr></thead>
     <tbody>
@@ -67,6 +67,23 @@
       {% endfor %}
     </tbody>
   </table>
+
+  <h2>HIPAA, PCI DSS, SOC 2 and ISO/IEC 27001</h2>
+  <p><strong>Guidance, not a certification.</strong> The platform's evidence, linked to the control numbers of four more frameworks.
+    It is not an audit or an assessment and never says a control is met; most of each framework is outside what the platform can see.
+    The descriptions are our own words: read each framework's official text. The folders under <code>evidence/</code> list every item.</p>
+  {% for framework in report.compliance %}
+    <h3>{{ framework.name }} ({{ framework.edition }})</h3>
+    <p>Source: {{ framework.owner }}, <a href="{{ framework.source }}">{{ framework.source }}</a>, checked {{ framework.checked }}.</p>
+    <table>
+      <thead><tr><th scope="col">Control</th><th scope="col">About (our words)</th><th scope="col">State</th><th scope="col">Open problems</th><th scope="col">Risk accepted</th><th scope="col">Fixed or passed</th></tr></thead>
+      <tbody>
+        {% for row in framework.rows %}
+          <tr><td>{{ row.id }}</td><td>{{ row.title }}</td><td>{{ row.state_label }}</td><td>{{ row.gaps }}</td><td>{{ row.accepted }}</td><td>{{ row.met }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endfor %}
 
   <h2>Audit log</h2>
   {% if chain.intact %}

@@ -6,6 +6,31 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added (compliance mapping)
+
+- The executive report links the platform's evidence to four more frameworks, next to NIST CSF 2.0
+  and CIS Controls v8: the HIPAA Security Rule, PCI DSS v4.0.1, SOC 2 (the common criteria of the
+  Trust Services Criteria) and ISO/IEC 27001:2022 Annex A. For each framework, a table of the
+  controls the evidence speaks to: open problems first, by the most urgent priority among them,
+  then accepted risks, then controls supported by fixes and passed checks, then those with no
+  evidence yet, with what counts for each control in plain words.
+- Always marked as guidance, not a certification: the platform never says a control is met, notes
+  say where the evidence is narrower than a control (PCI DSS 11.3.2 counts only an approved
+  scanning vendor's scan), and each framework shows its edition, source and the date it was
+  checked.
+- The mappings are data: one reviewed file per framework in `knowledge/compliance/`, with each
+  control's own identifier, a title in our own words (never the framework's text) and the kinds of
+  evidence that count. Every kind of evidence must be mapped or listed as unmapped with a reason,
+  or the platform does not start (`knowledge.E007`).
+- Each finding's page lists the controls it counts against; the findings and posture CSVs gain
+  `hipaa`, `pci_dss`, `soc2` and `iso_27001` columns; the JSON report and the evidence pack carry
+  every framework, with one file per mapped control under `evidence/<framework>/`.
+
+### Fixed (compliance mapping)
+
+- A finding whose risk was accepted counted as evidence that NIST CSF and CIS outcomes were met.
+  It now counts on neither side and the evidence pack lists it apart, as `accepted`.
+
 ### Added (ticket and chat integrations)
 
 - A *Tickets and chat* page under *Fix it*: each finding at or above a chosen priority becomes an

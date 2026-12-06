@@ -1,0 +1,83 @@
+# PCI DSS (ADR 0016): which requirements the platform's evidence speaks to. Reviewed as data,
+# validated at start-up and in CI.
+#
+# Identifiers are the standard's own requirement numbers. Every title is our own short
+# description, not the standard's text, which is copyrighted: read the standard for what a
+# requirement asks. A requirement listed here is one a piece of evidence supports (a fix, a passed
+# check) or works against (an open finding, a failed check); the platform never says one is met.
+#
+# evidence: the kinds of evidence that count, as named in knowledge/controls.py.
+# note:     shown with the requirement when the evidence says less than its title suggests.
+# unmapped: the kinds of evidence this framework has no requirement for, and why.
+version: 1
+
+framework:
+  id: pci-dss
+  name: PCI DSS
+  edition: Version 4.0.1, June 2024
+  owner: PCI Security Standards Council
+  source: https://www.pcisecuritystandards.org/standards/pci-dss/
+  checked: "2026-12-05"
+  about: >
+    For anyone who stores, processes or transmits payment card data, and only for the systems in
+    that environment or connected to it. Whether an entity complies is decided by an assessment
+    against the standard, by a Qualified Security Assessor or by the entity itself.
+
+controls:
+  - id: "1.2.5"
+    title: Every service, protocol and port that is allowed is known, approved and needed
+    evidence: [service, "change:cloud-firewall-open"]
+  - id: "1.4.2"
+    title: From untrusted networks, only services meant to be public can be reached
+    evidence: [service, data-store, "change:cloud-firewall-open", "change:cloud-database-public"]
+  - id: "1.4.4"
+    title: Systems that store card data cannot be reached straight from untrusted networks
+    evidence: [data-store, "change:cloud-database-public", "change:cloud-storage-public"]
+    note: Counts only where the system holds card data.
+  - id: "2.2.1"
+    title: Every system follows a hardening standard for its configuration
+    evidence: ["check:headers"]
+  - id: "4.2.1"
+    title: Card data crossing public networks uses strong encryption and valid certificates
+    evidence: ["check:tls", "check:mta_sts", "change:certificate-expiring"]
+  - id: "5.4.1"
+    title: Processes and automatic means protect staff from phishing
+    evidence:
+      - "check:spf"
+      - "check:dkim"
+      - "check:dmarc"
+      - "change:dmarc-spoofing"
+      - "change:dmarc-sender-failing"
+      - "change:lookalike-domain"
+  - id: "6.3.1"
+    title: New vulnerabilities are found, ranked by risk and handled
+    evidence: [known-vulnerability]
+  - id: "6.3.3"
+    title: Security updates are installed, critical ones within a month of release
+    evidence: [known-vulnerability, verified-fix]
+  - id: "6.5.1"
+    title: Changes to live systems follow an agreed procedure
+    evidence: ["change:name-servers-changed", "change:mail-servers-changed"]
+  - id: "8.4.3"
+    title: Remote access from outside the network asks for more than one factor
+    evidence: [access-service]
+    note: The platform sees remote access from the internet; it cannot tell whether a second factor is asked.
+  - id: "10.4.1.1"
+    title: Logs are reviewed by automatic means
+    evidence: [drill]
+  - id: "11.3.2"
+    title: Outside vulnerability scans every three months, with problems fixed and checked again
+    evidence: [known-vulnerability, verified-fix]
+    note: Only a scan by a PCI-approved scanning vendor (ASV) counts; the platform's checks help between them.
+  - id: "11.5.1"
+    title: Intrusion detection or prevention watches the network
+    evidence: [drill]
+  - id: "12.5.1"
+    title: An up-to-date list of the systems in scope is kept
+    evidence: [inventory, "change:new-host", "change:not-in-inventory", "check:dangling_cname"]
+
+unmapped:
+  "check:bimi": A brand logo in inboxes is not a requirement.
+  "check:dnssec": No requirement asks for signed DNS answers.
+  "check:security_txt": No requirement asks for a public way to report vulnerabilities.
+  rules-of-engagement: Signed rules for the platform's checks are not a penetration test method (11.4.1).

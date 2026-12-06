@@ -10,8 +10,8 @@ on PostgreSQL 17 with Python 3.12 and 3.13.
 
 | Check | Result |
 |-------|--------|
-| Automated tests | 1,057 passed locally (2026-12-05, with the ticket and chat integrations, which talk to imitations of GitHub, Jira, Slack, Teams and a webhook at the last step of the outbound guard), none of them able to reach past the computer, call a model or reach AWS; green on PostgreSQL in CI |
-| Line and branch coverage | 96.0% (2026-12-05, now measuring the integrations too; CI minimum: 80%) |
+| Automated tests | 1,092 passed locally (2026-12-06, with the HIPAA, PCI DSS, SOC 2 and ISO/IEC 27001 mappings), none of them able to reach past the computer, call a model or reach AWS; green on PostgreSQL in CI |
+| Line and branch coverage | 96.1% (2026-12-06, now measuring the compliance mappings too; CI minimum: 80%) |
 | `manage.py check --deploy` with production settings | No issues (one documented, silenced warning: HSTS preload is an operator decision) |
 | Pending migrations | None |
 | `pip-audit` on hash-pinned runtime dependencies | No known vulnerabilities |
@@ -105,6 +105,8 @@ proves it. Abuse cases refer to [`threat-model.md`](threat-model.md).
 | 76 | Flood a tracker, or keep sending while it asks the platform to slow down | 25 new tickets and 20 messages per integration a minute, 200 an hour; growing waits with jitter, 10 tries; when asked to slow down, the whole integration waits, a connection test included | `test_new_findings_come_a_few_at_a_time_and_one_can_be_sent_by_hand`, `test_each_integration_gets_a_few_messages_a_minute_and_an_hour`, `test_a_tracker_that_asks_to_slow_down_gets_nothing_until_the_time_it_gave`, `test_a_busy_tracker_is_tried_again_until_the_platform_gives_up` |
 | 77 | Create a ticket twice when an answer is lost | Before a create is tried again, the platform looks for its marker; a signed webhook carries the same `webhook-id` on every try | `test_a_create_whose_answer_was_lost_is_found_instead_of_made_twice`, `test_teams_and_webhooks_get_their_own_shapes` |
 | 78 | Add, change, test or remove an integration without the role, or send what training only simulates | Administrators manage integrations; analysts send now and send a finding by hand; viewers read; training integrations never send and their simulations are limited | `test_an_administrator_adds_tests_changes_and_removes_an_integration`, `test_limits_on_buttons_and_sending_one_finding_from_its_page`, `test_training_integrations_answer_from_recordings_and_never_send`, `test_simulations_have_limits_and_say_what_they_cannot_do` |
+| 79 | Make a control look supported: an accepted risk counted as support, a typo in an identifier, a new check or change type left out of a framework | An accepted risk counts on neither side, in every framework; identifiers are validated against each framework's shape; every kind of evidence must be mapped or listed as unmapped with a reason, or the platform does not start | `test_an_accepted_risk_is_never_counted_as_support`, `test_a_framework_file_is_refused_when_it_breaks_a_rule`, `test_the_four_frameworks_load_and_account_for_every_kind_of_evidence`, `test_the_system_check_names_a_broken_framework` |
+| 80 | Take the compliance view for a certification, or copy a framework's text into the platform | "Guidance, not a certification" on the report, the evidence pack and each finding's page; no "met" state; titles in our own words, compared with the official short titles | `test_the_executive_report_says_it_is_guidance_not_a_certification`, `test_exports_and_the_evidence_pack_carry_each_framework`, `test_titles_are_our_own_words_not_the_frameworks_short_titles` |
 
 ### Found by the local mode review
 
@@ -178,6 +180,12 @@ This is a self-review against the areas covered by OWASP ASVS 5.0, not a formal 
   signatures are checked against GitHub's and Jira's published test values, and Standard Webhooks
   signatures against the specification's definition. No test reaches GitHub, Jira, Slack or Teams:
   how a real tracker's workflow and limits behave has not been tried yet.
+- **Compliance mapping.** Every identifier in the four framework files matches its framework's
+  shape, every kind of evidence is accounted for in each file, and the report orders each
+  framework's controls by state and by the explainable model's priority
+  (`test_each_framework_shows_open_problems_first_by_priority`). Whether each control is the right
+  one for its evidence is our reading of the official sources (R15.1 to R15.5); no auditor has
+  reviewed it.
 - **Detection content.** Suricata rules use only documented keywords. Sigma rules are validated for
   the required fields and keep stable identifiers across exports. False-positive rates on real
   traffic have not been measured yet.
@@ -220,6 +228,12 @@ deployments to be validated.
   Jira project with its own workflow, and a Slack and a Teams channel. Jira tokens belong to the
   platform's own operator: a hosted offering for several companies would need an OAuth 2.0 app
   first (R14.3).
+- The HIPAA, PCI DSS, SOC 2 and ISO/IEC 27001 mappings (ADR 0016) are our own reading of the
+  official sources and have not been reviewed by a Qualified Security Assessor, a CPA firm or a
+  certification body. The PCI DSS and SOC 2 documents were not downloaded (a licence agreement and
+  a download stand in the way): their identifiers were checked against the publishers' other
+  pages and secondary sources, and should be checked against the documents before anyone relies
+  on them.
 - Signed releases and SLSA build provenance are planned for the first tagged release.
 - Classification accuracy and detection false-positive rates need a labelled real-world dataset,
   ideally from a CERT pilot.

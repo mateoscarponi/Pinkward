@@ -1,0 +1,60 @@
+{% if details %}{% with node=details.node %}
+<p class="eyebrow">{{ details.kind }}</p>
+<h2 class="paths-title">{{ node.title }}</h2>
+{% if node.kind == "problem" %}
+  {% with finding=node.finding %}
+  <p class="paths-badges"><span class="badge badge-{{ node.priority }}">{{ node.priority_label }}</span>{% if details.base != node.priority %} <span class="small">raised from {{ details.base|capfirst }} by a chain</span>{% endif %}</p>
+  <p class="small"><code>{{ node.asset.endpoint }}</code> · {{ finding.get_status_display }}</p>
+  <h3>Why this priority</h3>
+  {% if details.breakdown %}
+    <dl class="paths-why">
+      {% for row in details.breakdown %}
+        <div><dt>{{ row.name }}: {{ row.value }}</dt><dd><b>{{ row.points }}</b> of {{ row.maximum }} point{{ row.maximum|pluralize }}. {{ row.reason }}{% if row.key == "exploitation" and finding.decision.kev.points %} KEV adds {{ finding.decision.kev.points }}: {{ finding.decision.kev.cves|join:", " }}.{% endif %}</dd></div>
+      {% endfor %}
+    </dl>
+    <p class="small">Score <b>{{ finding.score }}</b> of 7, so <b>{{ details.base|capfirst }}</b>. {{ details.rule }}</p>
+  {% else %}
+    <p class="small">{{ details.rule }}</p>
+  {% endif %}
+  {% if details.chains %}
+    <h3>Chains it is part of</h3>
+    <ul class="plain paths-list">
+      {% for chain in details.chains %}
+        <li><a href="?{% if query %}{{ query }}&amp;{% endif %}node={{ chain.key }}#details" data-node="{{ chain.key }}">{{ chain.name }}</a>
+          {% if chain.raised %}<span class="badge badge-{{ chain.to }}">{{ chain.from|capfirst }} → {{ chain.to|capfirst }}</span>{% else %}<span class="badge badge-neutral">Already {{ chain.from|capfirst }}</span>{% endif %}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+  {% if details.cves %}<p class="small">Known weaknesses that may apply: {% for cve in details.cves %}<code>{{ cve.id }}</code>{% if cve.kev %} (already used by attackers){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
+  <p><a class="button secondary small" href="{% url 'remediation:detail' organization.slug finding.pk %}">Open the problem</a></p>
+  {% endwith %}
+{% elif node.kind == "chain" %}
+  <p class="paths-badges"><span class="badge badge-{{ node.priority }}">Most urgent: {{ node.priority_label }}</span></p>
+  <p>{{ details.chain.explanation }}</p>
+  <p class="small">{% if details.chain.raised %}It raised the priority of {{ details.chain.raised }} of its problems on this map.{% else %}It raised no priority on this map: its problems were already at least that urgent.{% endif %}</p>
+  <h3>Its problems</h3>
+  <ul class="plain paths-list">
+    {% for member in details.members %}
+      <li>{% if member.key %}<a href="?{% if query %}{{ query }}&amp;{% endif %}node={{ member.key }}#details" data-node="{{ member.key }}">{{ member.title }}</a>{% else %}<a href="{% url 'remediation:detail' organization.slug member.id %}">{{ member.title }}</a> <span class="small">(not on this map)</span>{% endif %}
+        <code>{{ member.endpoint }}</code>
+        {% if member.entry %}{% if member.entry.raised %}<span class="badge badge-{{ member.entry.to }}">{{ member.entry.from|capfirst }} → {{ member.entry.to|capfirst }}</span>{% else %}<span class="badge badge-neutral">Already {{ member.entry.from|capfirst }}</span>{% endif %}{% endif %}</li>
+    {% endfor %}
+  </ul>
+  {% if details.chain.hidden %}<p class="small">{{ details.chain.hidden }} of its problems {{ details.chain.hidden|pluralize:"is,are" }} not on this map: the filters hide {{ details.chain.hidden|pluralize:"it,them" }}, or {{ details.chain.hidden|pluralize:"it is,they are" }} no longer open.</p>{% endif %}
+  <p class="small muted">Rule <code>{{ details.chain.rule }}</code> in <code>knowledge/combinations.yaml</code>{% if details.chain.evidence %}, with sources {{ details.chain.evidence|join:", " }} in <code>docs/research.md</code>{% endif %}. A chain only raises a priority, never lowers one.</p>
+{% else %}
+  <p class="paths-badges"><span class="badge badge-{{ node.priority }}">Most urgent: {{ node.priority_label }}</span></p>
+  <p class="small">{{ details.problems|length }} open problem{{ details.problems|length|pluralize }}{% if details.services %} on {{ details.services|length }} service{{ details.services|length|pluralize }}{% endif %}. A {{ details.kind|lower }} takes the priority of its most urgent problem.</p>
+  <h3>Its problems, most urgent first</h3>
+  <ul class="plain paths-list">
+    {% for problem in details.problems %}
+      <li><span class="badge badge-{{ problem.priority }}">{{ problem.priority_label }}</span> <a href="?{% if query %}{{ query }}&amp;{% endif %}node={{ problem.key }}#details" data-node="{{ problem.key }}">{{ problem.title }}</a>{% if node.kind == "host" and problem.asset.is_service %} <code>{{ problem.asset.port }}/{{ problem.asset.transport }}</code>{% endif %}</li>
+    {% endfor %}
+  </ul>
+  {% if not node.asset.is_service or node.kind == "service" %}<p><a class="button secondary small" href="{% url 'inventory:asset' organization.slug node.asset.pk %}">Open it in the inventory</a></p>{% endif %}
+{% endif %}
+{% endwith %}{% else %}
+<p class="eyebrow">Details</p>
+<h2 class="paths-title">Choose a node</h2>
+<p class="small">Choose a host, service, problem or chain on the map to see its priority, why it has that priority, and the path through it.</p>
+{% endif %}

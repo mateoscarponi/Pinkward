@@ -59,7 +59,8 @@ flowchart LR
 
 The application is a Django 5.2 LTS monolith with Celery workers for background jobs,
 PostgreSQL for storage and Valkey (or Redis) as broker and cache. There are no external
-front-end dependencies, so a strict Content-Security-Policy is possible.
+front-end dependencies, so a strict Content-Security-Policy is possible. The only script, the
+attack path map's, is the platform's own and is pinned by its hash (ADR 0017).
 
 ### Modules
 
@@ -85,6 +86,7 @@ front-end dependencies, so a strict Content-Security-Policy is possible.
 | `assistant` | Plain-language drafts of a finding and its fix from the knowledge base, with citations, checks, redaction and interchangeable providers | 20 |
 | `cloud` | Read-only cloud connector, AWS first: accounts, the read through the egress guard, exposure rules, inventory and findings | 21 |
 | `integrations` | Remediation tasks in GitHub Issues, Jira, Slack, Teams or a signed webhook, kept in step both ways | 22 |
+| `attack_paths` | The attack path map: hosts, services, problems and exposure chains laid out on the server, with the platform's own script pinned by its hash | 24 |
 | `detection` | Suricata and Sigma rule generation | 5 |
 | `intel` | Decoy event import, STIX 2.1 export, search-engine connector | 5, 16 |
 
@@ -800,6 +802,43 @@ the finding says that no retest can be scheduled. A finding opened by surface mo
 again by a monitoring run of its organization. Training organizations get no scheduled retests:
 their documentation addresses never answer.
 
+## Attack path map (`attack_paths`)
+
+Implements [ADR 0017](adr/0017-attack-path-map.md): the exposure chains of the prioritisation
+engine drawn as a graph to move through (D16.1 to D16.5).
+
+**The graph** (`attack_paths/graph.py`). `build` reads the organization's open, visible findings
+in the platform's order and makes four kinds of node: a host for each address (its services and
+the address itself) or named asset, a service for each address and port, a problem for each
+finding, and a chain for each combination rule that matched, named by its rule and its findings.
+Priorities and chains come from each finding's stored decision; a host, service or chain takes
+the priority of its most urgent problem, and a chain counts the problems it raised. Filters keep a
+priority and above, one host, or only problems in a chain; at most 600 problems are drawn, the
+most urgent first. `path_of` gives the nodes on the paths through a node, and `details` what its
+panel shows: a problem's score input by input and its chains, what a chain did to each of its
+problems, a host's or service's problems.
+
+**The layout** (`attack_paths/layout.py`). One column per kind. Each problem has a row of its own,
+grouped by host and service, and each service and host sits in the middle of its rows, so those
+edges never cross; a chain sits at the average height of its problems, pushed down to avoid
+another; each edge is a curve from the right side of a node to the left side of the next. Hosts
+are ordered by priority, number of problems and address. The sizes are repeated in
+`static/css/app.css` for the column headers, and a test keeps them equal.
+
+**The page** (`attack_paths/views.py`, `templates/attack_paths/`). *Attack paths* (under *Fix it*)
+draws the map as SVG with the filters, a status line, the keyboard help, the details panel and the
+chains as a table. Every node is a link to `?node=<key>`, so the map works without JavaScript;
+`attack-paths/node/<key>/` answers the details panel alone, with the header
+`X-Attack-Path-Details`. On wide screens the details stay beside the map, on narrower ones they
+follow it. Keys are matched against a strict pattern and looked up in the organization's own
+graph only.
+
+**The script** (`static/js/attack-paths.js`, `core/templatetags/scripts.py`). The page's only
+script, the platform's own, added with `{% script %}`, which writes its SHA-384 as Subresource
+Integrity. It makes the map one stop in the tab order (roving `tabindex`), moves with the arrow
+keys, lights the path of the node hovered, focused or chosen, loads the details without a reload
+and keeps `?node=` in the address. Zoom changes the drawing's size and one CSS custom property.
+
 ## Remediation assistant (`assistant`)
 
 Implements [ADR 0013](adr/0013-remediation-assistant.md): a plain-language explanation of a
@@ -1055,10 +1094,10 @@ matching `validation.engine`.
 | A02 Security misconfiguration | Secure-by-default settings; production refuses insecure values; `check --deploy` in CI |
 | A03 Software supply chain | Hash-pinned dependencies, SHA-pinned Actions, Dependabot, `pip-audit`, CycloneDX SBOM, CodeQL, Scorecard |
 | A04 Cryptographic failures | TLS verification always on; HSTS; secure cookies; tokens from `secrets` |
-| A05 Injection | ORM only; auto-escaping everywhere (enforced by a test); strict CSP; banner sanitisation; YAML loaded with `safe_load`; XML parsed with defusedxml, without document types or entities; a language model's answers are checked and rendered escaped, never run |
+| A05 Injection | ORM only; auto-escaping everywhere (enforced by a test); strict CSP, and the only script the platform's own; banner sanitisation; YAML loaded with `safe_load`; XML parsed with defusedxml, without document types or entities; a language model's answers are checked and rendered escaped, never run |
 | A06 Insecure design | Threat model and abuse cases; scope lock; egress guard and testing levels (ADR 0006) |
 | A07 Authentication failures | Rate-limited login; strong password validators; short sessions; MFA via an SSO/reverse proxy recommended |
-| A08 Software or data integrity | Celery JSON only; signed releases on the roadmap |
+| A08 Software or data integrity | Celery JSON only; the page's only script pinned by its SHA-384 (Subresource Integrity); signed releases on the roadmap |
 | A09 Logging and alerting | Tamper-evident audit log (a SHA-256 chain per organization, ADR 0008) for authentication, proofs, imports, notice transitions, risk acceptances and sensitive views |
 | A10 Exceptional conditions | Bounded timeouts and sizes on all I/O; importers report rejected rows instead of failing silently |
 
@@ -1088,3 +1127,4 @@ Valkey requires a password. Containers run as a non-root user.
 | [0014](adr/0014-cloud-connector.md) | A read-only cloud connector, AWS first |
 | [0015](adr/0015-ticket-and-chat-integrations.md) | Ticket and chat integrations |
 | [0016](adr/0016-compliance-mapping.md) | Compliance mapping: HIPAA, PCI DSS, SOC 2 and ISO/IEC 27001 |
+| [0017](adr/0017-attack-path-map.md) | Attack path map |

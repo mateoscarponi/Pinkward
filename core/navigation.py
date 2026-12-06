@@ -51,6 +51,7 @@ SECTIONS = (
         "Fix it",
         (
             ("Problems to fix", "remediation:list", "remediation", ()),
+            ("Attack paths", "attack_paths:map", "attack_paths", ()),
             ("Remediation assistant", "assistant:overview", "assistant", ()),
             ("Tickets and chat", "integrations:overview", "integrations", ()),
             ("Warnings sent", "notices:list", "notices", ()),

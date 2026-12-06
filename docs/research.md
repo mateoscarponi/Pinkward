@@ -365,6 +365,28 @@ Checked on 2026-12-05 against the publishers' pages. Only identifiers and facts 
 
 ---
 
+## 16. Drawing the attack path map
+
+Checked on 2026-12-06 against the publishers' pages.
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R16.1 | [Subresource Integrity](https://www.w3.org/TR/SRI/) | W3C Web Application Security Working Group | Level 2 Working Draft, 2026-03-20 | V | A `script` element's `integrity` attribute holds a hash algorithm and the base64 digest of the expected bytes, such as `sha384-…`. Browsers must support SHA-256, SHA-384 and SHA-512 and use the strongest one given. If the bytes do not match, the fetch is treated as a network error: the script does not run and the element fires an `error` event. A resource from another origin must also be fetched with CORS for the check to apply; a script from the page's own origin needs nothing more. |
+| R16.2 | WAI-ARIA Authoring Practices Guide: [Developing a Keyboard Interface](https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/) | W3C Web Accessibility Initiative | current | V | A composite widget should be one stop in the tab order; the arrow keys move focus inside it. With a roving `tabindex`, the element that has focus has `tabindex="0"` and every other one `-1`; a key press moves `0` to the next element and calls `focus()` on it. `aria-activedescendant` is the alternative, where the container keeps focus. A positive `tabindex` is discouraged. |
+| R16.3 | [WAI-ARIA Graphics Module 1.0](https://www.w3.org/TR/graphics-aria-1.0/) | W3C | Recommendation, 2018-10-02 | V | `graphics-document` is the role of a whole graphical document, such as a chart, map or diagram, whose parts carry meaning; `graphics-object` groups parts, and `graphics-symbol` is a graphic that stands for one item. |
+| R16.4 | [Web Content Accessibility Guidelines (WCAG) 2.2](https://www.w3.org/TR/WCAG22/) | W3C | Recommendation, 2024-12-12 | V | 1.4.1 Use of Color (A): colour is not the only visual means of conveying information. 1.4.11 Non-text Contrast (AA): parts of graphics needed to understand the content and the states of controls have a contrast of at least 3:1 with what is next to them. 2.1.1 Keyboard (A): everything works from a keyboard. 2.4.7 Focus Visible (AA): the keyboard focus can be seen. |
+| R16.5 | Wikipedia: [Layered graph drawing](https://en.wikipedia.org/wiki/Layered_graph_drawing), after K. Sugiyama, S. Tagawa and M. Toda, "Methods for visual understanding of hierarchical system structures", *IEEE Transactions on Systems, Man, and Cybernetics* SMC-11(2):109–125, 1981 | Wikipedia (revision of 2026-02-26) | 1981; 2026 | V2 | A layered (Sugiyama-style) drawing puts nodes on layers and draws edges between neighbouring layers. Its steps: make the graph acyclic, assign layers, add dummy nodes for long edges, order the nodes of each layer to reduce crossings, then assign coordinates. Minimising crossings is NP-hard, and stays NP-complete even when only one layer is reordered (Eades and Whitesides, 1994), so drawings use heuristics such as placing each node at the average (barycentre) or median position of its neighbours; coordinates can be assigned in linear time (Brandes and Köpf). |
+| R16.6 | [Content Security Policy Level 3](https://www.w3.org/TR/CSP3/) | W3C Web Application Security Working Group | Working Draft, 2026-10-27 | V | `script-src 'self'` allows scripts from the page's own origin. Without `'unsafe-inline'`, a nonce or a hash in the policy, inline `script` elements and event-handler attributes do not run. |
+
+**Design decisions.**
+- `D16.1` The map is drawn on the server from the findings' stored decisions: it adds no decision and collects nothing, and every node is a link the server answers, so it works without JavaScript. See [ADR 0017](adr/0017-attack-path-map.md).
+- `D16.2` One script, the platform's own, served from the platform and pinned by its SHA-384 as Subresource Integrity, computed from the file; no third-party code, no CDN, no inline code, and the Content Security Policy unchanged (R16.1, R16.6).
+- `D16.3` Four columns in a layered drawing: hosts, services and problems form a forest whose edges never cross, and each chain sits at the barycentre of its problems; linear apart from sorting, 600 problems at most per page (R16.5).
+- `D16.4` The map is one tab stop with a roving `tabindex`; the arrow keys follow the columns and the links between them; the drawing has the `graphics-document` role, and each node's name says its kind, name, priority and links (R16.2, R16.3, R16.4).
+- `D16.5` Priority by word and colour: each node names its priority on its second line, in the tones of `docs/colors.md`; the focus ring is 3 px, and the chains are also a table (R16.4).
+
+---
+
 ## Glossary
 
 | Term | Meaning |
@@ -417,3 +439,8 @@ Checked on 2026-12-05 against the publishers' pages. Only identifiers and facts 
 | **SOC 2 / Trust Services Criteria** | A report a CPA (certified public accountant) firm writes after examining a service organization's controls against the AICPA's Trust Services Criteria. The common criteria (CC) are its security part. |
 | **ISO/IEC 27001 / Annex A** | The international standard for an information security management system. Its Annex A lists 93 reference controls; certification comes from an accredited body's audit. |
 | **Control / requirement / criterion** | One item of a framework that an organization must have in place, named by the framework's identifier, such as PCI DSS 6.3.3 or ISO/IEC 27001 A.8.8. |
+| **Attack path / exposure chain** | How problems that an attacker could use together connect: here, problems on one host, or facts of one problem, that make each other worse. |
+| **Graph / node / edge** | A drawing of things and the links between them: each thing is a node (a host, a service, a problem, a chain) and each link an edge. |
+| **CSP** | Content Security Policy: a header that tells the browser which scripts, styles and other files a page may load. Breakwater's allows only its own. |
+| **Subresource Integrity (SRI)** | A hash of a script written in the page; the browser refuses to run the script if its bytes do not match. |
+| **Roving tabindex** | A way to make a group of controls one stop for the Tab key: the arrow keys move between them. |

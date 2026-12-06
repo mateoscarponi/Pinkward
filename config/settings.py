@@ -69,6 +69,7 @@ INSTALLED_APPS = [
     "assistant",
     "cloud",
     "integrations",
+    "attack_paths",
 ]
 
 MIDDLEWARE = [

@@ -73,6 +73,11 @@ language, close it and prove that it stays closed.
   does: the points of each input, what CISA's catalog added, and the exposure chains (an
   administration panel next to an exploited flaw, remote access next to a building controller)
   that raised it. The chains are rules in a versioned data file.
+- **Draws how your problems connect.** *Attack paths* lays out every host, its services, their
+  problems and the chains between them in four columns, coloured and labelled by priority. Choose
+  a node to see why it has its priority and the path through it; filter by priority or host. It
+  works from the keyboard and without JavaScript, stays fluid with 600 problems, and its only
+  script is the platform's own, pinned by its hash.
 - **Reads what your cloud account exposes, without changing anything in it.** Connect an Amazon
   Web Services (AWS) account through a read-only role, and it lists the storage buckets anyone can
   open, the firewall rules (security groups) that let the whole internet reach remote
@@ -179,6 +184,7 @@ flowchart LR
 | Cloud connector, AWS first: read-only role with an external ID, public storage, open firewall rules, public addresses and databases, verified fixes | Done |
 | Ticket and chat integrations: GitHub Issues, Jira, Slack, Teams and signed webhooks, kept in step both ways, retest before closing | Done |
 | Compliance mapping: HIPAA Security Rule, PCI DSS 4.0.1, SOC 2 and ISO/IEC 27001:2022 Annex A, guidance not certification | Done |
+| Attack path map: hosts, services, problems and exposure chains as a graph, keyboard use, filters, own script pinned by its hash | Done |
 | Signed releases and build provenance | Planned |
 
 ## Quick start

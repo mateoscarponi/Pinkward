@@ -584,3 +584,87 @@ a.tile[class*="tone-"]:hover { border-color: var(--tone-line); border-top-color:
 .choice.unavailable { background: var(--surface); }
 .check-list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin: 6px 0; }
 .sent-text { white-space: pre-wrap; word-break: break-word; max-height: 360px; overflow: auto; font-size: 12px; }
+
+/* Attack path map (ADR 0017) ------------------------------------------------------------------- */
+.paths-filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 18px; margin: 0 0 14px; }
+.paths-filters label { margin: 0 0 6px; }
+.paths-filters select { width: auto; min-width: 210px; max-width: 100%; }
+form.paths-filters div.paths-check { margin: 0; min-height: 38px; }
+form.paths-filters .paths-apply { display: flex; align-items: center; gap: 12px; min-height: 38px; }
+form.paths-filters .paths-apply button[type="submit"] { margin: 0; }
+.paths-counts { margin: 0 0 12px; color: var(--text-2); }
+.paths-layout { container-type: inline-size; }
+.with-sidebar .main > .paths-layout { max-width: none; }
+.paths-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+.paths-frame { min-width: 0; }
+/* Only the drawing sets the width of its column; the lines around it wrap. */
+.paths-bar, .paths-keys { contain: inline-size; }
+.paths-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; margin: 0 0 8px; }
+.paths-status { margin: 0; font-size: 13.5px; color: var(--text-2); }
+.paths-to-details { margin-left: 4px; font-weight: 550; }
+.paths-zoom { display: flex; align-items: center; gap: 6px; }
+.paths-zoom[hidden] { display: none; }
+.paths-zoom output { min-width: 3.2em; text-align: center; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.paths-keys { margin: 8px 0 0; }
+.paths-scroll {
+  /* The sizes of attack_paths/layout.py; tests/test_attack_paths.py keeps them equal. */
+  --node-w: 184px; --column-gap: 40px; --map-pad: 8px; --map-scale: 1;
+  position: relative; overflow: auto; max-height: min(72vh, 760px); min-height: 260px;
+  border: 1px solid var(--line-2); border-radius: var(--radius); background: var(--surface);
+  scrollbar-gutter: stable; scroll-padding: 40px 12px 12px;
+}
+.paths-columns {
+  position: sticky; top: 0; z-index: 1; display: grid; width: max-content; min-width: 100%;
+  grid-template-columns: repeat(4, calc(var(--node-w) * var(--map-scale)));
+  column-gap: calc(var(--column-gap) * var(--map-scale));
+  padding: 7px calc(var(--map-pad) * var(--map-scale));
+  background: var(--surface); border-bottom: 1px solid var(--line);
+  font-size: 11.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3);
+}
+.paths-map { display: block; font-family: var(--sans); }
+.paths-edges path { fill: none; stroke: var(--line-3); stroke-width: 1.25; }
+.paths-edges path.on-path { stroke: var(--text-2); stroke-width: 2; }
+.paths-map.has-selection .paths-edges path:not(.on-path) { opacity: 0.28; }
+.paths-map.has-selection .node:not(.on-path) { opacity: 0.4; }
+.node { cursor: pointer; }
+.node:focus { outline: none; }
+.node-box { fill: var(--surface); stroke: var(--line-2); stroke-width: 1; }
+.node-bar { fill: var(--gray-dot); }
+.node-name { font-size: 12px; font-weight: 600; fill: var(--text); }
+.node-meta { font-size: 11px; font-weight: 500; fill: var(--text-2); }
+/* The priority tones of docs/colors.md: a pale wash, the dot as an edge, the word in the tone's text colour. */
+.prio-immediate .node-box { fill: var(--red-bg); stroke: var(--red-line); }
+.prio-immediate .node-bar { fill: var(--red-dot); }
+.prio-immediate .node-meta { fill: var(--red); }
+.prio-urgent .node-box { fill: var(--amber-bg); stroke: var(--amber-line); }
+.prio-urgent .node-bar { fill: var(--amber-dot); }
+.prio-urgent .node-meta { fill: var(--amber); }
+.prio-planned .node-box { fill: var(--blue-bg); stroke: var(--blue-line); }
+.prio-planned .node-bar { fill: var(--blue-dot); }
+.prio-planned .node-meta { fill: var(--blue); }
+.prio-monitor .node-box { fill: var(--gray-bg); stroke: var(--line-2); }
+.prio-monitor .node-bar { fill: var(--gray-dot); }
+.prio-monitor .node-meta { fill: var(--gray); }
+.node-chain .node-box { stroke-dasharray: 5 3; }
+.node:hover .node-box { stroke: var(--text-3); }
+.node.is-selected .node-box { stroke: var(--text); stroke-width: 2; stroke-dasharray: none; }
+.node:focus-visible .node-box { stroke: var(--focus); stroke-width: 3; stroke-dasharray: none; }
+.paths-details { min-width: 0; max-width: 880px; }
+.paths-details .paths-title { margin: 0 0 8px; font-size: 1.05rem; line-height: 1.3; overflow-wrap: anywhere; }
+.paths-details h3 { margin: 16px 0 6px; font-size: 0.9rem; }
+.paths-details p { margin: 0.35rem 0; }
+.paths-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.paths-why { margin: 0; display: grid; gap: 6px; }
+.paths-why > div { padding: 7px 10px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg); }
+.paths-why dt { font-size: 13px; font-weight: 600; }
+.paths-why dd { margin: 2px 0 0; color: var(--text-2); font-size: 12.5px; }
+.paths-list { gap: 6px; font-size: 13px; }
+.paths-list li { overflow-wrap: anywhere; }
+.paths-list .badge { margin-right: 2px; }
+/* Wide enough for the drawing and the details side by side: the details stay in view. */
+@container (min-width: 1228px) {
+  .paths-body { grid-template-columns: minmax(0, max-content) 320px; }
+  .paths-scroll { max-height: calc(100vh - var(--topbar) - 132px); }
+  .paths-details { position: sticky; top: calc(var(--topbar) + 16px); max-height: calc(100vh - var(--topbar) - 32px); overflow: auto; }
+  .paths-to-details { display: none; }
+}

@@ -16,7 +16,7 @@ flowchart LR
   W --> DB[("PostgreSQL")]
   W --> Q[("Valkey: broker + cache")]
   Q --> K["Workers (Celery)"]
-  K -- "TB2" --> EXT["Public services: KEV, EPSS, RDAP, DNS, Team Cymru, RIPEstat, Shodan"]
+  K -- "TB2" --> EXT["Public services: KEV, EPSS, RDAP, DNS, Team Cymru, RIPEstat"]
   K -- "TB3" --> OWN["Owner HTTPS origins (ownership proofs, security.txt)"]
   K -- "TB4" --> SMTP["SMTP relay"]
   F["Uploaded CSV / JSON files"] -- "TB5" --> W
@@ -47,7 +47,7 @@ flowchart LR
 | Verified scopes | Define who may see what |
 | Notices and contacts | Could be abused for phishing or harassment |
 | Audit log | Accountability; contains IP addresses (personal data) |
-| Secrets (`DJANGO_SECRET_KEY`, Shodan key, model API key, AWS keys, tracker tokens, chat webhook addresses and integration signing secrets, SMTP and DMARC mailbox credentials, database password) | Platform compromise |
+| Secrets (`DJANGO_SECRET_KEY`, model API key, AWS keys, tracker tokens, chat webhook addresses and integration signing secrets, SMTP and DMARC mailbox credentials, database password) | Platform compromise |
 | Public statistics | Must not re-identify organisations |
 
 ## Adversaries
@@ -75,9 +75,6 @@ flowchart LR
 | External data (KEV, EPSS, RDAP, RIPEstat) | **T**ampering in transit | TLS verification always on; no `verify=False` anywhere | code review + CodeQL |
 | Whole app | **D**enial of service | Upload size limits, request timeouts, bounded Celery task time | settings |
 | Audit log | **R**epudiation; tampering by administrators or anyone with database access | Append-only in the admin interface; a SHA-256 hash chain per organization (ADR 0008) shows a changed, deleted or reordered event; the purge leaves an anchor; the head hash is published in every evidence pack | `tests/test_audit.py`, `tests/test_audit_chain.py` |
-| Search-engine connector (ADR 0009) | **E**levation: the platform used to look up other people's systems | Every address is authorized against the organization's verified scopes before the call; no search query is ever sent; queries never come from typed text | `tests/test_search_engine.py` |
-| Search-engine connector | **I**nformation disclosure: answers about shared addresses describe third parties; the key leaks | Only rows inside the verified scopes are stored, the cache keeps no rows; the key lives in the environment only and never reaches the database, logs or error messages | `tests/test_search_engine.py` |
-| Search-engine connector | **D**enial of service or cost: runaway API use | At most 100 addresses per run, one request per second, answers reused for 7 days | `tests/test_search_engine.py` |
 | Look-alike domains (ADR 0010) | **E**levation: the platform used to watch someone else's brand, or to send takedown requests in its name | Names to watch come only from verified domain scopes; certificate logs and public DNS only, nothing is sent to the look-alike; a takedown request needs a second administrator, is sent by a person, and is addressed only to the abuse contacts that RDAP lists for the registrar and the hosting provider | `tests/test_lookalikes.py` |
 | Network discovery (ADR 0011) | **E**levation: mapping someone else's networks | Searches start only from the organization's own addresses under the connector rule, never from typed text; RIPEstat is asked only about an AS that carries the organization's name; at most 50 addresses, 25 registry lookups, 3 AS numbers and 50 announced blocks per search, 10 searches an hour; candidates are seen by members only and never tested | `tests/test_networks.py` |
 | Registry and reverse-DNS proof (ADR 0011) | **S**poofing: claiming a block that is not yours | Administrators only; four conditions at once (size limits, no shared provider, a registrant that names the organization, reverse names that lead to verified domains and none elsewhere); renewed at expiry; audited with the evidence. Residual: a resolver that lies could fake reverse names, as for every DNS-based proof | `tests/test_networks.py` |

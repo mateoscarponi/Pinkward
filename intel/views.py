@@ -93,28 +93,3 @@ def stix_export(request):
     response = HttpResponse(json.dumps(bundle, indent=2), content_type="application/json")
     response["Content-Disposition"] = f'attachment; filename="{filename}"'
     return response
-
-
-@require_POST
-@org_member_required(ANALYST)
-def search_engine_run(request):
-    """Ask the search engine about the verified scopes now (ADR 0009)."""
-    from core import background
-
-    from . import search, tasks
-
-    organization = request.organization
-    state = search.status(organization)
-    if not state["enabled"]:
-        messages.error(request, state["message"])
-    elif state["running"]:
-        messages.info(request, "A search-engine pass is already running.")
-    else:
-        record("search_engine.started", request=request, organization=organization)
-        background.start(tasks.search_organization, organization.pk, request.user.pk)
-        messages.success(
-            request,
-            f"Asking {state['label']} about your verified scopes. New services appear in the "
-            "imports when it ends.",
-        )
-    return redirect("inventory:imports", organization.slug)

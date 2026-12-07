@@ -6,6 +6,21 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Removed (outside search engine)
+
+- The search-engine connector of ADR 0009, with its settings (`SHODAN_API_KEY` and the
+  `SEARCH_ENGINE_*` values), its section and *Query now* button on the Imports page, its daily
+  task, its recordings and its stored lookups. Breakwater no longer sends the organization's
+  addresses to another company, and no key is needed ([ADR 0020](docs/adr/0020-no-outside-search-engine.md)).
+- A migration removes what a search engine had said: its imports, observations and the findings
+  only it had opened. The audit log is untouched.
+
+### Changed (outside search engine)
+
+- *Not in your inventory* now comes only from Breakwater's own check of a verified network. The
+  address rule moved to `inventory.outside.authorize`, and a test fails if the code names a
+  search-engine company again.
+
 ### Added (consultant mode)
 
 - A *Consultants* page in each organization, where an administrator lets a consultant in: read

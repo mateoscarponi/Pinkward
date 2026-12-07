@@ -12,7 +12,6 @@ class ImportBatch(models.Model):
     class Source(models.TextChoices):
         SHADOWSERVER = "shadowserver", "Shadowserver report (CSV)"
         INVENTORY = "inventory", "Own inventory (CSV)"
-        SHODAN = "shodan", "Shodan (verified scopes only)"
         ACTIVE = "active", "Owner-authorized active test"
         SWEEP = "sweep", "Check of a whole verified network"
 

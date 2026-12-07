@@ -63,8 +63,8 @@ proves it. Abuse cases refer to [`threat-model.md`](threat-model.md).
 | 34 | Edit, delete or reorder audit events in the database | The organization's chain breaks at the first affected event; the command and the page say where | `test_changing_an_event_breaks_the_chain_at_that_event`, `test_deleting_an_event_breaks_the_chain`, `test_reordering_events_breaks_the_chain`, `test_deleting_the_newest_events_is_noticed` |
 | 35 | Hide old events by deleting them as if the purge had | Only the purge leaves the anchor that lets what remains verify | `test_the_purge_leaves_an_anchor_and_the_chain_still_verifies`, `test_deleting_old_events_without_the_purge_breaks_the_chain` |
 | 36 | Change a file of an evidence pack after handing it out | Its SHA-256 no longer matches the manifest and `SHA256SUMS` | `test_the_evidence_pack_holds_the_report_the_evidence_and_a_manifest` |
-| 37 | Use the search-engine connector to look up an address you do not own | Refused before any request: only addresses of verified scopes are asked about, one at a time, never by search | `test_an_address_outside_the_verified_scopes_is_never_asked_about` |
-| 38 | Store third-party data from an answer about a shared address, or leak the API key | Rows outside the verified scopes are dropped before storage; the key never reaches the database, the page or an error message | `test_a_run_imports_what_is_in_scope_and_marks_what_nobody_else_knew`, `test_the_http_client_never_leaks_the_key` |
+| 37 | Make Breakwater check an address you do not own | Refused before anything is sent: only addresses of verified scopes are checked | `test_anything_else_is_refused` |
+| 38 | Send the organization's addresses to an outside search engine | Impossible: there is no connector, setting or task for one, and a test fails if the code names a search-engine company (ADR 0020) | `test_no_search_engine_setting_page_or_schedule_is_left`, `test_the_code_names_no_search_engine_company` |
 | 39 | Use the look-alike check to watch a brand you do not own | Questions are built only from the registrable names of verified domain scopes, never from typed text; names that imitate none of them are dropped before storage | `test_brands_are_the_registrable_verified_domains`, `test_own_and_unrelated_names_are_left_out`, `test_certificate_answers_are_read_into_lookalikes` |
 | 40 | Make the platform contact, or tip off, a look-alike's owner | Only certificate logs, the configured DNS resolver and, when a person asks, RDAP registries are queried; takedown contacts never come from the look-alike's own servers; a training check opens no connection at all | `test_takedown_contacts_come_from_registries_only`, `test_rdap_finds_the_registrar_and_the_host`, `test_a_training_check_never_opens_a_connection` |
 | 41 | Send a takedown request alone, or slip exposure data into one | Fixed template with the evidence, look-alike findings only, the same two-person approval, never sent by itself | `test_takedown_requests_follow_the_two_person_workflow`, `test_takedown_requests_hold_lookalikes_only` |
@@ -241,8 +241,6 @@ deployments to be validated.
 ## 6. Known limitations and next steps
 
 - MFA is not built in; deploy behind an identity provider or reverse proxy that enforces it.
-- The search-engine connector (ADR 0009) has been exercised with recorded answers only; it
-  needs a run with a real Shodan key on a verified network.
 - *Find my networks*, the registry and reverse-DNS proof and the check of a whole network
   (ADR 0011) have been exercised with recorded answers only; they need a first run on networks
   an organization owns, with its operators watching.

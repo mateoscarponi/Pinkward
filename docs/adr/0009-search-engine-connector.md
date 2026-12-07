@@ -1,6 +1,6 @@
 # ADR 0009: A search-engine connector for verified scopes
 
-- **Status:** accepted
+- **Status:** superseded by [ADR 0020](0020-no-outside-search-engine.md): the connector was removed
 - **Date:** 2026-12-01
 
 ## Context

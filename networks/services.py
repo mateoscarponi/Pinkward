@@ -59,8 +59,8 @@ def _address(value: str):
 
 def own_addresses(organization) -> list[str]:
     """The organization's addresses that may be looked up: inside a verified network, or pointed
-    to by a name under a verified domain (the search-engine connector's rule, ADR 0009)."""
-    from intel.connectors.base import OutOfScope, authorize
+    to by a name under a verified domain (``inventory.outside.authorize``)."""
+    from inventory.outside import OutOfScope, authorize
 
     values = set()
     assets = Asset.objects.filter(organization=organization, is_decoy=False)

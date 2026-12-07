@@ -28,7 +28,7 @@ flowchart LR
   subgraph Sources["Data the owner already has or is entitled to"]
     SS["Shadowserver report CSV"]
     INV["Own inventory CSV"]
-    SH["Search engine (Shodan): one verified address at a time"]
+    SH["Own check of verified networks (no outside company)"]
     CL["Own cloud accounts (AWS): a read-only role"]
   end
   subgraph Platform
@@ -90,7 +90,7 @@ attack path map's, is the platform's own and is pinned by its hash (ADR 0017).
 | `vendors` | The vendor access register: vendors, their ways in, reviews, reminders, findings for lapsed accesses, evidence files kept and never opened | 25 |
 | `consulting` | Consultants across organizations: grants that each organization gives, the portfolio, the daily close of lapsed grants | 26 |
 | `detection` | Suricata and Sigma rule generation | 5 |
-| `intel` | Decoy event import, STIX 2.1 export, search-engine connector | 5, 16 |
+| `intel` | Decoy event import, STIX 2.1 export | 5, 16 |
 
 ## Tenancy, roles and accounts
 
@@ -143,7 +143,7 @@ mixed or malicious file therefore cannot be used to store other people's data.
 |--------|--------|-------|
 | Shadowserver reports (R3.4, R3.5) | CSV | Native parser for the Accessible ICS report and other scan reports that share its core columns |
 | Owner inventory | CSV with documented columns | For operators who know their public addresses |
-| Shodan (R3.7) | API, optional (ADR 0009) | One address at a time, only addresses of verified scopes, never a search; answers pass the same scope lock |
+| Own check of a verified network | Level-1 check (ADR 0011) | Breakwater connects to its own verified addresses, inside the signed rules; no outside search engine (ADR 0020) |
 
 **Asset kinds.** An asset is a network service (address, port, transport) or a named item of the
 attack surface: `domain`, `hostname`, `ip`, `certificate`, `email_domain`, `cloud_storage` or
@@ -225,40 +225,18 @@ transaction opens, and the results are then saved together. The page and the sco
 confirmed assets in a scope that is still verified, the same rule as every other view: a lapsed
 scope keeps its history but stops counting.
 
-## Search-engine connector (`intel.search`)
+## Outside view without a third party (`inventory.outside`)
 
-Implements [ADR 0009](adr/0009-search-engine-connector.md): what an attacker sees from outside,
-without sending a packet to the organization's systems.
+Implements [ADR 0020](adr/0020-no-outside-search-engine.md), which replaced the search-engine
+connector of ADR 0009. No outside company is asked what it sees.
 
-- **Interface.** A connector (`intel/connectors/base.py`) answers about one address and returns
-  import rows. `authorize(organization, address)` runs before every call: the address must lie
-  inside a verified network of the organization, or be an address that a name under one of its
-  verified domains points to. Anything else raises `OutOfScope` and is never sent.
-- **Shodan.** `GET /shodan/host/{ip}` with the key from `SHODAN_API_KEY` (environment only, never
-  stored or logged; errors keep only their type, since the key travels in the URL). No search
-  query is ever sent.
-- **Targets.** Known addresses first (services and discovered addresses), then every address of
-  verified networks of up to 256 addresses; at most `SEARCH_ENGINE_MAX_LOOKUPS` (100) per run, one
-  request per second, each answer reused for `SEARCH_ENGINE_CACHE_HOURS` (7 days), errors after an
-  hour.
-- **Normalization.** Each service becomes a row: address, port, transport, module (the protocol),
-  product, version, the host name under a verified domain if there is one, country, the date the
-  engine saw it, a 256-character banner excerpt and the CVE identifiers it lists. Services older
-  than `SEARCH_ENGINE_MAX_AGE_DAYS` (90) are left out. Rows outside the verified scopes are dropped
-  before anything is stored: an answer about a shared address also describes other sites.
-- **Import.** The rows are imported with source `shodan`: scope lock, classification,
-  prioritisation and exposure chains, like any import. Absence from an answer never resolves a
-  finding.
-- **Not in your inventory.** A service that only the outside views have seen (this engine or the
-  check of a whole network, `DISCOVERY_SOURCES`; no observation from the inventory, a report or
-  a test) opens a finding of the change type `not-in-inventory` (`knowledge/changes.yaml`), with
-  its plan; it closes when another source sees the service.
-- **Optional.** The connector needs a paid key and stays off without one. The check of a whole
-  network (ADR 0011) answers the same question from the inside, and the Imports page says so.
-- **Schedule and page.** A daily beat entry (`intel.refresh_search_engine`) and *Query now* on the
-  Imports page, which shows the last query (when, addresses asked and reused, services kept, how
-  many were not in the inventory) or, without a key, how to turn the connector on. Training
-  organizations answer from recordings (`intel/recordings/`), with no key and no request.
+- **Address rule.** `authorize(organization, address)` runs before an address is looked up or
+  tested: it must lie inside a verified network of the organization, or be an address that a name
+  under one of its verified domains points to. Anything else raises `OutOfScope`.
+- **Not in your inventory.** A service that only the check of a whole network (ADR 0011) has seen
+  (`DISCOVERY_SOURCES`; no observation from the inventory, a report or a test) opens a finding of
+  the change type `not-in-inventory` (`knowledge/changes.yaml`), with its plan; it closes when
+  another source sees the service.
 
 ## Surface monitoring (`monitoring`)
 
@@ -382,7 +360,7 @@ written permission for commercial products) and `RIPESTAT_SOURCEAPP` identifies 
 
 **Search.** *Find my networks* (an analyst, at most 10 an hour per organization, in the
 background) and every weekly monitoring run start from the organization's addresses that pass the
-search-engine rule (`intel.connectors.base.authorize`): inside a verified network or pointed to by
+address rule (`inventory.outside.authorize`): inside a verified network or pointed to by
 a name under a verified domain, at most 50. Each one gets a routing lookup and, up to 25, a
 registry lookup. When an AS name holds every word of the organization's name and the AS is not a
 shared provider's, RIPEstat lists its prefixes: up to 3 AS numbers and 50 announced blocks per
@@ -1206,7 +1184,7 @@ Valkey requires a password. Containers run as a non-root user.
 | [0006](adr/0006-owner-authorized-active-validation.md) | Owner-authorized active validation |
 | [0007](adr/0007-surface-monitoring.md) | Surface monitoring with dated photos |
 | [0008](adr/0008-tamper-evident-audit-log.md) | Tamper-evident audit log and evidence packs |
-| [0009](adr/0009-search-engine-connector.md) | A search-engine connector for verified scopes |
+| [0009](adr/0009-search-engine-connector.md) | A search-engine connector for verified scopes (superseded by 0020) |
 | [0010](adr/0010-lookalike-domains.md) | Look-alike domains from certificate logs |
 | [0011](adr/0011-network-discovery.md) | Finding the organization's networks without a search-engine account |
 | [0012](adr/0012-dmarc-reports.md) | Reading DMARC aggregate reports and the guided path to enforcement |
@@ -1217,3 +1195,4 @@ Valkey requires a password. Containers run as a non-root user.
 | [0017](adr/0017-attack-path-map.md) | Attack path map |
 | [0018](adr/0018-vendor-remote-access.md) | Vendor remote access register |
 | [0019](adr/0019-consultant-mode.md) | Consultants across organizations |
+| [0020](adr/0020-no-outside-search-engine.md) | No outside search engine (supersedes 0009) |

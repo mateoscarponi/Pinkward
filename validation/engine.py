@@ -86,9 +86,9 @@ def targets(scope: Scope) -> tuple[list[str], list[tuple[str, str]]]:
 
 def known_addresses(scope: Scope) -> set[str]:
     """Addresses of a verified network that the organization's own records name: its inventory,
-    reports, tests and discovery. A service only the outside views have seen (the search engine,
-    the check of the whole network) does not make its address known (ADR 0011)."""
-    from intel.search import DISCOVERY_SOURCES
+    reports, tests and discovery. A service only the check of the whole network has seen does
+    not make its address known (ADR 0011)."""
+    from inventory.outside import DISCOVERY_SOURCES
 
     org = scope.organization
     known = {
@@ -486,7 +486,7 @@ def _sweep_summary(run: TestRun, rows: list[Row]) -> str:
     where = f"Checked {info['addresses']} addresses, {info['first']} to {info['last']}"
     if not rows:
         return f"{where}: nothing open on the tested ports.{stopped}"
-    from intel.search import mark_not_in_inventory
+    from inventory.outside import mark_not_in_inventory
 
     batch = run_import(
         run.organization,
@@ -494,9 +494,7 @@ def _sweep_summary(run: TestRun, rows: list[Row]) -> str:
         source=ImportBatch.Source.SWEEP,
         filename=f"network check {run.pk}",
     )
-    unlisted = mark_not_in_inventory(
-        run.organization, batch, when=timezone.now(), source=ImportBatch.Source.SWEEP
-    )
+    unlisted = mark_not_in_inventory(run.organization, batch, when=timezone.now())
     return f"{where}: {batch.rows_accepted} open services, {unlisted} that nobody listed.{stopped}"
 
 

@@ -277,7 +277,6 @@ def service(org, ip, port, *sources):
 def test_known_addresses_leave_out_what_only_outside_views_saw(office):
     org = office.organization
     service(org, "192.0.2.6", 22, "sweep")
-    service(org, "192.0.2.7", 443, "shodan", "sweep")
     service(org, "192.0.2.8", 443, "sweep", "inventory")
     service(org, "192.0.2.9", 80)  # no observation: entered some other way, still known
     service(org, "198.51.100.1", 80, "inventory")  # another network

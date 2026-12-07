@@ -41,7 +41,7 @@ TAKEDOWN_PREFIX = "change:lookalike-domain:"
 SOURCE_LABEL = {
     "shadowserver": "public scan reports delivered to network owners",
     "inventory": "the asset inventory of the reporting organization",
-    "shodan": "internet search-engine records",
+    "sweep": "the organization's own check of its verified network",
 }
 
 

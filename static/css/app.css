@@ -426,9 +426,6 @@ details.history > summary { cursor: pointer; color: var(--text-2); font-size: 13
 details.history ul { margin-top: 6px; }
 
 /* Search-engine connector ---------------------------------------------------------------------- */
-.search-card { margin: 18px 0 8px; }
-.search-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
-.search-head h2 { margin: 0; }
 
 /* Priority breakdown and exposure chains --------------------------------------------------------- */
 .breakdown tfoot th, .breakdown tfoot td { border-top: 1px solid var(--line-2); border-bottom: 0; }

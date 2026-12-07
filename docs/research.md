@@ -97,7 +97,7 @@ treatment, and fuel-tank readings that can hide leaks.
 - `D3.1` Breakwater **does not scan**. It consumes data that ethical, opt-out-respecting scanners already publish to network owners (R3.1, R3.4), plus the owner's own inventory. Its importers parse R3.5 natively.
 - `D3.2` The four Menlo principles are the ethics checklist in [`ETHICS.md`](../ETHICS.md) (R3.3).
 - `D3.3` Default and missing credentials are first-class findings, because they are the entry point in R2.1, R2.2 and R3.2.
-- `D3.4` Shodan is optional and only ever queried for verified scopes. Only the minimum fields are stored, never full banners or screenshots (R3.7).
+- `D3.4` No outside search engine is asked: Breakwater finds exposed services with its own check of verified networks ([ADR 0020](adr/0020-no-outside-search-engine.md)). R3.7 is kept as the record of the connector it replaced.
 - `D3.5` An organization's networks are found from public routing and registry records that need no account (R3.8, R3.9), starting only from its own addresses. A block is added only when the registry names the organization and reverse names of its addresses lead back to its verified domains and nowhere else (R3.10). The organization's own level-1 check then walks the parts nobody listed, inside its signed rules, in place of a search engine. RIPEstat can be turned off for commercial operators (R3.9). See [ADR 0011](adr/0011-network-discovery.md).
 
 ---

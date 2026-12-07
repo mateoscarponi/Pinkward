@@ -48,9 +48,9 @@ language, close it and prove that it stays closed.
   (the name each address points back to) leads to your verified domains. Then, inside your signed
   rules, a level-1 check walks the addresses nobody listed, a slice at a time, and marks every
   service it finds there as *Not in your inventory*.
-- **Can also ask a search engine, without sending a packet.** An optional connector (Shodan)
-  asks, one address at a time and only about your verified scopes, what the internet already
-  indexed. It is off until you set an API key, and nothing else needs it.
+- **Needs no outside search engine.** Breakwater finds what is exposed with its own check, so no
+  key, account or third party is needed, and your addresses are never sent to another company
+  ([ADR 0020](docs/adr/0020-no-outside-search-engine.md)).
 - **Checks the basics every company needs.** Mail authentication (SPF, DKIM, DMARC, MTA-STS),
   TLS versions, cipher suites and certificates, web security headers, `security.txt`, DNSSEC and aliases that point nowhere, each with a
   plain-language result and the first fix.
@@ -189,7 +189,7 @@ flowchart LR
 | Detection drills and detection coverage by ATT&CK technique | Done |
 | Executive reports mapped to NIST CSF 2.0 and CIS Controls v8 | Done |
 | Landing page (`site/`) with an interactive, synthetic demo | Done |
-| Search-engine connector (Shodan) for verified scopes, with "not in your inventory" findings | Done |
+| "Not in your inventory" findings from its own check, with no outside search engine | Done |
 | Look-alike domains: certificate logs and public DNS, prioritised findings, two-person takedown requests | Done |
 | Network discovery without accounts: registry and routing records, ownership proof, level-1 check of whole networks | Done |
 | DMARC reports: uploads or a mailbox, who sends mail in your name, guided path to `p=reject` | Done |
@@ -250,15 +250,8 @@ and a Slack channel that answer from recordings, where two issues were already c
 Settings refuse local mode outside development or with any host name but this computer's, and it
 answers only requests from this computer.
 
-The search-engine connector is optional: *Find my networks* and the check of a whole network
-find services nobody listed without it. To turn it on, add your Shodan API key to the environment (in
-development, to `.env`) and restart; it then runs every day and from *Query now* on the Imports
-page. The key is never stored in the database. Training organizations use recorded answers and
-need no key.
-
-```bash
-SHODAN_API_KEY=your-key-here       # in .env, then restart runlocal or the containers
-```
+No search-engine key is needed: *Find my networks* and the check of a whole network find the
+services nobody listed, from Breakwater itself.
 
 DMARC reports can be uploaded on the *Mail in your name* page. To have Breakwater read them from
 the mailbox your DMARC record sends them to, set the mailbox in the environment; it connects with

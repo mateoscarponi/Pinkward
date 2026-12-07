@@ -313,18 +313,6 @@ NUCLEI_BINARY = env_str("NUCLEI_BINARY", "")
 NUCLEI_SHA256 = env_str("NUCLEI_SHA256", "")
 NUCLEI_VERSION = env_str("NUCLEI_VERSION", "")
 
-# --- Search-engine connector (ADR 0009) -----------------------------------------------------
-# The key comes from the environment only: it is never stored in the database or logged. Without
-# it the connector is off and the page says how to turn it on.
-SHODAN_API_KEY = env_str("SHODAN_API_KEY", "") or ""
-SHODAN_API_URL = env_str("SHODAN_API_URL", "https://api.shodan.io")
-# Addresses asked about per run (the rest wait for the next run), how long an answer is reused,
-# how old a service may be to be imported, and the pause between two requests.
-SEARCH_ENGINE_MAX_LOOKUPS = min(env_int("SEARCH_ENGINE_MAX_LOOKUPS", 100), 1000)
-SEARCH_ENGINE_CACHE_HOURS = max(env_int("SEARCH_ENGINE_CACHE_HOURS", 7 * 24), 1)
-SEARCH_ENGINE_MAX_AGE_DAYS = max(env_int("SEARCH_ENGINE_MAX_AGE_DAYS", 90), 1)
-SEARCH_ENGINE_PACE_SECONDS = 1.0
-
 # --- Look-alike domains (ADR 0010) ----------------------------------------------------------
 # Questions to the certificate logs per check (name searches first, then variants: half for the
 # most deceptive, half in turns), DNS checks of look-alikes per check, the age under which a
@@ -465,11 +453,6 @@ CELERY_BEAT_SCHEDULE = {
     },
     "record-posture-scores": {
         "task": "reports.record_scores",
-        "schedule": 24 * 60 * 60,
-    },
-    # What a search engine sees of every verified scope (ADR 0009); off without an API key.
-    "search-engine-lookups": {
-        "task": "intel.refresh_search_engine",
         "schedule": 24 * 60 * 60,
     },
     # The own check of every verified network, a slice at a time, inside its window (ADR 0011).

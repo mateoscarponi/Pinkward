@@ -10,7 +10,7 @@ An organization usually verifies its domains first. The addresses those domains 
 address blocks, and the blocks often hold more than the organization listed: a second office
 range, an IPv6 block nobody wrote down, a build server on the next address. Until now Breakwater
 showed the block that holds each address (RDAP) and left the rest to the search-engine connector
-(ADR 0009), which needs a paid Shodan key. Most organizations will not have one.
+(ADR 0009), which needs a paid account with a search engine. Most organizations will not have one.
 
 Two questions stay open without it: **which blocks are ours?** and **what runs on the parts of
 them nobody listed?** Both can be answered from open data and from the organization's own level-1
@@ -110,10 +110,10 @@ An unlisted service on an address that also carries a known risk ranks higher th
 explainable model: rule `unlisted-service-with-known-risk` (ADR 0003), because nobody is in charge
 of patching a service nobody listed.
 
-### 6. The search-engine connector stays optional and off
+### 6. No search engine
 
-Nothing here needs it. Without `SHODAN_API_KEY` it stays off, and the Imports page says that the
-check of the whole network answers the same question from the inside.
+Nothing here needs one. ADR 0020 later removed the search-engine connector altogether: this check
+is the only outside view.
 
 ### 7. Training data
 

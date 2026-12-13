@@ -1,10 +1,10 @@
 # Runtime dependencies. Keep this list short: every package is attack surface.
 # Compile the hashed lock file with:
 #   pip-compile --generate-hashes --allow-unsafe --strip-extras -o requirements/base.txt requirements/base.in
-Django>=5.2,<5.3
+Django>=5.2.20,<5.3
 celery>=5.5,<6
 redis>=5,<8
-psycopg[binary]>=3.2,<4
+psycopg[binary]>=3.3.10,<4
 requests>=2.32,<3
 urllib3>=2.2,<3
 certifi
@@ -14,6 +14,6 @@ PyYAML>=6,<7
 defusedxml>=0.7,<1
 # Reads cloud accounts (ADR 0014): AWS's own library builds, signs and parses the calls, and
 # core.netsafe sends them. Only the low-level client: no boto3, no transfer manager.
-botocore>=1.44,<2
+botocore>=1.44.23,<2
 gunicorn>=23,<24
 whitenoise>=6.7,<7

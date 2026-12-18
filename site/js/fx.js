@@ -615,4 +615,36 @@ FX.register("key", {
   finish: function (r) { r.classList.add("is-on"); fxqa(".fx-reads li, .fx-found", r).forEach(function (l) { l.classList.add("on"); }); }
 });
 
+/* 22 · How it works, step 4: the reason it goes first, added up ---------------------------------
+   Each fact lights in turn and adds its points to the meter; the total sets the priority. The
+   numbers follow the real model (remediation/prioritization.py): 2 + 1 + 1 + 2 = 6 of 7. */
+(function () {
+  var r = fxq("#fx-why");
+  if (!r || !("IntersectionObserver" in window)) return;
+  var rows = fxqa(".fx-why-rows li", r), cells = fxqa(".fx-why-meter i", r), n = fxq(".fx-why-n", r);
+  function fill(k) { cells.forEach(function (c, i) { c.classList.toggle("on", i < k); }); n.textContent = k; }
+  var run = fxRun(function () {
+    delete r.dataset.run;
+    rows.forEach(function (x) { x.classList.add("on"); });
+    fill(6);
+    fxq(".fx-why-say", r).textContent = "Score 6 of 7, so Immediate: fix within 3 days.";
+  });
+  fxOnShow(r, function () {
+    if (FX.calm()) return;
+    run.start();
+    r.dataset.run = "";
+    rows.forEach(function (x) { x.classList.remove("on"); });
+    fill(0);
+    var total = 0;
+    rows.forEach(function (row, i) {
+      var from = total;
+      total += +row.dataset.pts;
+      run.after(300 + i * 750, function () { row.classList.add("on"); });
+      for (var c = from; c < total; c++) (function (c) { run.after(450 + i * 750 + (c - from) * 130, function () { fill(c + 1); }); })(c);
+    });
+    run.after(3500, function () { r.dataset.run = "v"; });
+    run.after(4200, run.stop);
+  });
+})();
+
 FX.start();

@@ -1034,3 +1034,28 @@ li[data-st="over"] > .fx-due-st { border-color: var(--red-line); background: var
   .fx-lvl-card b { display: none; }
   .fx-lvl-n { color: var(--band-text); font-size: 12px; }
 }
+
+/* 20 · Glossary notes on acronyms: tap, focus or hover to read; Escape closes -------------------- */
+.fx-gl { position: relative; display: inline; }
+.fx-gl-b { display: inline; padding: 0; border: 0; background: none; color: inherit; font: inherit; line-height: inherit; cursor: help; }
+.fx-gl-b abbr[title] { text-decoration: underline dotted; text-decoration-color: var(--accent); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+.fx-gl-b:hover abbr, .fx-gl-b[aria-expanded="true"] abbr { color: var(--accent); }
+.fx-gl-b:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+.fx-gl-n { color: var(--text-2); font-size: 0.92em; }
+.fx-gl-n::before { content: " ("; }
+.fx-gl-n::after { content: ")"; }
+.js .fx-gl-n {
+  --dx: 0px;
+  position: absolute; left: 0; top: calc(100% + 8px); z-index: 30; display: none; width: max-content; max-width: min(280px, 86vw);
+  padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--panel-2); box-shadow: 0 10px 28px rgba(31, 30, 28, 0.16);
+  color: var(--text); font: 400 13px/1.45 var(--sans); letter-spacing: 0; text-align: left; text-transform: none; white-space: normal;
+  transform: translateX(var(--dx));
+}
+.js .fx-gl-n::before, .js .fx-gl-n::after { content: none; }
+.js .fx-gl.is-open .fx-gl-n { display: block; }
+.fx-gls { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+.fx-gls-h { color: var(--text-3); }
+.fx-gls ul { display: contents; list-style: none; }
+.fx-gls li { color: var(--text-3); }
+.fx-gls .fx-gl-b { color: var(--text-2); font-weight: 600; }
+.js .fx-gls .fx-gl-n { top: auto; bottom: calc(100% + 8px); }

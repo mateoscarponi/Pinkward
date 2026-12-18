@@ -1173,4 +1173,57 @@ FX.register("takedown", {
   });
 })();
 
+/* 20 · Glossary notes on acronyms -----------------------------------------------------------------
+   Each marked acronym is a button. Tap or click pins its note open; keyboard focus and a mouse
+   hover open it too; Escape, a tap elsewhere or leaving closes it. The note is kept on screen.
+   Without scripts the note reads inline, in brackets. */
+(function () {
+  var all = fxqa(".fx-gl");
+  if (!all.length) return;
+  var cur = null, pinned = false, at = 0;
+  function place(g) {
+    var n = fxq(".fx-gl-n", g);
+    n.style.setProperty("--dx", "0px");
+    var b = n.getBoundingClientRect(), pad = 12, dx = 0, lo = 0, hi = document.documentElement.clientWidth;
+    var box = g.closest(".vig, figure");
+    if (box) { var c = box.getBoundingClientRect(); lo = Math.max(lo, c.left); hi = Math.min(hi, c.right); }
+    if (b.right > hi - pad) dx = hi - pad - b.right;
+    if (b.left + dx < lo + pad) dx = lo + pad - b.left;
+    n.style.setProperty("--dx", Math.round(dx) + "px");
+  }
+  function open(g) {
+    if (cur === g) return;
+    close();
+    cur = g;
+    at = Date.now();
+    g.classList.add("is-open");
+    fxq(".fx-gl-b", g).setAttribute("aria-expanded", "true");
+    place(g);
+  }
+  function close() {
+    if (!cur) return;
+    cur.classList.remove("is-open");
+    fxq(".fx-gl-b", cur).setAttribute("aria-expanded", "false");
+    cur = null;
+    pinned = false;
+  }
+  all.forEach(function (g) {
+    var b = fxq(".fx-gl-b", g);
+    b.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (cur === g && pinned) { close(); return; }
+      if (cur === g && Date.now() - at > 400) { close(); return; }
+      open(g);
+      pinned = true;
+    });
+    b.addEventListener("focus", function () { open(g); });
+    b.addEventListener("blur", function () { if (cur === g) close(); });
+    g.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") open(g); });
+    g.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse" && cur === g && !pinned && document.activeElement !== b) close(); });
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && cur) close(); });
+  document.addEventListener("click", function (e) { if (cur && !cur.contains(e.target)) close(); });
+  window.addEventListener("resize", function () { if (cur) place(cur); });
+})();
+
 FX.start();

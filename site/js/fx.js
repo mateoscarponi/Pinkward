@@ -816,4 +816,138 @@ FX.register("takedown", {
   }
 });
 
+/* 16 · Product tour, mail in your name: from watching mail to refusing forgeries --------------------
+   Six steps from p=none to p=reject. At each step three messages run to the mail check: your own
+   pass, forged ones are delivered, sent to spam, then refused. Back and Next walk the steps. */
+(function () {
+  var r = fxq("#fx-dm");
+  if (!r) return;
+  var NAMES = ["Watch only", "Read the reports", "Fix your own senders", "Send forged mail to spam", "Check the reports again", "Refuse forged mail"];
+  var POL = ["none", "none", "none", "quarantine", "quarantine", "reject"];
+  var GLOSS = { none: "means watch only: mail is delivered and you get daily reports.", quarantine: "means send to spam: mail that fails the checks goes to the spam folder.", reject: "means refuse: mail that fails the checks is never delivered." };
+  var CHECK = [
+    ["ok", "Reports are arriving. Nothing is blocked yet."],
+    ["no", "The reports show one of your own senders failing: the invoicing service fails DKIM."],
+    ["no", "1 of yours failing: the invoicing service fails DKIM. Publish its signing key before you tighten anything."],
+    ["ok", "Forged mail now goes to spam. Your own mail still arrives."],
+    ["ok", "The reports show refusing will not block your own mail."],
+    ["ok", "Done. Forged mail is refused, and your own mail arrives."]];
+  var NEXT = ["Next: read the reports", "Next: fix your own senders", "Next: send forged mail to spam", "Next: check the reports again", "Next: refuse forged mail", "All six steps done"];
+  var lanes = fxqa(".fx-dm-lanes li", r), next = fxq(".fx-dm-next", r), back = fxq(".fx-dm-back", r), check = fxq(".fx-dm-check", r);
+  var step = 3, busy = false, own = [];
+  function later(ms, fn) { own.push(window.setTimeout(fn, ms)); }
+  function stopOwn() { own.forEach(window.clearTimeout); own = []; busy = false; r.classList.remove("is-moving"); }
+  function out(k, s) {
+    if (k === "own") return ["go", "ok", "sev-ok", "Delivered"];
+    if (k === "bill") return s <= 3 ? ["go", "warn", "sev-urg", "Delivered · fails DKIM"] : ["go", "ok", "sev-ok", "Delivered"];
+    return s < 4 ? ["go", "bad", "sev-imm", "Delivered · forged"] : s < 6 ? ["stop", "warn", "sev-urg", "Sent to spam"] : ["stop", "ok", "sev-ok", "Refused"];
+  }
+  function nav() {
+    next.setAttribute("aria-disabled", busy || step >= 6 ? "true" : "false");
+    back.setAttribute("aria-disabled", busy || step <= 1 ? "true" : "false");
+  }
+  function verdict(s) {
+    var c = CHECK[s - 1];
+    check.dataset.c = c[0];
+    check.textContent = c[1];
+  }
+  function apply(s, after, end) {
+    step = s;
+    r.dataset.pol = POL[s - 1];
+    fxqa(".fx-dm-steps li", r).forEach(function (li, i) {
+      li.classList.toggle("done", i + 1 < s);
+      if (i + 1 === s) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
+    });
+    fxq(".fx-dm-n", r).textContent = s;
+    fxq(".fx-dm-cur", r).textContent = NAMES[s - 1];
+    fxq(".fx-dm-p", r).textContent = "p=" + POL[s - 1];
+    fxq(".fx-dm-gloss", r).innerHTML = "<b>p=" + POL[s - 1] + "</b> " + GLOSS[POL[s - 1]];
+    next.textContent = NEXT[s - 1];
+    lanes.forEach(function (l) {
+      var o = out(l.dataset.k, s), pill = fxq(".fx-dm-out", l);
+      l.dataset.o = o[0];
+      l.dataset.tone = o[1];
+      pill.className = "sev " + o[2] + " fx-dm-out";
+      pill.textContent = o[3];
+    });
+    if (!after) { verdict(s); nav(); return; }
+    busy = true;
+    r.classList.add("is-moving");
+    lanes.forEach(function (l) { l.classList.add("rst"); l.classList.remove("arr"); });
+    void r.offsetWidth;
+    lanes.forEach(function (l) { l.classList.remove("rst"); });
+    check.dataset.c = "wait";
+    check.textContent = "Reading this week's reports…";
+    nav();
+    lanes.forEach(function (l, i) { after(150 + i * 140, function () { l.classList.add("arr"); }); });
+    after(150 + lanes.length * 140 + 450, function () {
+      busy = false;
+      r.classList.remove("is-moving");
+      verdict(s);
+      nav();
+      if (end) end();
+    });
+  }
+  function go(d) {
+    if (r.getAttribute("data-state") === "playing") FX.finish("dmarc");
+    else if (busy) return;
+    var s = step + d;
+    if (s < 1 || s > 6) return;
+    stopOwn();
+    apply(s, FX.calm() ? null : later, function () { own = []; });
+    fxq(".fx-dm-say", r).textContent = "Step " + s + " of 6: " + NAMES[s - 1] + ". " + CHECK[s - 1][1];
+  }
+  FX.register("dmarc", {
+    root: "#fx-dm",
+    init: function () {
+      next.addEventListener("click", function () { go(1); });
+      back.addEventListener("click", function () { go(-1); });
+      FX.onCalm(function (on) { if (on && busy) { stopOwn(); apply(step); } });
+      nav();
+    },
+    reset: function () { stopOwn(); apply(1); },
+    play: function (root, t) {
+      apply(1, t.after);
+      t.after(1700, function () { apply(2, t.after); });
+      t.after(3300, function () { apply(3, t.after, t.done); });
+    },
+    finish: function () { if (r.getAttribute("data-state") !== "done") { stopOwn(); apply(3); } }
+  });
+})();
+
+/* 17 · Mail in your name: every sender, filed in its tray -------------------------------------------
+   Messages from the daily reports are filed one by one into four trays, and the counts climb. */
+(function () {
+  var r = fxq("#fx-tray");
+  if (!r) return;
+  var rows = fxqa(".fx-tray-rows li", r), now = fxq(".fx-tray-now", r);
+  var MAIL = [[0, "192.0.2.25 · office mail"], [1, "198.51.100.22 · invoicing"], [0, "192.0.2.26 · office mail"], [2, "lists.partner.example"], [3, "203.0.113.7 · unknown"], [0, "192.0.2.25 · office mail"], [1, "198.51.100.22 · invoicing"], [2, "lists.partner.example"]];
+  var PER = [3, 2, 2, 1];
+  function count(i, k) {
+    var b = fxq(".fx-tray-n b", rows[i]);
+    b.textContent = fxNum(+b.dataset.to * k / PER[i]);
+    rows[i].style.setProperty("--p", (k / PER[i]).toFixed(3));
+  }
+  FX.register("trays", {
+    root: "#fx-tray",
+    reset: function () { rows.forEach(function (x, i) { count(i, 0); x.classList.remove("hit"); }); now.textContent = "Waiting for the reports"; },
+    play: function (root, t) {
+      var seen = [0, 0, 0, 0];
+      MAIL.forEach(function (m, j) {
+        t.after(250 + j * 450, function () {
+          seen[m[0]]++;
+          count(m[0], seen[m[0]]);
+          now.textContent = "Filing: from " + m[1];
+          rows.forEach(function (x, i) { x.classList.toggle("hit", i === m[0]); });
+        });
+      });
+      t.after(250 + MAIL.length * 450 + 200, t.done);
+    },
+    finish: function () {
+      rows.forEach(function (x, i) { count(i, PER[i]); x.style.removeProperty("--p"); x.classList.remove("hit"); });
+      now.textContent = "All filed, from 22 daily reports";
+    }
+  });
+})();
+
 FX.start();

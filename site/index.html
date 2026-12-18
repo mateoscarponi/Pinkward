@@ -727,15 +727,27 @@
                 <span class="sev sev-urg">Monitoring only</span>
                 <span class="mail-stat">18,048 messages in 14 days · 80% pass</span>
               </div>
-              <div class="mail-steps">
-                <ol class="mail-track"><li class="done"></li><li class="done"></li><li class="now"></li><li></li><li></li><li></li></ol>
-                <div class="mail-ends">
-                  <span><b class="mono">p=none</b>only watch</span>
-                  <span class="mail-now"><b>Step 3 of 6</b>Fix your own senders</span>
-                  <span><b class="mono">p=reject</b>block forged mail</span>
-                </div>
+              <div class="fx-dm" id="fx-dm" data-pol="none">
+                <div class="fx-dm-top"><p class="fx-dm-count">Step <b class="fx-dm-n">3</b> of 6: <span class="fx-dm-cur">Fix your own senders</span></p><ol class="fx-dm-steps" aria-label="Six steps from only watching to refusing forged mail"><li class="done"><span class="mono">1</span><span class="fx-dm-sn">Watch only</span></li><li class="done"><span class="mono">2</span><span class="fx-dm-sn">Read the reports</span></li><li aria-current="step"><span class="mono">3</span><span class="fx-dm-sn">Fix your own senders</span></li><li><span class="mono">4</span><span class="fx-dm-sn">Send forged mail to spam</span></li><li><span class="mono">5</span><span class="fx-dm-sn">Check the reports again</span></li><li><span class="mono">6</span><span class="fx-dm-sn">Refuse forged mail</span></li></ol></div>
+                <p class="fx-dm-rec"><code class="mono">v=DMARC1; <mark class="fx-dm-p">p=none</mark>; rua=mailto:reports@example.com</code><span class="fx-dm-gloss"><b>p=none</b> means watch only: mail is delivered and you get daily reports.</span></p>
+                <ul class="fx-dm-lanes">
+                  <li data-k="own" data-o="go" data-tone="ok"><span class="fx-dm-from"><b>Office mail</b><span class="mono">192.0.2.25 · yours</span></span><span class="fx-dm-track" aria-hidden="true"><span class="fx-dm-gate"></span><span class="fx-dm-run"><span class="fx-dm-env"><svg class="i"><use href="#i-mail"/></svg></span></span></span><span class="sev sev-ok fx-dm-out">Delivered</span></li>
+                  <li data-k="bill" data-o="go" data-tone="warn"><span class="fx-dm-from"><b>Invoices</b><span class="mono">198.51.100.22 · yours</span></span><span class="fx-dm-track" aria-hidden="true"><span class="fx-dm-gate"></span><span class="fx-dm-run"><span class="fx-dm-env"><svg class="i"><use href="#i-mail"/></svg></span></span></span><span class="sev sev-urg fx-dm-out">Delivered · fails DKIM</span></li>
+                  <li data-k="forge" data-o="go" data-tone="bad"><span class="fx-dm-from"><b>Claims to be you</b><span class="mono">203.0.113.7 · not yours</span></span><span class="fx-dm-track" aria-hidden="true"><span class="fx-dm-gate"></span><span class="fx-dm-run"><span class="fx-dm-env"><svg class="i"><use href="#i-mail"/></svg></span></span></span><span class="sev sev-imm fx-dm-out">Delivered · forged</span></li>
+                </ul>
+                <p class="fx-dm-check" data-c="no">1 of yours failing: the invoicing service fails DKIM. Publish its signing key before you tighten anything.</p>
+                <div class="fx-dm-nav"><button type="button" class="fx-dm-back">Back</button><button type="button" class="fx-dm-next">Next: send forged mail to spam</button></div>
+                <p class="sr-only fx-dm-say" aria-live="polite"></p>
               </div>
-              <div class="scr-chips"><span class="sev sev-imm">Forged mail delivered</span><span class="sev sev-urg">1 of yours failing</span><span class="sev sev-pla">2 to decide</span></div>
+              <div class="fx-tray" id="fx-tray">
+                <p class="fx-tray-h"><span class="scr-k">Who sends mail as example.com</span><span class="fx-tray-now">All filed, from 22 daily reports</span></p>
+                <ol class="fx-tray-rows">
+                  <li data-t="pass"><span class="fx-tray-t"><b>Yours and passing</b><small>Office mail, 192.0.2.25. SPF and DKIM both pass.</small></span><span class="fx-tray-n"><b class="mono" data-to="14438">14,438</b><small class="mono">80%</small></span><span class="fx-tray-bar" aria-hidden="true"><i></i></span></li>
+                  <li data-t="fail"><span class="fx-tray-t"><b>Yours but failing</b><small>Invoicing service, 198.51.100.22. DKIM fails: publish its signing key.</small></span><span class="fx-tray-n"><b class="mono" data-to="2912">2,912</b><small class="mono">16%</small></span><span class="fx-tray-bar" aria-hidden="true"><i></i></span></li>
+                  <li data-t="list"><span class="fx-tray-t"><b>Forwarded by a mailing list</b><small>lists.partner.example. Forwarding breaks SPF; DKIM still passes.</small></span><span class="fx-tray-n"><b class="mono" data-to="641">641</b><small class="mono">3.6%</small></span><span class="fx-tray-bar" aria-hidden="true"><i></i></span></li>
+                  <li data-t="forge"><span class="fx-tray-t"><b>Forging you</b><small>203.0.113.7. Fails SPF and DKIM, no link to you.</small></span><span class="fx-tray-n"><b class="mono" data-to="57">57</b><small class="mono">0.3%</small></span><span class="fx-tray-bar" aria-hidden="true"><i></i></span></li>
+                </ol>
+              </div>
             </div>
           </div>
         </div>

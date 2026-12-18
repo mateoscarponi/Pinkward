@@ -272,4 +272,41 @@ FX.register("preview", {
   }
 });
 
+/* 4 · Every claim, with its file -----------------------------------------------------------------
+   Each claim in the strip checks itself in turn; selecting one (click, tap, Enter, or pointing with
+   a mouse) shows the file in the repository that backs it. The file names become links once the
+   repository address is known (site.js). */
+FX.register("claims", {
+  root: "#fx-claims",
+  init: function (r) {
+    var buttons = fxqa(".fx-claim", r);
+    var src = fxq(".fx-src", r);
+    var status = fxq("#fx-src-status");
+    var hover = window.matchMedia("(hover: hover) and (pointer: fine)");
+    function select(b) {
+      buttons.forEach(function (x) {
+        var on = x === b;
+        x.setAttribute("aria-expanded", on ? "true" : "false");
+        document.getElementById(x.getAttribute("aria-controls")).classList.toggle("is-on", on);
+      });
+      src.classList.toggle("has", !!b);
+      if (b && status) {
+        var panel = document.getElementById(b.getAttribute("aria-controls"));
+        status.textContent = b.textContent + ": " + fxq(".fx-src-file", panel).textContent;
+      }
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener("click", function () { select(b.getAttribute("aria-expanded") === "true" ? null : b); });
+      b.addEventListener("mouseenter", function () { if (hover.matches) select(b); });
+      b.addEventListener("keydown", function (e) { if (e.key === "Escape") select(null); });
+    });
+  },
+  reset: function (r) { fxqa(".fx-claim", r).forEach(function (b) { b.classList.remove("is-ok"); }); },
+  play: function (r, t) {
+    fxqa(".fx-claim", r).forEach(function (b, i) { t.after(250 + i * 380, function () { b.classList.add("is-ok"); }); });
+    t.after(2700, t.done);
+  },
+  finish: function (r) { fxqa(".fx-claim", r).forEach(function (b) { b.classList.add("is-ok"); }); }
+});
+
 FX.start();

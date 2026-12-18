@@ -159,12 +159,26 @@
     </div>
 
     <div class="container">
-      <ul class="trust" aria-label="The basics">
-        <li><svg class="i"><use href="#i-check"/></svg>Apache 2.0 licence</li>
-        <li><svg class="i"><use href="#i-check"/></svg>Self-hosted</li>
-        <li><svg class="i"><use href="#i-check"/></svg>Only what you prove is yours</li>
-        <li><svg class="i"><use href="#i-check"/></svg>No internet-wide scans</li>
-      </ul>
+      <div class="fx-claims" id="fx-claims">
+        <ul class="trust fx-claim-list" aria-label="The basics, each with the file that backs it">
+          <li><button type="button" class="fx-claim" id="fx-c0" aria-expanded="false" aria-controls="fx-s0"><span class="fx-box" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span>Apache 2.0 licence</button></li>
+          <li><button type="button" class="fx-claim" id="fx-c1" aria-expanded="false" aria-controls="fx-s1"><span class="fx-box" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span>Self-hosted</button></li>
+          <li><button type="button" class="fx-claim" id="fx-c2" aria-expanded="false" aria-controls="fx-s2"><span class="fx-box" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span>Only what you prove is yours</button></li>
+          <li><button type="button" class="fx-claim" id="fx-c3" aria-expanded="false" aria-controls="fx-s3"><span class="fx-box" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span>No internet-wide scans</button></li>
+          <li><button type="button" class="fx-claim" id="fx-c4" aria-expanded="false" aria-controls="fx-s4"><span class="fx-box" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span>1,272 automated tests</button></li>
+          <li><button type="button" class="fx-claim" id="fx-c5" aria-expanded="false" aria-controls="fx-s5"><span class="fx-box" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span>20 design decisions</button></li>
+        </ul>
+        <div class="fx-src">
+          <p class="fx-src-hint">Each claim names the file in the repository that backs it. Select one to see it.</p>
+          <div class="fx-src-p" id="fx-s0" role="region" aria-labelledby="fx-c0"><p class="fx-src-file"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg><span class="repo-ref mono" data-repo-path="LICENSE"><abbr title="the licence file">LICENSE</abbr></span></p><p class="fx-src-t"><b>Apache 2.0 licence.</b> The licence file starts with "Apache License, Version 2.0": you may use, change and share the code, for free.</p></div>
+          <div class="fx-src-p" id="fx-s1" role="region" aria-labelledby="fx-c1"><p class="fx-src-file"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg><span class="repo-ref mono" data-repo-path="docker-compose.yml">docker-compose.yml</span></p><p class="fx-src-t"><b>Self-hosted.</b> It starts the database, the cache, the web app and two background services on your own server. There is no hosted service.</p></div>
+          <div class="fx-src-p" id="fx-s2" role="region" aria-labelledby="fx-c2"><p class="fx-src-file"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg><span class="repo-ref mono" data-repo-path="ETHICS.md"><abbr title="the ethics file">ETHICS</abbr>.md</span></p><p class="fx-src-t"><b>Only what you prove is yours.</b> Nothing runs outside a verified scope. Proof is a DNS text record, a file on your website, reverse DNS, registry records or a statement from your national computer emergency team.</p></div>
+          <div class="fx-src-p" id="fx-s3" role="region" aria-labelledby="fx-c3"><p class="fx-src-file"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg><span class="repo-ref mono" data-repo-path="ETHICS.md"><abbr title="the ethics file">ETHICS</abbr>.md</span></p><p class="fx-src-t"><b>No internet-wide scans.</b> It never searches the whole internet, a country, a sector or a vendor. This is a hard limit, not a setting.</p></div>
+          <div class="fx-src-p" id="fx-s4" role="region" aria-labelledby="fx-c4"><p class="fx-src-file"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg><span class="repo-ref mono" data-repo-path="docs/validation.md">docs/validation.md</span></p><p class="fx-src-t"><b>1,272 automated tests.</b> 1,272 passed on 6 Dec 2026, and none of them can reach the internet, call a language model or touch a cloud account.</p></div>
+          <div class="fx-src-p" id="fx-s5" role="region" aria-labelledby="fx-c5"><p class="fx-src-file"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg><span class="repo-ref mono" data-repo-path="docs/adr/">docs/adr/</span></p><p class="fx-src-t"><b>20 design decisions.</b> Twenty short records of what was chosen and why, numbered and dated.</p></div>
+        </div>
+        <p class="sr-only" id="fx-src-status" aria-live="polite"></p>
+      </div>
     </div>
   </section>
 

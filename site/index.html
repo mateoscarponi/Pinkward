@@ -823,7 +823,7 @@
                 <div class="fx-vend-chart">
                   <div class="fx-vend-axis" aria-hidden="true"><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span><span>Jan</span></div>
                   <div class="fx-vend-row" data-end="90"><p class="fx-vend-who"><span class="access-ico"><svg class="i"><use href="#i-users"/></svg></span><span class="scr-t">Harborlight IT Services<small>Remote-access account · until 2026-11-30</small></span><span class="sev sev-imm fx-vend-st">Past its end date</span></p><div class="fx-vend-lane" aria-hidden="true"><span class="fx-vend-bar fx-vend-b0"></span><span class="fx-vend-over"></span><span class="fx-vend-now"></span></div></div>
-                  <div class="fx-vend-row" data-end="156"><p class="fx-vend-who"><span class="access-ico"><svg class="i"><use href="#i-key"/></svg></span><span class="scr-t">Tidewater Advisory, consultant<small>Read only · until 2027-02-04</small></span><span class="tag tag-ok fx-vend-st">Active</span></p><div class="fx-vend-lane" aria-hidden="true"><span class="fx-vend-bar fx-vend-b1"></span><span class="fx-vend-over"></span><span class="fx-vend-now"></span></div></div>
+                  <div class="fx-vend-row" data-end="156"><p class="fx-vend-who"><span class="access-ico"><svg class="i"><use href="#i-key"/></svg></span><span class="scr-t">Tidewater Advisory, consultant<small>Read and work · until 2027-02-04</small></span><span class="tag tag-ok fx-vend-st">Active</span></p><div class="fx-vend-lane" aria-hidden="true"><span class="fx-vend-bar fx-vend-b1"></span><span class="fx-vend-over"></span><span class="fx-vend-now"></span></div></div>
                 </div>
                 <label class="fx-vend-lab"><span>Move the date</span><input class="fx-vend-in" type="range" min="0" max="152" step="1" value="107" aria-valuetext="2026-12-17"></label>
                 <div class="fx-vend-issue"><p class="fx-vend-ih"><span class="scr-k">Problem opened by itself</span><b>Vendor access past its end date</b><span class="sev sev-imm">Immediate</span></p><p>Harborlight IT Services still has a remote-access account. Its access ended on <span class="mono">2026-11-30</span>. Turn the account off, or record a new end date.</p></div>
@@ -1101,20 +1101,34 @@
             <div class="scr-top" aria-hidden="true"><span class="scr-brand"><svg class="brand-mark" viewBox="0 0 32 32"><path class="bm-wave" d="M2 22c3.6 0 4.4-3.6 8-3.6s4.4 3.6 8 3.6 4.4-3.6 8-3.6"/><rect class="bm-wall" x="21" y="5" width="5" height="22" rx="1.6"/></svg>Breakwater</span><span class="scr-org">Saltmarsh Logistics (training)</span></div>
             <div class="scr-body">
               <div class="scr-head tone-green"><p class="scr-group">Prove it</p><p class="scr-title">Summary report</p></div>
-              <div class="report-score">
-                <p><b>24</b><span>/ 100</span></p>
-                <svg class="spark" viewBox="0 0 220 44" aria-hidden="true"><path d="M2 36 L40 35 L80 34 L110 33 L130 14 L150 14 L165 33 L218 33"/></svg>
-                <span class="scr-k">Security score, example</span>
+              <div class="fx-rp" id="fx-rp">
+                <p class="fx-rp-k">Summary report · Saltmarsh Logistics (training) · October to December 2026</p>
+                <div class="fx-rp-score">
+                  <p class="fx-rp-num"><b>24</b><span>/ 100 security score</span><small>Up from 15 in September · 6 problems verified fixed</small></p>
+                  <svg class="fx-rp-spark" viewBox="0 0 200 60" role="img" aria-label="The score rose from 15 in September to 24 in December"><path class="fx-rp-area" d="M4 46 L68 43 L132 38 L196 30 L196 58 L4 58Z"/><path class="fx-rp-line" pathLength="1" d="M4 46 L68 43 L132 38 L196 30"/><circle cx="196" cy="30" r="4"/></svg>
+                </div>
+                <div class="fx-rp-part">
+                  <h4>What was fixed</h4>
+                  <ul>
+                    <li><span class="sev sev-ok">Verified fixed</span><span><abbr title="virtual private network: the gateway staff use to work from home">VPN</abbr> with a flaw criminals already use, <span class="mono">192.0.2.10</span>: updated, checked again on 17 Dec</span><span class="fx-rp-f">Protect</span></li>
+                  </ul>
+                </div>
+                <div class="fx-rp-part">
+                  <h4>What is still open, and why</h4>
+                  <ul>
+                    <li><span class="sev sev-imm">Late</span><span>9 problems past their deadline, 7 of them Immediate, such as Remote Desktop open on <span class="mono">192.0.2.30</span></span><span class="fx-rp-f">Protect</span></li>
+                    <li><span class="sev sev-pla">Accepted</span><span>The old file server: risk accepted by two administrators until 2027-01-15</span><span class="fx-rp-f">Govern</span></li>
+                  </ul>
+                </div>
+                <div class="fx-rp-part">
+                  <h4>What we need from you</h4>
+                  <ul>
+                    <li><span class="sev fx-rp-ask">Decision</span><span>May the fuel tank controller be tested in a maintenance window, or stay passive?</span><span class="fx-rp-f">Govern</span></li>
+                    <li><span class="sev fx-rp-ask">Decision</span><span>A budget to replace the old file server before 2027-01-15</span><span class="fx-rp-f">Govern</span></li>
+                  </ul>
+                </div>
+                <p class="fx-rp-note">Tags name the <abbr title="US National Institute of Standards and Technology">NIST</abbr> Cybersecurity Framework 2.0 function each line belongs to (Govern, Identify, Protect, Detect, Respond, Recover). Guidance it follows, not a certification.</p>
               </div>
-              <div class="tiles tiles-3">
-                <div class="tile tile-blue"><span>How hidden you are <small>counts 50%</small></span><b>0</b></div>
-                <div class="tile tile-amber"><span>Security settings <small>counts 30%</small></span><b>80</b></div>
-                <div class="tile tile-green"><span>Alarms that work <small>counts 20%</small></span><b>0</b></div>
-              </div>
-              <ul class="scr-list">
-                <li><span class="sev sev-imm">Late</span><span class="scr-t">9 problems past their deadline<small>7 of them Immediate</small></span><span></span></li>
-                <li><span class="sev sev-ok">Fixed</span><span class="scr-t">Remote Desktop closed to the internet<small>Verified fixed by a retest, with evidence</small></span><span></span></li>
-              </ul>
             </div>
           </div>
         </div>

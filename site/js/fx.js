@@ -1283,6 +1283,27 @@ FX.register("takedown", {
   });
 })();
 
+/* 31 · Who it is for, sign-off: one page your boss can read ---------------------------------------
+   The summary report writes itself once: the score climbs from September's 15 to 24 as its line is
+   drawn, then what was fixed, what is still open and what is needed from you appear in turn. */
+FX.register("report", {
+  root: "#fx-rp",
+  reset: function (r) { fxq(".fx-rp-num b", r).textContent = "15"; },
+  play: function (r, t) {
+    var b = fxq(".fx-rp-num b", r), start = null;
+    t.after(200, function () {
+      t.frame(function tick(now) {
+        if (start === null) start = now;
+        var p = Math.min(1, (now - start) / 1100);
+        b.textContent = String(Math.round(15 + 9 * (1 - Math.pow(1 - p, 3))));
+        if (p < 1) t.frame(tick);
+      });
+    });
+    t.after(2700, t.done);
+  },
+  finish: function (r) { fxq(".fx-rp-num b", r).textContent = "24"; }
+});
+
 /* 20 · Glossary notes on acronyms -----------------------------------------------------------------
    Each marked acronym is a button. Tap or click pins its note open; keyboard focus and a mouse
    hover open it too; Escape, a tap elsewhere or leaving closes it. The note is kept on screen.

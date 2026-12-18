@@ -1226,6 +1226,37 @@ FX.register("takedown", {
   });
 })();
 
+/* 29 · How it's built: a record nobody can quietly rewrite -----------------------------------------
+   Five activity-record events, each with the real SHA-256 of (previous hash | time|who|what).
+   "Change event 3" moves one date by a year: its hash changes, so event 4's "previous" no longer
+   matches and the chain shows broken from there. "Restore" puts it back. On entry the links are
+   written one after the other. */
+(function () {
+  var r = fxq("#fx-hc");
+  if (!r) return;
+  var OLD = "2bc18fa0…ab6b", NEW = "5a1bfeb0…f641";
+  var change = fxq(".fx-hc-change", r), restore = fxq(".fx-hc-restore", r), flags = fxqa(".fx-hc-flag", r);
+  function set(broken) {
+    r.classList.toggle("is-broken", broken);
+    fxq(".fx-hc-t", r).textContent = broken ? "Five events, one broken chain" : "Five events, one unbroken chain";
+    fxq(".fx-hc-date", r).textContent = broken ? "2028-01-15" : "2027-01-15";
+    fxq('[data-i="2"] .fx-hc-self', r).textContent = broken ? NEW : OLD;
+    var say = ["", "", "Changed later: 2027 became 2028", "Broken here: \"previous\" no longer matches event 3", "Cannot be trusted either"];
+    flags.forEach(function (f, i) { f.textContent = broken ? say[i] : ""; });
+    fxq("use", fxq(".fx-hc-status", r)).setAttribute("href", broken ? "#i-x" : "#i-check");
+    fxq(".fx-hc-msg", r).textContent = broken ? "Chain broken after event 3 · events 4 and 5 can no longer be trusted" : "Chain verified · 5 of 5 events match";
+    change.disabled = broken;
+    restore.disabled = !broken;
+  }
+  change.addEventListener("click", function () { FX.finish("chain"); set(true); restore.focus(); });
+  restore.addEventListener("click", function () { FX.finish("chain"); set(false); change.focus(); });
+  FX.register("chain", {
+    root: "#fx-hc",
+    play: function (root, t) { t.after(2300, t.done); },
+    finish: function () {}
+  });
+})();
+
 /* 20 · Glossary notes on acronyms -----------------------------------------------------------------
    Each marked acronym is a button. Tap or click pins its note open; keyboard focus and a mouse
    hover open it too; Escape, a tap elsewhere or leaving closes it. The note is kept on screen.

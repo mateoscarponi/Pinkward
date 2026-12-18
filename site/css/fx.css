@@ -1098,6 +1098,63 @@ li[data-st="over"] > .fx-due-st { border-color: var(--red-line); background: var
   .fx-al-path .fx-al-ip, .fx-al-path i:nth-of-type(3) { display: none; }
 }
 
+/* 29 · How it's built: a record nobody can quietly rewrite ----------------------------------------- */
+.fx-hc { margin-top: 22px; padding: clamp(20px, 3vw, 32px); border-radius: 20px; border: 1px solid var(--line-2); background: var(--panel-2); box-shadow: var(--shadow-sm); }
+.fx-hc-head { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 10px 32px; align-items: end; padding-bottom: 18px; border-bottom: 1px solid var(--line-2); }
+.fx-hc-k { margin: 0 0 6px; color: var(--text-3); font: 500 11px/1.4 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; }
+.fx-hc-t { margin: 0; font-size: clamp(21px, 2.2vw, 26px); font-weight: 650; line-height: 1.2; }
+.fx-hc-def { margin: 0; color: var(--text-2); font-size: 14.5px; }
+.fx-hc-def b { color: var(--text); }
+.fx-hc-chain { margin: 0; padding: 0; list-style: none; }
+.fx-hc-ev { position: relative; display: grid; grid-template-columns: 34px minmax(0, 1fr) minmax(0, 15rem); gap: 4px 18px; padding: 14px 8px 14px 0; border-bottom: 1px solid var(--line); transition: background 0.3s, opacity 0.35s, transform 0.35s; }
+.fx-hc-ev:not(:last-child)::after { content: ""; position: absolute; left: 16px; top: 48px; bottom: -14px; width: 2px; background: var(--line-3); transform-origin: 50% 0; transition: transform 0.3s; }
+.fx-hc-n { position: relative; z-index: 1; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--accent-2); background: var(--panel-2); color: var(--accent); font-size: 13px; }
+.fx-hc-meta { margin: 0; color: var(--text-3); font-size: 12px; }
+.fx-hc-what { margin: 2px 0 0; font-size: 15px; line-height: 1.45; }
+.fx-hc-what .mono { font-size: 0.88em; }
+.fx-hc-flag { margin: 4px 0 0; color: var(--red); font-size: 12.5px; font-weight: 600; }
+.fx-hc-flag:empty { display: none; }
+.fx-hc-h { display: grid; gap: 4px; align-content: start; margin: 0; font-size: 12px; }
+.fx-hc-h div { display: flex; justify-content: space-between; gap: 10px; padding-bottom: 3px; border-bottom: 1px dotted var(--line-3); }
+.fx-hc-h dt { color: var(--text-3); font: 500 10.5px/1.6 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; }
+.fx-hc-h dd { margin: 0; padding: 0 4px; border-radius: 4px; white-space: nowrap; transition: background 0.3s, color 0.3s; }
+.fx-hc-date { padding: 0 3px; border-radius: 4px; transition: background 0.3s, color 0.3s; }
+.fx-hc-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; }
+.fx-hc-status { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--green-line); background: var(--green-bg); color: var(--green); font-size: 13px; }
+.fx-hc-status .i { width: 16px; height: 16px; stroke-width: 2.4; }
+.fx-hc-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.fx-hc-btns .btn[disabled] { opacity: 0.45; cursor: not-allowed; }
+.fx-hc-how { margin: 14px 0 0; color: var(--text-3); font-size: 12px; }
+.fx-hc.is-broken .fx-hc-status { border-color: var(--red-line); background: var(--red-bg); color: var(--red); }
+.fx-hc.is-broken [data-i="2"] .fx-hc-self, .fx-hc.is-broken .fx-hc-date { background: var(--amber-bg); color: var(--amber); }
+.fx-hc.is-broken [data-i="3"] .fx-hc-prev { background: var(--red-bg); color: var(--red); text-decoration: line-through; }
+.fx-hc.is-broken [data-i="2"]::after { background: repeating-linear-gradient(var(--red-dot) 0 4px, transparent 4px 8px); }
+.fx-hc.is-broken [data-i="3"], .fx-hc.is-broken [data-i="4"] { background: linear-gradient(90deg, var(--red-bg), transparent 70%); }
+.fx-hc.is-broken [data-i="3"] .fx-hc-n, .fx-hc.is-broken [data-i="4"] .fx-hc-n { border-color: var(--red-dot); color: var(--red); }
+/* On entry: the links are written one after the other (start state only dims). */
+#fx-hc[data-state="idle"] .fx-hc-ev { opacity: 0.35; }
+#fx-hc[data-state="idle"] .fx-hc-ev::after { transform: scaleY(0); }
+#fx-hc[data-state="playing"] .fx-hc-ev { animation: fx-hc-in 0.4s ease-out both; }
+#fx-hc[data-state="playing"] .fx-hc-ev::after { animation: fx-hc-link 0.3s ease-out both; }
+#fx-hc[data-state="playing"] [data-i="1"], #fx-hc[data-state="playing"] [data-i="0"]::after { animation-delay: 0.35s; }
+#fx-hc[data-state="playing"] [data-i="2"], #fx-hc[data-state="playing"] [data-i="1"]::after { animation-delay: 0.7s; }
+#fx-hc[data-state="playing"] [data-i="3"], #fx-hc[data-state="playing"] [data-i="2"]::after { animation-delay: 1.05s; }
+#fx-hc[data-state="playing"] [data-i="4"], #fx-hc[data-state="playing"] [data-i="3"]::after { animation-delay: 1.4s; }
+@keyframes fx-hc-in { from { opacity: 0.35; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes fx-hc-link { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@media (max-width: 860px) { .fx-hc-head { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) {
+  .fx-hc-ev { grid-template-columns: 30px minmax(0, 1fr); gap: 6px 12px; }
+  .fx-hc-n { width: 30px; height: 30px; }
+  .fx-hc-ev:not(:last-child)::after { left: 14px; top: 44px; }
+  .fx-hc-h { grid-column: 2; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .fx-hc-h div { flex-direction: column; gap: 0; border-bottom: 0; padding: 0; }
+  .fx-hc-h dd { padding: 0; }
+  .fx-hc-ev { padding: 12px 0; }
+  .fx-hc-def { font-size: 14px; }
+  .fx-hc-btns, .fx-hc-btns .btn { flex: 1 1 auto; }
+}
+
 /* 20 · Glossary notes on acronyms: tap, focus or hover to read; Escape closes -------------------- */
 .fx-gl { position: relative; display: inline; }
 .fx-gl-b { display: inline; padding: 0; border: 0; background: none; color: inherit; font: inherit; line-height: inherit; cursor: help; }

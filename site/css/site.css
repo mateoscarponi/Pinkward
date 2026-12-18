@@ -544,7 +544,7 @@ h3 { letter-spacing: -0.015em; }
 .band .repo-ref { color: var(--band-text); font-weight: 600; }
 .band a.repo-ref { color: var(--band-text); text-decoration: underline; text-underline-offset: 3px; }
 
-.band-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.15fr); gap: 18px; }
+.band-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
 .band-col { padding: 26px; border-radius: 20px; border: 1px solid var(--band-line); background: var(--band-card); }
 .band-h { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 18px; font-size: 19px; font-weight: 640; letter-spacing: -0.015em; }
 .band-h-note { flex-basis: 100%; color: var(--band-text-3); font: 500 11px/1.4 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; }
@@ -559,25 +559,6 @@ h3 { letter-spacing: -0.015em; }
 .band-never li::before { top: 0.75em; width: 9px; height: 2px; border-radius: 1px; background: #ffc8c3; }
 .band-never li { color: var(--band-text); }
 .band-fine { margin: 18px 0 0; color: var(--band-text-3); font-size: 13.5px; }
-
-.guard-svg { width: 100%; height: auto; margin: 0 0 14px; }
-.g-path { fill: none; stroke: rgba(219, 238, 254, 0.4); stroke-width: 2; stroke-dasharray: 4 6; }
-.g-path-bad { stroke: rgba(255, 200, 195, 0.55); }
-.g-node rect, .g-target rect { fill: rgba(255, 255, 255, 0.06); stroke: rgba(219, 238, 254, 0.45); }
-.g-target rect { stroke: #cadfc6; }
-.g-bad rect { stroke: #ffc8c3; }
-.g-node text, .g-target text { fill: var(--band-text); font: 500 12px var(--mono); text-anchor: middle; }
-.g-target text.g-sub { fill: var(--band-text-3); font-size: 10.5px; }
-.g-bad text.g-sub { fill: #ffc8c3; }
-.g-guard rect { fill: rgba(181, 221, 255, 0.18); stroke: #b5ddff; stroke-width: 1.5; }
-.g-guard path { fill: none; stroke: #ffffff; stroke-width: 1.8; stroke-linejoin: round; }
-.pk { fill: #b5ddff; }
-.pk-bad { fill: #ffc8c3; }
-.g-block { fill: none; stroke: #ffc8c3; stroke-width: 2; }
-.g-refused { fill: #ffc8c3; font: 500 12px var(--mono); text-anchor: middle; }
-.guard-qs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; padding: 0; list-style: none; counter-reset: q; }
-.guard-qs li { counter-increment: q; display: flex; gap: 8px; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--band-line); color: var(--band-text-2); font-size: 13px; line-height: 1.35; }
-.guard-qs li::before { content: counter(q); color: var(--band-text-3); font: 500 12px/1.35 var(--mono); }
 
 /* The staircase of levels: every scope starts on the bottom step. */
 .stairs-wrap { margin-top: 26px; padding: 30px 30px 26px; border-radius: 22px; border: 1px solid var(--band-line); background: rgba(255, 255, 255, 0.04); }
@@ -873,7 +854,6 @@ abbr[title] { text-decoration: underline dotted rgba(101, 105, 112, 0.6); text-u
   .demo-list li .demo-detail { margin-top: 8px; }
   .demo .scr-org { display: none; }
   .band-col, .stairs-wrap { padding: 20px; }
-  .guard-qs { grid-template-columns: minmax(0, 1fr); }
   .stairs { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .stair { display: grid; grid-template-columns: minmax(0, 1fr); }
   .stair-card { border-radius: 14px; border-bottom: 1px solid var(--band-line); }

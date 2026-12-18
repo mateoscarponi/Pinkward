@@ -379,13 +379,6 @@
     show(rows[0]);
   })();
 
-  /* SVG animations (SMIL) follow the reduced-motion preference. */
-  if (reduce) {
-    $$(".guard-svg").forEach(function (svg) {
-      if (svg.pauseAnimations) { svg.setCurrentTime(2.2); svg.pauseAnimations(); }
-    });
-  }
-
   /* 5 · Detection drill timeline -------------------------------------------------------------- */
   (function drill() {
     var list = $("#timeline");

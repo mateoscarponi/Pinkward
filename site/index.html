@@ -299,35 +299,39 @@
           </ul>
           <p class="band-fine">These are not settings you can switch on. They are written down in the project's <span class="repo-ref" data-repo-path="ETHICS.md">ethics and hard limits</span>.</p>
         </div>
-        <div class="band-col guard" data-reveal>
-          <h3 class="band-h"><span class="band-ico"><svg class="i"><use href="#i-shield"/></svg></span>The guard<span class="band-h-note">checks every connection before it leaves</span></h3>
-          <svg class="guard-svg" viewBox="0 0 420 230" role="img" aria-labelledby="guard-t">
-            <title id="guard-t">Every test connection goes through the guard: addresses that are yours get through, and an address that isn't yours is blocked and logged.</title>
-            <path id="gp-in" class="g-path" d="M70 110 H190"/>
-            <path id="gp-a" class="g-path" d="M230 110 C276 110 284 40 330 40"/>
-            <path id="gp-b" class="g-path" d="M230 110 H330"/>
-            <path id="gp-c" class="g-path g-path-bad" d="M230 110 C276 110 284 180 330 180"/>
-            <g class="g-node"><rect x="10" y="88" width="60" height="44" rx="10"/><text x="40" y="115">a test</text></g>
-            <g class="g-guard"><rect x="186" y="76" width="48" height="68" rx="12"/><path d="M210 92l11 4.5v8c0 7-4.8 12.6-11 14-6.2-1.4-11-7-11-14v-8z"/></g>
-            <g class="g-target"><rect x="330" y="20" width="84" height="40" rx="10"/><text x="372" y="38">192.0.2.10</text><text x="372" y="51" class="g-sub">yours</text></g>
-            <g class="g-target"><rect x="330" y="90" width="84" height="40" rx="10"/><text x="372" y="108">192.0.2.21</text><text x="372" y="121" class="g-sub">yours</text></g>
-            <g class="g-target g-bad"><rect x="330" y="160" width="84" height="40" rx="10"/><text x="372" y="178">203.0.113.9</text><text x="372" y="191" class="g-sub">not yours</text></g>
-            <circle class="pk" r="4" opacity="0"><animateMotion dur="3.6s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.5;1" calcMode="linear"><mpath href="#gp-in"/></animateMotion><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.5;0.51;1" dur="3.6s" repeatCount="indefinite"/></circle>
-            <circle class="pk" r="4" opacity="0"><animateMotion dur="3.6s" repeatCount="indefinite" keyPoints="0;0;1" keyTimes="0;0.5;1" calcMode="linear"><mpath href="#gp-a"/></animateMotion><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.5;0.51;0.97;1" dur="3.6s" repeatCount="indefinite"/></circle>
-            <circle class="pk" r="4" opacity="0"><animateMotion dur="3.6s" begin="1.2s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.5;1" calcMode="linear"><mpath href="#gp-in"/></animateMotion><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.5;0.51;1" dur="3.6s" begin="1.2s" repeatCount="indefinite"/></circle>
-            <circle class="pk" r="4" opacity="0"><animateMotion dur="3.6s" begin="1.2s" repeatCount="indefinite" keyPoints="0;0;1" keyTimes="0;0.5;1" calcMode="linear"><mpath href="#gp-b"/></animateMotion><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.5;0.51;0.97;1" dur="3.6s" begin="1.2s" repeatCount="indefinite"/></circle>
-            <circle class="pk pk-bad" r="4" opacity="0"><animateMotion dur="3.6s" begin="2.4s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.5;1" calcMode="linear"><mpath href="#gp-in"/></animateMotion><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.5;0.51;1" dur="3.6s" begin="2.4s" repeatCount="indefinite"/></circle>
-            <circle class="g-block" cx="210" cy="110" r="18" opacity="0"><animate attributeName="r" values="18;18;42;42" keyTimes="0;0.5;0.7;1" dur="3.6s" begin="2.4s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0;0.9;0;0" keyTimes="0;0.5;0.52;0.72;1" dur="3.6s" begin="2.4s" repeatCount="indefinite"/></circle>
-            <text class="g-refused" x="210" y="222">blocked · logged</text>
-          </svg>
-          <ol class="guard-qs">
-            <li>Is testing paused?</li>
-            <li>Is this address proven yours?</li>
-            <li>Is it within the level you signed?</li>
-            <li>Is it within your hours and pace?</li>
-          </ol>
-          <p class="band-fine">One "no" and nothing is sent. The attempt still goes in the activity record.</p>
+      </div>
+
+      <div class="fx-eg" id="fx-eg">
+        <div class="fx-eg-top">
+          <h3 class="band-h"><span class="band-ico"><svg class="i"><use href="#i-shield"/></svg></span>The guard<span class="band-h-note">three questions before every connection</span></h3>
+          <button type="button" class="fx-eg-stop" aria-pressed="false"><svg class="i fx-eg-i0"><use href="#i-stop"/></svg><svg class="i fx-eg-i1"><use href="#i-play"/></svg><span class="fx-eg-b0">Emergency stop</span><span class="fx-eg-b1">Resume testing</span></button>
         </div>
+        <div class="fx-eg-body">
+          <svg class="fx-eg-svg" viewBox="0 0 440 250" role="img" aria-labelledby="fx-eg-t">
+            <title id="fx-eg-t">Three test connections go through the guard: two addresses that are yours get through, and 203.0.113.9, which is not yours, is blocked and logged.</title>
+            <path class="fx-eg-p" d="M72 125H178"/><path class="fx-eg-p" d="M238 125C278 125 276 45 312 45"/><path class="fx-eg-p" d="M238 125H312"/><path class="fx-eg-p is-bad" d="M238 125C278 125 276 205 312 205"/>
+            <path class="fx-eg-l fx-eg-in" pathLength="1" d="M72 125H178"/><path class="fx-eg-l fx-eg-o" pathLength="1" d="M238 125C278 125 276 45 312 45"/><path class="fx-eg-l fx-eg-o" pathLength="1" d="M238 125H312"/>
+            <g class="fx-eg-node"><rect x="8" y="103" width="64" height="44" rx="10"/><text x="40" y="130">a test</text></g>
+            <g class="fx-eg-g"><rect x="178" y="87" width="60" height="76" rx="12"/><path d="M208 101l12 4.8v8.4c0 7.4-5 13.2-12 14.8-7-1.6-12-7.4-12-14.8v-8.4z"/><text x="208" y="152">guard</text></g>
+            <g class="fx-eg-t" data-t="0"><rect x="312" y="21" width="122" height="48" rx="10"/><text x="373" y="42">192.0.2.10</text><text x="373" y="58" class="fx-eg-sub">yours</text></g><g class="fx-eg-t" data-t="1"><rect x="312" y="101" width="122" height="48" rx="10"/><text x="373" y="122">192.0.2.21</text><text x="373" y="138" class="fx-eg-sub">yours</text></g><g class="fx-eg-t is-bad" data-t="2"><rect x="312" y="181" width="122" height="48" rx="10"/><text x="373" y="202">203.0.113.9</text><text x="373" y="218" class="fx-eg-sub">not yours</text></g>
+            <g class="fx-eg-x"><circle cx="266" cy="145" r="11"/><path d="M261.5 140.5l9 9M270.5 140.5l-9 9"/></g>
+            <text class="fx-eg-bl" x="208" y="196">blocked · logged</text><text class="fx-eg-pz" x="208" y="196">testing paused</text>
+          </svg>
+          <div class="fx-eg-chk">
+            <p class="fx-eg-ch"><span class="fx-eg-lab">Connection <span class="fx-eg-n">3</span> of 3</span><b class="mono fx-eg-dst">203.0.113.9:443</b></p>
+            <ol class="fx-eg-qs">
+              <li class="ok"><span class="fx-eg-qi" aria-hidden="true"><svg class="i fx-eg-yes"><use href="#i-check"/></svg><svg class="i fx-eg-no"><use href="#i-x"/></svg></span><span>Is testing paused?</span><b>No</b></li>
+              <li class="bad"><span class="fx-eg-qi" aria-hidden="true"><svg class="i fx-eg-yes"><use href="#i-check"/></svg><svg class="i fx-eg-no"><use href="#i-x"/></svg></span><span>Is this address proven yours, at the level you signed?</span><b>No · not yours</b></li>
+              <li class="na"><span class="fx-eg-qi" aria-hidden="true"><svg class="i fx-eg-yes"><use href="#i-check"/></svg><svg class="i fx-eg-no"><use href="#i-x"/></svg></span><span>Is it within your hours and pace?</span><b>Not asked</b></li>
+            </ol>
+            <p class="fx-eg-res" data-rc="bad">One "no" and nothing is sent. Blocked and logged.</p>
+          </div>
+        </div>
+        <div class="fx-eg-log">
+          <p class="fx-eg-lab">Activity record · every connection, even blocked ones</p>
+          <ol class="mono"><li><span>14:02:01</span><span>192.0.2.10:443</span><b class="ok">allowed</b><span>yours, level 2</span></li><li><span>14:02:02</span><span>192.0.2.21:6379</span><b class="ok">allowed</b><span>yours, level 2</span></li><li><span>14:02:03</span><span>203.0.113.9:443</span><b class="bad">blocked</b><span>not yours</span></li></ol>
+        </div>
+        <p class="sr-only fx-eg-say" aria-live="polite"></p>
       </div>
 
       <div class="stairs-wrap" data-reveal>

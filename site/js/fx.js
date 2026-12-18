@@ -142,15 +142,6 @@ function fxCount(el, to, ms, t) {
   t.frame(step);
 }
 
-/* Existing motion on the page follows calm mode too: the looping guard drawing in the safety band
-   stops on its clearest frame. */
-FX.onCalm(function (on) {
-  fxqa(".guard-svg").forEach(function (svg) {
-    if (!svg.pauseAnimations) return;
-    if (on) { svg.setCurrentTime(2.2); svg.pauseAnimations(); } else svg.unpauseAnimations();
-  });
-});
-
 /* 6 · A lit path from seen to proven -------------------------------------------------------------
    Under the header, a thin line fills with the real scroll position, a dot lights as each section
    of the menu is passed, and the menu marks the section on screen. It only answers the scroll. */
@@ -1070,6 +1061,71 @@ FX.register("takedown", {
       t.after(4700, t.done);
     },
     finish: function () { stops.forEach(function (s) { s.classList.add("on", "is-seg"); }); loop.classList.add("on"); }
+  });
+})();
+
+/* 26 · Safety band: the guard asks three questions before every connection ------------------------
+   Three test connections arrive one after another. The guard answers its three questions for each:
+   two are sent, the third is not yours and is blocked, and all three go in the activity record.
+   Emergency stop is a real toggle: while pressed, the guard refuses everything. */
+(function () {
+  var r = fxq("#fx-eg");
+  if (!r) return;
+  var OK = ["No", "Yes · yours, level 2", "Yes"];
+  var C = [
+    { dst: "192.0.2.10:443", a: OK, s: ["ok", "ok", "ok"], res: "Three answers allow it. Sent.", rc: "ok" },
+    { dst: "192.0.2.21:6379", a: OK, s: ["ok", "ok", "ok"], res: "Three answers allow it. Sent.", rc: "ok" },
+    { dst: "203.0.113.9:443", a: ["No", "No · not yours", "Not asked"], s: ["ok", "bad", "na"], res: "One \"no\" and nothing is sent. Blocked and logged.", rc: "bad" }];
+  var STOP = { dst: "every address", a: ["Yes · emergency stop", "Not asked", "Not asked"], s: ["bad", "na", "na"], res: "Testing is paused. Nothing is sent until an administrator resumes it.", rc: "bad" };
+  var qs = fxqa(".fx-eg-qs li", r), lin = fxq(".fx-eg-in", r), outs = fxqa(".fx-eg-o", r), tg = fxqa(".fx-eg-t", r), logs = fxqa(".fx-eg-log li", r);
+  var btn = fxq(".fx-eg-stop", r), say = fxq(".fx-eg-say", r), lab = fxq(".fx-eg-ch .fx-eg-lab", r), x = fxq(".fx-eg-x", r), bl = fxq(".fx-eg-bl", r);
+  var stopRow = null;
+  function on(list, v) { (list.forEach ? list : [list]).forEach(function (e) { e.classList.toggle("on", v !== false); }); }
+  function panel(c, i, shown) {
+    lab.textContent = i < 0 ? "Emergency stop" : "Connection " + (i + 1) + " of 3";
+    fxq(".fx-eg-dst", r).textContent = c.dst;
+    qs.forEach(function (li, k) { li.className = k < shown ? c.s[k] : "pend"; fxq("b", li).textContent = k < shown ? c.a[k] : "…"; });
+    var res = fxq(".fx-eg-res", r);
+    res.dataset.rc = shown >= 3 ? c.rc : "";
+    res.textContent = shown >= 3 ? c.res : "Checking…";
+  }
+  function stopped() { return r.classList.contains("is-stopped"); }
+  function final() { panel(C[2], 2, 3); on(lin); on(outs); on(tg); on(logs); on(x); on(bl); }
+  btn.addEventListener("click", function () {
+    FX.finish("guard");
+    var s = !stopped();
+    r.classList.toggle("is-stopped", s);
+    btn.setAttribute("aria-pressed", s ? "true" : "false");
+    if (s) {
+      panel(STOP, -1, 3);
+      stopRow = document.createElement("li");
+      stopRow.className = "is-stop on";
+      stopRow.innerHTML = "<span>14:02:04</span><span>emergency stop</span><b>pressed</b><span>every test ended</span>";
+      fxq(".fx-eg-log ol", r).appendChild(stopRow);
+      say.textContent = "Emergency stop pressed. Every test ended at once, and the guard refuses every connection. The stop is in the activity record.";
+    } else {
+      if (stopRow) { stopRow.remove(); stopRow = null; }
+      final();
+      say.textContent = "Testing resumed, inside the same signed rules.";
+    }
+  });
+  FX.register("guard", {
+    root: "#fx-eg",
+    reset: function () { on(lin, false); on(outs, false); on(tg, false); on(logs, false); on(x, false); on(bl, false); panel(C[0], 0, 0); },
+    play: function (root, t) {
+      C.forEach(function (c, i) {
+        var b = 150 + i * 1400;
+        function step(ms, fn) { t.after(b + ms, function () { if (!stopped()) fn(); }); }
+        step(0, function () { panel(c, i, 0); lin.dataset.tone = c.rc; on(lin); });
+        step(420, function () { panel(c, i, 1); });
+        step(620, function () { panel(c, i, 2); });
+        step(820, function () { panel(c, i, 3); });
+        step(950, function () { if (i < 2) on(outs[i]); else { on(x); on(bl); } on(tg[i]); on(logs[i]); });
+        step(1250, function () { if (i < 2) on(lin, false); });
+      });
+      t.after(4500, t.done);
+    },
+    finish: function () { if (!stopped()) final(); }
   });
 })();
 

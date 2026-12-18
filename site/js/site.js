@@ -201,7 +201,7 @@
         var b = $(".step-btn", s);
         if (k === i) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
       });
-      vigs.forEach(function (v, k) { v.classList.toggle("is-active", k === i); });
+      vigs.forEach(function (v, k) { v.classList.toggle("is-active", k === i); v.inert = k !== i; });
       dots.forEach(function (d, k) { d.classList.toggle("on", k <= i); });
       fill.style.setProperty("width", (i / (steps.length - 1)) * 100 + "%");
       chip.classList.toggle("is-done", i === steps.length - 1);

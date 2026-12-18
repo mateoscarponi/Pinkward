@@ -383,4 +383,122 @@ FX.register("lanes", {
   finish: function (r) { delete r.dataset.step; fxq(".fx-lane-a .fx-lane-n b", r).textContent = "5,020"; }
 });
 
+/* How it works shows one picture at a time (site.js sets .is-active as the visitor scrolls the
+   steps). fxOnShow(el, fn) runs fn once, the first time el is the active picture and on screen.
+   fxRun() gives such a picture its own timers, cancelled by the visitor or by calm mode. */
+function fxOnShow(el, fn) {
+  var seen = false, ran = false;
+  function go() { if (!ran && seen && el.classList.contains("is-active")) { ran = true; io.disconnect(); mo.disconnect(); fn(); } }
+  var io = new IntersectionObserver(function (en) { seen = en.some(function (x) { return x.isIntersecting; }); go(); }, { threshold: 0.33 });
+  var mo = new MutationObserver(go);
+  io.observe(el);
+  mo.observe(el, { attributes: true, attributeFilter: ["class"] });
+}
+function fxRun(end) {
+  var ids = [], live = false;
+  var run = {
+    start: function () { live = true; },
+    after: function (ms, fn) { ids.push(window.setTimeout(fn, ms)); },
+    stop: function () { ids.forEach(window.clearTimeout); ids = []; if (live) { live = false; end(); } },
+    live: function () { return live; }
+  };
+  FX.onCalm(function (on) { if (on) run.stop(); });
+  return run;
+}
+
+/* 8 · How it works, step 1: nothing shows until you prove it is yours ---------------------------
+   Four stages: the record, the DNS zone, the public lookup, then the data. The visitor can pick
+   any stage; the final state (no data-step) shows everything. */
+(function () {
+  var r = fxq("#fx-own");
+  if (!r || !("IntersectionObserver" in window)) return;
+  var SAY = ["",
+    "Step 1 of 4: Breakwater gives you one text record, made only for you.",
+    "Step 2 of 4: you add it to your domain's DNS, where anyone can read it.",
+    "Step 3 of 4: Breakwater looks the record up in public DNS. It matches.",
+    "Step 4 of 4: only now does anything about example.com appear, or get tested. Breakwater checks every proof again on its own."];
+  function go(n) {
+    if (n) r.dataset.step = n; else delete r.dataset.step;
+    var cur = n || 4;
+    fxqa(".fx-own-b", r).forEach(function (b) {
+      var k = +b.dataset.go;
+      if (k === cur && n) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
+      b.classList.toggle("is-later", k > cur);
+    });
+    fxq(".fx-own-say", r).textContent = SAY[cur];
+  }
+  var run = fxRun(function () { go(0); });
+  fxqa(".fx-own-b", r).forEach(function (b) {
+    b.addEventListener("click", function () { run.stop(); go(+b.dataset.go === 4 ? 0 : +b.dataset.go); });
+  });
+  fxOnShow(r, function () {
+    if (FX.calm()) return;
+    run.start();
+    go(1);
+    run.after(1100, function () { go(2); });
+    run.after(2300, function () { go(3); });
+    run.after(3500, function () { go(4); });
+    run.after(4600, run.stop);
+  });
+})();
+
+/* 9 · How it works, step 2: what isn't proven waits outside the fence ----------------------------
+   Proven names move inside one by one; the two candidates wait outside until the visitor proves
+   them. Cards glide to their new place (FLIP), and each move is announced. */
+(function () {
+  var r = fxq("#fx-fence");
+  if (!r) return;
+  var fin = fxq(".fx-in", r), fout = fxq(".fx-out", r), outside = fxq(".fx-outside", r), say = fxq(".fx-fence-say", r);
+  var IN0 = fin.innerHTML, OUT0 = fout.innerHTML;
+  function count() {
+    fxq(".fx-nin", r).textContent = fin.children.length;
+    fxq(".fx-nout", r).textContent = fout.children.length;
+    outside.classList.toggle("is-empty", !fout.children.length);
+  }
+  function flip(change) {
+    var cards = fxqa(".fx-card", r);
+    var first = cards.map(function (c) { return c.getBoundingClientRect(); });
+    change();
+    count();
+    if (FX.calm() || !cards[0].animate) return;
+    cards.forEach(function (c, i) {
+      var b = c.getBoundingClientRect(), dx = first[i].left - b.left, dy = first[i].top - b.top;
+      if (Math.abs(dx) + Math.abs(dy) > 1) c.animate([{ transform: "translate(" + dx + "px," + dy + "px)" }, { transform: "none" }], { duration: 420, easing: "cubic-bezier(.2,.7,.2,1)" });
+    });
+  }
+  var run = fxRun(function () { fin.innerHTML = IN0; fout.innerHTML = OUT0; count(); });
+  r.addEventListener("click", function (e) {
+    var btn = e.target.closest(".fx-prove");
+    if (!btn) return;
+    var id = btn.closest(".fx-card").dataset.id;
+    run.stop();
+    var card = fxq('.fx-card[data-id="' + id + '"]', r);
+    var b = fxq(".fx-prove", card);
+    var name = fxq(".mono", card).textContent;
+    b.disabled = true;
+    b.textContent = "Checking the proof…";
+    window.setTimeout(function () {
+      if (!card.isConnected || !fxq(".fx-prove", card)) return;
+      flip(function () { fxq(".fx-prove", card).remove(); fin.appendChild(card); });
+      say.textContent = name + " is proven yours and moved inside the fence.";
+      var next = fxq(".fx-prove", fout);
+      if (next) next.focus(); else { card.tabIndex = -1; card.focus({ preventScroll: true }); }
+    }, FX.calm() ? 0 : 650);
+  });
+  if (!("IntersectionObserver" in window)) return;
+  fxOnShow(r, function () {
+    if (FX.calm()) return;
+    run.start();
+    fxqa(".fx-card", fin).forEach(function (c) { fout.insertBefore(c, fout.firstChild); });
+    count();
+    ["vpn", "shop", "mx", "addr"].forEach(function (id, i) {
+      run.after(700 + i * 600, function () { flip(function () { fin.appendChild(fxq('.fx-card[data-id="' + id + '"]', r)); }); });
+    });
+    run.after(3300, function () {
+      say.textContent = "Four proven names are inside the fence. Two candidates wait outside until you prove them.";
+      run.stop();
+    });
+  });
+})();
+
 FX.start();

@@ -443,26 +443,44 @@
 
           <div class="vigs">
             <!-- 01 -->
-            <div class="vig is-active" data-vig="0">
-              <div class="vig-bar"><span class="vig-title"><svg class="i"><use href="#i-key"/></svg>Proof it's yours</span><span class="tag tag-ok">2 verified</span></div>
-              <div class="code-line"><span class="c-k">_exposure-ownership.example.com</span> <span class="c-t"><abbr title="text record">TXT</abbr></span> <span class="c-s">"exposure-ownership=8Jf…Q2"</span></div>
-              <ul class="rows">
-                <li><span class="mono">example.com</span><span class="muted"><abbr title="Domain Name System: the internet's address book">DNS</abbr> record</span><span class="tag tag-ok"><svg class="i"><use href="#i-check"/></svg>Verified</span></li>
-                <li><span class="mono">192.0.2.0/24</span><span class="muted">Reverse DNS</span><span class="tag tag-ok"><svg class="i"><use href="#i-check"/></svg>Verified</span></li>
-                <li><span class="mono">198.51.100.0/24</span><span class="muted">Attestation</span><span class="tag tag-wait">Needs approval</span></li>
-              </ul>
-              <p class="vig-foot">Breakwater checks every proof again on its own.</p>
+            <div class="vig is-active fx-own" data-vig="0" id="fx-own">
+              <div class="vig-bar"><span class="vig-title"><svg class="i"><use href="#i-key"/></svg>Proof it's yours · example.com</span><span class="tag tag-ok fx-own-tag"><svg class="i"><use href="#i-check"/></svg>Verified</span></div>
+              <ol class="fx-own-steps" aria-label="The four steps of the proof"><li><button type="button" class="fx-own-b" data-go="1"><span class="fx-own-n">1</span>Get your record</button></li><li><button type="button" class="fx-own-b" data-go="2"><span class="fx-own-n">2</span>Publish it in your DNS</button></li><li><button type="button" class="fx-own-b" data-go="3"><span class="fx-own-n">3</span>Breakwater looks it up</button></li><li><button type="button" class="fx-own-b" data-go="4"><span class="fx-own-n">4</span>Your data appears</button></li></ol>
+              <pre class="fx-zone mono"><span class="fx-z">@     <abbr title="mail exchanger: where mail for the domain is delivered">MX</abbr>    10 mx.example.com</span>
+<span class="fx-z">www   A     198.51.100.7</span>
+<span class="fx-z fx-new">_exposure-ownership  <abbr title="text record">TXT</abbr>  "exposure-ownership=8Jf…Q2"</span></pre>
+              <p class="fx-look"><span class="mono">public lookup · _exposure-ownership.example.com</span><span class="tag tag-ok"><svg class="i"><use href="#i-check"/></svg>Matches</span></p>
+              <div class="fx-own-data">
+                <ul class="rows">
+                  <li><span class="mono">vpn.example.com</span><span class="muted">certificate log</span><span class="mono">192.0.2.10</span></li>
+                  <li><span class="mono">shop.example.com</span><span class="muted">certificate log</span><span class="mono">198.51.100.7</span></li>
+                  <li><span class="mono">mx.example.com</span><span class="muted">mail record</span><span class="mono">192.0.2.25</span></li>
+                </ul>
+                <p class="fx-veil"><svg class="i"><use href="#i-lock"/></svg>Nothing is shown or tested until you prove it's yours.</p>
+              </div>
+              <p class="vig-foot fx-own-say" aria-live="polite">Step 4 of 4: only now does anything about example.com appear, or get tested. Breakwater checks every proof again on its own.</p>
             </div>
             <!-- 02 -->
-            <div class="vig" data-vig="1">
-              <div class="vig-bar"><span class="vig-title"><svg class="i"><use href="#i-radar"/></svg>Attack surface</span><span class="tag">12 names · 5 addresses</span></div>
-              <div class="radar" aria-hidden="true"><span class="radar-sweep"></span><span class="blip b1"></span><span class="blip b2"></span><span class="blip b3"></span><span class="blip b4"></span></div>
-              <ul class="rows">
-                <li><span class="mono">vpn.example.com</span><span class="muted">certificate log</span><span class="tag tag-ok">Confirmed</span></li>
-                <li><span class="mono">shop.example.com</span><span class="muted">certificate log</span><span class="tag tag-ok">Confirmed</span></li>
-                <li><span class="mono">198.51.100.7</span><span class="muted">hosting record</span><span class="tag tag-wait">Candidate</span></li>
-                <li><span class="mono">mx1.mail.example.net</span><span class="muted">mail record</span><span class="tag tag-wait">Candidate</span></li>
-              </ul>
+            <div class="vig fx-fence" data-vig="1" id="fx-fence">
+              <div class="vig-bar"><span class="vig-title"><svg class="i"><use href="#i-radar"/></svg>Attack surface</span><span class="tag"><b class="fx-nin">4</b>&nbsp;inside · <b class="fx-nout">2</b>&nbsp;waiting</span></div>
+              <div class="fx-yard">
+                <p class="fx-zl"><svg class="i"><use href="#i-shield"/></svg>Inside the fence: proven yours, can be checked</p>
+                <ul class="fx-in">
+                <li class="fx-card" data-id="vpn"><span class="mono">vpn.example.com</span><span class="muted">certificate log</span><span class="tag tag-ok fx-t-in"><svg class="i"><use href="#i-check"/></svg>Confirmed</span><span class="tag tag-wait fx-t-out">Candidate</span></li>
+                <li class="fx-card" data-id="shop"><span class="mono">shop.example.com</span><span class="muted">certificate log</span><span class="tag tag-ok fx-t-in"><svg class="i"><use href="#i-check"/></svg>Confirmed</span><span class="tag tag-wait fx-t-out">Candidate</span></li>
+                <li class="fx-card" data-id="mx"><span class="mono">mx.example.com</span><span class="muted">mail record</span><span class="tag tag-ok fx-t-in"><svg class="i"><use href="#i-check"/></svg>Confirmed</span><span class="tag tag-wait fx-t-out">Candidate</span></li>
+                <li class="fx-card" data-id="addr"><span class="mono">192.0.2.10</span><span class="muted">address record</span><span class="tag tag-ok fx-t-in"><svg class="i"><use href="#i-check"/></svg>Confirmed</span><span class="tag tag-wait fx-t-out">Candidate</span></li>
+                </ul>
+              </div>
+              <div class="fx-outside">
+                <p class="fx-zl"><svg class="i"><use href="#i-clock"/></svg>Outside: found, but not shown in detail or tested</p>
+                <ul class="fx-out">
+                <li class="fx-card" data-id="c1" data-proof="1"><span class="mono">198.51.100.9</span><span class="muted">next to your web shop</span><span class="tag tag-ok fx-t-in"><svg class="i"><use href="#i-check"/></svg>Confirmed</span><span class="tag tag-wait fx-t-out">Candidate</span><button type="button" class="fx-prove">Prove this one</button></li>
+                <li class="fx-card" data-id="c2" data-proof="1"><span class="mono">203.0.113.14</span><span class="muted">registry record, same name</span><span class="tag tag-ok fx-t-in"><svg class="i"><use href="#i-check"/></svg>Confirmed</span><span class="tag tag-wait fx-t-out">Candidate</span><button type="button" class="fx-prove">Prove this one</button></li>
+                </ul>
+                <p class="fx-clear">Nothing waiting. Everything found is proven yours.</p>
+              </div>
+              <p class="sr-only fx-fence-say" aria-live="polite"></p>
             </div>
             <!-- 03 -->
             <div class="vig" data-vig="2">

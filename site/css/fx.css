@@ -244,8 +244,7 @@ html.fx-calm [data-reveal] { transform: none; }
 .fx-lane-a .fx-grid i { background: #ffc8c3; }
 .fx-lane-a .fx-grid i.m, .fx-lane-b .fx-grid i.m { background: transparent; box-shadow: inset 0 0 0 2px #cadfc6; }
 .fx-lane-b .fx-grid i:nth-child(11) { background: #cadfc6; }
-#fx-lanes[data-state] .fx-lane-a .fx-grid i:not(.h):not(.m) { background: rgba(255, 255, 255, 0.09); }
-#fx-lanes[data-state="done"] .fx-lane-a .fx-grid i:not(.m) { background: #ffc8c3; }
+#fx-lanes[data-state="idle"] .fx-lane-a .fx-grid i:not(.m), #fx-lanes[data-state="playing"] .fx-lane-a .fx-grid i:not(.h):not(.m) { background: rgba(255, 255, 255, 0.09); }
 #fx-lanes[data-step="0"] .fx-lane-b .fx-grid i.m { box-shadow: none; }
 #fx-lanes[data-step="0"] .fx-lane-b .fx-grid i:nth-child(11), #fx-lanes[data-step="1"] .fx-lane-b .fx-grid i:nth-child(11) { background: transparent; }
 .fx-lane-n { display: flex; align-items: baseline; gap: 10px; margin: 16px 0 0; color: var(--band-text-2); font-size: 13.5px; }
@@ -272,4 +271,66 @@ html.fx-calm [data-reveal] { transform: none; }
   .fx-lv { display: inline-block; width: 44px; }
   .fx-lr { margin-left: 8px; }
   .fx-lane-a .fx-log { display: none; }
+}
+
+/* 8 · How it works, step 1: nothing shows until you prove it is yours -------------------------- */
+.fx-own-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 0 0 12px; padding: 0; list-style: none; }
+.fx-own-b {
+  display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 6px 9px; border-radius: 10px;
+  border: 1px solid var(--line-2); background: var(--panel-2); color: var(--text-2); font: 500 12.5px/1.25 var(--sans); text-align: left; cursor: pointer;
+  transition: border-color 0.25s, background 0.25s, color 0.25s;
+}
+.fx-own-b:hover { border-color: var(--accent-2); }
+.fx-own-n { display: grid; place-items: center; width: 20px; height: 20px; flex: none; border-radius: 50%; background: var(--green-bg); color: var(--green); font: 600 11px/1 var(--mono); }
+.fx-own-b[aria-current] { border-color: var(--accent); background: var(--accent-faint); color: var(--text); box-shadow: 0 0 0 3px var(--accent-soft); }
+.fx-own-b[aria-current] .fx-own-n { background: var(--accent); color: var(--on-accent); }
+.fx-own-b.is-later .fx-own-n { background: var(--bg-alt); color: var(--text-3); }
+.fx-zone { white-space: normal; margin: 0 0 10px; padding: 11px 13px; overflow-x: auto; border-radius: 12px; border: 1px solid var(--line); background: var(--well); color: var(--text-2); font-size: 12px; line-height: 1.7; }
+.fx-z { display: block; white-space: pre; }
+.fx-new { margin: 2px -6px 0; padding: 0 6px; border-radius: 6px; background: var(--green-bg); color: var(--green); box-shadow: inset 0 0 0 1px var(--green-line); transition: background 0.3s, color 0.3s, box-shadow 0.3s; }
+.fx-own[data-step="1"] .fx-new { background: var(--panel-2); color: var(--text-2); box-shadow: inset 0 0 0 1px var(--line-3); }
+.fx-look { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin: 0 0 10px; padding: 9px 13px; border-radius: 12px; border: 1px solid var(--line); font-size: 12px; color: var(--text-2); transition: opacity 0.3s; }
+.fx-own[data-step="1"] .fx-look, .fx-own[data-step="2"] .fx-look,
+.fx-own[data-step="1"] .fx-own-tag, .fx-own[data-step="2"] .fx-own-tag { opacity: 0.3; }
+.fx-own-tag { transition: opacity 0.3s; }
+.fx-own-data { position: relative; }
+.fx-own-data .rows { transition: opacity 0.35s, filter 0.35s; }
+.fx-veil {
+  position: absolute; inset: 0; display: none; align-items: center; justify-content: center; gap: 10px; margin: 0; padding: 12px 18px;
+  border-radius: 12px; border: 1px dashed var(--line-3); background: rgba(248, 247, 244, 0.86); color: var(--text); font-size: 14px; font-weight: 600; text-align: center;
+}
+.fx-veil .i { width: 20px; height: 20px; color: var(--accent); }
+.fx-own[data-step="1"] .fx-veil, .fx-own[data-step="2"] .fx-veil, .fx-own[data-step="3"] .fx-veil { display: flex; }
+.fx-own[data-step="1"] .rows, .fx-own[data-step="2"] .rows, .fx-own[data-step="3"] .rows { opacity: 0.45; filter: blur(2px); }
+.fx-own .rows li { grid-template-columns: minmax(0, 1fr) auto auto; }
+
+/* 9 · How it works, step 2: what isn't proven waits outside the fence --------------------------- */
+.fx-yard { padding: 10px 12px 12px; border-radius: 14px; border: 2px dashed var(--green-dot); background: rgba(222, 242, 219, 0.28); }
+.fx-outside { margin-top: 10px; padding: 10px 12px 12px; border-radius: 14px; border: 1px solid var(--line-2); background: var(--well); }
+.fx-zl { display: flex; align-items: center; gap: 7px; margin: 0 0 8px; color: var(--text-2); font-size: 12.5px; font-weight: 600; }
+.fx-zl .i { width: 15px; height: 15px; color: var(--green); }
+.fx-outside .fx-zl .i { color: var(--amber); }
+.fx-in, .fx-out { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.fx-card { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 4px 12px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--panel-2); font-size: 13px; }
+.fx-card .mono { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.fx-out .fx-card { border-style: dashed; }
+.fx-in .fx-t-out, .fx-out .fx-t-in, .fx-in .fx-prove { display: none; }
+.fx-prove {
+  grid-column: 1 / -1; justify-self: start; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--accent);
+  background: var(--panel-2); color: var(--accent); font: 600 13px/1 var(--sans); cursor: pointer;
+}
+.fx-prove:hover { background: var(--accent-faint); }
+.fx-prove[disabled] { border-color: var(--line-3); color: var(--text-3); cursor: progress; }
+.fx-clear { display: none; margin: 0; color: var(--green); font-size: 13px; }
+.fx-outside.is-empty .fx-clear { display: block; }
+.fx-outside.is-empty .fx-out { display: none; }
+@media (max-width: 640px) {
+  .fx-own-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fx-zone { font-size: 11.5px; }
+  .fx-new { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .fx-own .rows li .muted { display: none; }
+  .fx-own .rows li { grid-template-columns: minmax(0, 1fr) auto; }
+  .fx-card { grid-template-columns: minmax(0, 1fr) auto; }
+  .fx-card .muted { grid-column: 1; grid-row: 2; font-size: 12px; }
+  .fx-card .tag { grid-column: 2; grid-row: 1; }
 }

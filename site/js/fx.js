@@ -1014,4 +1014,42 @@ FX.register("takedown", {
   });
 })();
 
+/* 19 · Product tour, Who else can get in: vendor access that runs out on time ----------------------
+   The date line runs from mid-November to today. When it passes a vendor's end date the access turns
+   past due and a problem opens by itself. The visitor can move the date. */
+(function () {
+  var r = fxq("#fx-vend");
+  if (!r) return;
+  var T0 = Date.UTC(2026, 8, 1), SPAN = 153, TODAY = 107;
+  var input = fxq(".fx-vend-in", r), rows = fxqa(".fx-vend-row", r), say = fxq(".fx-vend-say", r);
+  function at(d, announce) {
+    var date = new Date(T0 + d * 864e5).toISOString().slice(0, 10), past = false;
+    r.style.setProperty("--x", (d / SPAN * 100).toFixed(2) + "%");
+    fxq(".fx-vend-d", r).textContent = date;
+    input.value = d;
+    input.setAttribute("aria-valuetext", date);
+    rows.forEach(function (row) {
+      var over = d > +row.dataset.end, st = fxq(".fx-vend-st", row);
+      st.className = (over ? "sev sev-imm" : "tag tag-ok") + " fx-vend-st";
+      st.textContent = over ? "Past its end date" : "Active";
+      if (over) past = true;
+    });
+    r.classList.toggle("is-early", !past);
+    if (announce) say.textContent = date + ": " + (past ? "Harborlight IT Services is past its end date, so a problem opened." : "every vendor access is still within its end date.");
+  }
+  FX.register("vendors", {
+    root: "#fx-vend",
+    init: function () {
+      input.addEventListener("input", function () { var v = +input.value; FX.finish("vendors"); at(v, true); });
+      at(TODAY);
+    },
+    reset: function () { at(75); },
+    play: function (root, t) {
+      for (var k = 1; k <= 8; k++) (function (k) { t.after(200 + k * 380, function () { at(75 + k * 4, k === 8); }); })(k);
+      t.after(200 + 8 * 380 + 400, t.done);
+    },
+    finish: function () { if (r.getAttribute("data-state") !== "done") at(TODAY); }
+  });
+})();
+
 FX.start();

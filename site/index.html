@@ -837,10 +837,17 @@
             <div class="scr-top" aria-hidden="true"><span class="scr-brand"><svg class="brand-mark" viewBox="0 0 32 32"><path class="bm-wave" d="M2 22c3.6 0 4.4-3.6 8-3.6s4.4 3.6 8 3.6 4.4-3.6 8-3.6"/><rect class="bm-wall" x="21" y="5" width="5" height="22" rx="1.6"/></svg>Breakwater</span><span class="scr-org">Saltmarsh Logistics (training)</span></div>
             <div class="scr-body">
               <div class="scr-head tone-blue"><p class="scr-group">What is exposed</p><p class="scr-title">Vendor access</p></div>
-              <ul class="scr-list">
-                <li><span class="access-ico"><svg class="i"><use href="#i-users"/></svg></span><span class="scr-t">Harborlight IT Services<small>Remote-access account · ended 2026-11-30</small></span><span class="sev sev-imm">Past its end date</span></li>
-                <li><span class="access-ico"><svg class="i"><use href="#i-key"/></svg></span><span class="scr-t">Tidewater Advisory, consultant<small>Read only · until 2027-02-04</small></span><span class="tag tag-ok">Active</span></li>
-              </ul>
+              <div class="fx-vend" id="fx-vend">
+                <div class="fx-vend-top"><span class="scr-k">Vendor access register</span><span class="fx-vend-date">Date <b class="mono fx-vend-d">2026-12-17</b></span></div>
+                <div class="fx-vend-chart">
+                  <div class="fx-vend-axis" aria-hidden="true"><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span><span>Jan</span></div>
+                  <div class="fx-vend-row" data-end="90"><p class="fx-vend-who"><span class="access-ico"><svg class="i"><use href="#i-users"/></svg></span><span class="scr-t">Harborlight IT Services<small>Remote-access account · until 2026-11-30</small></span><span class="sev sev-imm fx-vend-st">Past its end date</span></p><div class="fx-vend-lane" aria-hidden="true"><span class="fx-vend-bar fx-vend-b0"></span><span class="fx-vend-over"></span><span class="fx-vend-now"></span></div></div>
+                  <div class="fx-vend-row" data-end="156"><p class="fx-vend-who"><span class="access-ico"><svg class="i"><use href="#i-key"/></svg></span><span class="scr-t">Tidewater Advisory, consultant<small>Read only · until 2027-02-04</small></span><span class="tag tag-ok fx-vend-st">Active</span></p><div class="fx-vend-lane" aria-hidden="true"><span class="fx-vend-bar fx-vend-b1"></span><span class="fx-vend-over"></span><span class="fx-vend-now"></span></div></div>
+                </div>
+                <label class="fx-vend-lab"><span>Move the date</span><input class="fx-vend-in" type="range" min="0" max="152" step="1" value="107" aria-valuetext="2026-12-17"></label>
+                <div class="fx-vend-issue"><p class="fx-vend-ih"><span class="scr-k">Problem opened by itself</span><b>Vendor access past its end date</b><span class="sev sev-imm">Immediate</span></p><p>Harborlight IT Services still has a remote-access account. Its access ended on <span class="mono">2026-11-30</span>. Turn the account off, or record a new end date.</p></div>
+                <p class="sr-only fx-vend-say" aria-live="polite"></p>
+              </div>
               <div class="fx-key" id="fx-key">
                 <div class="fx-key-l">
                   <svg class="fx-dialk" viewBox="0 0 160 150" role="img" aria-label="A key switch with two positions, off and read. There is no write position.">

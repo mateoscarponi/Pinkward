@@ -145,6 +145,45 @@
     });
   })();
 
+  /* Tabs: [data-tabs] holds a role="tablist" and its panels -------------------------------------
+     Roving tabindex; arrow keys, Home and End move between tabs. Without JavaScript the tab row stays
+     hidden (CSS) and every panel is shown. */
+  (function tabs() {
+    $$("[data-tabs]").forEach(function (box) {
+      var list = $("[role=tablist]", box);
+      if (!list) return;
+      var tabs = $$("[role=tab]", list);
+      var panels = tabs.map(function (t) { return doc.getElementById(t.getAttribute("aria-controls")); });
+      function select(i, focus) {
+        tabs.forEach(function (t, k) {
+          var on = k === i;
+          t.setAttribute("aria-selected", on ? "true" : "false");
+          t.tabIndex = on ? 0 : -1;
+          panels[k].hidden = !on;
+        });
+        if (focus) tabs[i].focus();
+        if (list.scrollWidth > list.clientWidth) {
+          list.scrollTo({ left: tabs[i].offsetLeft - 20, behavior: reduce ? "auto" : "smooth" });
+        }
+        box.dispatchEvent(new CustomEvent("tabchange", { detail: { index: i } }));
+      }
+      tabs.forEach(function (t, k) {
+        t.addEventListener("click", function () { select(k, false); });
+        t.addEventListener("keydown", function (e) {
+          var next = null;
+          if (e.key === "ArrowRight") next = (k + 1) % tabs.length;
+          if (e.key === "ArrowLeft") next = (k - 1 + tabs.length) % tabs.length;
+          if (e.key === "Home") next = 0;
+          if (e.key === "End") next = tabs.length - 1;
+          if (next !== null) { e.preventDefault(); select(next, true); }
+        });
+      });
+      var start = 0;
+      tabs.forEach(function (t, k) { if (t.getAttribute("aria-selected") === "true") start = k; });
+      select(start, false);
+    });
+  })();
+
   /* 2 · How it works: scroll-driven steps with a sticky visual -------------------------------- */
   (function story() {
     var steps = $$("#steps .step");

@@ -16,6 +16,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/site.css">
+  <link rel="stylesheet" href="css/screens.css">
   <script src="js/site.js" defer></script>
 </head>
 <body>
@@ -69,6 +70,7 @@
     <nav class="nav-links" id="nav-links" aria-label="Sections">
       <a href="#safe">Safety</a>
       <a href="#how">How it works</a>
+      <a href="#product">Product</a>
       <a href="#drills">Alarm drills</a>
       <a href="#architecture">How it's built</a>
       <a href="#start">Get started</a>
@@ -408,6 +410,231 @@
             </div>
           </div>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · Product tour ------------------------------------------------------------------------- -->
+  <section class="section" id="product" aria-labelledby="product-title">
+    <div class="container">
+      <header class="section-head" data-reveal>
+        <p class="eyebrow">The product</p>
+        <h2 id="product-title">Ask what you'd ask your <abbr title="information technology">IT</abbr> team. The app has a screen for it.</h2>
+        <p class="lead">Six questions owners ask, and the screen that answers each one. These are drawings of the real app, filled with made-up data from Saltmarsh Logistics, a practice company.</p>
+      </header>
+
+      <div class="tour" data-tabs>
+        <div class="tabs-list tour-tabs" role="tablist" aria-label="Six questions">
+          <button type="button" class="tour-tab" role="tab" id="tt-changes" aria-controls="tp-changes" aria-selected="true"><b>What changed this week?</b><small>What changed</small></button>
+          <button type="button" class="tour-tab" role="tab" id="tt-lookalikes" aria-controls="tp-lookalikes" aria-selected="false" tabindex="-1"><b>Is someone pretending to be us?</b><small>Look-alike domains</small></button>
+          <button type="button" class="tour-tab" role="tab" id="tt-mail" aria-controls="tp-mail" aria-selected="false" tabindex="-1"><b>Can anyone send mail in our name?</b><small>Mail in your name</small></button>
+          <button type="button" class="tour-tab" role="tab" id="tt-paths" aria-controls="tp-paths" aria-selected="false" tabindex="-1"><b>How do my problems connect?</b><small>Attack paths</small></button>
+          <button type="button" class="tour-tab" role="tab" id="tt-fix" aria-controls="tp-fix" aria-selected="false" tabindex="-1"><b>What do I fix first?</b><small>Problems to fix</small></button>
+          <button type="button" class="tour-tab" role="tab" id="tt-access" aria-controls="tp-access" aria-selected="false" tabindex="-1"><b>Who else can get in?</b><small>Vendors, cloud, consultants</small></button>
+        </div>
+
+        <!-- What changed -->
+        <div class="tour-panel" role="tabpanel" id="tp-changes" aria-labelledby="tt-changes" tabindex="0">
+          <div class="tour-copy">
+            <p class="tour-n mono">1 / 6</p>
+            <h3>What changed this week?</h3>
+            <p class="tour-say">A fresh look every week, compared with the last one. Anything new or different opens a problem.</p>
+            <ul class="ticks">
+              <li>New names, addresses and services, and the ones that went away</li>
+              <li>Certificates about to expire, with the date</li>
+              <li>Every change says what to do first</li>
+            </ul>
+          </div>
+          <div class="scr">
+            <div class="scr-top" aria-hidden="true"><span class="scr-brand"><svg class="brand-mark" viewBox="0 0 32 32"><path class="bm-wave" d="M2 22c3.6 0 4.4-3.6 8-3.6s4.4 3.6 8 3.6 4.4-3.6 8-3.6"/><rect class="bm-wall" x="21" y="5" width="5" height="22" rx="1.6"/></svg>Breakwater</span><span class="scr-org">Saltmarsh Logistics (training)</span></div>
+            <div class="scr-body">
+              <div class="scr-head tone-blue"><p class="scr-group">What is exposed</p><p class="scr-title">What changed since 2026-12-07</p><span class="seg"><i class="on">7 days</i><i>30</i><i>90</i></span></div>
+              <div class="diff">
+                <div><span class="scr-k">Last look</span><b>12</b><small>names</small></div>
+                <svg class="i diff-arrow"><use href="#i-arrow"/></svg>
+                <div><span class="scr-k">This look</span><b>13</b><small>names · 1 new</small></div>
+              </div>
+              <ul class="scr-list">
+                <li><span class="sev sev-imm">New service</span><span class="scr-t">Remote screen access open to the internet<small class="mono">192.0.2.5:5900</small></span><span class="sev sev-imm">Immediate</span></li>
+                <li><span class="sev sev-pla">New name</span><span class="scr-t">status.example.com<small>found in a public certificate log</small></span><span class="tag">Confirmed</span></li>
+                <li><span class="sev sev-urg">Certificate</span><span class="scr-t">vpn.example.com expires on 2026-12-30<small>First fix: renew it, and automate renewal</small></span><span class="sev sev-pla">Planned</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Look-alike domains -->
+        <div class="tour-panel" role="tabpanel" id="tp-lookalikes" aria-labelledby="tt-lookalikes" tabindex="0">
+          <div class="tour-copy">
+            <p class="tour-n mono">2 / 6</p>
+            <h3>Is someone pretending to be us?</h3>
+            <p class="tour-say">Find the web addresses made to look like yours, before your customers find them.</p>
+            <ul class="ticks">
+              <li>Catches a swapped letter, a "1" for an "l", letters from another alphabet, or your name plus "login"</li>
+              <li>Found in public certificate logs. Breakwater never contacts those domains</li>
+              <li>A takedown request needs a second person to approve it</li>
+            </ul>
+          </div>
+          <div class="scr">
+            <div class="scr-top" aria-hidden="true"><span class="scr-brand"><svg class="brand-mark" viewBox="0 0 32 32"><path class="bm-wave" d="M2 22c3.6 0 4.4-3.6 8-3.6s4.4 3.6 8 3.6 4.4-3.6 8-3.6"/><rect class="bm-wall" x="21" y="5" width="5" height="22" rx="1.6"/></svg>Breakwater</span><span class="scr-org">Saltmarsh Logistics (training)</span></div>
+            <div class="scr-body">
+              <div class="scr-head tone-blue"><p class="scr-group">What is exposed</p><p class="scr-title">Look-alike domains</p><span class="seg" aria-hidden="true"><i class="on">Needs attention (3)</i><i>Watching (1)</i></span></div>
+              <ul class="scr-list look">
+                <li><span class="scr-t"><span class="look-d mono">examp<mark>1</mark>e.test</span><small>"1" instead of "l", and it ends in .test instead of .com</small></span><span class="look-has"><span class="tag">Mail</span><span class="tag">Web</span></span><span class="sev sev-imm">Immediate</span></li>
+                <li><span class="scr-t"><span class="look-d mono">example-<mark>login</mark>.test</span><small>Your name with "login", and another ending</small></span><span class="look-has"><span class="tag">Web</span></span><span class="sev sev-urg">Urgent</span></li>
+                <li><span class="scr-t"><span class="look-d mono">ex<mark>а</mark>mple.test</span><small>A letter from another alphabet in place of "a"</small></span><span class="look-has"><span class="tag">Web</span></span><span class="sev sev-pla">Planned</span></li>
+              </ul>
+              <p class="scr-note">Seen only in public records. Nothing was sent to these domains.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mail in your name -->
+        <div class="tour-panel" role="tabpanel" id="tp-mail" aria-labelledby="tt-mail" tabindex="0">
+          <div class="tour-copy">
+            <p class="tour-n mono">3 / 6</p>
+            <h3>Can anyone send mail in our name?</h3>
+            <p class="tour-say">Anyone can write your domain in the "From" line of an email. Breakwater shows who really sends mail in your name, then walks you to a setting that stops forged mail without blocking your own.</p>
+            <ul class="ticks">
+              <li>Mail providers check three settings of your domain: <abbr title="Sender Policy Framework">SPF</abbr> (the list of servers allowed to send your mail), <abbr title="DomainKeys Identified Mail">DKIM</abbr> (a signature only your own services can make) and <abbr title="Domain-based Message Authentication, Reporting and Conformance">DMARC</abbr> (what to do with mail that fails, and where to send a daily report)</li>
+              <li>It reads those daily reports and tells your own senders from forgers</li>
+              <li>Six steps, from only watching (<span class="mono">p=none</span>) to blocking forged mail (<span class="mono">p=reject</span>)</li>
+            </ul>
+          </div>
+          <div class="scr">
+            <div class="scr-top" aria-hidden="true"><span class="scr-brand"><svg class="brand-mark" viewBox="0 0 32 32"><path class="bm-wave" d="M2 22c3.6 0 4.4-3.6 8-3.6s4.4 3.6 8 3.6 4.4-3.6 8-3.6"/><rect class="bm-wall" x="21" y="5" width="5" height="22" rx="1.6"/></svg>Breakwater</span><span class="scr-org">Saltmarsh Logistics (training)</span></div>
+            <div class="scr-body">
+              <div class="scr-head tone-amber"><p class="scr-group">Safety checks</p><p class="scr-title">Mail in your name</p></div>
+              <div class="mail-row">
+                <span class="mono">example.com</span>
+                <span class="sev sev-urg">Monitoring only</span>
+                <span class="mail-stat">18,048 messages in 14 days · 80% pass</span>
+              </div>
+              <div class="mail-steps">
+                <ol class="mail-track"><li class="done"></li><li class="done"></li><li class="now"></li><li></li><li></li><li></li></ol>
+                <div class="mail-ends">
+                  <span><b class="mono">p=none</b>only watch</span>
+                  <span class="mail-now"><b>Step 3 of 6</b>Fix your own senders</span>
+                  <span><b class="mono">p=reject</b>block forged mail</span>
+                </div>
+              </div>
+              <div class="scr-chips"><span class="sev sev-imm">Forged mail delivered</span><span class="sev sev-urg">1 of yours failing</span><span class="sev sev-pla">2 to decide</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Attack paths -->
+        <div class="tour-panel" role="tabpanel" id="tp-paths" aria-labelledby="tt-paths" tabindex="0">
+          <div class="tour-copy">
+            <p class="tour-n mono">4 / 6</p>
+            <h3>How do my problems connect?</h3>
+            <p class="tour-say">Two small problems can make one big one. Attack paths draw each system, its services, their problems, and the chains between them.</p>
+            <ul class="ticks">
+              <li>A problem that is part of a chain moves up the list</li>
+              <li>Filter by priority or by system, and use it from the keyboard</li>
+              <li>Each chain says in plain words why it is worse together</li>
+            </ul>
+          </div>
+          <div class="scr">
+            <div class="scr-top" aria-hidden="true"><span class="scr-brand"><svg class="brand-mark" viewBox="0 0 32 32"><path class="bm-wave" d="M2 22c3.6 0 4.4-3.6 8-3.6s4.4 3.6 8 3.6 4.4-3.6 8-3.6"/><rect class="bm-wall" x="21" y="5" width="5" height="22" rx="1.6"/></svg>Breakwater</span><span class="scr-org">Saltmarsh Logistics (training)</span></div>
+            <div class="scr-body">
+              <div class="scr-head tone-red"><p class="scr-group">Fix it</p><p class="scr-title">Attack paths</p></div>
+              <div class="paths-cols"><span>Systems</span><span>Services</span><span>Problems</span><span>Chains</span></div>
+              <ol class="paths">
+                <li>
+                  <span class="pn pn-bad"><b class="mono">192.0.2.10</b><small>Most urgent: Immediate</small></span>
+                  <span class="pn pn-bad"><b>Remote-access gateway</b><small>port 443</small></span>
+                  <span class="pn-pair"><span class="pn pn-bad"><b>Gateway with a known flaw</b><small>Immediate · in 2 chains</small></span><span class="pn pn-bad"><b>Vendor access past its end date</b><small>Immediate · in 1 chain</small></span></span>
+                  <span class="pn pn-chain"><b>A lapsed vendor account on a gateway attackers already target</b></span>
+                </li>
+                <li>
+                  <span class="pn pn-bad"><b class="mono">example.com</b><small>Most urgent: Immediate</small></span>
+                  <span class="pn pn-warn"><b>Mail</b><small>monitoring only</small></span>
+                  <span class="pn-pair"><span class="pn pn-bad"><b>Look-alike: examp1e.test</b><small>Immediate · in 3 chains</small></span><span class="pn pn-warn"><b>Forged mail in your name</b><small>Urgent · in 1 chain</small></span></span>
+                  <span class="pn pn-chain"><b>A look-alike name that can also send mail that passes as yours</b></span>
+                </li>
+              </ol>
+            </div>
+          </div>
+        </div>
+
+        <!-- Problems to fix -->
+        <div class="tour-panel" role="tabpanel" id="tp-fix" aria-labelledby="tt-fix" tabindex="0">
+          <div class="tour-copy">
+            <p class="tour-n mono">5 / 6</p>
+            <h3>What do I fix first?</h3>
+            <p class="tour-say">One list for everything, worst first. Flaws attackers already use go to the top, and each one says why.</p>
+            <ul class="ticks">
+              <li>Uses the public list of flaws under attack and the chance of attack soon</li>
+              <li>A deadline for each level of urgency, and you choose the days</li>
+              <li>Accepting a risk instead of fixing it needs a second person</li>
+            </ul>
+          </div>
+          <div class="scr">
+            <div class="scr-top" aria-hidden="true"><span class="scr-brand"><svg class="brand-mark" viewBox="0 0 32 32"><path class="bm-wave" d="M2 22c3.6 0 4.4-3.6 8-3.6s4.4 3.6 8 3.6 4.4-3.6 8-3.6"/><rect class="bm-wall" x="21" y="5" width="5" height="22" rx="1.6"/></svg>Breakwater</span><span class="scr-org">Saltmarsh Logistics (training)</span></div>
+            <div class="scr-body">
+              <div class="scr-head tone-red"><p class="scr-group">Fix it</p><p class="scr-title">Problems to fix</p></div>
+              <div class="fix-grid">
+                <ul class="scr-list">
+                  <li class="is-sel"><span class="sev sev-imm">Immediate</span><span class="scr-t">Remote-access gateway<small class="mono">192.0.2.10:443</small></span><span class="tag tag-bad">Overdue</span></li>
+                  <li><span class="sev sev-imm">Immediate</span><span class="scr-t">Remote screen access<small class="mono">192.0.2.5:5900</small></span><span class="tag tag-bad">Overdue</span></li>
+                  <li><span class="sev sev-urg">Urgent</span><span class="scr-t">Database open without a password<small class="mono">192.0.2.21:6379</small></span><span class="tag tag-wait">Due soon</span></li>
+                  <li><span class="sev sev-pla">Planned</span><span class="scr-t">Certificate expires soon<small class="mono">vpn.example.com</small></span><span class="tag tag-ok">On time</span></li>
+                </ul>
+                <div class="why-first">
+                  <p class="scr-k">Why this one is first</p>
+                  <ul>
+                    <li><b>Attackers already use it.</b> It is on the public list of flaws under attack.</li>
+                    <li><b>Likely to be used soon,</b> by a public estimate of the chance of attack.</li>
+                    <li><b>Open to the whole internet,</b> and it leads into the office network.</li>
+                  </ul>
+                  <div class="deadlines">
+                    <span class="dl-imm"><b>3</b> days<small>Immediate</small></span>
+                    <span class="dl-urg"><b>14</b> days<small>Urgent</small></span>
+                    <span class="dl-pla"><b>60</b> days<small>Planned</small></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Who else can get in -->
+        <div class="tour-panel" role="tabpanel" id="tp-access" aria-labelledby="tt-access" tabindex="0">
+          <div class="tour-copy">
+            <p class="tour-n mono">6 / 6</p>
+            <h3>Who else can get in?</h3>
+            <p class="tour-say">Outside companies with a way in, cloud accounts and consultants, each with an end date.</p>
+            <ul class="ticks">
+              <li>A register of vendors: how they get in and until when. A past end date opens a problem</li>
+              <li>Cloud accounts connected read-only, to find storage and rules open to everyone</li>
+              <li>Consultants get read-only or read-and-work access, never administrator, until a date</li>
+            </ul>
+          </div>
+          <div class="scr">
+            <div class="scr-top" aria-hidden="true"><span class="scr-brand"><svg class="brand-mark" viewBox="0 0 32 32"><path class="bm-wave" d="M2 22c3.6 0 4.4-3.6 8-3.6s4.4 3.6 8 3.6 4.4-3.6 8-3.6"/><rect class="bm-wall" x="21" y="5" width="5" height="22" rx="1.6"/></svg>Breakwater</span><span class="scr-org">Saltmarsh Logistics (training)</span></div>
+            <div class="scr-body">
+              <div class="scr-head tone-blue"><p class="scr-group">What is exposed</p><p class="scr-title">Vendor access</p></div>
+              <ul class="scr-list">
+                <li><span class="access-ico"><svg class="i"><use href="#i-users"/></svg></span><span class="scr-t">Harborlight IT Services<small>Remote-access account · ended 2026-11-30</small></span><span class="sev sev-imm">Past its end date</span></li>
+                <li><span class="access-ico"><svg class="i"><use href="#i-cloud"/></svg></span><span class="scr-t">Cloud account, read-only<small>1 storage bucket open to the internet</small></span><span class="sev sev-imm">Immediate</span></li>
+                <li><span class="access-ico"><svg class="i"><use href="#i-key"/></svg></span><span class="scr-t">Tidewater Advisory, consultant<small>Read only · until 2027-02-04</small></span><span class="tag tag-ok">Active</span></li>
+              </ul>
+              <p class="scr-note">Any of them can be taken back at once. Every step is in the activity record.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="more" data-reveal>
+        <h3 class="more-h">Also in the app</h3>
+        <ul class="more-list">
+          <li><svg class="i"><use href="#i-flag"/></svg><b>Tickets and chat</b><span>Send problems to GitHub or Jira, and alerts to Slack, Teams or your own webhook. A ticket closes only after a retest.</span></li>
+          <li><svg class="i"><use href="#i-chart"/></svg><b>Reports for managers</b><span>A one-page summary: the score, what is late and what was fixed, with evidence.</span></li>
+          <li><svg class="i"><use href="#i-bell"/></svg><b>Alarm drills</b><span>One harmless signal your alarms should catch, timed from start to alert.</span></li>
+          <li><svg class="i"><use href="#i-search"/></svg><b>What the internet sees</b><span>Every name, mail server and address found in public records.</span></li>
+          <li><svg class="i"><use href="#i-file"/></svg><b>A tutorial on every screen</b><span>Short lessons with videos, on the same practice company.</span></li>
+        </ul>
       </div>
     </div>
   </section>

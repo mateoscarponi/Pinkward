@@ -309,4 +309,44 @@ FX.register("claims", {
   finish: function (r) { fxqa(".fx-claim", r).forEach(function (b) { b.classList.add("is-ok"); }); }
 });
 
+/* 5 · One company, followed down the page: the sketch draws itself and its systems light up ---- */
+FX.register("sketch", {
+  root: "#fx-sketch",
+  reset: function (r) { r.classList.remove("is-drawn"); fxqa(".fx-sk-m", r).forEach(function (m) { m.classList.remove("on"); }); },
+  play: function (r, t) {
+    t.after(60, function () { r.classList.add("is-drawn"); });
+    fxqa(".fx-sk-m", r).forEach(function (m, i) { t.after(1300 + i * 420, function () { m.classList.add("on"); }); });
+    t.after(4300, t.done);
+  },
+  finish: function (r) { r.classList.add("is-drawn"); fxqa(".fx-sk-m", r).forEach(function (m) { m.classList.add("on"); }); }
+});
+
+/* 1 · What the internet sees unfolds from one domain, with the same numbers as the sketch ----- */
+(function () {
+  var END = { names: 12, addr: 5, cand: 3 };
+  function counts(r, c) { Object.keys(c).forEach(function (k) { fxq('[data-c="' + k + '"]', r).textContent = c[k]; }); }
+  FX.register("map", {
+    root: "#fx-map",
+    reset: function (r) {
+      fxqa(".fx-node, .fx-cands li", r).forEach(function (n) { n.classList.remove("on"); });
+      counts(r, { names: 1, addr: 0, cand: 0 });
+    },
+    play: function (r, t) {
+      var c = { names: 1, addr: 0, cand: 0 };
+      fxqa(".fx-node", r).forEach(function (n, i) {
+        t.after(1300 + i * 420, function () { n.classList.add("on"); c.names += +n.dataset.n; c.addr += +n.dataset.a; counts(r, c); });
+      });
+      fxqa(".fx-cands li", r).forEach(function (n, i) {
+        t.after(4000 + i * 220, function () { n.classList.add("on"); c.cand += 1; counts(r, c); });
+      });
+      t.after(4800, function () {
+        var s = fxq("#fx-map-status");
+        if (s) s.textContent = "Map complete: 12 names, 5 addresses, 3 to confirm.";
+        t.done();
+      });
+    },
+    finish: function (r) { counts(r, END); }
+  });
+})();
+
 FX.start();

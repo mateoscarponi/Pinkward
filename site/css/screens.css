@@ -99,14 +99,14 @@
 
 .more { margin-top: 64px; padding-top: 32px; border-top: 1px solid var(--line-2); }
 .more-h { margin: 0 0 18px; color: var(--text-3); font: 500 12px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; }
-.more-list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.more-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
 .more-list li { display: flex; flex-direction: column; gap: 6px; padding: 18px; border-radius: 16px; border: 1px solid var(--line-2); background: var(--panel); }
 .more-list .i { width: 20px; height: 20px; margin-bottom: 4px; color: var(--accent); }
 .more-list b { font-size: 15px; }
 .more-list span { color: var(--text-2); font-size: 13.5px; line-height: 1.5; }
 
 @media (max-width: 1080px) {
-  .more-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .more-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 960px) {
   .tour-panel { grid-template-columns: minmax(0, 1fr); align-items: start; }

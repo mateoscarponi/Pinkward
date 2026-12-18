@@ -855,3 +855,38 @@ li[data-st="over"] > .fx-due-st { border-color: var(--red-line); background: var
   .fx-vend-who small { display: none; }
   .fx-vend-lane { min-height: 30px; border-top: 0; }
 }
+
+/* 25 · Also in the app: one ticket, start to finish ------------------------------------------------ */
+.fx-tk { margin-bottom: 12px; padding: 18px; border-radius: 16px; border: 1px solid var(--line-2); background: var(--panel); }
+.fx-tk-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0 0 14px; }
+.fx-tk-h .i { width: 20px; height: 20px; align-self: center; color: var(--accent); }
+.fx-tk-h b { font-size: 15px; }
+.fx-tk-h span { color: var(--text-2); font-size: 13.5px; }
+.fx-tk-line { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.fx-tk-s { position: relative; display: flex; flex-direction: column; gap: 8px; transition: opacity 0.35s; }
+.fx-tk-s::before { content: ""; position: absolute; left: 30px; right: -10px; top: 13px; height: 2px; background: var(--accent); transform-origin: left; transition: transform 0.5s; }
+.fx-tk-s:last-child::before { display: none; }
+.fx-tk-dot { position: relative; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--accent); background: var(--panel-2); color: var(--accent); font-size: 12px; font-weight: 600; transition: background 0.3s, color 0.3s; }
+.fx-tk-s[data-s="3"] .fx-tk-dot { border-color: var(--amber-dot); color: var(--amber); }
+.fx-tk-s[data-s="5"] .fx-tk-dot { border-color: var(--green-dot); background: var(--green-dot); color: #fff; }
+.fx-tk-c { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; font-size: 13px; line-height: 1.4; }
+.fx-tk-c > span { color: var(--text-2); }
+.fx-tk-c .mono { font-size: 11.5px; }
+.fx-tk-lab { color: var(--text-3) !important; font: 500 10.5px/1.3 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; }
+.fx-tk-c b { font-size: 14px; }
+.fx-tk-warn { color: var(--amber) !important; font-weight: 600; }
+.fx-tk-loop { display: flex; align-items: center; gap: 8px; margin: 14px 0 0; padding-top: 12px; border-top: 1px dashed var(--line-2); color: var(--text-2); font-size: 13px; transition: opacity 0.35s; }
+.fx-tk-loop .i { flex: none; width: 18px; height: 18px; color: var(--accent); }
+#fx-tk[data-state="idle"] .fx-tk-s:not(.on), #fx-tk[data-state="playing"] .fx-tk-s:not(.on) { opacity: 0.3; }
+#fx-tk[data-state="idle"] .fx-tk-s:not(.is-seg)::before, #fx-tk[data-state="playing"] .fx-tk-s:not(.is-seg)::before { transform: scaleX(0); }
+#fx-tk[data-state="idle"] .fx-tk-loop:not(.on), #fx-tk[data-state="playing"] .fx-tk-loop:not(.on) { opacity: 0.3; }
+@media (max-width: 860px) {
+  .fx-tk { padding: 14px; }
+  .fx-tk-line { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .fx-tk-s { flex-direction: row; align-items: flex-start; gap: 12px; }
+  .fx-tk-s::before { left: 13px; right: auto; top: 30px; bottom: -12px; width: 2px; height: auto; transform-origin: top; }
+  #fx-tk[data-state="idle"] .fx-tk-s:not(.is-seg)::before, #fx-tk[data-state="playing"] .fx-tk-s:not(.is-seg)::before { transform: scaleY(0); }
+  .fx-tk-dot { flex: none; }
+  .fx-tk-c { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+  .fx-tk-lab { flex-basis: 100%; }
+}

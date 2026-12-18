@@ -1052,4 +1052,25 @@ FX.register("takedown", {
   });
 })();
 
+/* 25 · Also in the app: one ticket, start to finish ------------------------------------------------
+   Five stops light in order; marking it done is not the end, the retest closes it. */
+(function () {
+  var r = fxq("#fx-tk");
+  if (!r) return;
+  var stops = fxqa(".fx-tk-s", r), loop = fxq(".fx-tk-loop", r);
+  FX.register("ticket", {
+    root: "#fx-tk",
+    reset: function () { stops.forEach(function (s) { s.classList.remove("on", "is-seg"); }); loop.classList.remove("on"); },
+    play: function (root, t) {
+      stops.forEach(function (s, i) {
+        t.after(150 + i * 800, function () { s.classList.add("on"); });
+        t.after(450 + i * 800, function () { s.classList.add("is-seg"); });
+      });
+      t.after(4300, function () { loop.classList.add("on"); });
+      t.after(4700, t.done);
+    },
+    finish: function () { stops.forEach(function (s) { s.classList.add("on", "is-seg"); }); loop.classList.add("on"); }
+  });
+})();
+
 FX.start();

@@ -24,6 +24,11 @@ All notable changes to this project are documented here. The format follows
   six steps to refusing forged mail, an attack chain broken by closing one door, vendor access past
   its end date, a ticket's trip to closed, the guard with a working emergency stop, the four
   testing levels as stairs, and short notes on each acronym.
+- The last sections can be tried too: an alarm drill you run and time, the activity record as a
+  hash chain that breaks when an event is changed, an adviser's clients on one chart, the one-page
+  summary report, the install commands typed once with *Skip typing*, and a closing block with the
+  hard limits and one main button. All motion now ends; on phones the questions and the comparison
+  start shorter.
 
 ### Removed (outside search engine)
 

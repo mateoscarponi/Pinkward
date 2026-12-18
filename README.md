@@ -356,9 +356,12 @@ A static page in [`site/`](site/) shows how the system works with synthetic data
 company on documentation addresses. It has no build step, no trackers and no third-party code:
 its fonts are self-hosted and pinned by hash, and a strict Content-Security-Policy blocks anything
 else. Every acronym is explained where it appears. It walks through what Breakwater never does,
-how it works, the main screens drawn in HTML, a small demo with a retest, who it is for, sourced
-public figures, where to check each claim in this repository, questions and an honest comparison,
-and three ways to start. The demo uses the training company of `load_training_data`.
+how it works, the main screens drawn in HTML, a small demo with a retest, an alarm drill, who it is
+for, sourced public figures, where to check each claim in this repository, the architecture with a
+tamper-evident activity record, questions and an honest comparison, three ways to start, and the
+hard limits. Motion plays once and ends in the state the page already shows; a *Pause motion*
+switch, or the system's reduced-motion setting, shows every final state at once. The demo uses the
+training company of `load_training_data`.
 References to files in this repository are plain text until the page knows the public repository
 address (a `repository` meta tag, or GitHub Pages), and then become links.
 Preview it locally:

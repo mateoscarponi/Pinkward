@@ -378,7 +378,6 @@ h3 { letter-spacing: -0.015em; }
 .tag-ok { border-color: var(--green-line); background: var(--green-bg); color: var(--green); }
 .tag-wait { border-color: var(--amber-line); background: var(--amber-bg); color: var(--amber); }
 .tag-bad { border-color: var(--red-line); background: var(--red-bg); color: var(--red); }
-.code-line { margin-bottom: 14px; padding: 13px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--well); font: 400 12.5px/1.6 var(--mono); overflow-x: auto; white-space: nowrap; }
 .c-k { color: var(--accent); }
 .c-t { color: var(--amber); }
 .c-s { color: var(--green); }

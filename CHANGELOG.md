@@ -14,6 +14,11 @@ All notable changes to this project are documented here. The format follows
   every claim in the repository, questions with an honest comparison against kinds of tools, and
   three ways to start with the install shown one command at a time.
 - Repository references on the page stay plain text until the public address is known.
+- The landing page explains with motion that plays once and ends in the state the page already
+  shows: a made-up company and the map from its domain, a scanner next to Breakwater on the safety
+  band, the ownership proof and the fence in How it works, and two more tour questions (open
+  services, and which networks are yours). A *Pause motion* switch in the header, or the system's
+  reduced-motion setting, shows every final state at once.
 
 ### Removed (outside search engine)
 

@@ -371,6 +371,28 @@
     show(rows[0]);
   })();
 
+  /* Questions: on small screens only the first answer starts open, and the comparison starts with
+     its key rows (what it looks at, proof of ownership, honest limits) and a button for the rest. */
+  (function shorter() {
+    if (!window.matchMedia("(max-width: 640px)").matches) return;
+    $$(".faq details[open]").slice(1).forEach(function (d) { d.open = false; });
+    var wrap = $(".cmp-wrap");
+    if (!wrap) return;
+    var more = doc.createElement("button");
+    more.type = "button";
+    more.className = "cmp-more";
+    more.setAttribute("aria-controls", "cmp");
+    function label() {
+      var short = wrap.classList.contains("is-short");
+      more.setAttribute("aria-expanded", short ? "false" : "true");
+      more.textContent = short ? "Show all 8 rows" : "Show fewer rows";
+    }
+    wrap.classList.add("is-short");
+    wrap.parentNode.insertBefore(more, wrap.nextSibling);
+    more.addEventListener("click", function () { wrap.classList.toggle("is-short"); label(); });
+    label();
+  })();
+
   /* Copy buttons: each copies its own command ------------------------------------------------ */
   (function copy() {
     var status = $("#copy-status");

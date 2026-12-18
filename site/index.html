@@ -553,24 +553,36 @@
             <p class="tour-say">A fresh look every week, compared with the last one. Anything new or different opens a problem.</p>
             <ul class="ticks">
               <li>New names, addresses and services, and the ones that went away</li>
-              <li>Certificates about to expire, with the date</li>
+              <li>Certificates about to expire, while there is still time to plan</li>
               <li>Every change says what to do first</li>
             </ul>
           </div>
           <div class="scr">
             <div class="scr-top" aria-hidden="true"><span class="scr-brand"><svg class="brand-mark" viewBox="0 0 32 32"><path class="bm-wave" d="M2 22c3.6 0 4.4-3.6 8-3.6s4.4 3.6 8 3.6 4.4-3.6 8-3.6"/><rect class="bm-wall" x="21" y="5" width="5" height="22" rx="1.6"/></svg>Breakwater</span><span class="scr-org">Saltmarsh Logistics (training)</span></div>
             <div class="scr-body">
-              <div class="scr-head tone-blue"><p class="scr-group">What is exposed</p><p class="scr-title">What changed since 2026-12-07</p><span class="seg"><i class="on">7 days</i><i>30</i><i>90</i></span></div>
-              <div class="diff">
-                <div><span class="scr-k">Last look</span><b>12</b><small>names</small></div>
-                <svg class="i diff-arrow"><use href="#i-arrow"/></svg>
-                <div><span class="scr-k">This look</span><b>13</b><small>names · 1 new</small></div>
+              <div class="scr-head tone-blue"><p class="scr-group">What is exposed</p><p class="scr-title">What changed since 2026-12-10</p><span class="seg"><i class="on">7 days</i><i>30</i><i>90</i></span></div>
+              <div class="fx-wk" id="fx-week">
+                <div class="fx-wk-bar"><span class="scr-k">Compare two looks</span><span class="fx-wk-btns" role="group" aria-label="Show a week"><button type="button" data-p="100" aria-pressed="false">Last look</button><button type="button" data-p="0" aria-pressed="true">This look</button></span></div>
+                <div class="fx-cmp">
+                  <div class="fx-layer fx-this"><span class="fx-chip">This look · 2026-12-17 · 12 names</span><ul class="fx-rows"><li><span class="mono fx-dn">www.example.com</span><span class="fx-dd">Web site · 198.51.100.7</span></li><li class="is-urg"><span class="mono fx-dn">vpn.example.com</span><span class="fx-pill">Sooner</span><span class="fx-dd">Certificate · expires in 13 days</span></li><li class="is-imm"><span class="mono fx-dn">example.com</span><span class="fx-pill">Worse</span><span class="fx-dd">Mail policy (<abbr title="the mail policy that tells other servers what to do with fake mail in your name">DMARC</abbr>) · none</span></li><li class="is-new"><span class="mono fx-dn">status.example.com</span><span class="fx-pill">New</span><span class="fx-dd">New name · certificate log</span></li><li><span class="mono fx-dn">mx.example.com</span><span class="fx-dd">Mail server · 192.0.2.25</span></li></ul></div>
+                  <div class="fx-layer fx-last" aria-hidden="true"><span class="fx-chip">Last look · 2026-12-10 · 11 names</span><ul class="fx-rows"><li><span class="mono fx-dn">www.example.com</span><span class="fx-dd">Web site · 198.51.100.7</span></li><li><span class="mono fx-dn">vpn.example.com</span><span class="fx-dd">Certificate · expires in 20 days</span></li><li><span class="mono fx-dn">example.com</span><span class="fx-dd">Mail policy (<abbr title="the mail policy that tells other servers what to do with fake mail in your name">DMARC</abbr>) · quarantine</span></li><li class="is-ghost"><span class="mono fx-dn">status.example.com</span><span class="fx-dd">Not seen last week</span></li><li><span class="mono fx-dn">mx.example.com</span><span class="fx-dd">Mail server · 192.0.2.25</span></li></ul></div>
+                  <input class="fx-range" type="range" min="0" max="100" value="0" aria-label="Divider between the last look and this look" aria-valuetext="Showing this look">
+                  <div class="fx-line" aria-hidden="true"><span class="fx-knob"><svg viewBox="0 0 20 12"><path d="M7 1 2 6l5 5M13 1l5 5-5 5"/></svg></span></div>
+                </div>
+                <p class="fx-wk-hint">Drag the line, use the arrow keys, or pick a look. Three changes: one new name, one certificate closer to expiry, one mail policy weaker.</p>
               </div>
-              <ul class="scr-list">
-                <li><span class="sev sev-imm">New service</span><span class="scr-t">Remote screen access open to the internet<small class="mono">192.0.2.5:5900</small></span><span class="sev sev-imm">Immediate</span></li>
-                <li><span class="sev sev-pla">New name</span><span class="scr-t">status.example.com<small>found in a public certificate log</small></span><span class="tag">Confirmed</span></li>
-                <li><span class="sev sev-urg">Certificate</span><span class="scr-t">vpn.example.com expires on 2026-12-30<small>First fix: renew it, and automate renewal</small></span><span class="sev sev-pla">Planned</span></li>
-              </ul>
+              <div class="fx-gauge" id="fx-gauge">
+                <svg class="fx-dial" viewBox="0 0 200 108" role="img" aria-label="Gauge: 13 of 30 days left before the vpn.example.com certificate expires. Plan now.">
+                  <path class="z1" d="M22.0 100.0A78 78 0 0 1 42.03 47.81"/><path class="z2" d="M42.03 47.81A78 78 0 0 1 91.85 22.43"/><path class="z3" d="M91.85 22.43A78 78 0 0 1 178.0 100.0"/>
+                  <g class="fx-ticks"><line x1="32.0" y1="100.0" x2="40.0" y2="100.0" class="b"/><text x="51.0" y="103.0">0</text><line x1="32.37" y1="92.89" x2="36.35" y2="93.31"/><line x1="33.49" y1="85.86" x2="37.4" y2="86.69"/><line x1="35.33" y1="78.99" x2="39.13" y2="80.22"/><line x1="37.88" y1="72.34" x2="41.53" y2="73.97"/><line x1="41.11" y1="66.0" x2="48.04" y2="70.0" class="b"/><text x="57.56" y="78.5">5</text><line x1="44.99" y1="60.03" x2="48.22" y2="62.38"/><line x1="49.47" y1="54.5" x2="52.44" y2="57.18"/><line x1="54.5" y1="49.47" x2="57.18" y2="52.44"/><line x1="60.03" y1="44.99" x2="62.38" y2="48.22"/><line x1="66.0" y1="41.11" x2="70.0" y2="48.04" class="b"/><text x="75.5" y="60.56">10</text><line x1="72.34" y1="37.88" x2="73.97" y2="41.53"/><line x1="78.99" y1="35.33" x2="80.22" y2="39.13"/><line x1="85.86" y1="33.49" x2="86.69" y2="37.4"/><line x1="92.89" y1="32.37" x2="93.31" y2="36.35"/><line x1="100.0" y1="32.0" x2="100.0" y2="40.0" class="b"/><text x="100.0" y="54.0">15</text><line x1="107.11" y1="32.37" x2="106.69" y2="36.35"/><line x1="114.14" y1="33.49" x2="113.31" y2="37.4"/><line x1="121.01" y1="35.33" x2="119.78" y2="39.13"/><line x1="127.66" y1="37.88" x2="126.03" y2="41.53"/><line x1="134.0" y1="41.11" x2="130.0" y2="48.04" class="b"/><text x="124.5" y="60.56">20</text><line x1="139.97" y1="44.99" x2="137.62" y2="48.22"/><line x1="145.5" y1="49.47" x2="142.82" y2="52.44"/><line x1="150.53" y1="54.5" x2="147.56" y2="57.18"/><line x1="155.01" y1="60.03" x2="151.78" y2="62.38"/><line x1="158.89" y1="66.0" x2="151.96" y2="70.0" class="b"/><text x="142.44" y="78.5">25</text><line x1="162.12" y1="72.34" x2="158.47" y2="73.97"/><line x1="164.67" y1="78.99" x2="160.87" y2="80.22"/><line x1="166.51" y1="85.86" x2="162.6" y2="86.69"/><line x1="167.63" y1="92.89" x2="163.65" y2="93.31"/><line x1="168.0" y1="100.0" x2="160.0" y2="100.0" class="b"/><text x="149.0" y="103.0">30</text></g>
+                  <g class="fx-needle"><path d="M100 100 97 97 100 36 103 97Z"/><circle cx="100" cy="100" r="6"/></g>
+                </svg>
+                <div class="fx-g-t">
+                  <p class="fx-g-n"><b class="fx-g-v">13</b><span>/ 30 days left</span><span class="sev sev-urg">Plan now</span></p>
+                  <p class="fx-g-d">The certificate for <span class="mono">vpn.example.com</span> expires on <span class="mono">2026-12-30</span>.</p>
+                  <p class="fx-g-f"><b>First fix:</b> renew it, and automate renewal (for example with <abbr title="Automated Certificate Management Environment: the standard way to renew certificates on a schedule">ACME</abbr>).</p>
+                </div>
+              </div>
             </div>
           </div>
         </div>

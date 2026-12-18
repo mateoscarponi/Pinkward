@@ -501,4 +501,54 @@ function fxRun(end) {
   });
 })();
 
+/* 11 · What changed: a divider between last week's look and this week's -------------------------
+   Left of the line is the last look, right of it this look. Drag it, use the arrow keys (it is a
+   range input), or pick a look. It plays once: the last look slides away to show what changed. */
+(function () {
+  var r = fxq("#fx-week");
+  if (!r) return;
+  var cmp = fxq(".fx-cmp", r), range = fxq(".fx-range", r), btns = fxqa(".fx-wk-btns button", r);
+  function set(v, glide) {
+    v = Math.max(0, Math.min(100, Math.round(v)));
+    cmp.classList.toggle("is-gliding", !!glide && !FX.calm());
+    cmp.style.setProperty("--p", v + "%");
+    cmp.classList.toggle("fx-p0", v < 4);
+    cmp.classList.toggle("fx-p100", v > 96);
+    range.value = v;
+    range.setAttribute("aria-valuetext", v === 0 ? "Showing this look" : v === 100 ? "Showing the last look" : v + "% of the last look shown");
+    btns.forEach(function (b) { b.setAttribute("aria-pressed", +b.dataset.p === v ? "true" : "false"); });
+  }
+  FX.register("week", {
+    root: "#fx-week",
+    init: function () {
+      range.addEventListener("input", function () { FX.finish("week"); set(+range.value, false); });
+      btns.forEach(function (b) { b.addEventListener("click", function () { FX.finish("week"); set(+b.dataset.p, true); }); });
+      set(0, false);
+    },
+    reset: function () { set(100, false); },
+    play: function (root, t) {
+      t.after(900, function () { set(0, true); });
+      t.after(1700, t.done);
+    },
+    finish: function () { if (r.getAttribute("data-state") !== "done") set(0, false); }
+  });
+})();
+
+/* 12 · What changed: the certificate gauge settles on the days left --------------------------- */
+FX.register("gauge", {
+  root: "#fx-gauge",
+  reset: function (r) { r.classList.remove("is-set"); fxq(".fx-g-v", r).textContent = "30"; },
+  play: function (r, t) {
+    var v = fxq(".fx-g-v", r), start = null;
+    function step(now) {
+      if (start === null) start = now;
+      var p = Math.min(1, (now - start) / 1600);
+      v.textContent = Math.round(30 - 17 * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) t.frame(step); else t.done();
+    }
+    t.after(200, function () { r.classList.add("is-set"); t.frame(step); });
+  },
+  finish: function (r) { r.classList.add("is-set"); fxq(".fx-g-v", r).textContent = "13"; }
+});
+
 FX.start();

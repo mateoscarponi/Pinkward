@@ -232,3 +232,44 @@ html.fx-calm [data-reveal] { transform: none; }
   .fx-cands li { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 0 8px; width: 100%; padding: 7px 10px; }
   .fx-root-t b { font-size: 15px; }
 }
+
+/* 2 · A scanner next to Breakwater (on the blue safety band) ----------------------------------- */
+.fx-lanes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; margin-bottom: 18px; }
+.fx-lane { display: flex; flex-direction: column; padding: 24px; border-radius: 20px; border: 1px solid var(--band-line); background: var(--band-card); }
+.fx-lane-k { margin: 0 0 6px; color: var(--band-text-3); font: 500 11px/1.4 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; }
+.fx-lane h3 { margin: 0 0 6px; font-size: 19px; font-weight: 640; letter-spacing: -0.015em; }
+.fx-lane-d { margin: 0 0 16px; color: var(--band-text-2); font-size: 14.5px; line-height: 1.5; }
+.fx-grid { display: grid; grid-template-columns: repeat(32, minmax(0, 1fr)); gap: 2px; }
+.fx-grid i { aspect-ratio: 1; border-radius: 2px; background: rgba(255, 255, 255, 0.09); transition: background 0.15s; }
+.fx-lane-a .fx-grid i { background: #ffc8c3; }
+.fx-lane-a .fx-grid i.m, .fx-lane-b .fx-grid i.m { background: transparent; box-shadow: inset 0 0 0 2px #cadfc6; }
+.fx-lane-b .fx-grid i:nth-child(11) { background: #cadfc6; }
+#fx-lanes[data-state] .fx-lane-a .fx-grid i:not(.h):not(.m) { background: rgba(255, 255, 255, 0.09); }
+#fx-lanes[data-state="done"] .fx-lane-a .fx-grid i:not(.m) { background: #ffc8c3; }
+#fx-lanes[data-step="0"] .fx-lane-b .fx-grid i.m { box-shadow: none; }
+#fx-lanes[data-step="0"] .fx-lane-b .fx-grid i:nth-child(11), #fx-lanes[data-step="1"] .fx-lane-b .fx-grid i:nth-child(11) { background: transparent; }
+.fx-lane-n { display: flex; align-items: baseline; gap: 10px; margin: 16px 0 0; color: var(--band-text-2); font-size: 13.5px; }
+.fx-lane-n b { color: #ffc8c3; font-size: 34px; font-weight: 650; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.fx-lane-n.is-zero b { color: #cadfc6; }
+.fx-log { display: flex; flex-direction: column; gap: 4px; margin: 14px 0 0; padding: 12px 14px; border-radius: 12px; background: rgba(0, 0, 0, 0.18); list-style: none; font-size: 12px; line-height: 1.45; }
+.fx-log li { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; gap: 10px; color: var(--band-text); transition: opacity 0.3s; }
+.fx-lv { color: var(--band-text-3); }
+.fx-lr { color: var(--band-text-2); text-align: right; }
+.fx-lr.is-ok { color: #cadfc6; }
+.fx-lr.is-bad { color: #ffc8c3; }
+.fx-lane .fx-log { margin-top: auto; }
+.fx-lane-n + .fx-log { margin-top: 14px; }
+#fx-lanes[data-state="idle"] .fx-lane-b .fx-log li:not(.on), #fx-lanes[data-state="playing"] .fx-lane-b .fx-log li:not(.on) { opacity: 0.3; }
+.fx-lane-foot { grid-column: 1 / -1; margin: 0; color: var(--band-text); font-size: 15px; font-weight: 600; }
+.fx-lane-foot span { display: block; margin-top: 2px; color: var(--band-text-3); font-size: 13px; font-weight: 400; }
+@media (max-width: 960px) { .fx-lanes { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) {
+  .fx-lane { padding: 18px; }
+  .fx-grid { gap: 1.5px; }
+  .fx-lane-n b { font-size: 28px; }
+  .fx-log { gap: 6px; padding: 10px 12px; font-size: 11.5px; }
+  .fx-log li { display: block; }
+  .fx-lv { display: inline-block; width: 44px; }
+  .fx-lr { margin-left: 8px; }
+  .fx-lane-a .fx-log { display: none; }
+}

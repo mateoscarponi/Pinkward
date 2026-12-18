@@ -349,4 +349,38 @@ FX.register("sketch", {
   });
 })();
 
+/* 2 · Reads the record, sends nothing --------------------------------------------------------------
+   A scanner sweeps all 256 addresses and its count climbs into the thousands; Breakwater reads
+   public records, proves ownership, and connects once, to an address that is yours. */
+FX.register("lanes", {
+  root: "#fx-lanes",
+  reset: function (r) {
+    fxqa(".fx-lane-a .fx-grid i", r).forEach(function (c) { c.classList.remove("h"); });
+    fxqa(".fx-lane-b .fx-log li", r).forEach(function (l) { l.classList.remove("on"); });
+    fxq(".fx-lane-a .fx-lane-n b", r).textContent = "0";
+    r.dataset.step = "0";
+  },
+  play: function (r, t) {
+    var cells = fxqa(".fx-lane-a .fx-grid i", r);
+    var count = fxq(".fx-lane-a .fx-lane-n b", r);
+    var start = null, k = 0, hits = 0;
+    function sweep(now) {
+      if (start === null) start = now;
+      var to = Math.min(256, Math.floor((now - start) / 2600 * 256));
+      for (; k < to; k++) { cells[k].classList.add("h"); if (!cells[k].classList.contains("m")) hits++; }
+      count.textContent = fxNum(hits * 20);
+      if (k < 256) t.frame(sweep);
+    }
+    t.frame(sweep);
+    fxqa(".fx-lane-b .fx-log li", r).forEach(function (l, i) { t.after([300, 850, 1400, 2100, 2750, 3350][i], function () { l.classList.add("on"); }); });
+    t.after(950, function () { r.dataset.step = "1"; });
+    t.after(3450, function () { r.dataset.step = "2"; });
+    t.after(4000, function () {
+      fxq("#fx-lanes-status").textContent = "The scanner made 5,020 connections to systems that are not yours. Breakwater made none.";
+      t.done();
+    });
+  },
+  finish: function (r) { delete r.dataset.step; fxq(".fx-lane-a .fx-lane-n b", r).textContent = "5,020"; }
+});
+
 FX.start();

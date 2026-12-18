@@ -1304,6 +1304,60 @@ FX.register("report", {
   finish: function (r) { fxq(".fx-rp-num b", r).textContent = "24"; }
 });
 
+/* 32 · Get started: the install types itself once -------------------------------------------------
+   The three commands type out one after the other. The whole command is there from the start, only
+   dimmed until it is typed, so each Copy button copies it at any moment; Skip typing ends it. */
+(function () {
+  var r = fxq("#fx-ty");
+  if (!r) return;
+  var cmds = fxqa(".cmd-text", r).map(function (el) {
+    var segs = [], walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), n, list = [];
+    while ((n = walk.nextNode())) list.push(n);
+    list.forEach(function (t) {
+      var on = document.createElement("span"), off = document.createElement("span");
+      off.className = "fx-ty-off";
+      off.textContent = t.data;
+      t.parentNode.insertBefore(on, t);
+      t.parentNode.replaceChild(off, t);
+      segs.push({ on: on, off: off, full: off.textContent });
+    });
+    return { segs: segs, len: segs.reduce(function (a, g) { return a + g.full.length; }, 0) };
+  });
+  function type(c, k) {
+    var left = k, mark = null;
+    c.segs.forEach(function (g) {
+      var m = Math.max(0, Math.min(g.full.length, left));
+      left -= g.full.length;
+      g.on.textContent = g.full.slice(0, m);
+      g.off.textContent = g.full.slice(m);
+      g.on.classList.remove("fx-ty-at");
+      if (m > 0) mark = g.on;
+    });
+    if (mark && k < c.len) mark.classList.add("fx-ty-at");
+  }
+  function all(done) { cmds.forEach(function (c) { type(c, done ? c.len : 0); }); }
+  fxq(".fx-ty-skip", r).addEventListener("click", function () {
+    FX.finish("typing");
+    var status = fxq("#copy-status");
+    if (status) status.textContent = "All three commands shown.";
+    fxq(".copy", r).focus();
+  });
+  FX.register("typing", {
+    root: "#fx-ty",
+    reset: function () { all(false); },
+    play: function (root, t) {
+      var at = 250;
+      cmds.forEach(function (c) {
+        var per = Math.min(32, 1300 / c.len);
+        for (var i = 1; i <= c.len; i++) (function (i, ms) { t.after(ms, function () { type(c, i); }); })(i, at + i * per);
+        at += c.len * per + 350;
+      });
+      t.after(at, t.done);
+    },
+    finish: function () { all(true); }
+  });
+})();
+
 /* 20 · Glossary notes on acronyms -----------------------------------------------------------------
    Each marked acronym is a button. Tap or click pins its note open; keyboard focus and a mouse
    hover open it too; Escape, a tap elsewhere or leaving closes it. The note is kept on screen.

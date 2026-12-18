@@ -1244,6 +1244,13 @@ li[data-st="over"] > .fx-due-st { border-color: var(--red-line); background: var
   .fx-rp-part li .fx-rp-f { grid-column: 2; grid-row: 1; justify-self: end; }
 }
 
+/* 32 · Get started: the install types itself once ------------------------------------------------ */
+.fx-ty-skip { display: none; margin-left: auto; min-height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line-3); background: var(--panel-2); color: var(--text-2); font: 500 12.5px/1 var(--sans); cursor: pointer; }
+.fx-ty-skip:hover { border-color: var(--accent-2); color: var(--text); }
+#fx-ty[data-state="idle"] .fx-ty-skip, #fx-ty[data-state="playing"] .fx-ty-skip { display: inline-flex; align-items: center; }
+#fx-ty[data-state="idle"] .fx-ty-off, #fx-ty[data-state="playing"] .fx-ty-off { color: var(--text-3); opacity: 0.4; }
+#fx-ty[data-state="playing"] .fx-ty-at { box-shadow: 2px 0 0 var(--accent-2); }
+
 /* 20 · Glossary notes on acronyms: tap, focus or hover to read; Escape closes -------------------- */
 .fx-gl { position: relative; display: inline; }
 .fx-gl-b { display: inline; padding: 0; border: 0; background: none; color: inherit; font: inherit; line-height: inherit; cursor: help; }

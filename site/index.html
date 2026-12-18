@@ -142,11 +142,121 @@
     </div>
   </section>
 
+  <!-- 2 · Will this touch my systems? (full-width band) ----------------------------------------- -->
+  <section class="band" id="safe" aria-labelledby="safe-title">
+    <div class="container">
+      <header class="band-head" data-reveal>
+        <p class="eyebrow eyebrow-band">Will this touch my systems?</p>
+        <h2 id="safe-title">What it does, and what it never does.</h2>
+        <p class="lead">Every domain and network starts at level 0: Breakwater only reads public records and sends nothing to your systems. Going any further takes an administrator's signature.</p>
+      </header>
+
+      <div class="band-cols">
+        <div class="band-col" data-reveal>
+          <h3 class="band-h"><span class="band-ico ok"><svg class="i"><use href="#i-check"/></svg></span>It does</h3>
+          <ul class="band-list">
+            <li><b>Reads public records.</b> Certificate logs, <abbr title="Domain Name System: the internet's address book">DNS</abbr> and registry records: what anyone can already see about you.</li>
+            <li><b>Asks the guard before every connection.</b> Nothing leaves unless the address is proven yours.</li>
+            <li><b>Checks which of your own services answer,</b> once an administrator signs level 1.</li>
+            <li><b>Keeps to your hours and pace.</b> One button stops every test at once.</li>
+          </ul>
+        </div>
+        <div class="band-col" data-reveal>
+          <h3 class="band-h"><span class="band-ico no"><svg class="i"><use href="#i-x"/></svg></span>It never does</h3>
+          <ul class="band-list band-never">
+            <li>Touch anything you haven't proven is yours.</li>
+            <li>Search the whole internet, a country or an industry.</li>
+            <li>Guess passwords, slow down or knock over a system, or change anything.</li>
+            <li>Store patient data or medical images.</li>
+            <li>Publish lists of exposed systems.</li>
+          </ul>
+          <p class="band-fine">These are not settings you can switch on. They are written down in the project's <span class="repo-ref" data-repo-path="ETHICS.md">ethics and hard limits</span>.</p>
+        </div>
+        <div class="band-col guard" data-reveal>
+          <h3 class="band-h"><span class="band-ico"><svg class="i"><use href="#i-shield"/></svg></span>The guard<span class="band-h-note">checks every connection before it leaves</span></h3>
+          <svg class="guard-svg" viewBox="0 0 420 230" role="img" aria-labelledby="guard-t">
+            <title id="guard-t">Every test connection goes through the guard: addresses that are yours get through, and an address that isn't yours is blocked and logged.</title>
+            <path id="gp-in" class="g-path" d="M70 110 H190"/>
+            <path id="gp-a" class="g-path" d="M230 110 C276 110 284 40 330 40"/>
+            <path id="gp-b" class="g-path" d="M230 110 H330"/>
+            <path id="gp-c" class="g-path g-path-bad" d="M230 110 C276 110 284 180 330 180"/>
+            <g class="g-node"><rect x="10" y="88" width="60" height="44" rx="10"/><text x="40" y="115">a test</text></g>
+            <g class="g-guard"><rect x="186" y="76" width="48" height="68" rx="12"/><path d="M210 92l11 4.5v8c0 7-4.8 12.6-11 14-6.2-1.4-11-7-11-14v-8z"/></g>
+            <g class="g-target"><rect x="330" y="20" width="84" height="40" rx="10"/><text x="372" y="38">192.0.2.10</text><text x="372" y="51" class="g-sub">yours</text></g>
+            <g class="g-target"><rect x="330" y="90" width="84" height="40" rx="10"/><text x="372" y="108">192.0.2.21</text><text x="372" y="121" class="g-sub">yours</text></g>
+            <g class="g-target g-bad"><rect x="330" y="160" width="84" height="40" rx="10"/><text x="372" y="178">203.0.113.9</text><text x="372" y="191" class="g-sub">not yours</text></g>
+            <circle class="pk" r="4" opacity="0"><animateMotion dur="3.6s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.5;1" calcMode="linear"><mpath href="#gp-in"/></animateMotion><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.5;0.51;1" dur="3.6s" repeatCount="indefinite"/></circle>
+            <circle class="pk" r="4" opacity="0"><animateMotion dur="3.6s" repeatCount="indefinite" keyPoints="0;0;1" keyTimes="0;0.5;1" calcMode="linear"><mpath href="#gp-a"/></animateMotion><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.5;0.51;0.97;1" dur="3.6s" repeatCount="indefinite"/></circle>
+            <circle class="pk" r="4" opacity="0"><animateMotion dur="3.6s" begin="1.2s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.5;1" calcMode="linear"><mpath href="#gp-in"/></animateMotion><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.5;0.51;1" dur="3.6s" begin="1.2s" repeatCount="indefinite"/></circle>
+            <circle class="pk" r="4" opacity="0"><animateMotion dur="3.6s" begin="1.2s" repeatCount="indefinite" keyPoints="0;0;1" keyTimes="0;0.5;1" calcMode="linear"><mpath href="#gp-b"/></animateMotion><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.5;0.51;0.97;1" dur="3.6s" begin="1.2s" repeatCount="indefinite"/></circle>
+            <circle class="pk pk-bad" r="4" opacity="0"><animateMotion dur="3.6s" begin="2.4s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.5;1" calcMode="linear"><mpath href="#gp-in"/></animateMotion><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.5;0.51;1" dur="3.6s" begin="2.4s" repeatCount="indefinite"/></circle>
+            <circle class="g-block" cx="210" cy="110" r="18" opacity="0"><animate attributeName="r" values="18;18;42;42" keyTimes="0;0.5;0.7;1" dur="3.6s" begin="2.4s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0;0.9;0;0" keyTimes="0;0.5;0.52;0.72;1" dur="3.6s" begin="2.4s" repeatCount="indefinite"/></circle>
+            <text class="g-refused" x="210" y="222">blocked · logged</text>
+          </svg>
+          <ol class="guard-qs">
+            <li>Is testing paused?</li>
+            <li>Is this address proven yours?</li>
+            <li>Is it within the level you signed?</li>
+            <li>Is it within your hours and pace?</li>
+          </ol>
+          <p class="band-fine">One "no" and nothing is sent. The attempt still goes in the activity record.</p>
+        </div>
+      </div>
+
+      <div class="stairs-wrap" data-reveal>
+        <div class="stairs-head">
+          <h3>Four levels. You start at the bottom.</h3>
+          <p>You choose a level for each domain or network. Each step up needs more sign-off.</p>
+        </div>
+        <ol class="stairs">
+          <li class="stair" data-level="0">
+            <span class="stair-here">Every scope starts here</span>
+            <div class="stair-card">
+              <p class="stair-n"><span>Level 0</span>Passive</p>
+              <p class="stair-gloss">Looks only</p>
+              <p class="stair-d">Reads public records. Sends nothing to your systems.</p>
+              <p class="stair-need"><span class="stair-k">Needs</span>Proof it's yours</p>
+            </div>
+            <span class="stair-step" aria-hidden="true"></span>
+          </li>
+          <li class="stair" data-level="1">
+            <div class="stair-card">
+              <p class="stair-n"><span>Level 1</span>Safe active</p>
+              <p class="stair-gloss">A light check</p>
+              <p class="stair-d">Checks which of your own services answer. One normal web request per site.</p>
+              <p class="stair-need"><span class="stair-k">Needs</span>Rules signed by an administrator, with hours and pace</p>
+            </div>
+            <span class="stair-step" aria-hidden="true"></span>
+          </li>
+          <li class="stair" data-level="2">
+            <div class="stair-card">
+              <p class="stair-n"><span>Level 2</span>Non-intrusive</p>
+              <p class="stair-gloss">A closer look</p>
+              <p class="stair-d">Reads versions and settings to confirm a weakness, without changing anything.</p>
+              <p class="stair-need"><span class="stair-k">Needs</span>Signed rules, hours and pace</p>
+            </div>
+            <span class="stair-step" aria-hidden="true"></span>
+          </li>
+          <li class="stair" data-level="3">
+            <div class="stair-card">
+              <p class="stair-n"><span>Level 3</span>Simulation</p>
+              <p class="stair-gloss">A planned rehearsal</p>
+              <p class="stair-d">One login attempt with details you supply for your own system, never a list, so no account gets locked.</p>
+              <p class="stair-need"><span class="stair-k">Needs</span>A second administrator signs too</p>
+            </div>
+            <span class="stair-step" aria-hidden="true"></span>
+          </li>
+        </ol>
+        <p class="stairs-foot"><svg class="i"><use href="#i-factory"/></svg>Factory, building and medical equipment stays at level 0, only observed, unless an administrator records an exception with a maintenance window.</p>
+      </div>
+    </div>
+  </section>
+
   <!-- 2 · Why it matters -------------------------------------------------------------------- -->
   <section class="section" id="why" aria-labelledby="why-title">
     <div class="container">
       <header class="section-head" data-reveal>
-        <p class="eyebrow"><span>01</span>Why it matters</p>
+        <p class="eyebrow">Why it matters</p>
         <h2 id="why-title">These attacks are real.</h2>
         <p class="lead">Three real numbers, each with its source.</p>
       </header>
@@ -177,7 +287,7 @@
   <section class="section section-alt" id="how" aria-labelledby="how-title">
     <div class="container">
       <header class="section-head" data-reveal>
-        <p class="eyebrow"><span>02</span>How it works</p>
+        <p class="eyebrow">How it works</p>
         <h2 id="how-title">From your web address to a proven fix.</h2>
         <p class="lead">Six steps. Follow one system through all of them: the company VPN (the gateway staff use to work from home).</p>
       </header>
@@ -306,7 +416,7 @@
   <section class="section" id="demo" aria-labelledby="demo-title">
     <div class="container">
       <header class="section-head" data-reveal>
-        <p class="eyebrow"><span>03</span>The app</p>
+        <p class="eyebrow">The app</p>
         <h2 id="demo-title">One screen: what to fix first, and proof it's fixed.</h2>
         <p class="lead">The real app, filled with made-up data. Press <b>Retest this finding</b> to watch a fix get proven.</p>
       </header>
@@ -412,88 +522,11 @@
     </div>
   </section>
 
-  <!-- 5 · Safe by design -------------------------------------------------------------------- -->
-  <section class="section section-alt" id="safe" aria-labelledby="safe-title">
-    <div class="container">
-      <header class="section-head" data-reveal>
-        <p class="eyebrow"><span>04</span>Safe by design</p>
-        <h2 id="safe-title">Built so it can't be pointed at anyone else.</h2>
-        <p class="lead">You choose how far tests may go, for each domain or address range. Each level up needs more sign-off, and some things are never allowed.</p>
-      </header>
-
-      <div class="safe-grid">
-        <div class="card levels" data-reveal>
-          <div class="level-picker" role="radiogroup" aria-label="Testing level" id="level-picker">
-            <button type="button" role="radio" aria-checked="false" tabindex="-1" data-level="0"><b>0</b>Passive</button>
-            <button type="button" role="radio" aria-checked="true" tabindex="0" data-level="1"><b>1</b>Safe active</button>
-            <button type="button" role="radio" aria-checked="false" tabindex="-1" data-level="2"><b>2</b>Non-intrusive</button>
-            <button type="button" role="radio" aria-checked="false" tabindex="-1" data-level="3"><b>3</b>Simulation</button>
-          </div>
-          <div class="level-body">
-            <div class="stairs" aria-hidden="true" id="stairs"><i class="on"></i><i class="on"></i><i></i><i></i></div>
-            <div class="level-detail" aria-live="polite">
-              <h3 id="level-name">Level 1 · Safe active</h3>
-              <p class="muted" id="level-desc">Knocks on the usual doors and notes what answers, plus one normal web request per site.</p>
-              <div class="level-cols">
-                <div><h4>What it does</h4><ul class="ticks" id="level-sends"><li>Connects to the usual service ports</li><li>Reads what each service says, sends nothing first</li><li>One normal web request per site</li></ul></div>
-                <div><h4>What it needs</h4><ul class="ticks" id="level-needs"><li>A domain or range proven yours</li><li>Rules signed by an administrator</li></ul></div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="card guard" data-reveal>
-          <div class="card-head"><b>Egress guard</b><span class="muted">checks every connection</span></div>
-          <svg class="guard-svg" viewBox="0 0 420 260" role="img" aria-labelledby="guard-t">
-            <title id="guard-t">Every test connection goes through the egress guard: addresses that are yours get through, and an address that isn't yours is blocked and logged.</title>
-            <path id="gp-in" class="g-path" d="M70 130 H190"/>
-            <path id="gp-a" class="g-path" d="M230 130 C276 130 284 60 330 60"/>
-            <path id="gp-b" class="g-path" d="M230 130 H330"/>
-            <path id="gp-c" class="g-path g-path-bad" d="M230 130 C276 130 284 200 330 200"/>
-            <g class="g-node"><rect x="14" y="108" width="56" height="44" rx="10"/><text x="42" y="135">tests</text></g>
-            <g class="g-guard"><rect x="186" y="96" width="48" height="68" rx="12"/><path d="M210 112l11 4.5v8c0 7-4.8 12.6-11 14-6.2-1.4-11-7-11-14v-8z"/></g>
-            <g class="g-target"><rect x="330" y="40" width="84" height="40" rx="10"/><text x="372" y="58">192.0.2.10</text><text x="372" y="71" class="g-sub">yours</text></g>
-            <g class="g-target"><rect x="330" y="110" width="84" height="40" rx="10"/><text x="372" y="128">192.0.2.21</text><text x="372" y="141" class="g-sub">yours</text></g>
-            <g class="g-target g-bad"><rect x="330" y="180" width="84" height="40" rx="10"/><text x="372" y="198">203.0.113.9</text><text x="372" y="211" class="g-sub">not yours</text></g>
-            <circle class="pk" r="4" opacity="0"><animateMotion dur="3.6s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.5;1" calcMode="linear"><mpath href="#gp-in"/></animateMotion><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.5;0.51;1" dur="3.6s" repeatCount="indefinite"/></circle>
-            <circle class="pk" r="4" opacity="0"><animateMotion dur="3.6s" repeatCount="indefinite" keyPoints="0;0;1" keyTimes="0;0.5;1" calcMode="linear"><mpath href="#gp-a"/></animateMotion><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.5;0.51;0.97;1" dur="3.6s" repeatCount="indefinite"/></circle>
-            <circle class="pk" r="4" opacity="0"><animateMotion dur="3.6s" begin="1.2s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.5;1" calcMode="linear"><mpath href="#gp-in"/></animateMotion><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.5;0.51;1" dur="3.6s" begin="1.2s" repeatCount="indefinite"/></circle>
-            <circle class="pk" r="4" opacity="0"><animateMotion dur="3.6s" begin="1.2s" repeatCount="indefinite" keyPoints="0;0;1" keyTimes="0;0.5;1" calcMode="linear"><mpath href="#gp-b"/></animateMotion><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.5;0.51;0.97;1" dur="3.6s" begin="1.2s" repeatCount="indefinite"/></circle>
-            <circle class="pk pk-bad" r="4" opacity="0"><animateMotion dur="3.6s" begin="2.4s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.5;1" calcMode="linear"><mpath href="#gp-in"/></animateMotion><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.5;0.51;1" dur="3.6s" begin="2.4s" repeatCount="indefinite"/></circle>
-            <circle class="g-block" cx="210" cy="130" r="18" opacity="0"><animate attributeName="r" values="18;18;42;42" keyTimes="0;0.5;0.7;1" dur="3.6s" begin="2.4s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0;0.9;0;0" keyTimes="0;0.5;0.52;0.72;1" dur="3.6s" begin="2.4s" repeatCount="indefinite"/></circle>
-            <text class="g-refused" x="210" y="196">blocked · logged</text>
-          </svg>
-          <p class="muted small">Before every connection the guard asks: Is testing paused? Is this address yours, at the level you signed? Is it within your hours and pace? One "no" and nothing is sent.</p>
-        </div>
-      </div>
-
-      <div class="never card" data-reveal>
-        <p class="never-title"><svg class="i"><use href="#i-lock"/></svg>Impossible at any level</p>
-        <ul>
-          <li><svg class="i"><use href="#i-x"/></svg>Touching anything not proven yours</li>
-          <li><svg class="i"><use href="#i-x"/></svg>Searching the whole internet, a country or an industry</li>
-          <li><svg class="i"><use href="#i-x"/></svg>Knocking systems over, guessing passwords or changing anything</li>
-          <li><svg class="i"><use href="#i-x"/></svg>Storing patient data or medical images</li>
-          <li><svg class="i"><use href="#i-x"/></svg>Publishing lists of exposed systems</li>
-        </ul>
-      </div>
-
-      <ul class="guardrails">
-        <li class="spot" data-reveal><svg class="i"><use href="#i-key"/></svg><b>Proof it's yours</b><span>Four ways to prove a domain or address range is yours, before anything else.</span></li>
-        <li class="spot" data-reveal><svg class="i"><use href="#i-shield"/></svg><b>Egress guard</b><span>Checks every connection, and keeps a log.</span></li>
-        <li class="spot" data-reveal><svg class="i"><use href="#i-users"/></svg><b>Two people</b><span>The riskiest steps need a second administrator.</span></li>
-        <li class="spot" data-reveal><svg class="i"><use href="#i-calendar"/></svg><b>Hours and pace</b><span>Tests run only when, and as fast as, you allow.</span></li>
-        <li class="spot" data-reveal><svg class="i"><use href="#i-stop"/></svg><b>Emergency stop</b><span>One button stops every test at once.</span></li>
-        <li class="spot" data-reveal><svg class="i"><use href="#i-factory"/></svg><b>Protected machines</b><span>Factory, building and medical equipment is only observed, never tested, unless you plan a maintenance window.</span></li>
-      </ul>
-    </div>
-  </section>
-
   <!-- 6 · Detection drills ------------------------------------------------------------------ -->
   <section class="section" id="drills" aria-labelledby="drills-title">
     <div class="container">
       <header class="section-head" data-reveal>
-        <p class="eyebrow"><span>05</span>Detection drills</p>
+        <p class="eyebrow">Detection drills</p>
         <h2 id="drills-title">Do your alarms ring?</h2>
         <p class="lead">A drill sends one harmless signal that your alarms should catch, then times how long they take to ring.</p>
       </header>
@@ -540,7 +573,7 @@
   <section class="section section-alt" id="who" aria-labelledby="who-title">
     <div class="container">
       <header class="section-head" data-reveal>
-        <p class="eyebrow"><span>06</span>Who it is for</p>
+        <p class="eyebrow">Who it is for</p>
         <h2 id="who-title">For anyone with something on the internet.</h2>
       </header>
       <ul class="audience">
@@ -556,7 +589,7 @@
   <section class="section" id="architecture" aria-labelledby="arch-title">
     <div class="container">
       <header class="section-head" data-reveal>
-        <p class="eyebrow"><span>07</span>How it's built</p>
+        <p class="eyebrow">How it's built</p>
         <h2 id="arch-title">Runs on your server. Nothing goes out without the guard.</h2>
         <p class="lead">Free public data comes in. Alarm rules and reports go out. Test traffic goes only to what you've proven is yours. Under the hood: Django, PostgreSQL, Celery and Redis or Valkey.</p>
       </header>
@@ -627,7 +660,7 @@
     <div class="container">
       <div class="start-card" data-reveal>
         <div class="start-copy">
-          <p class="eyebrow"><span>08</span>Get started</p>
+          <p class="eyebrow">Get started</p>
           <h2 id="start-title">Try it this afternoon.</h2>
           <p class="lead">Install it on your own server with Docker. Add your domain, add one DNS record to prove it's yours, and press <b>Discover</b>.</p>
           <div class="start-cta">

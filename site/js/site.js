@@ -73,7 +73,7 @@
     var items = $$("[data-reveal]");
     items.forEach(function (el) {
       var siblings = $$(":scope > [data-reveal]", el.parentElement);
-      el.style.setProperty("--d", Math.min(siblings.indexOf(el), 6) * 80 + "ms");
+      el.style.setProperty("--d", Math.min(siblings.indexOf(el), 3) * 40 + "ms");
     });
     if (reduce || !hasIO) { items.forEach(function (el) { el.classList.add("is-in"); }); return; }
     /* Whatever is already on screen shows at once, even if the observer is delayed. */

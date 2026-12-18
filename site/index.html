@@ -1093,31 +1093,77 @@
     </div>
   </section>
 
-  <!-- 9 · Get started ----------------------------------------------------------------------- -->
+  <!-- 12 · Get started ------------------------------------------------------------------------- -->
   <section class="section start" id="start" aria-labelledby="start-title">
     <div class="container">
-      <div class="start-card" data-reveal>
-        <div class="start-copy">
-          <p class="eyebrow">Get started</p>
-          <h2 id="start-title">Try it this afternoon.</h2>
-          <p class="lead">Install it on your own server with Docker. Add your domain, add one DNS record to prove it's yours, and press <b>Discover</b>.</p>
-          <div class="start-cta">
-            <a class="btn btn-primary" href="#demo">Try the live demo<svg class="i arrow"><use href="#i-arrow"/></svg></a>
-          </div>
-          <ul class="start-links">
-            <li><span class="repo-ref" data-repo-path="docs/threat-model.md">How it stays safe (threat model)</span></li>
-            <li><span class="repo-ref" data-repo-path="ETHICS.md">Ethics and hard limits</span></li>
-            <li><span class="repo-ref" data-repo-path="docs/adr/0006-owner-authorized-active-validation.md">Why testing works this way (<abbr title="architecture decision record">ADR</abbr> 0006)</span></li>
-            <li><span class="repo-ref" data-repo-path="LICENSE">Apache License 2.0</span></li>
-          </ul>
-        </div>
+      <header class="section-head" data-reveal>
+        <p class="eyebrow">Get started</p>
+        <h2 id="start-title">Pick how you want to start.</h2>
+        <p class="lead">Two of the three need nothing installed. None of them needs an account.</p>
+      </header>
+
+      <ol class="paths3" data-reveal>
+        <li class="path path-main">
+          <p class="path-top"><span class="path-n">1</span><span class="path-tag">Start here</span></p>
+          <h3>Try the demo on this page</h3>
+          <p>A working copy of the app with made-up data. Pick a problem, press Retest, watch it close.</p>
+          <p class="path-meta"><span><svg class="i"><use href="#i-clock"/></svg>About 2 minutes</span><span><svg class="i"><use href="#i-check"/></svg>Nothing to install</span></p>
+          <a class="btn btn-primary" href="#demo">Try the live demo<svg class="i arrow"><use href="#i-arrow"/></svg></a>
+        </li>
+        <li class="path">
+          <p class="path-top"><span class="path-n">2</span></p>
+          <h3>Follow the tutorial</h3>
+          <p>Every screen explained with slides, short captioned videos and guided practice, on the same made-up company. It runs offline.</p>
+          <p class="path-meta"><span><svg class="i"><use href="#i-file"/></svg>Every screen</span><span><svg class="i"><use href="#i-globe"/></svg>English and Spanish</span></p>
+          <p class="path-where"><span class="path-k">In the repository</span><span class="repo-ref mono" data-repo-path="tutorial/">tutorial/</span></p>
+        </li>
+        <li class="path">
+          <p class="path-top"><span class="path-n">3</span></p>
+          <h3>Install it on your server</h3>
+          <p>Your own copy, for your real domains. Your data stays on your server.</p>
+          <p class="path-meta"><span><svg class="i"><use href="#i-terminal"/></svg>3 commands</span><span><svg class="i"><use href="#i-server"/></svg>You need Docker</span></p>
+          <a class="path-go" href="#install">See the 3 commands<svg class="i"><use href="#i-arrow"/></svg></a>
+        </li>
+      </ol>
+
+      <div class="install" id="install" data-reveal>
         <div class="terminal">
-          <div class="terminal-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span>Quick start</span>
-            <button class="copy" type="button" id="copy" aria-label="Copy the quick-start commands"><svg class="i"><use href="#i-copy"/></svg><span id="copy-label">Copy</span></button></div>
-          <pre id="quickstart"><code><span class="t-dim">$</span> git clone &lt;this repository&gt; breakwater &amp;&amp; cd breakwater
-<span class="t-dim">$</span> cp .env.example .env   <span class="t-dim"># set every value marked change-me</span>
-<span class="t-dim">$</span> docker compose up --build</code></pre>
+          <div class="terminal-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span>Install · 3 commands</span></div>
+          <ol class="cmd-steps">
+            <li>
+              <p class="cmd-h"><span class="cmd-n">1</span>Download the code</p>
+              <div class="cmd"><code id="cmd-1"><span class="t-dim" aria-hidden="true">$ </span><span class="cmd-text">git clone <span class="placeholder" data-repo-url title="Shown here once the repository is public">&lt;repository-url&gt;</span> breakwater &amp;&amp; cd breakwater</span></code><button class="copy" type="button" data-copy="cmd-1" aria-label="Copy command 1"><svg class="i"><use href="#i-copy"/></svg><span>Copy</span></button></div>
+              <p class="cmd-out"><span class="cmd-k">You'll see</span><code>Cloning into 'breakwater'... done.</code></p>
+              <p class="cmd-note" id="repo-note">The repository address is not public yet. Until it is, use the address you were given.</p>
+            </li>
+            <li>
+              <p class="cmd-h"><span class="cmd-n">2</span>Create your settings file</p>
+              <div class="cmd"><code id="cmd-2"><span class="t-dim" aria-hidden="true">$ </span><span class="cmd-text">cp .env.example .env</span></code><button class="copy" type="button" data-copy="cmd-2" aria-label="Copy command 2"><svg class="i"><use href="#i-copy"/></svg><span>Copy</span></button></div>
+              <p class="cmd-out"><span class="cmd-k">Then</span><span>Open <code>.env</code> in any text editor and replace every value marked <code class="hl">change-me</code> with your own.</span></p>
+            </li>
+            <li>
+              <p class="cmd-h"><span class="cmd-n">3</span>Start it</p>
+              <div class="cmd"><code id="cmd-3"><span class="t-dim" aria-hidden="true">$ </span><span class="cmd-text">docker compose up --build</span></code><button class="copy" type="button" data-copy="cmd-3" aria-label="Copy command 3"><svg class="i"><use href="#i-copy"/></svg><span>Copy</span></button></div>
+              <p class="cmd-out"><span class="cmd-k">You'll see</span><span>The database, cache, web app and two background services start. Leave this window open.</span></p>
+              <p class="cmd-out"><span class="cmd-k">Then</span><span>Create the first administrator with <code>docker compose exec web python manage.py createsuperuser</code>, open <code>localhost:8000</code>, add your domain and prove it is yours.</span></p>
+            </li>
+          </ol>
+          <p class="sr-only" id="copy-status" aria-live="polite"></p>
         </div>
+        <aside class="need">
+          <p class="need-k">What you need</p>
+          <ul class="ticks">
+            <li>A computer or server with Docker and Docker Compose</li>
+            <li>A domain you control, to prove it is yours</li>
+            <li>For real use: a reverse proxy with <abbr title="the secure version of the web protocol">HTTPS</abbr> in front</li>
+          </ul>
+          <p class="need-k">What you don't</p>
+          <p>No account, no card, no sign-up.</p>
+          <p class="need-k">Stuck?</p>
+          <p>The tutorial walks through every screen, on the same made-up company.</p>
+          <p class="need-k">Changed your mind?</p>
+          <p><code>docker compose down -v</code> removes it and all its data.</p>
+        </aside>
       </div>
     </div>
   </section>
@@ -1125,13 +1171,18 @@
 
 <footer class="footer">
   <div class="container footer-inner">
-    <div>
+    <div class="footer-brand">
       <a class="brand" href="#top" aria-label="Breakwater, back to top">
         <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path class="bm-wave" d="M2 22c3.6 0 4.4-3.6 8-3.6s4.4 3.6 8 3.6 4.4-3.6 8-3.6"/><rect class="bm-wall" x="21" y="5" width="5" height="22" rx="1.6"/></svg>
         <span>Breakwater</span>
       </a>
-      <p class="muted small">Safe by design: tests run only on systems their owners have proven they control.</p>
+      <p class="small muted">Open-source attack surface management. It only looks at what you prove is yours.</p>
     </div>
+    <dl class="footer-facts">
+      <div><dt>Licence</dt><dd><span class="repo-ref" data-repo-path="LICENSE">Apache License 2.0</span></dd></div>
+      <div><dt>Version</dt><dd>0.1.0, before 1.0</dd></div>
+      <div><dt>Security reports</dt><dd><a href="#proof">Privately, as the security policy says</a></dd></div>
+    </dl>
     <div class="footer-note">
       <p class="small">No cookies, no tracking and no outside code, on this page too.</p>
       <p class="small muted">All data on this page is made up: Saltmarsh Logistics is a fictional company on example addresses.</p>

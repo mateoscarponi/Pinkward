@@ -408,22 +408,25 @@
     }, { threshold: 0.5 });
   })();
 
-  /* 8 · Copy the quick start ------------------------------------------------------------------ */
+  /* Copy buttons: each copies its own command ------------------------------------------------ */
   (function copy() {
-    var button = $("#copy");
-    if (!button) return;
-    var label = $("#copy-label");
-    var COMMANDS = "git clone <this repository> breakwater && cd breakwater\ncp .env.example .env\ndocker compose up --build\n";
-    button.addEventListener("click", function () {
-      function said(text) {
-        label.textContent = text;
-        window.setTimeout(function () { label.textContent = "Copy"; }, 1600);
-      }
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(COMMANDS).then(function () { said("Copied"); }, function () { said("Select and copy"); });
-      } else {
-        said("Select and copy");
-      }
+    var status = $("#copy-status");
+    $$("[data-copy]").forEach(function (button) {
+      var label = button.querySelector("span");
+      button.addEventListener("click", function () {
+        var source = doc.getElementById(button.getAttribute("data-copy"));
+        var text = source ? source.querySelector(".cmd-text").textContent : "";
+        function said(message) {
+          label.textContent = message;
+          if (status) status.textContent = message;
+          window.setTimeout(function () { label.textContent = "Copy"; }, 1600);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { said("Copied"); }, function () { said("Select and copy"); });
+        } else {
+          said("Select and copy");
+        }
+      });
     });
   })();
 })();

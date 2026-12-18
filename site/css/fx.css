@@ -1251,6 +1251,49 @@ li[data-st="over"] > .fx-due-st { border-color: var(--red-line); background: var
 #fx-ty[data-state="idle"] .fx-ty-off, #fx-ty[data-state="playing"] .fx-ty-off { color: var(--text-3); opacity: 0.4; }
 #fx-ty[data-state="playing"] .fx-ty-at { box-shadow: 2px 0 0 var(--accent-2); }
 
+/* 33 · Close: quiet when nothing is wrong --------------------------------------------------------- */
+.fx-end { padding: clamp(56px, 7vw, 96px) 0; border-top: 1px solid var(--line-2); background: linear-gradient(180deg, var(--bg-alt), var(--bg)); }
+.fx-end-in { display: grid; grid-template-columns: minmax(0, 18rem) minmax(0, 1fr); gap: clamp(28px, 6vw, 88px); align-items: center; }
+.fx-end-loop { position: relative; width: 100%; max-width: 18rem; margin: 0 auto; padding: 26px 44px; }
+.fx-end-loop > svg { width: 100%; height: auto; overflow: visible; }
+.fx-end-track { fill: none; stroke: var(--line-2); stroke-width: 2; }
+.fx-end-arc { fill: none; stroke: var(--accent-2); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 1; }
+.fx-end-dot { fill: var(--accent); stroke: var(--panel-2); stroke-width: 3; }
+.fx-end-c { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 6px; }
+.fx-end-c .brand-mark { width: 34px; height: 34px; }
+.fx-end-c small { color: var(--text-3); font-size: 11.5px; }
+.fx-end-s { position: absolute; padding: 0 4px; background: var(--bg-alt); color: var(--text); font: 500 12.5px/1.4 var(--mono); }
+.fx-end-s.s0 { top: 0; left: 50%; transform: translateX(-50%); }
+.fx-end-s.s1 { right: 0; top: 50%; transform: translateY(-50%); }
+.fx-end-s.s2 { bottom: 0; left: 50%; transform: translateX(-50%); }
+.fx-end-s.s3 { left: 0; top: 50%; transform: translateY(-50%); }
+.fx-end-copy h2 { font-size: clamp(28px, 3.2vw, 42px); margin-bottom: 20px; }
+.fx-end-never { margin: 0 0 28px; padding: 0; list-style: none; border-top: 1px solid var(--line-2); }
+.fx-end-never li { display: flex; align-items: baseline; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line-2); color: var(--text-2); font-size: 16px; transition: opacity 0.35s; }
+.fx-end-x { flex: none; color: var(--red); font: 600 13px/1 var(--mono); }
+.fx-end-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin: 0; color: var(--text-3); font-size: 14px; }
+#fx-end[data-state="idle"] .fx-end-arc { stroke-dashoffset: 1; }
+#fx-end[data-state="idle"] .fx-end-dot, #fx-end[data-state="idle"] .fx-end-c, #fx-end[data-state="idle"] .fx-end-never li { opacity: 0.35; }
+#fx-end[data-state="playing"] .fx-end-arc { animation: fx-end-draw 0.4s ease-out both; }
+#fx-end[data-state="playing"] .fx-end-dot { animation: fx-end-on 0.3s ease-out both; }
+#fx-end[data-state="playing"] .a1, #fx-end[data-state="playing"] .d1 { animation-delay: 0.4s; }
+#fx-end[data-state="playing"] .a2, #fx-end[data-state="playing"] .d2 { animation-delay: 0.8s; }
+#fx-end[data-state="playing"] .a3, #fx-end[data-state="playing"] .d3 { animation-delay: 1.2s; }
+#fx-end[data-state="playing"] .fx-end-c { animation: fx-end-on 0.4s ease-out 1.6s both; }
+#fx-end[data-state="playing"] .fx-end-never li { animation: fx-end-on 0.4s ease-out both; }
+#fx-end[data-state="playing"] .fx-end-never li[data-i="0"] { animation-delay: 1.9s; }
+#fx-end[data-state="playing"] .fx-end-never li[data-i="1"] { animation-delay: 2.2s; }
+#fx-end[data-state="playing"] .fx-end-never li[data-i="2"] { animation-delay: 2.5s; }
+#fx-end[data-state="playing"] .fx-end-never li[data-i="3"] { animation-delay: 2.8s; }
+#fx-end[data-state="playing"] .fx-end-never li[data-i="4"] { animation-delay: 3.1s; }
+@keyframes fx-end-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes fx-end-on { from { opacity: 0.35; } to { opacity: 1; } }
+@media (max-width: 760px) {
+  .fx-end-in { grid-template-columns: minmax(0, 1fr); }
+  .fx-end-loop { max-width: 13rem; padding: 22px 40px; }
+  .fx-end-never li { font-size: 15px; padding: 8px 0; }
+}
+
 /* 20 · Glossary notes on acronyms: tap, focus or hover to read; Escape closes -------------------- */
 .fx-gl { position: relative; display: inline; }
 .fx-gl-b { display: inline; padding: 0; border: 0; background: none; color: inherit; font: inherit; line-height: inherit; cursor: help; }

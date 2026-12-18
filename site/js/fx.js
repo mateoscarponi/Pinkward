@@ -1358,6 +1358,14 @@ FX.register("report", {
   });
 })();
 
+/* 33 · Close: quiet when nothing is wrong ---------------------------------------------------------
+   Above the footer the loop see, prove, fix, verify closes once, then the hard limits light one by
+   one. CSS does the drawing; the main button is never covered or delayed. */
+FX.register("close", {
+  root: "#fx-end",
+  play: function (root, t) { t.after(3600, t.done); }
+});
+
 /* 20 · Glossary notes on acronyms -----------------------------------------------------------------
    Each marked acronym is a button. Tap or click pins its note open; keyboard focus and a mouse
    hover open it too; Escape, a tap elsewhere or leaving closes it. The note is kept on screen.

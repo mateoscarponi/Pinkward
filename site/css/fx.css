@@ -1155,6 +1155,56 @@ li[data-st="over"] > .fx-due-st { border-color: var(--red-line); background: var
   .fx-hc-btns, .fx-hc-btns .btn { flex: 1 1 auto; }
 }
 
+/* 30 · Who it is for, advisers: every client on one chart ------------------------------------------ */
+.fx-pf-leg { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 10px; color: var(--text-3); font-size: 12px; }
+.fx-pf-leg span::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 3px; background: var(--c); vertical-align: -1px; }
+.fx-pf .p0 { --c: var(--red-dot); --k: var(--red-bg); --t: var(--red); }
+.fx-pf .p1 { --c: var(--amber-dot); --k: var(--amber-bg); --t: var(--amber); }
+.fx-pf .p2 { --c: var(--blue-dot); --k: var(--blue-bg); --t: var(--blue); }
+.fx-pf .p3 { --c: var(--gray-dot); --k: var(--bg-alt); --t: var(--text-2); }
+.fx-pf-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.fx-pf-org {
+  display: grid; grid-template-columns: minmax(0, 9.5rem) minmax(0, 1fr) 3rem 3.4rem; gap: 6px 12px; align-items: center; width: 100%; min-height: 44px; padding: 11px 12px;
+  border-radius: 12px; border: 1px solid var(--line-2); background: var(--panel-2); color: var(--text); font: inherit; text-align: left; cursor: pointer; transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+.fx-pf-org:hover { border-color: var(--accent-2); }
+.fx-pf-org[aria-pressed="true"] { border-color: var(--accent-2); background: var(--accent-faint); box-shadow: inset 3px 0 0 var(--accent); }
+.fx-pf-name b { display: block; font-size: 13.5px; font-weight: 600; line-height: 1.25; }
+.fx-pf-name small, .fx-pf-num small { display: block; color: var(--text-3); font-size: 11px; line-height: 1.3; }
+.fx-pf-bar { display: block; min-width: 0; }
+.fx-pf-fill { display: flex; gap: 2px; transform-origin: 0 50%; }
+.fx-pf-fill.w100 { width: 100%; } .fx-pf-fill.w63 { width: 63%; } .fx-pf-fill.w43 { width: 43%; }
+.fx-pf-fill i { flex: 1 1 0; min-width: 1.7em; padding: 3px 2px; border-radius: 4px; border-bottom: 3px solid var(--c); background: var(--k); color: var(--t); font: 500 11px/1.2 var(--mono); font-style: normal; text-align: center; }
+.fx-pf-num { text-align: right; }
+.fx-pf-num b { display: block; font-size: 18px; font-weight: 650; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.fx-pf-cards { margin-top: 12px; }
+.fx-pf-card { padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--panel); }
+.js .fx-pf-card { animation: fx-pf-in 0.3s ease-out; }
+.fx-pf-card + .fx-pf-card { margin-top: 8px; }
+.fx-pf-ck { margin: 0 0 6px; color: var(--text-3); font: 500 10.5px/1.4 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; }
+.fx-pf-perm { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 16px; margin: 0; padding: 0; list-style: none; font-size: 13.5px; }
+.fx-pf-perm li { display: flex; align-items: baseline; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--line); color: var(--text-2); }
+.fx-pf-perm li::before { content: "·"; width: 12px; flex: none; text-align: center; font-weight: 700; color: var(--text-3); }
+.fx-pf-perm li.on { color: var(--accent); font-weight: 600; }
+.fx-pf-perm li.on::before { content: "✓"; color: var(--accent); }
+.fx-pf-perm li.on::after { content: "granted"; margin-left: auto; padding: 1px 7px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 10.5px; font-weight: 600; }
+.fx-pf-perm li.no::before { content: "✕"; color: var(--red); }
+.fx-pf-perm b { color: var(--text); font-weight: 500; }
+.fx-pf-soon { color: var(--amber); font-size: 11.5px; }
+.fx-pf-for { margin: 10px 0 0; color: var(--text-2); font-size: 13px; }
+@keyframes fx-pf-in { from { opacity: 0.4; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+#fx-pf[data-state="idle"] .fx-pf-fill { transform: scaleX(0.12); opacity: 0.5; }
+#fx-pf[data-state="playing"] .fx-pf-fill { animation: fx-pf-grow 0.55s ease-out both; }
+#fx-pf[data-state="playing"] li:nth-child(2) .fx-pf-fill { animation-delay: 0.2s; }
+#fx-pf[data-state="playing"] li:nth-child(3) .fx-pf-fill { animation-delay: 0.4s; }
+@keyframes fx-pf-grow { from { transform: scaleX(0.12); opacity: 0.5; } to { transform: none; opacity: 1; } }
+@media (max-width: 520px) {
+  .fx-pf-org { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .fx-pf-bar { grid-column: 1 / -1; grid-row: 2; }
+  .fx-pf-perm { gap: 2px 10px; font-size: 13px; }
+  .fx-pf-perm li.on::after { content: none; }
+}
+
 /* 20 · Glossary notes on acronyms: tap, focus or hover to read; Escape closes -------------------- */
 .fx-gl { position: relative; display: inline; }
 .fx-gl-b { display: inline; padding: 0; border: 0; background: none; color: inherit; font: inherit; line-height: inherit; cursor: help; }

@@ -1257,6 +1257,32 @@ FX.register("takedown", {
   });
 })();
 
+/* 30 · Who it is for, advisers: every client on one chart ------------------------------------------
+   Each organization the consultant advises is one row: its problems by priority, how many are late
+   and its score. Pressing a row shows how far that organization lets the consultant in. On entry
+   the bars grow and the scores count up once. */
+(function () {
+  var r = fxq("#fx-pf");
+  if (!r) return;
+  var orgs = fxqa(".fx-pf-org", r), cards = fxqa(".fx-pf-card", r), scores = fxqa(".fx-pf-sc b", r);
+  fxqa(".fx-pf-fill i", r).forEach(function (i) { i.style.setProperty("flex-grow", i.getAttribute("data-w")); });
+  function pick(k) {
+    orgs.forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-org") === k ? "true" : "false"); });
+    cards.forEach(function (c) { c.hidden = c.getAttribute("data-for") !== k; });
+  }
+  orgs.forEach(function (b) { b.addEventListener("click", function () { FX.finish("portfolio"); pick(b.getAttribute("data-org")); }); });
+  pick("salt");
+  FX.register("portfolio", {
+    root: "#fx-pf",
+    reset: function () { scores.forEach(function (b) { b.textContent = "0"; }); },
+    play: function (root, t) {
+      scores.forEach(function (b) { fxCount(b, +b.getAttribute("data-to"), 1100, t); });
+      t.after(1400, t.done);
+    },
+    finish: function () { scores.forEach(function (b) { b.textContent = b.getAttribute("data-to"); }); }
+  });
+})();
+
 /* 20 · Glossary notes on acronyms -----------------------------------------------------------------
    Each marked acronym is a button. Tap or click pins its note open; keyboard focus and a mouse
    hover open it too; Escape, a tap elsewhere or leaving closes it. The note is kept on screen.

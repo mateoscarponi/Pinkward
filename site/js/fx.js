@@ -732,4 +732,88 @@ document.addEventListener("animationend", function (e) { if (e.animationName ===
   });
 })();
 
+/* 15 · Product tour, look-alike domains: one wrong letter, caught in a sweep ----------------------
+   A beam compares the look-alike with example.com letter by letter and stops where they differ.
+   It sweeps once when the tab is first seen; picking another domain sweeps that one. */
+(function () {
+  var r = fxq("#fx-lk");
+  if (!r) return;
+  var btns = fxqa(".fx-lk-btn", r), cases = fxqa(".fx-lk-case", r), say = fxq(".fx-lk-say", r), ex = 0, own = [];
+  function stopOwn() { own.forEach(window.clearTimeout); own = []; delete r.dataset.sweep; }
+  function show() {
+    btns.forEach(function (b) { b.setAttribute("aria-pressed", +b.dataset.ex === ex ? "true" : "false"); });
+    cases.forEach(function (c) { c.classList.toggle("on", +c.dataset.ex === ex); });
+    return cases[ex];
+  }
+  function park(g, col) { g.style.setProperty("--bx", col.offsetLeft + "px"); g.style.setProperty("--bw", col.offsetWidth + "px"); }
+  function done(c, tell) {
+    fxqa(".fx-lk-col, .fx-lk-diffs li", c).forEach(function (e) { e.classList.add("seen"); });
+    fxq(".fx-lk-grid", c).classList.remove("is-on");
+    if (tell) say.textContent = fxq(".sr-only", c).textContent + " " + fxqa(".fx-lk-diffs li", c).map(function (d) { return d.textContent.slice(1); }).join(". ") + ". Priority: " + fxq(".sev", btns[ex]).textContent + ".";
+  }
+  function sweep(c, after, end) {
+    var cols = fxqa(".fx-lk-col", c), diffs = fxqa(".fx-lk-diffs li", c), g = fxq(".fx-lk-grid", c), hit = fxq(".hit", c), at = 250;
+    fxqa(".seen", c).forEach(function (e) { e.classList.remove("seen"); });
+    park(g, cols[0]);
+    after(60, function () { g.classList.add("is-on"); });
+    cols.forEach(function (col, i) {
+      after(at, function () { park(g, col); });
+      after(at + 120, function () {
+        col.classList.add("seen");
+        if (col === hit) diffs[0].classList.add("seen");
+        if (i === cols.length - 1) diffs[diffs.length - 1].classList.add("seen");
+      });
+      at += col === hit ? 900 : 230;
+    });
+    after(at + 150, function () { park(g, hit); });
+    after(at + 600, end);
+  }
+  FX.register("look", {
+    root: "#fx-lk",
+    init: function () {
+      show();
+      btns.forEach(function (b) {
+        b.addEventListener("click", function () {
+          FX.finish("look");
+          stopOwn();
+          ex = +b.dataset.ex;
+          var c = show();
+          if (FX.calm()) { done(c, true); return; }
+          r.dataset.sweep = "";
+          sweep(c, function (ms, fn) { own.push(window.setTimeout(fn, ms)); }, function () { stopOwn(); done(c, true); });
+        });
+      });
+      FX.onCalm(function (on) { if (on && r.dataset.sweep !== undefined) { stopOwn(); done(cases[ex], false); } });
+    },
+    reset: function () { stopOwn(); show(); },
+    play: function (root, t) { sweep(cases[ex], t.after, t.done); },
+    finish: function () { cases.forEach(function (c) { done(c, false); }); }
+  });
+})();
+
+/* 18 · Look-alike domains: two signatures before any takedown ------------------------------------
+   The first signature alone leaves the request waiting; a second, different person approves it. */
+FX.register("takedown", {
+  root: "#fx-td",
+  reset: function (r) { fxqa(".fx-td-sig, .fx-td-seal", r).forEach(function (e) { e.classList.remove("on"); }); fxq(".fx-td-seal b", r).textContent = "Waiting"; fxq(".fx-td-seal small", r).textContent = "for a second person"; },
+  play: function (r, t) {
+    t.after(300, function () { fxq('[data-s="1"]', r).classList.add("on"); fxq(".fx-td-say", r).textContent = "Signed by the first person. Waiting for a second person."; });
+    t.after(1900, function () { fxq('[data-s="2"]', r).classList.add("on"); });
+    t.after(2700, function () {
+      var seal = fxq(".fx-td-seal", r);
+      seal.classList.add("on");
+      fxq("b", seal).textContent = "Approved";
+      fxq("small", seal).textContent = "two different people signed";
+      fxStamp(seal);
+      fxq(".fx-td-say", r).textContent = "Approved by a second person. Ready to send to the registrar.";
+    });
+    t.after(3300, t.done);
+  },
+  finish: function (r) {
+    fxqa(".fx-td-sig, .fx-td-seal", r).forEach(function (e) { e.classList.add("on"); });
+    fxq(".fx-td-seal b", r).textContent = "Approved";
+    fxq(".fx-td-seal small", r).textContent = "two different people signed";
+  }
+});
+
 FX.start();

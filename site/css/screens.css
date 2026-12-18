@@ -64,12 +64,6 @@
 .diff small { color: var(--text-3); font-size: 12.5px; }
 .diff-arrow { width: 20px; height: 20px; color: var(--text-3); }
 
-/* Look-alike domains */
-.look li { grid-template-columns: minmax(0, 1fr) auto auto; }
-.look-d { font-size: 14.5px; font-weight: 500; }
-.look mark { padding: 0 2px; border-radius: 3px; background: var(--amber-bg); color: var(--red); box-shadow: inset 0 -2px 0 var(--red-dot); font-weight: 600; }
-.look-has { display: inline-flex; gap: 4px; }
-
 /* Mail in your name */
 .mail-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--panel); font-size: 13.5px; }
 .mail-row .mono { font-weight: 500; }
@@ -162,9 +156,8 @@
   .scr-body { padding: 12px; }
   .scr-top { height: 38px; padding: 0 12px; }
   .scr-org { display: none; }
-  .scr-list li, .look li { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; }
+  .scr-list li { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; }
   .scr-list li > .sev:first-child, .scr-list li > .access-ico { grid-column: 1 / -1; justify-self: start; }
-  .look-has { display: none; }
   .paths-cols { display: none; }
   .paths li { grid-template-columns: minmax(0, 1fr); gap: 6px; padding-left: 14px; }
   .paths li::before { left: 4px; right: auto; top: 8px; bottom: 8px; width: 1.5px; height: auto; }

@@ -19,6 +19,11 @@ All notable changes to this project are documented here. The format follows
   band, the ownership proof and the fence in How it works, and two more tour questions (open
   services, and which networks are yours). A *Pause motion* switch in the header, or the system's
   reduced-motion setting, shows every final state at once.
+- More of the page can be tried by hand: the score that puts the VPN first, the Verified fixed
+  stamp on a retest, deadlines that run late, look-alike domains and a takedown signed twice, the
+  six steps to refusing forged mail, an attack chain broken by closing one door, vendor access past
+  its end date, a ticket's trip to closed, the guard with a working emergency stop, the four
+  testing levels as stairs, and short notes on each acronym.
 
 ### Removed (outside search engine)
 

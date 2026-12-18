@@ -206,4 +206,70 @@ FX.register("path", {
   }
 });
 
+/* 3 · Three counts under the headline climb once ------------------------------------------------ */
+FX.register("counts", {
+  root: "#fx-stats",
+  reset: function (r) { fxqa(".fx-stat-n", r).forEach(function (n) { n.textContent = "0"; }); },
+  play: function (r, t) {
+    fxqa(".fx-stat-n", r).forEach(function (n, i) {
+      t.after(200 + i * 220, function () { fxCount(n, +n.dataset.to, 1100, t); });
+    });
+    t.after(1900, t.done);
+  },
+  finish: function (r) { fxqa(".fx-stat-n", r).forEach(function (n) { n.textContent = n.dataset.to; }); }
+});
+
+/* 7 · A preview of the demo on the main button -------------------------------------------------
+   Pointing at or keyboard-focusing the main button opens a small preview beside it; on a phone the
+   "Preview the demo" link opens it. It never covers the button or delays the click, and Escape,
+   leaving or clicking elsewhere closes it. */
+FX.register("preview", {
+  root: "#fx-cta",
+  init: function (cta) {
+    var go = fxq("#fx-go");
+    var box = fxq("#fx-preview");
+    var peek = fxq("#fx-peek");
+    var hover = window.matchMedia("(hover: hover) and (pointer: fine)");
+    var how = "";
+    var timers = [];
+    function stop() { timers.forEach(window.clearTimeout); timers = []; }
+    function open(by) {
+      stop();
+      if (!box.hidden) { if (by === "peek") how = by; peek.setAttribute("aria-expanded", "true"); return; }
+      how = by;
+      box.hidden = false;
+      peek.setAttribute("aria-expanded", "true");
+      if (FX.calm()) { box.dataset.s = "3"; return; }
+      box.dataset.s = "1";
+      timers.push(window.setTimeout(function () { box.dataset.s = "2"; }, 900));
+      timers.push(window.setTimeout(function () { box.dataset.s = "3"; }, 1900));
+    }
+    function close() {
+      stop();
+      box.hidden = true;
+      box.dataset.s = "3";
+      how = "";
+      peek.setAttribute("aria-expanded", "false");
+    }
+    function later() { stop(); timers.push(window.setTimeout(close, 220)); }
+    go.addEventListener("mouseenter", function () { if (hover.matches) open("hover"); });
+    go.addEventListener("mouseleave", function () { if (how === "hover") later(); });
+    box.addEventListener("mouseenter", function () { if (how === "hover") stop(); });
+    box.addEventListener("mouseleave", function () { if (how === "hover") later(); });
+    go.addEventListener("focus", function () { if (go.matches(":focus-visible")) open("focus"); });
+    go.addEventListener("blur", function () { if (how === "focus") close(); });
+    go.addEventListener("click", function () { if (how !== "peek") close(); });
+    peek.addEventListener("click", function () { if (box.hidden || how !== "peek") open("peek"); else close(); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape" || box.hidden) return;
+      var back = how === "peek";
+      close();
+      if (back) peek.focus();
+    });
+    document.addEventListener("click", function (e) {
+      if (!box.hidden && how === "peek" && !box.contains(e.target) && e.target !== peek) close();
+    });
+  }
+});
+
 FX.start();

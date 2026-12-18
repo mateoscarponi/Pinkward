@@ -4,12 +4,12 @@
 Django>=5.2,<5.3
 celery>=5.5,<6
 redis>=5,<8
-psycopg[binary]>=3.2,<4
+psycopg[binary]>=3.3.10,<4
 requests>=2.32,<3
 urllib3>=2.2,<3
 certifi
 dnspython>=2.6,<3
-PyYAML>=6,<7
+PyYAML>=6.0.5,<7
 # Parses DMARC aggregate reports without DTDs, entity expansion or external references.
 defusedxml>=0.7,<1
 # Reads cloud accounts (ADR 0014): AWS's own library builds, signs and parses the calls, and

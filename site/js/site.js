@@ -13,14 +13,6 @@
   function $(sel, ctx) { return (ctx || doc).querySelector(sel); }
   function $$(sel, ctx) { return Array.prototype.slice.call((ctx || doc).querySelectorAll(sel)); }
   function wait(fn, ms) { return window.setTimeout(fn, reduce ? 0 : ms); }
-  function onView(el, fn, options) {
-    if (!el) return;
-    if (!hasIO) { fn(); return; }
-    var io = new IntersectionObserver(function (entries) {
-      if (entries.some(function (e) { return e.isIntersecting; })) { io.disconnect(); fn(); }
-    }, options || { threshold: 0.3 });
-    io.observe(el);
-  }
   /* Animate with requestAnimationFrame, and always land on the final value with a timer:
      animation frames pause in background tabs. */
   function tween(duration, step, done) {
@@ -377,33 +369,6 @@
     });
     narrow.addEventListener("change", place);
     show(rows[0]);
-  })();
-
-  /* 5 · Detection drill timeline -------------------------------------------------------------- */
-  (function drill() {
-    var list = $("#timeline");
-    if (!list) return;
-    var items = $$("li", list);
-    var clock = $("#drill-clock");
-    var result = $("#drill-result");
-    var card = $(".matrix-card");
-    $$(".matrix li").forEach(function (li, k) { li.style.setProperty("--d", k * 45 + "ms"); });
-    onView(card, function () { card.classList.add("is-in"); }, { threshold: 0.25 });
-    function show(i) { items[i].classList.add("on"); }
-    onView(list, function () {
-      show(0);
-      wait(function () { show(1); }, 700);
-      wait(function () {
-        tween(1900, function (p) {
-          var s = Math.round(38 * p);
-          clock.textContent = "00:" + (s < 10 ? "0" : "") + s;
-        }, function () {
-          show(2);
-          wait(function () { show(3); clock.textContent = "00:39"; }, 600);
-          wait(function () { result.classList.add("on"); }, 1000);
-        });
-      }, 1100);
-    }, { threshold: 0.5 });
   })();
 
   /* Copy buttons: each copies its own command ------------------------------------------------ */

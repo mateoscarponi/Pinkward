@@ -16,6 +16,8 @@
      start state on [data-state="idle"] and [data-state="playing"], so with no attribute (no
      JavaScript) or "done" the final state shows.
    - FX.finish("name") ends an effect at once: call it when the visitor acts on it mid-play.
+   - FX.replay("name") plays it again from the start, for a button that asks for it (in calm mode
+     it only finishes).
 
    Calm mode
    - On with prefers-reduced-motion, or with the page's "Pause motion" switch in the header
@@ -122,6 +124,7 @@ var FX = (function () {
     },
     calm: calm,
     finish: finish,
+    replay: function (name) { var e = byName[name]; if (e && e.el && e.play) play(e); },
     onCalm: function (fn) { hooks.push(fn); }
   };
 })();
@@ -1170,6 +1173,56 @@ FX.register("takedown", {
       t.after(3400, t.done);
     },
     finish: function () { if (r.getAttribute("data-state") !== "done") set(3); }
+  });
+})();
+
+/* 28 · Detection drills: a drill you can time ----------------------------------------------------
+   Run a drill sends one harmless connection through the guard to 192.0.2.21:6379. The clock runs
+   until the visitor's own alarm rings at 00:38 and reports back at 00:39; then the Public web apps
+   cell turns to Caught and the counts move from 11 to 12. It plays once on entry, and again on
+   every press of the button. */
+(function () {
+  var r = fxq("#fx-al");
+  if (!r) return;
+  var time = fxq(".fx-al-time", r), steps = fxqa(".fx-al-steps li", r), cell = fxq("[data-drill]", r);
+  var say = fxq(".fx-al-say", r), asked = false;
+  function clock(s) { time.textContent = "00:" + (s < 10 ? "0" : "") + s; }
+  function at(step, hit) {
+    steps.forEach(function (li, i) { li.classList.toggle("on", i <= step); });
+    r.dataset.step = step;
+    cell.classList.toggle("is-ok", hit);
+    cell.classList.toggle("is-none", !hit);
+    fxq("em", cell).textContent = hit ? "Caught" : "Not tested";
+    fxq(".fx-al-n-ok", r).textContent = hit ? "12" : "11";
+    fxq(".fx-al-n-none", r).textContent = hit ? "2" : "3";
+  }
+  fxq(".fx-al-run", r).addEventListener("click", function () { asked = true; FX.replay("drill"); });
+  FX.register("drill", {
+    root: "#fx-al-d",
+    reset: function () { clock(0); at(-1, false); cell.classList.remove("is-new"); },
+    play: function (root, t) {
+      t.after(100, function () { at(0, false); });
+      t.after(500, function () { clock(1); at(1, false); });
+      t.after(800, function () {
+        var start = null;
+        t.frame(function tick(now) {
+          if (start === null) start = now;
+          var p = Math.min(1, (now - start) / 2400);
+          clock(1 + Math.round(37 * (1 - Math.pow(1 - p, 1.6))));
+          if (p < 1) { t.frame(tick); return; }
+          at(2, true);
+          cell.classList.add("is-new");
+          t.after(450, function () { clock(39); at(3, true); });
+          t.after(800, t.done);
+        });
+      });
+    },
+    finish: function () {
+      delete r.dataset.step;
+      clock(39);
+      at(3, true);
+      if (asked) { asked = false; say.textContent = "Drill finished: your alarm rang after 38 seconds. Public web apps (T1190) now counts as caught: 12 caught, 2 missed, 2 not tested."; }
+    }
   });
 })();
 

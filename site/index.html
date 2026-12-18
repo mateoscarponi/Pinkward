@@ -953,39 +953,46 @@
         <p class="lead">A drill sends one harmless signal that your alarms should catch, then times how long they take to ring.</p>
       </header>
 
-      <div class="drill-grid">
-        <div class="card drill" data-reveal>
-          <div class="card-head"><b>Drill a41c…</b><span class="clock mono" id="drill-clock">00:00</span></div>
-          <ol class="timeline" id="timeline">
-            <li data-step="0"><span class="tl-dot"></span><span class="tl-t mono">00:00</span><span>Drill starts on <span class="mono">192.0.2.21:6379</span></span></li>
-            <li data-step="1"><span class="tl-dot"></span><span class="tl-t mono">00:01</span><span>One harmless connection goes through the guard</span></li>
-            <li data-step="2"><span class="tl-dot"></span><span class="tl-t mono">00:38</span><span>Your network alarm (Suricata) raises an alert</span></li>
-            <li data-step="3"><span class="tl-dot"></span><span class="tl-t mono">00:39</span><span>The alert reports back to Breakwater</span></li>
+      <div class="fx-al" id="fx-al" data-reveal>
+        <div class="card fx-al-drill" id="fx-al-d">
+          <div class="fx-al-target">
+            <p><b>Drill on the database</b><span class="mono">192.0.2.21:6379 · alarm rule 1018003</span></p>
+            <button type="button" class="btn btn-primary btn-sm fx-al-run"><svg class="i"><use href="#i-bell"/></svg>Run a drill</button>
+          </div>
+          <p class="fx-al-clock"><span class="fx-al-k">Time until your alarm rang</span><span class="fx-al-time mono">00:39</span></p>
+          <p class="fx-al-path" aria-hidden="true"><span>Breakwater</span><i></i><span class="fx-al-guard">guard · yours</span><i></i><span class="mono fx-al-ip">192.0.2.21</span><i></i><span class="fx-al-ring">your alarm</span></p>
+          <ol class="fx-al-steps">
+            <li class="on" data-step="0"><span class="mono">00:00</span><span>Drill starts on <span class="mono">192.0.2.21:6379</span></span></li>
+            <li class="on" data-step="1"><span class="mono">00:01</span><span>One harmless connection goes through the guard</span></li>
+            <li class="on" data-step="2"><span class="mono">00:38</span><span>Your network alarm (Suricata) raises an alert</span></li>
+            <li class="on" data-step="3"><span class="mono">00:39</span><span>The alert reports back to Breakwater</span></li>
           </ol>
-          <div class="drill-result" id="drill-result"><svg class="i"><use href="#i-check"/></svg><span><b>Caught in 38 s</b> · attack type covered</span></div>
+          <p class="fx-al-res"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><b>Caught in 38 s.</b> Public web apps (T1190) now counts as caught.</span></p>
+          <p class="sr-only fx-al-say" aria-live="polite"></p>
         </div>
 
-        <div class="card matrix-card" data-reveal>
-          <div class="card-head"><b>Attacks your alarms catch</b><span class="muted">MITRE ATT&amp;CK · last 90 days</span></div>
-          <ul class="matrix">
-            <li class="cov" title="Exploit Public-Facing Application"><b>T1190</b><span>Public web apps</span></li>
-            <li class="cov" title="External Remote Services"><b>T1133</b><span>Remote access</span></li>
-            <li class="cov" title="Valid Accounts"><b>T1078</b><span>Stolen logins</span></li>
-            <li class="miss" title="SMB/Windows Admin Shares"><b>T1021.002</b><span>Admin file shares</span></li>
-            <li class="cov" title="Data from Information Repositories"><b>T1213</b><span>Document stores</span></li>
-            <li class="cov" title="Data Destruction"><b>T1485</b><span>Data destruction</span></li>
-            <li class="cov" title="Network Sniffing"><b>T1040</b><span>Eavesdropping</span></li>
-            <li class="miss" title="Brute Force"><b>T1110</b><span>Password guessing</span></li>
-            <li class="cov" title="Deploy Container"><b>T1610</b><span>Rogue containers</span></li>
-            <li class="cov" title="Resource Hijacking"><b>T1496</b><span>Stolen computing</span></li>
-            <li class="cov" title="File and Directory Discovery"><b>T1083</b><span>Browsing files</span></li>
-            <li class="cov" title="Data from Network Shared Drive"><b>T1039</b><span>Shared drives</span></li>
-            <li class="cov" title="Exploitation of Remote Services"><b>T1210</b><span>Remote break-ins</span></li>
-            <li class="cov" title="Internet Accessible Device"><b>T0883</b><span>Exposed devices</span></li>
-            <li class="none" title="External Remote Services, industrial control systems"><b>T0822</b><span>Industrial remote access</span></li>
-            <li class="none" title="Remote Services, industrial control systems"><b>T0886</b><span>Industrial remote services</span></li>
+        <div class="card fx-al-att">
+          <div class="fx-al-h"><b>Attacks your alarms catch</b><span class="muted">MITRE ATT&amp;CK · last 90 days</span></div>
+          <p class="fx-al-note">A public catalogue of attack techniques, each with a code.</p>
+          <ul class="fx-al-grid">
+            <li class="fx-al-c is-ok" data-drill title="Exploit Public-Facing Application"><b class="mono">T1190</b><span>Public web apps</span><em>Caught</em></li>
+            <li class="fx-al-c is-ok" title="External Remote Services"><b class="mono">T1133</b><span>Remote access</span><em>Caught</em></li>
+            <li class="fx-al-c is-ok" title="Valid Accounts"><b class="mono">T1078</b><span>Stolen logins</span><em>Caught</em></li>
+            <li class="fx-al-c is-bad" title="SMB/Windows Admin Shares"><b class="mono">T1021.002</b><span>Admin file shares</span><em>Missed</em></li>
+            <li class="fx-al-c is-ok" title="Data from Information Repositories"><b class="mono">T1213</b><span>Document stores</span><em>Caught</em></li>
+            <li class="fx-al-c is-ok" title="Data Destruction"><b class="mono">T1485</b><span>Data destruction</span><em>Caught</em></li>
+            <li class="fx-al-c is-ok" title="Network Sniffing"><b class="mono">T1040</b><span>Eavesdropping</span><em>Caught</em></li>
+            <li class="fx-al-c is-bad" title="Brute Force"><b class="mono">T1110</b><span>Password guessing</span><em>Missed</em></li>
+            <li class="fx-al-c is-ok" title="Deploy Container"><b class="mono">T1610</b><span>Rogue containers</span><em>Caught</em></li>
+            <li class="fx-al-c is-ok" title="Resource Hijacking"><b class="mono">T1496</b><span>Stolen computing</span><em>Caught</em></li>
+            <li class="fx-al-c is-ok" title="File and Directory Discovery"><b class="mono">T1083</b><span>Browsing files</span><em>Caught</em></li>
+            <li class="fx-al-c is-ok" title="Data from Network Shared Drive"><b class="mono">T1039</b><span>Shared drives</span><em>Caught</em></li>
+            <li class="fx-al-c is-ok" title="Exploitation of Remote Services"><b class="mono">T1210</b><span>Remote break-ins</span><em>Caught</em></li>
+            <li class="fx-al-c is-ok" title="Internet Accessible Device"><b class="mono">T0883</b><span>Exposed devices</span><em>Caught</em></li>
+            <li class="fx-al-c is-none" title="External Remote Services, industrial control systems"><b class="mono">T0822</b><span>Industrial remote access</span><em>Not tested</em></li>
+            <li class="fx-al-c is-none" title="Remote Services, industrial control systems"><b class="mono">T0886</b><span>Industrial remote services</span><em>Not tested</em></li>
           </ul>
-          <p class="legend"><span><i class="cov"></i>Caught 12</span><span><i class="miss"></i>Missed 2</span><span><i class="none"></i>Not tested 2</span></p>
+          <p class="fx-al-leg"><span class="is-ok">Caught <b class="fx-al-n-ok">12</b></span><span class="is-bad">Missed <b>2</b></span><span class="is-none">Not tested <b class="fx-al-n-none">2</b></span></p>
         </div>
       </div>
     </div>

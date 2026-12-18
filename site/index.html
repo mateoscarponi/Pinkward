@@ -7,9 +7,12 @@
   <meta name="referrer" content="no-referrer">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#f3f1ec">
-  <meta name="description" content="Breakwater finds what your organization has on the internet, checks only what you prove is yours, tells you what to fix first and proves each fix. Free, open source, on your own server.">
+  <meta name="description" content="Breakwater is free, open source attack surface management you host yourself. It finds what your organization has on the internet, looks only at what you prove is yours, tells you what to fix first and proves each fix.">
   <meta name="repository" content="">
-  <title>Breakwater · See what attackers see. Test it safely. Prove it's fixed.</title>
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Breakwater: free, open source attack surface management you host yourself">
+  <meta property="og:description" content="See everything your organization has on the internet. Fix the worst first. Prove it's fixed. Free, open source, runs on your own server, and only looks at what you prove is yours.">
+  <title>Breakwater: free, open source attack surface management you host yourself</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/site.css">
@@ -64,15 +67,14 @@
       <span>Breakwater</span>
     </a>
     <nav class="nav-links" id="nav-links" aria-label="Sections">
-      <a href="#how">How it works</a>
-      <a href="#demo">The app</a>
       <a href="#safe">Safety</a>
-      <a href="#drills">Alarms</a>
+      <a href="#how">How it works</a>
+      <a href="#drills">Alarm drills</a>
       <a href="#architecture">How it's built</a>
+      <a href="#start">Get started</a>
     </nav>
     <div class="nav-cta">
-      <a class="btn btn-ghost btn-sm" href="#start" id="github-link"><svg class="i"><use href="#i-code"/></svg><span>GitHub</span></a>
-      <a class="btn btn-primary btn-sm" href="#start">Get started</a>
+      <a class="btn btn-primary btn-sm" href="#demo">Try the live demo</a>
       <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links"><svg class="i"><use href="#i-menu"/></svg><span class="sr-only">Menu</span></button>
     </div>
   </div>
@@ -80,59 +82,62 @@
 
 <main id="main">
 
-  <!-- 1 · Hero ------------------------------------------------------------------------------ -->
+  <!-- 1 · First screen ------------------------------------------------------------------------ -->
   <section class="hero" id="top" aria-labelledby="hero-title">
     <div class="hero-glow" aria-hidden="true"></div>
     <div class="hero-grid" aria-hidden="true"></div>
     <div class="container hero-inner">
-      <a class="pill rise" href="#safe"><span class="pill-dot"></span><span>Free, open source, runs on your server</span><svg class="i"><use href="#i-arrow"/></svg></a>
-      <h1 class="display rise" id="hero-title">See what attackers see.<br>Test it safely.<br><span class="grad">Prove it's fixed.</span></h1>
-      <p class="hero-sub rise">Breakwater finds everything your organization has on the internet, from your web site and mail to
-        cameras and machines. It checks only what you prove is yours, tells you what to fix first, and proves each fix worked.</p>
-      <div class="hero-cta rise">
-        <a class="btn btn-primary" href="#demo">See it work<svg class="i arrow"><use href="#i-arrow"/></svg></a>
-        <a class="btn btn-ghost" href="#start" data-repo-link><svg class="i"><use href="#i-code"/></svg>View on GitHub</a>
+      <div class="hero-copy">
+        <p class="hero-kicker"><span class="pill-dot" aria-hidden="true"></span>Open-source attack surface management</p>
+        <h1 class="display" id="hero-title">See everything your organization has on the internet. Fix the worst first. <span class="grad">Prove it's fixed.</span></h1>
+        <p class="hero-sub">Free, open source, runs on your own server. It only looks at what you prove is yours.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#demo">Try the live demo<svg class="i arrow"><use href="#i-arrow"/></svg></a>
+          <a class="btn btn-ghost" href="#start"><svg class="i"><use href="#i-terminal"/></svg>Install in 3 commands</a>
+        </div>
+        <p class="hero-note">No sign-up. The demo runs on this page, with a made-up company.</p>
       </div>
-      <ul class="hero-proof rise">
-        <li><svg class="i"><use href="#i-check"/></svg>Tests only what you own</li>
-        <li><svg class="i"><use href="#i-check"/></svg>No tracking, no outside code</li>
-        <li><svg class="i"><use href="#i-check"/></svg>Mapped to the NIST Cybersecurity Framework</li>
-      </ul>
+
+      <figure class="proof-card" id="proof-card" aria-labelledby="proof-card-caption">
+        <div class="pc-bar" aria-hidden="true">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span class="pc-url mono">breakwater.example.com/orgs/saltmarsh/problems/17</span>
+        </div>
+        <div class="pc-body">
+          <p class="pc-crumb mono">Problems to fix / finding 17</p>
+          <div class="pc-head">
+            <div>
+              <p class="pc-title"><abbr title="virtual private network: the gateway staff use to work from home">VPN</abbr> with a flaw criminals already use</p>
+              <p class="pc-where mono">vpn.example.com · 192.0.2.10:443</p>
+            </div>
+            <span class="pc-state is-fixed" id="pc-state"><svg class="i"><use href="#i-check"/></svg><span id="pc-state-label">Verified fixed</span></span>
+          </div>
+          <div class="pc-tags">
+            <span class="sev sev-imm">Immediate · fix in 3 days</span>
+            <span class="chip">On the <abbr title="US Cybersecurity and Infrastructure Security Agency">CISA</abbr> list of flaws under attack</span>
+          </div>
+          <ol class="trail" id="pc-trail">
+            <li class="is-on" data-tone="bad"><span class="tr-when mono">Nov 27</span><span class="tr-dot"></span><span class="tr-what"><b>Found</b> by the weekly look. The admin page answers from the internet.</span></li>
+            <li class="is-on"><span class="tr-when mono">Dec 16</span><span class="tr-dot"></span><span class="tr-what"><b>Fix reported</b> by <abbr title="information technology">IT</abbr>: update installed, admin page taken off the internet.</span></li>
+            <li class="is-on"><span class="tr-when mono">Dec 17</span><span class="tr-dot"></span><span class="tr-what"><b>Retested</b>: the same check, on the same address.</span></li>
+            <li class="is-on" data-tone="ok"><span class="tr-when mono">10:42</span><span class="tr-dot"></span><span class="tr-what"><b>Verified fixed.</b> The proof is saved in the activity record.</span></li>
+          </ol>
+        </div>
+        <div class="pc-foot">
+          <span class="pc-was"><span class="pc-k">Before</span>Open for 18 days</span>
+          <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg>
+          <span class="pc-now"><span class="pc-k">After</span>Verified fixed</span>
+        </div>
+        <figcaption class="sr-only" id="proof-card-caption">A drawing of one problem in the app, with made-up data: a VPN (the gateway staff use to work from home) with a known flaw, found on November 27, fixed by the IT team and retested on December 17, now marked Verified fixed.</figcaption>
+      </figure>
     </div>
 
-    <figure class="surface" aria-labelledby="surface-caption">
-      <canvas id="ocean" aria-hidden="true"></canvas>
-      <div class="surface-labels" aria-hidden="true">
-        <span class="lbl lbl-sea">Open internet</span>
-        <span class="lbl lbl-wall">Breakwater</span>
-        <span class="lbl lbl-harbor">Fixed and proven</span>
-      </div>
-      <ul class="nodes" id="nodes" aria-hidden="true">
-        <li class="node is-exposed slot-l1"><span class="node-ico"><svg class="i"><use href="#i-server"/></svg></span><span class="node-txt"><b>vpn</b><small>192.0.2.10</small></span><span class="node-state">exposed</span></li>
-        <li class="node is-exposed slot-l2"><span class="node-ico"><svg class="i"><use href="#i-db"/></svg></span><span class="node-txt"><b>redis</b><small>192.0.2.21</small></span><span class="node-state">exposed</span></li>
-        <li class="node is-exposed slot-l3"><span class="node-ico"><svg class="i"><use href="#i-camera"/></svg></span><span class="node-txt"><b>camera</b><small>192.0.2.40</small></span><span class="node-state">exposed</span></li>
-        <li class="node is-closed slot-r1"><span class="node-ico"><svg class="i"><use href="#i-globe"/></svg></span><span class="node-txt"><b>example.com</b><small>domain</small></span><span class="node-state">fixed</span></li>
-        <li class="node is-closed slot-r2"><span class="node-ico"><svg class="i"><use href="#i-mail"/></svg></span><span class="node-txt"><b>mail</b><small>mx.example.com</small></span><span class="node-state">fixed</span></li>
-        <li class="node is-closed slot-r3"><span class="node-ico"><svg class="i"><use href="#i-cloud"/></svg></span><span class="node-txt"><b>storage</b><small>backups bucket</small></span><span class="node-state">fixed</span></li>
-        <li class="node is-closed slot-r4"><span class="node-ico"><svg class="i"><use href="#i-cpu"/></svg></span><span class="node-txt"><b>plc</b><small>192.0.2.50</small></span><span class="node-state">fixed</span></li>
-      </ul>
-      <div class="toasts" id="toasts" aria-hidden="true"></div>
-      <figcaption class="sr-only" id="surface-caption">Animated map of Saltmarsh Logistics, a made-up company on example addresses.
-        Waves of attacks roll in from the open internet. Exposed systems flash amber when a wave reaches them; once fixed, they move behind the breakwater and turn green.</figcaption>
-    </figure>
-  </section>
-
-  <!-- Standards strip ----------------------------------------------------------------------- -->
-  <section class="standards" aria-labelledby="standards-title">
-    <p class="standards-title" id="standards-title">Built on open standards and public data</p>
-    <div class="marquee">
-      <ul class="marquee-track">
-        <li><abbr title="US National Institute of Standards and Technology">NIST</abbr> Cybersecurity Framework 2.0</li><li><abbr title="Center for Internet Security">CIS</abbr> Critical Security Controls v8</li><li><abbr title="MITRE Corporation, a US not-for-profit">MITRE</abbr> <abbr title="Adversarial Tactics, Techniques and Common Knowledge, MITRE's catalog of attacker techniques">ATT&amp;CK</abbr></li><li><abbr title="US Cybersecurity and Infrastructure Security Agency">CISA</abbr> Known Exploited Vulnerabilities</li><li><abbr title="Forum of Incident Response and Security Teams">FIRST</abbr> Exploit Prediction Scoring</li>
-        <li><abbr title="Structured Threat Information Expression, a format for sharing threat indicators">STIX</abbr> 2.1 threat sharing</li><li>Sigma detection rules</li><li>Suricata network detection</li><li>security.txt (<abbr title="Request for Comments, an internet standard">RFC</abbr> 9116)</li><li><abbr title="Open Worldwide Application Security Project">OWASP</abbr> Top 10</li><li>Traffic Light Protocol 2.0</li>
-      </ul>
-      <ul class="marquee-track" aria-hidden="true">
-        <li>NIST Cybersecurity Framework 2.0</li><li>CIS Critical Security Controls v8</li><li>MITRE ATT&amp;CK</li><li>CISA Known Exploited Vulnerabilities</li><li>FIRST Exploit Prediction Scoring</li>
-        <li>STIX 2.1 threat sharing</li><li>Sigma detection rules</li><li>Suricata network detection</li><li>security.txt (RFC 9116)</li><li>OWASP Top 10</li><li>Traffic Light Protocol 2.0</li>
+    <div class="container">
+      <ul class="trust" aria-label="The basics">
+        <li><svg class="i"><use href="#i-check"/></svg>Apache 2.0 licence</li>
+        <li><svg class="i"><use href="#i-check"/></svg>Self-hosted</li>
+        <li><svg class="i"><use href="#i-check"/></svg>Only what you prove is yours</li>
+        <li><svg class="i"><use href="#i-check"/></svg>No internet-wide scans</li>
       </ul>
     </div>
   </section>
@@ -612,6 +617,8 @@
         </svg>
         <figcaption class="arch-legend"><b><abbr title="Known Exploited Vulnerabilities">KEV</abbr></b> flaws attackers already use (CISA) · <b><abbr title="Exploit Prediction Scoring System">EPSS</abbr></b> how likely a flaw is to be attacked soon (FIRST) · <b><abbr title="Registration Data Access Protocol">RDAP</abbr></b> who holds each address · <b><abbr title="Structured Threat Information Expression">STIX</abbr></b> a format for sharing warnings · <b><abbr title="comma-separated values">CSV</abbr>, <abbr title="JavaScript Object Notation">JSON</abbr></b> spreadsheet and data files</figcaption>
       </figure>
+      <p class="guidance"><span class="guidance-k">Public guidance it follows (not a certificate)</span>
+        <abbr title="US National Institute of Standards and Technology">NIST</abbr> Cybersecurity Framework 2.0 · <abbr title="Center for Internet Security">CIS</abbr> Critical Security Controls v8 · <abbr title="MITRE Corporation, a US not-for-profit">MITRE</abbr> <abbr title="Adversarial Tactics, Techniques and Common Knowledge, MITRE's catalog of attacker techniques">ATT&amp;CK</abbr> · CISA Known Exploited Vulnerabilities · <abbr title="Forum of Incident Response and Security Teams">FIRST</abbr> Exploit Prediction Scoring · STIX 2.1 threat sharing · Sigma and Suricata alarm rules · security.txt (<abbr title="Request for Comments, an internet standard">RFC</abbr> 9116) · <abbr title="Open Worldwide Application Security Project">OWASP</abbr> Top 10 · Traffic Light Protocol 2.0</p>
     </div>
   </section>
 
@@ -624,14 +631,13 @@
           <h2 id="start-title">Try it this afternoon.</h2>
           <p class="lead">Install it on your own server with Docker. Add your domain, add one DNS record to prove it's yours, and press <b>Discover</b>.</p>
           <div class="start-cta">
-            <a class="btn btn-primary" href="#start" data-repo-link>View on GitHub<svg class="i arrow"><use href="#i-arrow"/></svg></a>
-            <a class="btn btn-ghost" href="#start" data-repo-path="docs/design.md">Read the design</a>
+            <a class="btn btn-primary" href="#demo">Try the live demo<svg class="i arrow"><use href="#i-arrow"/></svg></a>
           </div>
           <ul class="start-links">
-            <li><a href="#start" data-repo-path="docs/threat-model.md">How it stays safe (threat model)</a></li>
-            <li><a href="#start" data-repo-path="ETHICS.md">Ethics and hard limits</a></li>
-            <li><a href="#start" data-repo-path="docs/adr/0006-owner-authorized-active-validation.md">Why testing works this way (<abbr title="architecture decision record">ADR</abbr> 0006)</a></li>
-            <li><a href="#start" data-repo-path="LICENSE">Apache License 2.0</a></li>
+            <li><span class="repo-ref" data-repo-path="docs/threat-model.md">How it stays safe (threat model)</span></li>
+            <li><span class="repo-ref" data-repo-path="ETHICS.md">Ethics and hard limits</span></li>
+            <li><span class="repo-ref" data-repo-path="docs/adr/0006-owner-authorized-active-validation.md">Why testing works this way (<abbr title="architecture decision record">ADR</abbr> 0006)</span></li>
+            <li><span class="repo-ref" data-repo-path="LICENSE">Apache License 2.0</span></li>
           </ul>
         </div>
         <div class="terminal">

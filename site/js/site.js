@@ -37,7 +37,10 @@
     window.setTimeout(end, duration + 250);
   }
 
-  /* Repository links. On GitHub Pages (<owner>.github.io/<repo>/) they point at the repository. ---- */
+  /* Repository references --------------------------------------------------------------------
+     While the repository is private there is no public address, so every reference to a file in it
+     is plain text (<span data-repo-path>). When <meta name="repository"> holds a GitHub address, or
+     the page is served from GitHub Pages, each one becomes a real link. Nothing links nowhere. */
   (function repositoryLinks() {
     var meta = $('meta[name="repository"]');
     var repo = meta && meta.content ? meta.content.replace(/\/$/, "") : "";
@@ -47,8 +50,17 @@
       repo = "https://github.com/" + match[1] + "/" + (first || match[1] + ".github.io");
     }
     if (!/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+$/.test(repo)) return;
-    $$("#github-link, [data-repo-link]").forEach(function (a) { a.href = repo; });
-    $$("[data-repo-path]").forEach(function (a) { a.href = repo + "/blob/main/" + a.getAttribute("data-repo-path"); });
+    doc.documentElement.classList.add("has-repo");
+    $$("[data-repo-path], [data-repo-link]").forEach(function (el) {
+      var path = el.getAttribute("data-repo-path");
+      var a = doc.createElement("a");
+      a.className = el.className;
+      a.href = path === null ? repo : repo + (/\/$/.test(path) ? "/tree/main/" : "/blob/main/") + path.replace(/\/$/, "");
+      a.rel = "noopener noreferrer";
+      while (el.firstChild) a.appendChild(el.firstChild);
+      el.parentNode.replaceChild(a, el);
+    });
+    $$("[data-repo-url]").forEach(function (el) { el.textContent = repo + ".git"; });
   })();
 
   /* Navigation ------------------------------------------------------------------------------- */
@@ -107,240 +119,30 @@
     }, { threshold: 0.6 });
   });
 
-  /* 1 · Hero: the ocean, the breakwater and the attack-surface map ----------------------------- */
-  (function hero() {
-    var canvas = $("#ocean");
-    var surface = $(".surface");
-    if (!canvas || !canvas.getContext) return;
-    var ctx = canvas.getContext("2d");
-    var W = 0;
-    var H = 0;
-    var ROWS = 38;
-    var COLS = 90;
-    var HORIZON = 0.17;
-    var BOTTOM = 0.94;
-    var WALL_FAR = 0.555;
-    var WALL_NEAR = 0.6;
-    var visible = true;
-    var running = false;
-
-    function wallAt(d) { return WALL_FAR + (WALL_NEAR - WALL_FAR) * d; }
-    function wave(u, d, t) {
-      return Math.sin(u * 17 - t * 1.35 + d * 3.1) * 0.72 + Math.sin(u * 33 - t * 2.05 + d * 7.3) * 0.28;
-    }
-
-    function resize() {
-      var r = canvas.getBoundingClientRect();
-      var dpr = Math.min(window.devicePixelRatio || 1, 2);
-      W = r.width;
-      H = r.height;
-      canvas.width = Math.round(W * dpr);
-      canvas.height = Math.round(H * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      COLS = Math.max(44, Math.min(130, Math.round(W / 12)));
-      if (!running) draw(reduce ? 3.2 : performance.now() / 1000);
-    }
-
-    function draw(t) {
-      ctx.clearRect(0, 0, W, H);
-      var top = H * HORIZON;
-      var span = H * BOTTOM - top;
-      for (var j = 0; j < ROWS; j++) {
-        var d = j / (ROWS - 1);
-        var dd = Math.pow(d, 1.55);
-        var yBase = top + dd * span;
-        var spread = (0.62 + 0.7 * d) * 1.18;
-        var wx = wallAt(d) * W;
-        var size = 1 + 1.9 * d;
-        var alpha = 0.22 + 0.7 * d;
-        var lift = 3 + 17 * dd;
-        for (var i = 0; i < COLS; i++) {
-          var u = i / (COLS - 1);
-          var x = W / 2 + (u - 0.5) * W * spread;
-          if (x < -4 || x > W + 4) continue;
-          var v = wave(u, d, t);
-          var y;
-          if (x < wx) {
-            var near = (wx - x) / W;
-            var amp = 1 + 1.6 * Math.exp(-Math.pow(near / 0.03, 2));
-            y = yBase - v * amp * lift;
-            if (v > 0.5) {
-              ctx.fillStyle = "rgba(224,162,58," + Math.min(1, alpha * (0.6 + (v - 0.5) * 1.6)).toFixed(3) + ")";
-            } else {
-              ctx.fillStyle = "rgba(107,111,118," + (alpha * (0.34 + 0.2 * (v + 1))).toFixed(3) + ")";
-            }
-          } else {
-            y = yBase - v * 0.12 * lift;
-            ctx.fillStyle = "rgba(48,113,161," + (alpha * 0.5).toFixed(3) + ")";
-          }
-          ctx.fillRect(x - size / 2, y - size / 2, size, size);
-        }
-      }
-      var x0 = wallAt(0) * W;
-      var x1 = wallAt(1) * W;
-      var gradient = ctx.createLinearGradient(0, top, 0, H * BOTTOM);
-      gradient.addColorStop(0, "rgba(30,87,128,0)");
-      gradient.addColorStop(0.35, "rgba(30,87,128,0.55)");
-      gradient.addColorStop(1, "rgba(30,87,128,0.95)");
-      ctx.beginPath();
-      ctx.moveTo(x0, top);
-      ctx.lineTo(x1, H * BOTTOM);
-      ctx.lineWidth = 14;
-      ctx.strokeStyle = "rgba(30,87,128,0.07)";
-      ctx.stroke();
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = gradient;
-      ctx.stroke();
-    }
-
-    /* Nodes: positions mirror the CSS slots (percentages of the surface). */
-    var SLOTS = {
-      l1: [14, 31], l2: [31, 48], l3: [17, 64], l4: [40, 27],
-      r1: [70, 25], r2: [88, 37], r3: [73, 51], r4: [89, 63]
-    };
-    var LEFT = ["l1", "l2", "l3", "l4"];
-    var RIGHT = ["r1", "r2", "r3", "r4"];
-    var POOL = [
-      ["rdp", "192.0.2.30", "desktop"], ["shop", "shop.example.com", "globe"], ["elastic", "192.0.2.22", "db"],
-      ["files", "files.example.com", "server"], ["docker", "192.0.2.60", "cloud"], ["vpn", "192.0.2.10", "server"],
-      ["camera", "192.0.2.41", "camera"], ["redis", "192.0.2.21", "db"]
-    ];
-    var poolIndex = 0;
-    var nodes = $$("#nodes .node").map(function (el, k) {
-      var slot = (el.className.match(/slot-(\w\d)/) || [])[1];
-      return { el: el, slot: slot, exposed: el.classList.contains("is-exposed"), since: k, lastHit: 0 };
-    });
-    var clock = nodes.length;
-
-    function place(node, slot) {
-      node.el.classList.remove("slot-" + node.slot);
-      node.slot = slot;
-      node.el.classList.add("slot-" + slot);
-    }
-    function free(side) {
-      return side.filter(function (s) { return !nodes.some(function (n) { return n.slot === s; }); });
-    }
-    function setState(node, exposed) {
-      node.exposed = exposed;
-      node.el.classList.toggle("is-exposed", exposed);
-      node.el.classList.toggle("is-closed", !exposed);
-      $(".node-state", node.el).textContent = exposed ? "exposed" : "fixed";
-    }
-    function label(node) {
-      return $(".node-txt b", node.el).textContent + " · " + $(".node-txt small", node.el).textContent;
-    }
-
-    var toastBox = $("#toasts");
-    function toast(kind, icon, title, sub) {
-      if (!toastBox) return;
-      var el = doc.createElement("div");
-      el.className = "toast " + kind;
-      el.innerHTML = '<span class="t-ico"><svg class="i"><use href="#i-' + icon + '"></use></svg></span><span><b></b><span class="t-sub"></span></span>';
-      $("b", el).textContent = title;
-      $(".t-sub", el).textContent = sub;
-      toastBox.appendChild(el);
-      var items = $$(".toast:not(.is-out)", toastBox);
-      if (items.length > 2) {
-        var old = items[0];
-        old.classList.add("is-out");
-        window.setTimeout(function () { old.remove(); }, 450);
-      }
-    }
-
-    function fixOne() {
-      var exposed = nodes.filter(function (n) { return n.exposed; }).sort(function (a, b) { return a.since - b.since; });
-      var target = free(RIGHT)[0];
-      if (!exposed.length || !target) return false;
-      var node = exposed[0];
-      node.el.classList.add("is-fixing");
+  /* First screen: one problem goes from Found to Verified fixed ---------------------------------
+     The page is written in its final state. With motion allowed, the trail replays once: earlier
+     steps stay readable (only dimmed), so nothing is ever hidden. */
+  (function proofCard() {
+    var card = $("#proof-card");
+    if (!card || reduce) return;
+    var items = $$("#pc-trail li");
+    var state = $("#pc-state");
+    var label = $("#pc-state-label");
+    state.setAttribute("aria-hidden", "true");
+    items.forEach(function (li, k) { if (k > 0) li.classList.remove("is-on"); });
+    state.classList.remove("is-fixed");
+    label.textContent = "Open";
+    items.forEach(function (li, k) {
+      if (k === 0) return;
       window.setTimeout(function () {
-        place(node, target);
-        window.setTimeout(function () {
-          node.el.classList.remove("is-fixing");
-          setState(node, false);
-          node.since = clock++;
-          toast("ok", "check", "Verified fixed", label(node) + " · retest passed");
-        }, 900);
-      }, 600);
-      return true;
-    }
-
-    function discoverOne() {
-      var closed = nodes.filter(function (n) { return !n.exposed; }).sort(function (a, b) { return a.since - b.since; });
-      var target = free(LEFT)[0];
-      if (!closed.length || !target) return false;
-      var node = closed[0];
-      node.el.classList.add("is-gone");
-      window.setTimeout(function () {
-        var next = POOL[poolIndex++ % POOL.length];
-        $(".node-txt b", node.el).textContent = next[0];
-        $(".node-txt small", node.el).textContent = next[1];
-        $(".node-ico use", node.el).setAttribute("href", "#i-" + next[2]);
-        place(node, target);
-        setState(node, true);
-        node.since = clock++;
-        window.setTimeout(function () {
-          node.el.classList.remove("is-gone");
-          toast("warn", "radar", "New exposure found", label(node));
-        }, 1700);
-      }, 650);
-      return true;
-    }
-
-    var turn = 0;
-    function cycle() {
-      if (!visible || doc.hidden) return;
-      turn += 1;
-      if (turn % 2) { if (!discoverOne()) fixOne(); } else if (!fixOne()) discoverOne();
-    }
-
-    function hits(t) {
-      var now = performance.now();
-      nodes.forEach(function (n) {
-        if (!n.exposed || now - n.lastHit < 1300) return;
-        var pos = SLOTS[n.slot];
-        var x = pos[0] / 100;
-        var d = Math.max(0, Math.min(1, Math.pow(Math.max(0, (pos[1] / 100 - HORIZON) / (BOTTOM - HORIZON)), 1 / 1.55)));
-        var spread = (0.62 + 0.7 * d) * 1.18;
-        var u = (x - 0.5) / spread + 0.5;
-        if (wave(u, d, t) > 0.86) {
-          n.lastHit = now;
-          n.el.classList.add("is-hit");
-          window.setTimeout(function () { n.el.classList.remove("is-hit"); }, 900);
+        li.classList.add("is-on");
+        if (k === items.length - 1) {
+          state.classList.add("is-fixed", "is-new");
+          label.textContent = "Verified fixed";
+          state.removeAttribute("aria-hidden");
         }
-      });
-    }
-
-    function loop(ts) {
-      if (!visible || doc.hidden) { running = false; return; }
-      running = true;
-      var t = ts / 1000;
-      draw(t);
-      hits(t);
-      window.requestAnimationFrame(loop);
-    }
-    function start() { if (!running && !reduce) { running = true; window.requestAnimationFrame(loop); } }
-
-    resize();
-    var resizeTimer;
-    window.addEventListener("resize", function () {
-      window.clearTimeout(resizeTimer);
-      resizeTimer = window.setTimeout(resize, 120);
+      }, 700 + k * 650);
     });
-    if (reduce) {
-      toast("ok", "check", "Verified fixed", "vpn · 192.0.2.10 · retest passed");
-      return;
-    }
-    if (hasIO) {
-      new IntersectionObserver(function (entries) {
-        visible = entries[0].isIntersecting;
-        if (visible) start();
-      }).observe(surface);
-    }
-    doc.addEventListener("visibilitychange", function () { if (!doc.hidden) start(); });
-    start();
-    window.setTimeout(function () { toast("info", "key", "Domain proven yours", "example.com · DNS record"); }, 900);
-    window.setInterval(cycle, 3200);
   })();
 
   /* 2 · How it works: scroll-driven steps with a sticky visual -------------------------------- */

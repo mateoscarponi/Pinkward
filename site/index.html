@@ -768,21 +768,18 @@
             <div class="scr-top" aria-hidden="true"><span class="scr-brand"><svg class="brand-mark" viewBox="0 0 32 32"><path class="bm-wave" d="M2 22c3.6 0 4.4-3.6 8-3.6s4.4 3.6 8 3.6 4.4-3.6 8-3.6"/><rect class="bm-wall" x="21" y="5" width="5" height="22" rx="1.6"/></svg>Breakwater</span><span class="scr-org">Saltmarsh Logistics (training)</span></div>
             <div class="scr-body">
               <div class="scr-head tone-red"><p class="scr-group">Fix it</p><p class="scr-title">Attack paths</p></div>
-              <div class="paths-cols"><span>Systems</span><span>Services</span><span>Problems</span><span>Chains</span></div>
-              <ol class="paths">
-                <li>
-                  <span class="pn pn-bad"><b class="mono">192.0.2.10</b><small>Most urgent: Immediate</small></span>
-                  <span class="pn pn-bad"><b>Remote-access gateway</b><small>port 443</small></span>
-                  <span class="pn-pair"><span class="pn pn-bad"><b>Gateway with a known flaw</b><small>Immediate · in 2 chains</small></span><span class="pn pn-bad"><b>Vendor access past its end date</b><small>Immediate · in 1 chain</small></span></span>
-                  <span class="pn pn-chain"><b>A lapsed vendor account on a gateway attackers already target</b></span>
-                </li>
-                <li>
-                  <span class="pn pn-bad"><b class="mono">example.com</b><small>Most urgent: Immediate</small></span>
-                  <span class="pn pn-warn"><b>Mail</b><small>monitoring only</small></span>
-                  <span class="pn-pair"><span class="pn pn-bad"><b>Look-alike: examp1e.test</b><small>Immediate · in 3 chains</small></span><span class="pn pn-warn"><b>Forged mail in your name</b><small>Urgent · in 1 chain</small></span></span>
-                  <span class="pn pn-chain"><b>A look-alike name that can also send mail that passes as yours</b></span>
-                </li>
-              </ol>
+              <div class="fx-ap" id="fx-ap">
+                <div class="fx-ap-top"><p><span class="scr-k">192.0.2.10 · 2 services · 2 problems · 1 chain</span>A public admin page and a flaw criminals already use are worse together than alone. Close one door and the chain comes apart.</p><button type="button" class="fx-ap-act" aria-pressed="false"><span class="v0">Take the admin page off the internet</span><span class="v1">Put the admin page back</span></button></div>
+                <div class="fx-ap-map">
+                  <svg class="fx-ap-edges" aria-hidden="true" focusable="false"></svg>
+                  <div class="fx-ap-col"><p class="fx-ap-h">Systems</p><div class="fx-ap-n is-imm" data-id="h"><b><span class="mono">192.0.2.10</span></b><small><span class="v0">Most urgent: Immediate</span><span class="v1">Most urgent: Immediate</span></small></div></div>
+                  <div class="fx-ap-col"><p class="fx-ap-h">Services</p><div class="fx-ap-n is-imm" data-id="s1"><b>VPN sign-in</b><small><span class="v0">port 443</span><span class="v1">port 443</span></small></div><div class="fx-ap-n is-imm fx-ap-door" data-id="s2"><b>Admin page</b><small><span class="v0">port 443 · open to anyone</span><span class="v1">off the internet · retest pending</span></small></div></div>
+                  <div class="fx-ap-col"><p class="fx-ap-h">Problems</p><div class="fx-ap-n is-imm" data-id="p1"><b>Gateway with a known flaw</b><small><span class="v0">Immediate · in 1 chain</span><span class="v1">Immediate · on its own</span></small></div><div class="fx-ap-n is-imm fx-ap-low" data-id="p2"><b>Admin page open to anyone</b><small><span class="v0">Immediate · raised by the chain</span><span class="v1">Urgent · no longer raised</span></small></div></div>
+                  <div class="fx-ap-col"><p class="fx-ap-h">Chains</p><div class="fx-ap-n fx-ap-chain" data-id="c"><b>Admin page plus a flaw criminals already use</b><small><span class="v0">Raises 2 of 2 to Immediate</span><span class="v1">Broken · raises nothing</span></small></div></div>
+                </div>
+                <p class="fx-ap-say"><span class="v0">The chain raises both problems to Immediate.</span><span class="v1">The chain is broken, so the admin page drops to Urgent until a retest confirms it. The gateway flaw stays Immediate on its own.</span></p>
+                <p class="sr-only fx-ap-live" aria-live="polite"></p>
+              </div>
             </div>
           </div>
         </div>

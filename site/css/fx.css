@@ -769,3 +769,49 @@ li[data-st="over"] > .fx-due-st { border-color: var(--red-line); background: var
   .fx-dm-nav button { flex: 1 1 auto; }
   .fx-tray-t small { display: none; }
 }
+
+/* 21 · Product tour, attack paths: close one door and the chain comes apart ---------------------- */
+.fx-ap { display: flex; flex-direction: column; gap: 12px; }
+.fx-ap-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.fx-ap-top p { flex: 1 1 260px; margin: 0; color: var(--text-2); font-size: 13.5px; line-height: 1.5; }
+.fx-ap-top .scr-k { margin-bottom: 2px; }
+.fx-ap-act { min-height: 42px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); font: 600 13px/1.2 var(--sans); cursor: pointer; }
+.fx-ap-act:hover { background: var(--accent-hover); }
+.fx-ap-act[aria-pressed="true"] { border-color: var(--line-3); background: var(--panel-2); color: var(--text); }
+.fx-ap .v1 { display: none; }
+.fx-ap.is-cut .v0 { display: none; }
+.fx-ap.is-cut .v1 { display: inline; }
+.fx-ap-map { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; padding: 12px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--panel); }
+.fx-ap-edges { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.fx-ap-col { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 10px; transition: opacity 0.35s; }
+.fx-ap-h { margin: 0 0 auto; padding-bottom: 6px; color: var(--text-3); font: 500 10.5px/1.3 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; }
+.fx-ap-col > .fx-ap-n:last-child { margin-bottom: auto; }
+.fx-ap-n { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line-2); border-left: 3px solid var(--line-3); background: var(--panel-2); font-size: 12.5px; line-height: 1.35; transition: border-color 0.35s, background 0.35s; }
+.fx-ap-n b { font-weight: 600; }
+.fx-ap-n small { color: var(--text-3); font-size: 11.5px; }
+.fx-ap-n.is-imm { border-color: var(--red-line); border-left-color: var(--red-dot); background: var(--red-bg); }
+.fx-ap-n.is-imm small { color: var(--red); }
+.fx-ap-chain { border-style: dashed; border-left-style: solid; border-color: var(--red-line); border-left-color: var(--red-dot); background: #fff3f1; }
+.fx-ap-chain small { color: var(--red); }
+.fx-ap.is-cut .fx-ap-door { border-color: var(--green-line); border-left-color: var(--green-dot); background: var(--green-bg); }
+.fx-ap.is-cut .fx-ap-door small { color: var(--green); }
+.fx-ap.is-cut .fx-ap-low { border-color: var(--amber-line); border-left-color: var(--amber-dot); background: var(--amber-bg); }
+.fx-ap.is-cut .fx-ap-low small { color: var(--amber); }
+.fx-ap.is-cut .fx-ap-chain { border-color: var(--line-3); background: var(--panel-2); }
+.fx-ap.is-cut .fx-ap-chain small { color: var(--text-3); }
+.fx-ap-e { fill: none; stroke: var(--red-dot); stroke-width: 1.6; transition: stroke 0.35s, opacity 0.35s; }
+.fx-ap.is-cut .fx-ap-e.is-cut { stroke: var(--line-3); stroke-dasharray: 4 5; }
+.fx-ap-x { display: none; }
+.fx-ap.is-cut .fx-ap-x { display: inline; }
+.fx-ap-x circle { fill: var(--panel-2); stroke: var(--green); stroke-width: 1.6; }
+.fx-ap-x path { stroke: var(--green); stroke-width: 2; stroke-linecap: round; }
+.fx-ap-say { margin: 0; color: var(--text-2); font-size: 13px; }
+#fx-ap[data-state="idle"] .fx-ap-col:not(.on), #fx-ap[data-state="playing"] .fx-ap-col:not(.on) { opacity: 0.3; }
+#fx-ap[data-state="idle"] .fx-ap-e:not(.on), #fx-ap[data-state="playing"] .fx-ap-e:not(.on) { opacity: 0.15; }
+@media (max-width: 1180px) and (min-width: 961px), (max-width: 700px) {
+  .fx-ap-map { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .fx-ap-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: 8px; }
+  .fx-ap-h { grid-column: 1 / -1; margin: 0; padding: 0; }
+  .fx-ap-col > .fx-ap-n:only-of-type { grid-column: 1 / -1; justify-self: center; min-width: 50%; }
+  .fx-ap-col > .fx-ap-n:last-child { margin-bottom: 0; }
+}

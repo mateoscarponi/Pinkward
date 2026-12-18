@@ -950,4 +950,68 @@ FX.register("takedown", {
   });
 })();
 
+/* 21 · Product tour, attack paths: close one door and the chain comes apart -----------------------
+   Lines are drawn between the real positions of the boxes (left to right, or top to bottom when
+   the columns stack). Taking the admin page off the internet cuts the chain; pressing again undoes it. */
+(function () {
+  var r = fxq("#fx-ap");
+  if (!r) return;
+  var NS = "http://www.w3.org/2000/svg";
+  var map = fxq(".fx-ap-map", r), svg = fxq(".fx-ap-edges", r), btn = fxq(".fx-ap-act", r), cols = fxqa(".fx-ap-col", r);
+  var EDGES = [["h", "s1", 1], ["h", "s2", 1, 1], ["s1", "p1", 2], ["s2", "p2", 2, 1], ["p1", "c", 3, 1], ["p2", "c", 3, 1]];
+  function draw() {
+    var m = map.getBoundingClientRect();
+    if (!m.width) return;
+    svg.setAttribute("viewBox", "0 0 " + m.width.toFixed(1) + " " + m.height.toFixed(1));
+    svg.textContent = "";
+    EDGES.forEach(function (e) {
+      var a = fxq('[data-id="' + e[0] + '"]', map).getBoundingClientRect(), b = fxq('[data-id="' + e[1] + '"]', map).getBoundingClientRect(), d, k;
+      if (b.left >= a.right - 1) {
+        var x1 = a.right - m.left, y1 = a.top + a.height / 2 - m.top, x2 = b.left - m.left, y2 = b.top + b.height / 2 - m.top;
+        k = (x1 + x2) / 2;
+        d = "M" + x1 + " " + y1 + "C" + k + " " + y1 + " " + k + " " + y2 + " " + x2 + " " + y2;
+      } else {
+        var u1 = a.left + a.width / 2 - m.left, v1 = a.bottom - m.top, u2 = b.left + b.width / 2 - m.left, v2 = b.top - m.top;
+        k = (v1 + v2) / 2;
+        d = "M" + u1 + " " + v1 + "C" + u1 + " " + k + " " + u2 + " " + k + " " + u2 + " " + v2;
+      }
+      var p = document.createElementNS(NS, "path");
+      p.setAttribute("d", d);
+      p.setAttribute("class", "fx-ap-e" + (e[3] ? " is-cut" : "") + (cols[e[2]].classList.contains("on") ? " on" : ""));
+      p.dataset.col = e[2];
+      svg.appendChild(p);
+      if (e[0] === "h" && e[1] === "s2") {
+        var pt = p.getPointAtLength(p.getTotalLength() / 2), g = document.createElementNS(NS, "g");
+        g.setAttribute("class", "fx-ap-x");
+        g.setAttribute("transform", "translate(" + pt.x.toFixed(1) + " " + pt.y.toFixed(1) + ")");
+        g.innerHTML = '<circle r="9"></circle><path d="M-3.5 -3.5L3.5 3.5M3.5 -3.5L-3.5 3.5"></path>';
+        svg.appendChild(g);
+      }
+    });
+  }
+  function light(i) {
+    cols[i].classList.add("on");
+    fxqa('.fx-ap-e[data-col="' + i + '"]', svg).forEach(function (p) { p.classList.add("on"); });
+  }
+  btn.addEventListener("click", function () {
+    FX.finish("paths");
+    var cut = !r.classList.contains("is-cut");
+    r.classList.toggle("is-cut", cut);
+    btn.setAttribute("aria-pressed", cut ? "true" : "false");
+    fxq(".fx-ap-live", r).textContent = fxq(".fx-ap-say " + (cut ? ".v1" : ".v0"), r).textContent;
+    window.requestAnimationFrame(draw);
+  });
+  if ("ResizeObserver" in window) new ResizeObserver(draw).observe(map); else window.addEventListener("resize", draw);
+  FX.register("paths", {
+    root: "#fx-ap",
+    init: draw,
+    reset: function () { cols.forEach(function (c) { c.classList.remove("on"); }); draw(); },
+    play: function (root, t) {
+      [0, 1, 2, 3].forEach(function (i) { t.after(150 + i * 600, function () { light(i); }); });
+      t.after(2500, t.done);
+    },
+    finish: function () { cols.forEach(function (c, i) { light(i); }); }
+  });
+})();
+
 FX.start();

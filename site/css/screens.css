@@ -51,7 +51,6 @@
 .scr-list { display: flex; flex-direction: column; margin: 0; padding: 0; overflow: hidden; border-radius: 12px; border: 1px solid var(--line-2); background: var(--panel); list-style: none; }
 .scr-list li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 14px; border-top: 1px solid var(--line); font-size: 13.5px; }
 .scr-list li:first-child { border-top: 0; }
-.scr-list li.is-sel { background: var(--accent-faint); box-shadow: inset 3px 0 0 var(--accent); }
 .scr-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; color: var(--text); font-weight: 500; }
 .scr-t small { overflow: hidden; color: var(--text-3); font-size: 12px; font-weight: 400; text-overflow: ellipsis; }
 .scr-t small.mono { font-size: 11.5px; }
@@ -103,19 +102,6 @@
 .pn-chain { border-style: dashed; border-left-style: solid; border-color: var(--red-line); border-left-color: var(--red-dot); background: #fff3f1; }
 .pn-pair { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 6px; }
 
-/* Problems to fix */
-.fix-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 12px; align-items: start; }
-.why-first { padding: 14px 16px; border-radius: 12px; border: 1px solid var(--red-line); background: linear-gradient(180deg, var(--red-bg), #fff6f4); }
-.why-first ul { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 14px; padding: 0; list-style: none; color: var(--text-2); font-size: 12.5px; line-height: 1.45; }
-.why-first b { color: var(--text); }
-.deadlines { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-.deadlines span { display: flex; flex-direction: column; padding: 8px; border-radius: 8px; background: var(--panel-2); color: var(--text-2); font-size: 11.5px; line-height: 1.2; }
-.deadlines b { font-size: 20px; font-weight: 650; letter-spacing: -0.02em; }
-.deadlines small { margin-top: 3px; font-size: 11px; font-weight: 600; }
-.dl-imm b, .dl-imm small { color: var(--red); }
-.dl-urg b, .dl-urg small { color: var(--amber); }
-.dl-pla b, .dl-pla small { color: var(--blue); }
-
 /* Who else can get in */
 .access-ico { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: var(--bg-alt); color: var(--text-2); }
 .access-ico .i { width: 17px; height: 17px; }
@@ -165,7 +151,6 @@
   }
   .tour-tabs::-webkit-scrollbar { display: none; }
   .tour-tab { flex: 0 0 auto; width: min(240px, 66vw); scroll-snap-align: start; }
-  .fix-grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 640px) {
   .more { margin-top: 48px; }
@@ -185,7 +170,6 @@
   .paths li::before { left: 4px; right: auto; top: 8px; bottom: 8px; width: 1.5px; height: auto; }
   .mail-ends { grid-template-columns: 1fr 1fr; }
   .mail-now { grid-column: 1 / -1; grid-row: 1; }
-  .deadlines b { font-size: 18px; }
   .tour-panel + .tour-panel { margin-top: 48px; }
 }
 

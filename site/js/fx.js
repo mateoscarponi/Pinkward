@@ -682,4 +682,54 @@ document.addEventListener("animationend", function (e) { if (e.animationName ===
   if ("IntersectionObserver" in window) fxOnShow(r, function () { if (!FX.calm()) retest(); });
 })();
 
+/* 23 · Product tour, What do I fix first: every priority has its deadline -------------------------
+   Time runs from the day the problems were found to today (day 11); the visitor can drag it. Each
+   bar fills toward its deadline (3, 14 or 60 days) and the status follows: on time, due soon, overdue. */
+(function () {
+  var r = fxq("#fx-due");
+  if (!r) return;
+  var input = fxq(".fx-due-in", r), rows = fxqa(".fx-due-rows li", r), say = fxq(".fx-due-say", r);
+  var T0 = Date.UTC(2026, 11, 6);
+  function days(n) { return n + (n === 1 ? " day" : " days"); }
+  function render(d, announce) {
+    var date = new Date(T0 + d * 864e5).toISOString().slice(0, 10), parts = [];
+    input.value = d;
+    input.setAttribute("aria-valuetext", "Day " + d + ", " + date);
+    fxq(".fx-due-d", r).textContent = d;
+    fxq(".fx-due-now", r).textContent = date;
+    rows.forEach(function (row) {
+      var w = +row.dataset.w, left = w - d, st, txt;
+      if (left < 0) { st = "over"; txt = "Overdue · " + days(-left) + " late"; }
+      else if (left <= Math.max(1, Math.round(w * 0.25))) { st = "soon"; txt = left ? "Due soon · " + days(left) + " left" : "Due today"; }
+      else { st = "ok"; txt = "On time · " + days(left) + " left"; }
+      row.dataset.st = st;
+      row.style.setProperty("--a", Math.min(1, d / (1.5 * w)).toFixed(4));
+      fxq(".fx-due-st", row).textContent = txt;
+      parts.push(fxq(".sev", row).textContent + ": " + txt);
+    });
+    if (announce) say.textContent = "Day " + d + ". " + parts.join(". ") + ".";
+  }
+  var acc = fxq(".fx-due-accb", r), panel = fxq(".fx-due-panel", r);
+  acc.setAttribute("aria-expanded", "false");
+  panel.hidden = true;
+  acc.addEventListener("click", function () {
+    var open = panel.hidden;
+    panel.hidden = !open;
+    acc.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  FX.register("due", {
+    root: "#fx-due",
+    init: function () {
+      input.addEventListener("input", function () { var v = +input.value; FX.finish("due"); render(v, true); });
+      render(11);
+    },
+    reset: function () { render(0); },
+    play: function (root, t) {
+      for (var d = 1; d <= 11; d++) (function (d) { t.after(250 + d * 280, function () { render(d, d === 11); }); })(d);
+      t.after(250 + 11 * 280 + 300, t.done);
+    },
+    finish: function () { if (r.getAttribute("data-state") !== "done") render(11); }
+  });
+})();
+
 FX.start();

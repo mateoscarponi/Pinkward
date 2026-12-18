@@ -766,26 +766,22 @@
             <div class="scr-top" aria-hidden="true"><span class="scr-brand"><svg class="brand-mark" viewBox="0 0 32 32"><path class="bm-wave" d="M2 22c3.6 0 4.4-3.6 8-3.6s4.4 3.6 8 3.6 4.4-3.6 8-3.6"/><rect class="bm-wall" x="21" y="5" width="5" height="22" rx="1.6"/></svg>Breakwater</span><span class="scr-org">Saltmarsh Logistics (training)</span></div>
             <div class="scr-body">
               <div class="scr-head tone-red"><p class="scr-group">Fix it</p><p class="scr-title">Problems to fix</p></div>
-              <div class="fix-grid">
-                <ul class="scr-list">
-                  <li class="is-sel"><span class="sev sev-imm">Immediate</span><span class="scr-t">Remote-access gateway<small class="mono">192.0.2.10:443</small></span><span class="tag tag-bad">Overdue</span></li>
-                  <li><span class="sev sev-imm">Immediate</span><span class="scr-t">Remote screen access<small class="mono">192.0.2.5:5900</small></span><span class="tag tag-bad">Overdue</span></li>
-                  <li><span class="sev sev-urg">Urgent</span><span class="scr-t">Database open without a password<small class="mono">192.0.2.21:6379</small></span><span class="tag tag-wait">Due soon</span></li>
-                  <li><span class="sev sev-pla">Planned</span><span class="scr-t">Certificate expires soon<small class="mono">vpn.example.com</small></span><span class="tag tag-ok">On time</span></li>
-                </ul>
-                <div class="why-first">
-                  <p class="scr-k">Why this one is first</p>
-                  <ul>
-                    <li><b>Attackers already use it.</b> It is on the public list of flaws under attack.</li>
-                    <li><b>Likely to be used soon,</b> by a public estimate of the chance of attack.</li>
-                    <li><b>Open to the whole internet,</b> and it leads into the office network.</li>
-                  </ul>
-                  <div class="deadlines">
-                    <span class="dl-imm"><b>3</b> days<small>Immediate</small></span>
-                    <span class="dl-urg"><b>14</b> days<small>Urgent</small></span>
-                    <span class="dl-pla"><b>60</b> days<small>Planned</small></span>
-                  </div>
+              <div class="fx-due" id="fx-due">
+                <div class="fx-due-clock">
+                  <p class="fx-due-day"><span>Day <output class="fx-due-d">11</output></span><small class="mono">found 2026-12-06 · today <span class="fx-due-now">2026-12-17</span></small></p>
+                  <label class="fx-due-lab"><span>Days since found: drag to move time</span><input class="fx-due-in" type="range" min="0" max="70" step="1" value="11" aria-valuetext="Day 11, 2026-12-17"></label>
                 </div>
+                <ul class="fx-due-rows">
+                  <li data-w="3" data-st="over"><span class="fx-due-what"><span class="sev sev-imm">Immediate</span><span class="scr-t">Remote-access gateway<small class="mono">192.0.2.10:443</small></span></span><span class="fx-due-track" aria-hidden="true"><span class="fx-due-fill"></span><span class="fx-due-mark">3 days</span></span><span class="tag fx-due-st">Overdue · 8 days late</span></li>
+                  <li data-w="14" data-st="soon"><span class="fx-due-what"><span class="sev sev-urg">Urgent</span><span class="scr-t">Database open without a password<small class="mono">192.0.2.21:6379</small></span></span><span class="fx-due-track" aria-hidden="true"><span class="fx-due-fill"></span><span class="fx-due-mark">14 days</span></span><span class="tag fx-due-st">Due soon · 3 days left</span></li>
+                  <li data-w="60" data-st="ok"><span class="fx-due-what"><span class="sev sev-pla">Planned</span><span class="scr-t">Website source code left public<small class="mono">shop.example.com</small></span></span><span class="fx-due-track" aria-hidden="true"><span class="fx-due-fill"></span><span class="fx-due-mark">60 days</span></span><span class="tag fx-due-st">On time · 49 days left</span></li>
+                </ul>
+                <p class="sr-only fx-due-say" aria-live="polite"></p>
+                <div class="fx-due-acc">
+                  <button type="button" class="fx-due-accb" aria-expanded="true" aria-controls="fx-due-acc"><svg class="i"><use href="#i-clock"/></svg>Can't fix it in time? Accept the risk instead</button>
+                  <div class="fx-due-panel" id="fx-due-acc"><p>The deadline pauses and the problem shows <b>Risk accepted</b>. Breakwater asks for three things first:</p><ol><li>a reason</li><li>an end date</li><li>a second administrator</li></ol></div>
+                </div>
+                <p class="scr-note">The gateway is first because attackers already use its flaw and anyone can reach it: step 4 of How it works adds it up.</p>
               </div>
             </div>
           </div>

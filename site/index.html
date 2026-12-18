@@ -71,8 +71,7 @@
       <a href="#safe">Safety</a>
       <a href="#how">How it works</a>
       <a href="#product">Product</a>
-      <a href="#drills">Alarm drills</a>
-      <a href="#architecture">How it's built</a>
+      <a href="#faq">Questions</a>
       <a href="#start">Get started</a>
     </nav>
     <div class="nav-cta">
@@ -1030,6 +1029,67 @@
       </figure>
       <p class="guidance"><span class="guidance-k">Public guidance it follows (not a certificate)</span>
         <abbr title="US National Institute of Standards and Technology">NIST</abbr> Cybersecurity Framework 2.0 · <abbr title="Center for Internet Security">CIS</abbr> Critical Security Controls v8 · <abbr title="MITRE Corporation, a US not-for-profit">MITRE</abbr> <abbr title="Adversarial Tactics, Techniques and Common Knowledge, MITRE's catalog of attacker techniques">ATT&amp;CK</abbr> · CISA Known Exploited Vulnerabilities · <abbr title="Forum of Incident Response and Security Teams">FIRST</abbr> Exploit Prediction Scoring · STIX 2.1 threat sharing · Sigma and Suricata alarm rules · security.txt (<abbr title="Request for Comments, an internet standard">RFC</abbr> 9116) · <abbr title="Open Worldwide Application Security Project">OWASP</abbr> Top 10 · Traffic Light Protocol 2.0</p>
+    </div>
+  </section>
+
+  <!-- 11 · Questions and an honest comparison ------------------------------------------------- -->
+  <section class="section section-alt" id="faq" aria-labelledby="faq-title">
+    <div class="container">
+      <div class="faq-grid">
+        <div class="faq-side">
+          <header class="section-head" data-reveal>
+            <p class="eyebrow">Questions</p>
+            <h2 id="faq-title">Questions, answered plainly.</h2>
+            <p class="lead">The three most asked are open. The rest are one click away.</p>
+          </header>
+          <dl class="gloss" data-reveal>
+            <p class="gloss-h">Words on this page</p>
+            <div><dt>Scope</dt><dd>The domains and networks you proved are yours. The only place Breakwater looks or tests.</dd></div>
+            <div><dt>Passive</dt><dd>Reading public records only, sending nothing to your systems.</dd></div>
+            <div><dt>The guard</dt><dd>The check that stops any test connection outside your scope.</dd></div>
+            <div><dt>Retest</dt><dd>The same check again after a fix, so "fixed" means proven.</dd></div>
+          </dl>
+        </div>
+
+        <div class="faq" data-reveal>
+          <details open><summary>Is it really free?</summary><div class="faq-a"><p>Yes. It is open source under the Apache License 2.0. There is no price, no account to create, and no paid data source needed to run it.</p></div></details>
+          <details open><summary>Will it touch my production systems?</summary><div class="faq-a"><p>By default, no. Every scope starts passive: it reads public records and sends nothing to your systems. Active tests need rules signed by an administrator, a time window and a pace, and one button stops them all. Factory, building and medical equipment stays passive unless an administrator records an exception with a maintenance window.</p><p>To be exact: from level 1 up, Breakwater does connect to your own addresses, inside the rules you signed, and your monitoring may see it.</p></div></details>
+          <details open><summary>Where does my data go?</summary><div class="faq-a"><p>It stays on your server. Breakwater reads public sources (certificate logs, <abbr title="Domain Name System: the internet's address book">DNS</abbr>, registry and routing records, and public lists of exploited flaws) and does not send your addresses to another company. Anything optional, such as tickets, chat, a mailbox for mail reports or a cloud account, is off until you turn it on.</p></div></details>
+          <details><summary>Does it scan the internet?</summary><div class="faq-a"><p>No. It never searches the whole internet, a country, an industry or a vendor. It only looks at the domains and networks you have proved are yours.</p></div></details>
+          <details><summary>What do I need to install it?</summary><div class="faq-a"><p>A server that runs Docker. You copy the example settings file, change the values marked "change-me", start it, and create the first administrator. It starts a database, a cache, the web app and two background services. For real use, put it behind a reverse proxy with <abbr title="the secure version of the web protocol">HTTPS</abbr>.</p></div></details>
+          <details><summary>How is it different from an internet search engine, or a commercial platform?</summary><div class="faq-a"><p>It works from your side. You prove what is yours, and it only shows and tests that. It does not index other people's systems, it can retest a problem and mark it fixed with evidence, and it runs on your server, not as a service. See the comparison below.</p></div></details>
+          <details><summary>Can a consultant use it for several clients?</summary><div class="faq-a"><p>Yes. Each client gives the consultant access: read only, or read and work. Never administrator, always for a stated purpose and until a date (at most 365 days at a time), and the client can take it back at once. Everything the consultant does is in the client's activity record.</p></div></details>
+          <details><summary>Does it use <abbr title="artificial intelligence">AI</abbr>?</summary><div class="faq-a"><p>Not by default. The built-in assistant uses no language model and sends nothing anywhere. If you choose, a model can write explanations after names and addresses are hidden. Answers stay a "Draft" until a person reviews them, and the assistant never changes a problem or its priority.</p></div></details>
+          <details><summary>Is it a certification?</summary><div class="faq-a"><p>No. It maps what it finds to the <abbr title="US National Institute of Standards and Technology">NIST</abbr> Cybersecurity Framework 2.0 and the <abbr title="Center for Internet Security">CIS</abbr> Controls v8, and points to related controls in <abbr title="Health Insurance Portability and Accountability Act, a US health privacy law">HIPAA</abbr>, <abbr title="Payment Card Industry">PCI</abbr> <abbr title="Data Security Standard">DSS</abbr>, <abbr title="System and Organization Controls 2, an audit report">SOC</abbr> 2 and <abbr title="International Organization for Standardization">ISO</abbr>/<abbr title="International Electrotechnical Commission">IEC</abbr> 27001, as guidance. It never says a control is met. Only an auditor or an accredited body can certify.</p></div></details>
+          <details><summary>How do I prove a domain or network is mine?</summary><div class="faq-a"><p>With a <abbr title="Domain Name System: the internet's address book">DNS</abbr> text record, a file on your website, a reverse <abbr title="Domain Name System: the internet's address book">DNS</abbr> record, public registry records that already name you, or a statement from your national computer emergency team. Nobody can approve their own request, and challenges expire.</p></div></details>
+          <details><summary>Is it ready for production?</summary><div class="faq-a"><p>It is early. The version is 0.1.0 and the project calls itself pre-1.0; signed releases are still planned. It has a large automated test suite and a threat model on record, but no public users yet.</p></div></details>
+        </div>
+      </div>
+
+      <div class="compare" data-reveal>
+        <div class="compare-head">
+          <h3>What it covers, and what it doesn't.</h3>
+          <p>Compared with kinds of tools, not with any one product. "Typically" means what most tools of that kind do; "varies" means it depends on the product.</p>
+        </div>
+        <div class="cmp-wrap">
+          <table class="cmp">
+            <caption class="sr-only">Breakwater compared with three kinds of tools</caption>
+            <thead>
+              <tr><th scope="col"><span class="sr-only">Question</span></th><th scope="col" class="us">Breakwater</th><th scope="col">Internet search engines</th><th scope="col">Commercial attack surface platforms</th><th scope="col">Network monitoring appliances for plants</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">What it looks at</th><td class="us" data-l="Breakwater">Only the domains and networks you proved are yours</td><td data-l="Internet search engines">The public internet, whoever owns it</td><td data-l="Commercial platforms">Typically your own assets, found from your domains</td><td data-l="Plant monitoring appliances">Traffic inside your plant or building</td></tr>
+              <tr><th scope="row">Proof of ownership</th><td class="us" data-l="Breakwater">Required for detail and for every test</td><td data-l="Internet search engines">None; anyone can look up anyone</td><td data-l="Commercial platforms">Varies</td><td data-l="Plant monitoring appliances">Not needed; it sits on your own network</td></tr>
+              <tr><th scope="row">Where it runs</th><td class="us" data-l="Breakwater">Your own server; your data stays there</td><td data-l="Internet search engines">The provider's service</td><td data-l="Commercial platforms">Typically the provider's cloud</td><td data-l="Plant monitoring appliances">Typically a box or software inside your network</td></tr>
+              <tr><th scope="row">Touches your systems?</th><td class="us" data-l="Breakwater">Passive by default; tests only inside signed rules</td><td data-l="Internet search engines">Scans everyone, you included</td><td data-l="Commercial platforms">Varies</td><td data-l="Plant monitoring appliances">Usually listens only</td></tr>
+              <tr><th scope="row">Proves a fix?</th><td class="us" data-l="Breakwater">Yes: a retest marks it "Verified fixed", with evidence</td><td data-l="Internet search engines">No</td><td data-l="Commercial platforms">Varies</td><td data-l="Plant monitoring appliances">Varies</td></tr>
+              <tr><th scope="row">Mail and look-alike domains</th><td class="us" data-l="Breakwater">Yes, with a guided path to blocking forged mail</td><td data-l="Internet search engines">No</td><td data-l="Commercial platforms">Often some</td><td data-l="Plant monitoring appliances">No</td></tr>
+              <tr><th scope="row">Cost and code</th><td class="us" data-l="Breakwater">Free, open source (Apache 2.0)</td><td data-l="Internet search engines">Varies</td><td data-l="Commercial platforms">Typically paid, closed</td><td data-l="Plant monitoring appliances">Typically paid, closed</td></tr>
+              <tr class="cmp-limits"><th scope="row">Honest limits</th><td class="us" data-l="Breakwater">No view of the whole internet. No history from before you install it. Sees you from where it runs. Does not watch traffic inside your network. Not a certification.</td><td data-l="Internet search engines">Shows what attackers see, but cannot test or prove a fix</td><td data-l="Commercial platforms">Probably broader features and paid support</td><td data-l="Plant monitoring appliances">Sees inside the network, which an outside view cannot</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   </section>
 

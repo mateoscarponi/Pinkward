@@ -479,3 +479,50 @@ html:not(.js) .fx-wk-hint { display: none; }
   .fx-rb > small { display: none; }
   .fx-chain { margin-left: 8px; padding-left: 10px; }
 }
+
+/* 14 · Product tour, Who else can get in: a key that only turns to read --------------------------- */
+.fx-key { display: grid; grid-template-columns: 172px minmax(0, 1fr); gap: 16px; padding: 14px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--panel); }
+.fx-key-l { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.fx-dialk { width: 132px; height: auto; overflow: visible; }
+.fx-plate { fill: var(--bg-alt); stroke: var(--line-3); stroke-width: 1.5; }
+.fx-mk { stroke: var(--text-3); stroke-width: 2.5; stroke-linecap: round; }
+.fx-mk.on { stroke: var(--green); }
+.fx-mk.no { stroke: var(--line-3); }
+.fx-kt { fill: var(--text-3); font: 600 12px var(--mono); text-anchor: middle; }
+.fx-kt.on { fill: var(--green); }
+.fx-kt.no { fill: var(--text-3); opacity: 0.6; }
+.fx-strike { stroke: var(--red); stroke-width: 1.6; }
+.fx-pin { fill: var(--text-2); }
+.fx-keyg { fill: var(--panel-2); stroke: var(--text-2); stroke-width: 2; transform-box: view-box; transform-origin: 80px 86px; transition: transform 0.9s cubic-bezier(0.3, 0.1, 0.2, 1); }
+.fx-khole { fill: var(--text-2); stroke: none; }
+#fx-key[data-state="idle"] .fx-keyg, #fx-key[data-state="playing"]:not(.is-on) .fx-keyg { transform: rotate(-60deg); }
+#fx-key.is-try .fx-keyg { animation: fx-bump 0.7s ease-in-out; }
+@keyframes fx-bump { 0%, 100% { transform: none; } 40% { transform: rotate(16deg); } 55% { transform: rotate(13deg); } 70% { transform: rotate(16deg); } }
+.fx-kcap { margin: 0; color: var(--text-3); font-size: 12px; line-height: 1.45; }
+.fx-try { min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-3); background: var(--panel-2); color: var(--text); font: 600 12.5px/1 var(--sans); cursor: pointer; }
+.fx-try:hover { border-color: var(--accent); color: var(--accent); }
+.fx-kmsg { margin: 0; min-height: 0; color: var(--red); font-size: 12px; font-weight: 600; line-height: 1.4; }
+.fx-kmsg:empty { display: none; }
+.fx-kc { display: flex; align-items: center; gap: 7px; margin: 0 0 4px; color: var(--text-2); font-size: 12px; }
+.fx-kc .i { width: 15px; height: 15px; color: var(--accent); }
+.fx-kh { margin: 0 0 6px; color: var(--text-3); font-size: 12.5px; }
+.fx-reads { display: flex; flex-direction: column; gap: 1px; margin: 0; padding: 8px 10px; border-radius: 10px; background: var(--well); list-style: none; }
+.fx-reads li { display: grid; grid-template-columns: 16px minmax(0, auto) minmax(0, 1fr); align-items: baseline; gap: 8px; font-size: 11.5px; line-height: 1.55; transition: opacity 0.25s; }
+.fx-reads code { overflow: hidden; color: var(--text); font: 11.5px var(--mono); white-space: nowrap; text-overflow: ellipsis; }
+.fx-rd { overflow: hidden; color: var(--text-3); white-space: nowrap; text-overflow: ellipsis; }
+.fx-ck .i { width: 12px; height: 12px; color: var(--green); }
+#fx-key[data-state="idle"] .fx-reads li:not(.on), #fx-key[data-state="playing"] .fx-reads li:not(.on) { opacity: 0.35; }
+#fx-key[data-state="idle"] .fx-reads li:not(.on) .fx-ck, #fx-key[data-state="playing"] .fx-reads li:not(.on) .fx-ck { visibility: hidden; }
+.fx-never { display: flex; gap: 8px; margin: 8px 0 0; color: var(--text-2); font-size: 12.5px; line-height: 1.45; }
+.fx-nx .i { width: 13px; height: 13px; color: var(--red); }
+.fx-found { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 10px 0 0; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--red-line); background: var(--red-bg); font-size: 12.5px; transition: opacity 0.35s; }
+.fx-found .mono { font-size: 12.5px; }
+.fx-k2 { flex-basis: 100%; color: var(--text-3); font: 500 10.5px/1.4 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; }
+#fx-key[data-state="idle"] .fx-found:not(.on), #fx-key[data-state="playing"] .fx-found:not(.on) { opacity: 0.35; }
+@media (max-width: 1180px) { .fx-rd { display: none; } .fx-reads li { grid-template-columns: 16px minmax(0, 1fr); } }
+@media (max-width: 640px) {
+  .fx-key { grid-template-columns: minmax(0, 1fr); padding: 12px; }
+  .fx-key-l { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; text-align: left; gap: 4px 12px; }
+  .fx-dialk { grid-row: 1 / 4; width: 96px; }
+  .fx-try { justify-self: start; }
+}

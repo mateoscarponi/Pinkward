@@ -795,9 +795,30 @@
               <div class="scr-head tone-blue"><p class="scr-group">What is exposed</p><p class="scr-title">Vendor access</p></div>
               <ul class="scr-list">
                 <li><span class="access-ico"><svg class="i"><use href="#i-users"/></svg></span><span class="scr-t">Harborlight IT Services<small>Remote-access account · ended 2026-11-30</small></span><span class="sev sev-imm">Past its end date</span></li>
-                <li><span class="access-ico"><svg class="i"><use href="#i-cloud"/></svg></span><span class="scr-t">Cloud account, read-only<small>1 storage bucket open to the internet</small></span><span class="sev sev-imm">Immediate</span></li>
                 <li><span class="access-ico"><svg class="i"><use href="#i-key"/></svg></span><span class="scr-t">Tidewater Advisory, consultant<small>Read only · until 2027-02-04</small></span><span class="tag tag-ok">Active</span></li>
               </ul>
+              <div class="fx-key" id="fx-key">
+                <div class="fx-key-l">
+                  <svg class="fx-dialk" viewBox="0 0 160 150" role="img" aria-label="A key switch with two positions, off and read. There is no write position.">
+                    <circle class="fx-plate" cx="80" cy="86" r="52"/>
+                    <path class="fx-mk on" d="M80 34v-8"/><path class="fx-mk" d="M35 60l-7-4"/><path class="fx-mk no" d="M125 60l7-4"/>
+                    <text class="fx-kt on" x="80" y="12">read</text><text class="fx-kt" x="22" y="50">off</text><text class="fx-kt no" x="138" y="50">write</text>
+                    <path class="fx-strike" d="M120 46l36 0"/>
+                    <circle class="fx-pin" cx="103" cy="47" r="4"/>
+                    <g class="fx-keyg"><rect x="73" y="44" width="14" height="84" rx="7"/><circle cx="80" cy="86" r="18"/><circle class="fx-khole" cx="80" cy="86" r="5"/></g>
+                  </svg>
+                  <p class="fx-kcap">Two positions: off and read. There is no write position.</p>
+                  <button type="button" class="fx-try">Try to turn it to write</button>
+                  <p class="fx-kmsg" aria-live="polite"></p>
+                </div>
+                <div class="fx-key-r">
+                  <p class="fx-kc mono"><svg class="i"><use href="#i-cloud"/></svg>Cloud account, read-only role · <abbr title="Amazon Web Services">AWS</abbr></p>
+                  <p class="fx-kh">The role allows these 13 reads, and nothing else:</p>
+                  <ol class="fx-reads"><li><span class="fx-ck" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span><code>s3:ListAllMyBuckets</code><span class="fx-rd">list storage buckets</span></li><li><span class="fx-ck" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span><code>s3:GetBucketLocation</code><span class="fx-rd">read each bucket’s region</span></li><li><span class="fx-ck" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span><code>s3:GetBucketPolicyStatus</code><span class="fx-rd">read whether a bucket policy is public</span></li><li><span class="fx-ck" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span><code>s3:GetBucketAcl</code><span class="fx-rd">read who a bucket lets in</span></li><li><span class="fx-ck" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span><code>s3:GetBucketPublicAccessBlock</code><span class="fx-rd">read public-access blocks</span></li><li><span class="fx-ck" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span><code>s3:GetAccountPublicAccessBlock</code><span class="fx-rd">read the account-wide block</span></li><li><span class="fx-ck" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span><code>s3:GetBucketOwnershipControls</code><span class="fx-rd">read whether access lists are off</span></li><li><span class="fx-ck" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span><code>ec2:DescribeSecurityGroups</code><span class="fx-rd">list firewall rules</span></li><li><span class="fx-ck" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span><code>ec2:DescribeAddresses</code><span class="fx-rd">list public addresses</span></li><li><span class="fx-ck" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span><code>ec2:DescribeInstances</code><span class="fx-rd">list machines and their addresses</span></li><li><span class="fx-ck" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span><code>ec2:DescribeRegions</code><span class="fx-rd">list the regions turned on</span></li><li><span class="fx-ck" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span><code>elasticloadbalancing:DescribeLoadBalancers</code><span class="fx-rd">list public load balancers</span></li><li><span class="fx-ck" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span><code>rds:DescribeDBInstances</code><span class="fx-rd">list databases with a public address</span></li></ol>
+                  <p class="fx-never"><span class="fx-nx" aria-hidden="true"><svg class="i"><use href="#i-x"/></svg></span><span><b>Never:</b> write, delete, or read what is inside a file. Not possible with this role.</span></p>
+                  <p class="fx-found"><span class="fx-k2">Found by reading settings</span><span class="mono">example-saltmarsh-invoices</span><span>open to the internet</span><span class="sev sev-imm">Immediate</span></p>
+                </div>
+              </div>
               <p class="scr-note">Any of them can be taken back at once. Every step is in the activity record.</p>
             </div>
           </div>

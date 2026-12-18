@@ -589,4 +589,30 @@ FX.register("nets", {
   finish: function (r) { fxqa("[data-k]", r).forEach(function (k) { k.classList.add("on"); }); }
 });
 
+/* 14 · Who else can get in: a key that only turns to read. The visitor can try to turn it to
+   write; it stops at the pin, and the reason is announced. ------------------------------------- */
+FX.register("key", {
+  root: "#fx-key",
+  init: function (r) {
+    var msg = fxq(".fx-kmsg", r), btn = fxq(".fx-try", r);
+    btn.addEventListener("click", function () {
+      FX.finish("key");
+      r.classList.remove("is-try");
+      void r.offsetWidth;
+      if (!FX.calm()) r.classList.add("is-try");
+      msg.textContent = "";
+      window.setTimeout(function () { msg.textContent = "It will not turn: the role has no write permission. Breakwater can only read settings."; }, 60);
+    });
+    r.addEventListener("animationend", function () { r.classList.remove("is-try"); });
+  },
+  reset: function (r) { r.classList.remove("is-on"); fxqa(".fx-reads li, .fx-found", r).forEach(function (l) { l.classList.remove("on"); }); },
+  play: function (r, t) {
+    t.after(300, function () { r.classList.add("is-on"); });
+    fxqa(".fx-reads li", r).forEach(function (l, i) { t.after(1200 + i * 170, function () { l.classList.add("on"); }); });
+    t.after(3600, function () { fxq(".fx-found", r).classList.add("on"); });
+    t.after(4100, t.done);
+  },
+  finish: function (r) { r.classList.add("is-on"); fxqa(".fx-reads li, .fx-found", r).forEach(function (l) { l.classList.add("on"); }); }
+});
+
 FX.start();

@@ -108,7 +108,6 @@ b, strong { font-weight: 600; }
 .mono { font-family: var(--mono); }
 .muted { color: var(--text-3); }
 .small { font-size: 13.5px; }
-.txt-ok { color: var(--green); }
 .txt-warn { color: var(--amber); }
 .txt-bad { color: var(--red); }
 :focus-visible { outline: 2px solid var(--accent-2); outline-offset: 3px; border-radius: 6px; }
@@ -412,7 +411,6 @@ h3 { letter-spacing: -0.015em; }
 .plan .box { display: grid; place-items: center; width: 20px; height: 20px; flex: none; border-radius: 6px; border: 1.5px solid var(--line-3); }
 .plan .done .box { border-color: var(--green-dot); background: var(--green-bg); color: var(--green); }
 .plan .box .i { width: 13px; height: 13px; stroke-width: 2.4; }
-.plan-sm li { padding: 9px 12px; font-size: 13px; }
 .stamp, .alert-card { display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 14px; }
 .stamp { border: 1px solid var(--green-line); background: linear-gradient(90deg, var(--green-bg), rgba(222, 242, 219, 0.35)); }
 .stamp > .i { width: 38px; height: 38px; padding: 9px; border-radius: 50%; background: var(--green); color: #ffffff; stroke-width: 2.6; }
@@ -435,7 +433,6 @@ h3 { letter-spacing: -0.015em; }
 .status i { width: 7px; height: 7px; border-radius: 50%; background: var(--gray-dot); transition: background 0.5s, box-shadow 0.5s; }
 .status.is-fixed { color: var(--green); font-weight: 600; }
 .status.is-fixed i { background: var(--green-dot); box-shadow: 0 0 0 3px var(--green-bg); }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip { padding: 5px 8px; border-radius: 6px; border: 1px solid var(--line-2); color: var(--text-2); font: 500 11px/1 var(--mono); }
 
 /* 5 · Live demo -------------------------------------------------------------------------------- */
@@ -898,6 +895,7 @@ abbr[title] { text-decoration: underline dotted rgba(101, 105, 112, 0.6); text-u
 
 @media (max-width: 359px) {
   .nav-cta .btn-sm { display: none; }
+  .pc-head { flex-wrap: wrap; gap: 10px; }
 }
 
 /* Reduced motion: no movement, final states shown -------------------------------------------- */

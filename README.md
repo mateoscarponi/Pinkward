@@ -355,8 +355,12 @@ pytest --cov
 A static page in [`site/`](site/) shows how the system works with synthetic data: a fictional
 company on documentation addresses. It has no build step, no trackers and no third-party code:
 its fonts are self-hosted and pinned by hash, and a strict Content-Security-Policy blocks anything
-else. Every acronym is explained where it appears. The demo shows the same company, services and
-priorities that `load_training_data` creates, so what you see on the page is what you get locally.
+else. Every acronym is explained where it appears. It walks through what Breakwater never does,
+how it works, the main screens drawn in HTML, a small demo with a retest, who it is for, sourced
+public figures, where to check each claim in this repository, questions and an honest comparison,
+and three ways to start. The demo uses the training company of `load_training_data`.
+References to files in this repository are plain text until the page knows the public repository
+address (a `repository` meta tag, or GitHub Pages), and then become links.
 Preview it locally:
 
 ```bash

@@ -6,6 +6,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed (landing page)
+
+- The landing page was rebuilt section by section: a first screen with a product card, a band on
+  what Breakwater never does, a tour of the main screens drawn in HTML, a demo that explains each
+  step, one tab per kind of reader, public figures with dated sources, a section on where to check
+  every claim in the repository, questions with an honest comparison against kinds of tools, and
+  three ways to start with the install shown one command at a time.
+- Repository references on the page stay plain text until the public address is known.
+
 ### Removed (outside search engine)
 
 - The search-engine connector of ADR 0009, with its settings (`SHODAN_API_KEY` and the

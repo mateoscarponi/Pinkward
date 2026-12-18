@@ -750,19 +750,146 @@
     </div>
   </section>
 
-  <!-- 7 · Who it is for --------------------------------------------------------------------- -->
+  <!-- 7 · Who it is for ------------------------------------------------------------------------ -->
   <section class="section section-alt" id="who" aria-labelledby="who-title">
     <div class="container">
       <header class="section-head" data-reveal>
         <p class="eyebrow">Who it is for</p>
-        <h2 id="who-title">For anyone with something on the internet.</h2>
+        <h2 id="who-title">Pick the one that sounds like you.</h2>
+        <p class="lead">Same app, four ways in. Each one shows the screen you would use first.</p>
       </header>
-      <ul class="audience">
-        <li class="spot" data-reveal><span class="aud-ico"><svg class="i"><use href="#i-store"/></svg></span><h3>Small businesses</h3><p>Your web site and your mail. Can someone send mail in your name? Is your site's certificate about to expire? Is an old page still online?</p></li>
-        <li class="spot" data-reveal><span class="aud-ico"><svg class="i"><use href="#i-server"/></svg></span><h3>In-house tech teams</h3><p>Every server and database the internet can reach, in one list, most urgent first, with proof when each one is fixed.</p></li>
-        <li class="spot" data-reveal><span class="aud-ico"><svg class="i"><use href="#i-factory"/></svg></span><h3>Factories, hospitals, buildings</h3><p>Controllers, building systems and medical equipment are only observed, never tested, unless you plan a maintenance window.</p></li>
-        <li class="spot" data-reveal><span class="aud-ico"><svg class="i"><use href="#i-network"/></svg></span><h3>Response teams and security providers</h3><p>For national computer emergency response teams (CERTs) and security companies: a separate space per client, two people to approve every notice, and reports on how fast problems get fixed and caught.</p></li>
-      </ul>
+
+      <div class="who" data-tabs>
+        <div class="tabs-list who-tabs" role="tablist" aria-label="Who it is for">
+          <button type="button" class="who-tab" role="tab" id="wt-it" aria-controls="wp-it" aria-selected="true"><span class="who-ico"><svg class="i"><use href="#i-server"/></svg></span><span><b>I run <abbr title="information technology">IT</abbr></b><small>One list, worst first</small></span></button>
+          <button type="button" class="who-tab" role="tab" id="wt-advise" aria-controls="wp-advise" aria-selected="false" tabindex="-1"><span class="who-ico"><svg class="i"><use href="#i-users"/></svg></span><span><b>I advise several organizations</b><small>Every client, on their terms</small></span></button>
+          <button type="button" class="who-tab" role="tab" id="wt-sign" aria-controls="wp-sign" aria-selected="false" tabindex="-1"><span class="who-ico"><svg class="i"><use href="#i-file"/></svg></span><span><b>I sign off on it</b><small>One page, plain words</small></span></button>
+          <button type="button" class="who-tab" role="tab" id="wt-check" aria-controls="wp-check" aria-selected="false" tabindex="-1"><span class="who-ico"><svg class="i"><use href="#i-search"/></svg></span><span><b>I check the claims</b><small>The proof, in the open</small></span></button>
+        </div>
+
+        <!-- I run IT -->
+        <div class="who-panel" role="tabpanel" id="wp-it" aria-labelledby="wt-it" tabindex="0">
+          <div class="who-copy">
+            <p class="who-for">I run IT</p>
+            <h3>Everything you have on the internet, in one list, worst first.</h3>
+            <p class="who-say">For the person who is the IT team, or most of it. Each problem has a deadline, a first fix in plain words, and proof when it is fixed.</p>
+            <p class="who-hour-h">Your first hour</p>
+            <ol class="who-hour">
+              <li><span>1</span><span><b>Add your domain</b> and one record that proves it is yours.</span></li>
+              <li><span>2</span><span><b>Press Discover.</b> It reads public records and lists what points to you.</span></li>
+              <li><span>3</span><span><b>Start at the top</b> of Problems to fix.</span></li>
+            </ol>
+            <a class="who-go" href="#demo">Try it in the demo<svg class="i"><use href="#i-arrow"/></svg></a>
+          </div>
+          <div class="scr">
+            <div class="scr-top" aria-hidden="true"><span class="scr-brand"><svg class="brand-mark" viewBox="0 0 32 32"><path class="bm-wave" d="M2 22c3.6 0 4.4-3.6 8-3.6s4.4 3.6 8 3.6 4.4-3.6 8-3.6"/><rect class="bm-wall" x="21" y="5" width="5" height="22" rx="1.6"/></svg>Breakwater</span><span class="scr-org">Saltmarsh Logistics (training)</span></div>
+            <div class="scr-body">
+              <div class="scr-head tone-blue"><p class="scr-group">Home</p><p class="scr-title">Saltmarsh Logistics (training)</p></div>
+              <div class="tiles">
+                <div class="tile tile-red"><span>Problems to fix</span><b>30</b><small>7 Immediate</small></div>
+                <div class="tile tile-amber"><span>Late</span><b>9</b><small>10 due soon</small></div>
+                <div class="tile tile-green"><span>Security score</span><b>24<small>/100</small></b><small>example</small></div>
+                <div class="tile tile-gray"><span>Confirmed as yours</span><b>3<small>/3</small></b><small>Nothing waiting</small></div>
+              </div>
+              <p class="scr-sub">Fix these first</p>
+              <ul class="scr-list">
+                <li><span class="sev sev-imm">Immediate</span><span class="scr-t">Remote Desktop open to the internet<small class="mono">192.0.2.30:3389</small></span><span class="muted mono small">Nov 27</span></li>
+                <li><span class="sev sev-imm">Immediate</span><span class="scr-t">Remote-access gateway<small class="mono">192.0.2.10:443</small></span><span class="muted mono small">Nov 27</span></li>
+                <li><span class="sev sev-imm">Immediate</span><span class="scr-t">Cloud storage open to the internet<small class="mono">example-saltmarsh-invoices</small></span><span class="muted mono small">Dec 6</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- I advise several organizations -->
+        <div class="who-panel" role="tabpanel" id="wp-advise" aria-labelledby="wt-advise" tabindex="0">
+          <div class="who-copy">
+            <p class="who-for">I advise several organizations</p>
+            <h3>Look after every client from one place, on their terms.</h3>
+            <p class="who-say">Each organization lets you in on its own. The portfolio puts the organizations you advise side by side.</p>
+            <ul class="ticks">
+              <li>Read only, or read and work</li>
+              <li>Never administrator</li>
+              <li>Until a date they choose, 365 days at most</li>
+              <li>They can take it back at once, and see everything you did in their activity record</li>
+            </ul>
+            <a class="who-go" href="#start">Get started<svg class="i"><use href="#i-arrow"/></svg></a>
+          </div>
+          <div class="scr">
+            <div class="scr-top" aria-hidden="true"><span class="scr-brand"><svg class="brand-mark" viewBox="0 0 32 32"><path class="bm-wave" d="M2 22c3.6 0 4.4-3.6 8-3.6s4.4 3.6 8 3.6 4.4-3.6 8-3.6"/><rect class="bm-wall" x="21" y="5" width="5" height="22" rx="1.6"/></svg>Breakwater</span><span class="scr-org">Tidewater Advisory · consultant</span></div>
+            <div class="scr-body">
+              <div class="scr-head tone-blue"><p class="scr-group">Consultant</p><p class="scr-title">Organizations you advise</p></div>
+              <div class="pf">
+                <div class="pf-row pf-h" aria-hidden="true"><span>Organization</span><span>You can</span><span>Until</span><span>Score</span><span>Fix within 3 days</span></div>
+                <div class="pf-row"><span class="pf-org"><i class="av av1">S</i>Saltmarsh Logistics</span><span><span class="acc acc-rw">Read and work</span></span><span class="mono">2027-02-04</span><span class="pf-score"><b>24</b><i class="bar"><i class="bar-24"></i></i></span><span><span class="sev sev-imm">7</span></span></div>
+                <div class="pf-row"><span class="pf-org"><i class="av av2">N</i>Northfield Clinic</span><span><span class="acc">Read only</span></span><span class="mono">2027-01-15</span><span class="pf-score"><b>52</b><i class="bar"><i class="bar-52"></i></i></span><span><span class="sev sev-imm">2</span></span></div>
+                <div class="pf-row"><span class="pf-org"><i class="av av3">P</i>Pier Nine Cold Storage</span><span><span class="acc acc-rw">Read and work</span></span><span><span class="mono">2026-12-31</span><small class="pf-soon">ends in 14 days</small></span><span class="pf-score"><b>71</b><i class="bar"><i class="bar-71"></i></i></span><span><span class="sev sev-ok">0</span></span></div>
+              </div>
+              <p class="scr-note"><svg class="i"><use href="#i-shield"/></svg>Never administrator. Each client sees what you did in its activity record.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- I sign off on it -->
+        <div class="who-panel" role="tabpanel" id="wp-sign" aria-labelledby="wt-sign" tabindex="0">
+          <div class="who-copy">
+            <p class="who-for">I sign off on it</p>
+            <h3>One page in plain words: how exposed you are, what is late, what was fixed.</h3>
+            <p class="who-say">You decide; someone else sets it up. The summary report needs no technical words and prints to a single page.</p>
+            <ul class="ticks">
+              <li>It costs nothing, and runs on your own server</li>
+              <li>It never touches systems you have not proven are yours</li>
+              <li>It shows public guidance the work follows, and never claims a certificate</li>
+            </ul>
+            <a class="who-go" href="#safe">See what it never does<svg class="i"><use href="#i-arrow"/></svg></a>
+          </div>
+          <div class="scr">
+            <div class="scr-top" aria-hidden="true"><span class="scr-brand"><svg class="brand-mark" viewBox="0 0 32 32"><path class="bm-wave" d="M2 22c3.6 0 4.4-3.6 8-3.6s4.4 3.6 8 3.6 4.4-3.6 8-3.6"/><rect class="bm-wall" x="21" y="5" width="5" height="22" rx="1.6"/></svg>Breakwater</span><span class="scr-org">Saltmarsh Logistics (training)</span></div>
+            <div class="scr-body">
+              <div class="scr-head tone-green"><p class="scr-group">Prove it</p><p class="scr-title">Summary report</p></div>
+              <div class="report-score">
+                <p><b>24</b><span>/ 100</span></p>
+                <svg class="spark" viewBox="0 0 220 44" aria-hidden="true"><path d="M2 36 L40 35 L80 34 L110 33 L130 14 L150 14 L165 33 L218 33"/></svg>
+                <span class="scr-k">Security score, example</span>
+              </div>
+              <div class="tiles tiles-3">
+                <div class="tile tile-blue"><span>How hidden you are <small>counts 50%</small></span><b>0</b></div>
+                <div class="tile tile-amber"><span>Security settings <small>counts 30%</small></span><b>80</b></div>
+                <div class="tile tile-green"><span>Alarms that work <small>counts 20%</small></span><b>0</b></div>
+              </div>
+              <ul class="scr-list">
+                <li><span class="sev sev-imm">Late</span><span class="scr-t">9 problems past their deadline<small>7 of them Immediate</small></span><span></span></li>
+                <li><span class="sev sev-ok">Fixed</span><span class="scr-t">Remote Desktop closed to the internet<small>Verified fixed by a retest, with evidence</small></span><span></span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- I check the claims -->
+        <div class="who-panel" role="tabpanel" id="wp-check" aria-labelledby="wt-check" tabindex="0">
+          <div class="who-copy">
+            <p class="who-for">I check the claims</p>
+            <h3>Read how it could be misused, and what stops it.</h3>
+            <p class="who-say">For the security engineer who reads the threat model first. Everything is written down in the repository, with the reasons.</p>
+            <ul class="ticks">
+              <li>The threat model, the ethics and hard limits, and 20 design decisions on record</li>
+              <li>1,272 automated tests, none of which can reach the internet</li>
+              <li>A strict content policy on this page: no trackers, no outside code</li>
+            </ul>
+            <a class="who-go" href="#architecture">See how it's built<svg class="i"><use href="#i-arrow"/></svg></a>
+          </div>
+          <div class="docs-card">
+            <p class="scr-k">In the repository</p>
+            <ul class="doc-rows">
+              <li><svg class="i"><use href="#i-shield"/></svg><span><b>Threat model</b><span class="repo-ref mono" data-repo-path="docs/threat-model.md">docs/threat-model.md</span></span></li>
+              <li><svg class="i"><use href="#i-lock"/></svg><span><b>Ethics and hard limits</b><span class="repo-ref mono" data-repo-path="ETHICS.md"><abbr title="the ethics file">ETHICS</abbr>.md</span></span></li>
+              <li><svg class="i"><use href="#i-layers"/></svg><span><b>20 design decisions</b><span class="repo-ref mono" data-repo-path="docs/adr/">docs/adr/</span></span></li>
+              <li><svg class="i"><use href="#i-check"/></svg><span><b>Test results and coverage</b><span class="repo-ref mono" data-repo-path="docs/validation.md">docs/validation.md</span></span></li>
+              <li><svg class="i"><use href="#i-code"/></svg><span><b>The code itself</b><span class="repo-ref mono" data-repo-link>Apache 2.0, open to read</span></span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 

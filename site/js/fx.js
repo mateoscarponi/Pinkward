@@ -551,4 +551,42 @@ FX.register("gauge", {
   finish: function (r) { r.classList.add("is-set"); fxq(".fx-g-v", r).textContent = "13"; }
 });
 
+/* 13 · What is open: doors you can count. Pick a door to read what it is and how to close it. ---- */
+(function () {
+  var r = fxq("#fx-doors");
+  if (!r) return;
+  var doors = fxqa(".fx-door", r);
+  function pick(b) {
+    doors.forEach(function (d) { d.setAttribute("aria-pressed", d === b ? "true" : "false"); });
+    fxqa(".fx-dp", r).forEach(function (p) { p.classList.toggle("on", p.id === b.getAttribute("aria-controls")); });
+  }
+  FX.register("doors", {
+    root: "#fx-doors",
+    init: function () { doors.forEach(function (b) { b.addEventListener("click", function () { FX.finish("doors"); pick(b); }); }); },
+    reset: function () { doors.forEach(function (d) { d.classList.remove("on"); }); fxq(".fx-dbig", r).textContent = "0"; },
+    play: function (root, t) {
+      var n = 0;
+      doors.forEach(function (d, i) {
+        t.after(300 + i * 450, function () { d.classList.add("on"); n += +fxq(".fx-dx", d).textContent.slice(1); fxq(".fx-dbig", r).textContent = n; });
+      });
+      t.after(300 + doors.length * 450 + 400, t.done);
+    },
+    finish: function () { doors.forEach(function (d) { d.classList.add("on"); }); fxq(".fx-dbig", r).textContent = "11"; }
+  });
+})();
+
+/* 10 · Which networks: a block is yours when three public records agree ------------------------ */
+FX.register("nets", {
+  root: "#fx-nets",
+  reset: function (r) { fxqa("[data-k]", r).forEach(function (k) { k.classList.remove("on"); }); },
+  play: function (r, t) {
+    fxqa("[data-k]", r).forEach(function (k) { t.after(200 + (k.dataset.k - 1) * 650, function () { k.classList.add("on"); }); });
+    t.after(4000, function () {
+      fxq(".fx-nets-say", r).textContent = "Three records agree: 192.0.2.0/24 is added to your networks. 203.0.113.0/24 is shared with other customers and left out.";
+      t.done();
+    });
+  },
+  finish: function (r) { fxqa("[data-k]", r).forEach(function (k) { k.classList.add("on"); }); }
+});
+
 FX.start();

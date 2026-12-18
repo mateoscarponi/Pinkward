@@ -532,12 +532,14 @@
       <header class="section-head" data-reveal>
         <p class="eyebrow">The product</p>
         <h2 id="product-title">Ask what you'd ask your <abbr title="information technology">IT</abbr> team. The app has a screen for it.</h2>
-        <p class="lead">Six questions owners ask, and the screen that answers each one. These are drawings of the real app, filled with made-up data from Saltmarsh Logistics, a practice company.</p>
+        <p class="lead">Eight questions owners ask, and the screen that answers each one. These are drawings of the real app, filled with made-up data from Saltmarsh Logistics, a practice company.</p>
       </header>
 
       <div class="tour" data-tabs>
-        <div class="tabs-list tour-tabs" role="tablist" aria-label="Six questions">
+        <div class="tabs-list tour-tabs" role="tablist" aria-label="Eight questions">
           <button type="button" class="tour-tab" role="tab" id="tt-changes" aria-controls="tp-changes" aria-selected="true"><b>What changed this week?</b><small>What changed</small></button>
+          <button type="button" class="tour-tab" role="tab" id="tt-open" aria-controls="tp-open" aria-selected="false" tabindex="-1"><b>What is open to the internet?</b><small>Open services</small></button>
+          <button type="button" class="tour-tab" role="tab" id="tt-nets" aria-controls="tp-nets" aria-selected="false" tabindex="-1"><b>Which networks are ours?</b><small>Find my networks</small></button>
           <button type="button" class="tour-tab" role="tab" id="tt-lookalikes" aria-controls="tp-lookalikes" aria-selected="false" tabindex="-1"><b>Is someone pretending to be us?</b><small>Look-alike domains</small></button>
           <button type="button" class="tour-tab" role="tab" id="tt-mail" aria-controls="tp-mail" aria-selected="false" tabindex="-1"><b>Can anyone send mail in our name?</b><small>Mail in your name</small></button>
           <button type="button" class="tour-tab" role="tab" id="tt-paths" aria-controls="tp-paths" aria-selected="false" tabindex="-1"><b>How do my problems connect?</b><small>Attack paths</small></button>
@@ -548,7 +550,7 @@
         <!-- What changed -->
         <div class="tour-panel" role="tabpanel" id="tp-changes" aria-labelledby="tt-changes" tabindex="0">
           <div class="tour-copy">
-            <p class="tour-n mono">1 / 6</p>
+            <p class="tour-n mono">1 / 8</p>
             <h3>What changed this week?</h3>
             <p class="tour-say">A fresh look every week, compared with the last one. Anything new or different opens a problem.</p>
             <ul class="ticks">
@@ -587,10 +589,62 @@
           </div>
         </div>
 
+        <!-- What is open -->
+        <div class="tour-panel" role="tabpanel" id="tp-open" aria-labelledby="tt-open" tabindex="0">
+          <div class="tour-copy">
+            <p class="tour-n mono">2 / 8</p>
+            <h3>What is open to the internet?</h3>
+            <p class="tour-say">Every service that answers from outside, counted like doors. Some are meant to be open. Some should not be.</p>
+            <ul class="ticks">
+              <li>Read from public records, and checked on your own systems only once you allow it</li>
+              <li>Each door says what it is, in plain words</li>
+              <li>The ones that should not face the internet come with the first step to close them</li>
+            </ul>
+          </div>
+          <div class="scr">
+            <div class="scr-top" aria-hidden="true"><span class="scr-brand"><svg class="brand-mark" viewBox="0 0 32 32"><path class="bm-wave" d="M2 22c3.6 0 4.4-3.6 8-3.6s4.4 3.6 8 3.6 4.4-3.6 8-3.6"/><rect class="bm-wall" x="21" y="5" width="5" height="22" rx="1.6"/></svg>Breakwater</span><span class="scr-org">Saltmarsh Logistics (training)</span></div>
+            <div class="scr-body">
+              <div class="scr-head tone-blue"><p class="scr-group">What is exposed</p><p class="scr-title">Open services</p></div>
+              <div class="fx-doors" id="fx-doors">
+                <p class="fx-dtotal"><b class="fx-dbig">11</b><span>doors open to the internet<small><b>4 should not be</b> · pick a door to see what it is</small></span></p>
+                <ul class="fx-drow"><li><button type="button" class="fx-door" data-d="web" aria-pressed="false" aria-controls="fx-dp-web"><svg class="fx-dsvg" viewBox="0 0 64 80" aria-hidden="true"><path class="fx-hole" d="M12 78V22a20 20 0 0 1 40 0v56Z"/><path class="fx-leaf" d="M12 78V22a20 20 0 0 1 40 0v56Z"/><path class="fx-arch" d="M8 78V22a24 24 0 0 1 48 0v56M2 78h60"/></svg><span class="fx-dname">Web sites</span><span class="fx-dport mono"><abbr title="the secure version of the web protocol">HTTPS</abbr> · port 443</span><span class="fx-dx mono">×4</span><span class="fx-dflag"><svg class="i"><use href="#i-check"/></svg> Expected</span></button></li><li><button type="button" class="fx-door" data-d="mail" aria-pressed="false" aria-controls="fx-dp-mail"><svg class="fx-dsvg" viewBox="0 0 64 80" aria-hidden="true"><path class="fx-hole" d="M12 78V22a20 20 0 0 1 40 0v56Z"/><path class="fx-leaf" d="M12 78V22a20 20 0 0 1 40 0v56Z"/><path class="fx-arch" d="M8 78V22a24 24 0 0 1 48 0v56M2 78h60"/></svg><span class="fx-dname">Mail</span><span class="fx-dport mono"><abbr title="Simple Mail Transfer Protocol: how mail servers deliver mail">SMTP</abbr> · port 25</span><span class="fx-dx mono">×2</span><span class="fx-dflag"><svg class="i"><use href="#i-check"/></svg> Expected</span></button></li><li><button type="button" class="fx-door" data-d="vpn" aria-pressed="false" aria-controls="fx-dp-vpn"><svg class="fx-dsvg" viewBox="0 0 64 80" aria-hidden="true"><path class="fx-hole" d="M12 78V22a20 20 0 0 1 40 0v56Z"/><path class="fx-leaf" d="M12 78V22a20 20 0 0 1 40 0v56Z"/><path class="fx-arch" d="M8 78V22a24 24 0 0 1 48 0v56M2 78h60"/></svg><span class="fx-dname"><abbr title="virtual private network: the gateway staff use to work from home">VPN</abbr></span><span class="fx-dport mono">port 443</span><span class="fx-dx mono">×1</span><span class="fx-dflag"><svg class="i"><use href="#i-check"/></svg> Expected</span></button></li><li><button type="button" class="fx-door is-risk" data-d="remote" aria-pressed="true" aria-controls="fx-dp-remote"><svg class="fx-dsvg" viewBox="0 0 64 80" aria-hidden="true"><path class="fx-hole" d="M12 78V22a20 20 0 0 1 40 0v56Z"/><path class="fx-leaf" d="M12 78V22a20 20 0 0 1 40 0v56Z"/><path class="fx-arch" d="M8 78V22a24 24 0 0 1 48 0v56M2 78h60"/></svg><span class="fx-dname">Remote access</span><span class="fx-dport mono"><abbr title="Remote Desktop Protocol: signing in to a Windows computer from elsewhere">RDP</abbr> 3389 · <abbr title="Virtual Network Computing: sharing a screen over the network">VNC</abbr> 5900</span><span class="fx-dx mono">×2</span><span class="fx-dflag"><svg class="i"><use href="#i-x"/></svg> Not expected</span></button></li><li><button type="button" class="fx-door is-risk" data-d="db" aria-pressed="false" aria-controls="fx-dp-db"><svg class="fx-dsvg" viewBox="0 0 64 80" aria-hidden="true"><path class="fx-hole" d="M12 78V22a20 20 0 0 1 40 0v56Z"/><path class="fx-leaf" d="M12 78V22a20 20 0 0 1 40 0v56Z"/><path class="fx-arch" d="M8 78V22a24 24 0 0 1 48 0v56M2 78h60"/></svg><span class="fx-dname">Database</span><span class="fx-dport mono">Redis · port 6379</span><span class="fx-dx mono">×1</span><span class="fx-dflag"><svg class="i"><use href="#i-x"/></svg> Not expected</span></button></li><li><button type="button" class="fx-door is-risk" data-d="cam" aria-pressed="false" aria-controls="fx-dp-cam"><svg class="fx-dsvg" viewBox="0 0 64 80" aria-hidden="true"><path class="fx-hole" d="M12 78V22a20 20 0 0 1 40 0v56Z"/><path class="fx-leaf" d="M12 78V22a20 20 0 0 1 40 0v56Z"/><path class="fx-arch" d="M8 78V22a24 24 0 0 1 48 0v56M2 78h60"/></svg><span class="fx-dname">Camera</span><span class="fx-dport mono"><abbr title="Real Time Streaming Protocol: how cameras send live video">RTSP</abbr> · port 554</span><span class="fx-dx mono">×1</span><span class="fx-dflag"><svg class="i"><use href="#i-x"/></svg> Not expected</span></button></li></ul>
+                <div class="fx-dinfo" aria-live="polite"><div class="fx-dp" id="fx-dp-web"><p class="fx-dp-h"><b>Web sites</b><span class="tag tag-ok">Expected to be open</span></p><p>Your web sites, meant to be reached by anyone.</p><p class="mono fx-dp-w">www, shop, files and status · 198.51.100.7</p><p class="fx-dp-f"><b>First fix:</b> Nothing to close. Keep the software and certificates up to date.</p></div><div class="fx-dp" id="fx-dp-mail"><p class="fx-dp-h"><b>Mail</b><span class="tag tag-ok">Expected to be open</span></p><p>Your mail server and its backup. Other mail servers must reach them to deliver your mail.</p><p class="mono fx-dp-w">mx.example.com · 192.0.2.25</p><p class="fx-dp-f"><b>First fix:</b> Nothing to close. Check the mail policy, so no one can send mail in your name.</p></div><div class="fx-dp" id="fx-dp-vpn"><p class="fx-dp-h"><b><abbr title="virtual private network: the gateway staff use to work from home">VPN</abbr></b><span class="tag tag-ok">Expected to be open</span></p><p>The gateway your staff and drivers use to work from outside. It must be reachable to do its job.</p><p class="mono fx-dp-w">vpn.example.com · 192.0.2.10</p><p class="fx-dp-f"><b>First fix:</b> Keep it updated, and ask for a second sign-in step.</p></div><div class="fx-dp on" id="fx-dp-remote"><p class="fx-dp-h"><b>Remote access</b><span class="tag tag-bad">Open to anyone · should not be</span></p><p>Remote desktop and remote screen sharing let someone control a computer from anywhere. They are meant for your own staff, not the whole internet.</p><p class="mono fx-dp-w">192.0.2.30:3389 · 192.0.2.5:5900</p><p class="fx-dp-f"><b>First fix:</b> Close both ports to the internet, and reach those computers through the VPN instead.</p></div><div class="fx-dp" id="fx-dp-db"><p class="fx-dp-h"><b>Database</b><span class="tag tag-bad">Open to anyone · should not be</span></p><p>A Redis database, a fast data store. Many are installed with no password, so anyone who finds it can read it.</p><p class="mono fx-dp-w">192.0.2.21:6379</p><p class="fx-dp-f"><b>First fix:</b> Close it to the internet, or allow only your own app servers to reach it.</p></div><div class="fx-dp" id="fx-dp-cam"><p class="fx-dp-h"><b>Camera</b><span class="tag tag-bad">Open to anyone · should not be</span></p><p>The live video stream of a warehouse camera.</p><p class="mono fx-dp-w">cam-dock1.example.com · 192.0.2.40:554</p><p class="fx-dp-f"><b>First fix:</b> Take it off the internet and watch it through the VPN. Change the default password.</p></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Which networks -->
+        <div class="tour-panel" role="tabpanel" id="tp-nets" aria-labelledby="tt-nets" tabindex="0">
+          <div class="tour-copy">
+            <p class="tour-n mono">3 / 8</p>
+            <h3>Which networks are ours?</h3>
+            <p class="tour-say">An address block counts as yours only when three public records agree. No accounts or keys needed.</p>
+            <ul class="ticks">
+              <li>Starts from an address you already have</li>
+              <li>A block shared with other customers is left out</li>
+              <li>An administrator still confirms each block before anything is checked</li>
+            </ul>
+          </div>
+          <div class="scr">
+            <div class="scr-top" aria-hidden="true"><span class="scr-brand"><svg class="brand-mark" viewBox="0 0 32 32"><path class="bm-wave" d="M2 22c3.6 0 4.4-3.6 8-3.6s4.4 3.6 8 3.6 4.4-3.6 8-3.6"/><rect class="bm-wall" x="21" y="5" width="5" height="22" rx="1.6"/></svg>Breakwater</span><span class="scr-org">Saltmarsh Logistics (training)</span></div>
+            <div class="scr-body">
+              <div class="scr-head tone-blue"><p class="scr-group">What is exposed</p><p class="scr-title">Find my networks</p></div>
+              <div class="fx-nets" id="fx-nets">
+                <p class="fx-start" data-k="1"><small>Start</small><span class="mono">192.0.2.10</span><span class="muted">vpn.example.com points here</span></p>
+                <ol class="fx-chain"><li class="fx-rec" data-k="2"><span class="fx-rn mono">01</span><span class="fx-rb"><b>Registry record</b><small><abbr title="Registration Data Access Protocol">RDAP</abbr>: the public register of who holds each address block.</small><span class="fx-kvs"><span class="fx-kv"><small>Block</small><span class="mono">192.0.2.0/24</span></span><span class="fx-kv"><small>Holder</small><span class="mono">Saltmarsh Logistics Ltd</span></span></span></span><span class="tag tag-ok fx-rok"><svg class="i"><use href="#i-check"/></svg>Same holder</span></li><li class="fx-rec" data-k="3"><span class="fx-rn mono">02</span><span class="fx-rb"><b>Routing record</b><small><abbr title="Border Gateway Protocol: how networks announce the addresses they carry">BGP</abbr>: which network announces the block.</small><span class="fx-kvs"><span class="fx-kv"><small>Carried by</small><span class="mono">AS64500</span></span><span class="fx-kv"><small>Network name</small><span class="mono">saltmarsh-net</span></span></span></span><span class="tag tag-ok fx-rok"><svg class="i"><use href="#i-check"/></svg>Your own network</span></li><li class="fx-rec" data-k="4"><span class="fx-rn mono">03</span><span class="fx-rb"><b>Reverse DNS</b><small>The name the address gives back when asked.</small><span class="fx-kvs"><span class="fx-kv"><small>Asked</small><span class="mono">192.0.2.10</span></span><span class="fx-kv"><small>Answer</small><span class="mono">vpn.example.com</span></span></span></span><span class="tag tag-ok fx-rok"><svg class="i"><use href="#i-check"/></svg>Points back to you</span></li></ol>
+                <div class="fx-res" data-k="5"><svg class="fx-parcel" viewBox="0 0 60 36" aria-hidden="true"><rect x="2" y="2" width="56" height="32" rx="4"/><path d="M2 12h56M20 2v32M40 2v32"/></svg><span><small>Result · 3 of 3 agree</small><b class="mono">192.0.2.0/24</b><span class="fx-res-ok"><svg class="i"><use href="#i-check"/></svg>Added to your networks, waiting for an administrator to confirm</span></span></div>
+                <p class="fx-left" data-k="6"><small>Second address · 203.0.113.80</small><span><span class="mono">203.0.113.0/24</span> is held by Example Hosting Ltd and carried by <span class="mono">AS64510</span>. Not your name: <b>shared with other customers, left out.</b></span></p>
+                <p class="sr-only fx-nets-say" aria-live="polite"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- Look-alike domains -->
         <div class="tour-panel" role="tabpanel" id="tp-lookalikes" aria-labelledby="tt-lookalikes" tabindex="0">
           <div class="tour-copy">
-            <p class="tour-n mono">2 / 6</p>
+            <p class="tour-n mono">4 / 8</p>
             <h3>Is someone pretending to be us?</h3>
             <p class="tour-say">Find the web addresses made to look like yours, before your customers find them.</p>
             <ul class="ticks">
@@ -616,7 +670,7 @@
         <!-- Mail in your name -->
         <div class="tour-panel" role="tabpanel" id="tp-mail" aria-labelledby="tt-mail" tabindex="0">
           <div class="tour-copy">
-            <p class="tour-n mono">3 / 6</p>
+            <p class="tour-n mono">5 / 8</p>
             <h3>Can anyone send mail in our name?</h3>
             <p class="tour-say">Anyone can write your domain in the "From" line of an email. Breakwater shows who really sends mail in your name, then walks you to a setting that stops forged mail without blocking your own.</p>
             <ul class="ticks">
@@ -650,7 +704,7 @@
         <!-- Attack paths -->
         <div class="tour-panel" role="tabpanel" id="tp-paths" aria-labelledby="tt-paths" tabindex="0">
           <div class="tour-copy">
-            <p class="tour-n mono">4 / 6</p>
+            <p class="tour-n mono">6 / 8</p>
             <h3>How do my problems connect?</h3>
             <p class="tour-say">Two small problems can make one big one. Attack paths draw each system, its services, their problems, and the chains between them.</p>
             <ul class="ticks">
@@ -685,7 +739,7 @@
         <!-- Problems to fix -->
         <div class="tour-panel" role="tabpanel" id="tp-fix" aria-labelledby="tt-fix" tabindex="0">
           <div class="tour-copy">
-            <p class="tour-n mono">5 / 6</p>
+            <p class="tour-n mono">7 / 8</p>
             <h3>What do I fix first?</h3>
             <p class="tour-say">One list for everything, worst first. Flaws attackers already use go to the top, and each one says why.</p>
             <ul class="ticks">
@@ -726,7 +780,7 @@
         <!-- Who else can get in -->
         <div class="tour-panel" role="tabpanel" id="tp-access" aria-labelledby="tt-access" tabindex="0">
           <div class="tour-copy">
-            <p class="tour-n mono">6 / 6</p>
+            <p class="tour-n mono">8 / 8</p>
             <h3>Who else can get in?</h3>
             <p class="tour-say">Outside companies with a way in, cloud accounts and consultants, each with an end date.</p>
             <ul class="ticks">

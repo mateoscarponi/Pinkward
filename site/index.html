@@ -339,45 +339,22 @@
           <h3>Four levels. You start at the bottom.</h3>
           <p>You choose a level for each domain or network. Each step up needs more sign-off.</p>
         </div>
-        <ol class="stairs">
-          <li class="stair" data-level="0">
-            <span class="stair-here">Every scope starts here</span>
-            <div class="stair-card">
-              <p class="stair-n"><span>Level 0</span>Passive</p>
-              <p class="stair-gloss">Looks only</p>
-              <p class="stair-d">Reads public records. Sends nothing to your systems.</p>
-              <p class="stair-need"><span class="stair-k">Needs</span>Proof it's yours</p>
-            </div>
-            <span class="stair-step" aria-hidden="true"></span>
-          </li>
-          <li class="stair" data-level="1">
-            <div class="stair-card">
-              <p class="stair-n"><span>Level 1</span>Safe active</p>
-              <p class="stair-gloss">A light check</p>
-              <p class="stair-d">Checks which of your own services answer. One normal web request per site.</p>
-              <p class="stair-need"><span class="stair-k">Needs</span>Rules signed by an administrator, with hours and pace</p>
-            </div>
-            <span class="stair-step" aria-hidden="true"></span>
-          </li>
-          <li class="stair" data-level="2">
-            <div class="stair-card">
-              <p class="stair-n"><span>Level 2</span>Non-intrusive</p>
-              <p class="stair-gloss">A closer look</p>
-              <p class="stair-d">Reads versions and settings to confirm a weakness, without changing anything.</p>
-              <p class="stair-need"><span class="stair-k">Needs</span>Signed rules, hours and pace</p>
-            </div>
-            <span class="stair-step" aria-hidden="true"></span>
-          </li>
-          <li class="stair" data-level="3">
-            <div class="stair-card">
-              <p class="stair-n"><span>Level 3</span>Simulation</p>
-              <p class="stair-gloss">A planned rehearsal</p>
-              <p class="stair-d">One login attempt with details you supply for your own system, never a list, so no account gets locked.</p>
-              <p class="stair-need"><span class="stair-k">Needs</span>A second administrator signs too</p>
-            </div>
-            <span class="stair-step" aria-hidden="true"></span>
-          </li>
-        </ol>
+        <div class="fx-lvl" id="fx-lvl">
+          <div class="fx-lvl-stairs" role="radiogroup" aria-label="Testing level: choose one to see what it does and needs">
+          <button type="button" class="fx-lvl-st" role="radio" data-l="0" aria-checked="false" tabindex="-1" aria-controls="fx-lvl-0"><span class="fx-lvl-here">Every scope starts here</span><span class="fx-lvl-card"><span class="fx-lvl-n mono">Level 0</span><b>Passive</b><span class="fx-lvl-g">Looks only</span><span class="fx-lvl-need">Proof it's yours</span></span><span class="fx-lvl-step" aria-hidden="true"></span></button>
+          <button type="button" class="fx-lvl-st" role="radio" data-l="1" aria-checked="false" tabindex="-1" aria-controls="fx-lvl-1"><span class="fx-lvl-card"><span class="fx-lvl-n mono">Level 1</span><b>Safe active</b><span class="fx-lvl-g">A light check</span><span class="fx-lvl-need">+ signed rules</span></span><span class="fx-lvl-step" aria-hidden="true"></span></button>
+          <button type="button" class="fx-lvl-st" role="radio" data-l="2" aria-checked="false" tabindex="-1" aria-controls="fx-lvl-2"><span class="fx-lvl-card"><span class="fx-lvl-n mono">Level 2</span><b>Non-intrusive</b><span class="fx-lvl-g">A closer look</span><span class="fx-lvl-need">+ signed rules</span></span><span class="fx-lvl-step" aria-hidden="true"></span></button>
+          <button type="button" class="fx-lvl-st" role="radio" data-l="3" aria-checked="true" tabindex="0" aria-controls="fx-lvl-3"><span class="fx-lvl-card"><span class="fx-lvl-n mono">Level 3</span><b>Simulation</b><span class="fx-lvl-g">A planned rehearsal</span><span class="fx-lvl-need">+ a second administrator</span></span><span class="fx-lvl-step" aria-hidden="true"></span></button>
+          </div>
+          <p class="fx-lvl-axis mono" aria-hidden="true"><span>less sign-off</span><span>more sign-off</span></p>
+          <div class="fx-lvl-det">
+          <div class="fx-lvl-p" id="fx-lvl-0"><h4>Level 0 · Passive</h4><p>Reads public records. Sends nothing to your systems.</p><div class="fx-lvl-cols"><div><p class="fx-lvl-k">What it does</p><ul class="fx-lvl-does"><li>Look-ups in public records: certificate logs, <abbr title="Domain Name System: the internet's address book">DNS</abbr> and the registry</li><li>Checks of the mail and web settings you publish</li><li>Reports you import</li></ul></div><div><p class="fx-lvl-k">What it needs</p><ul class="fx-lvl-needs"><li>Proof the domain or network is yours</li></ul></div></div></div>
+          <div class="fx-lvl-p" id="fx-lvl-1"><h4>Level 1 · Safe active</h4><p>Checks which of your own services answer. One normal web request per site.</p><div class="fx-lvl-cols"><div><p class="fx-lvl-k">What it does</p><ul class="fx-lvl-does"><li>Everything in level 0</li><li>Connects to the usual service ports and notes what answers</li><li>One normal web request per site</li></ul></div><div><p class="fx-lvl-k">What it needs</p><ul class="fx-lvl-needs"><li>Proof it's yours</li><li>Rules signed by an administrator, with hours and pace</li></ul></div></div></div>
+          <div class="fx-lvl-p" id="fx-lvl-2"><h4>Level 2 · Non-intrusive</h4><p>Reads versions and settings to confirm a weakness, without changing anything.</p><div class="fx-lvl-cols"><div><p class="fx-lvl-k">What it does</p><ul class="fx-lvl-does"><li>Everything in level 1</li><li>Checks for open databases and files left public</li><li>Reads versions and settings, and changes nothing</li></ul></div><div><p class="fx-lvl-k">What it needs</p><ul class="fx-lvl-needs"><li>Proof it's yours</li><li>Signed rules, hours and pace</li></ul></div></div></div>
+          <div class="fx-lvl-p on" id="fx-lvl-3"><h4>Level 3 · Simulation</h4><p>One login attempt with details you supply for your own system, never a list, so no account gets locked.</p><div class="fx-lvl-cols"><div><p class="fx-lvl-k">What it does</p><ul class="fx-lvl-does"><li>Everything in level 2</li><li>One login attempt with your own details, never a list</li></ul></div><div><p class="fx-lvl-k">What it needs</p><ul class="fx-lvl-needs"><li>Signed rules, hours and pace</li><li>A second administrator signs too</li></ul></div></div><p class="fx-lvl-keys"><svg class="i"><use href="#i-key"/></svg><svg class="i"><use href="#i-key"/></svg><span><b>Two keys.</b> A second administrator must approve level 3.</span></p></div>
+          </div>
+          <p class="sr-only fx-lvl-say" aria-live="polite"></p>
+        </div>
         <p class="stairs-foot"><svg class="i"><use href="#i-factory"/></svg>Factory, building and medical equipment stays at level 0, only observed, unless an administrator records an exception with a maintenance window.</p>
       </div>
     </div>

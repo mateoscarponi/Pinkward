@@ -1129,4 +1129,48 @@ FX.register("takedown", {
   });
 })();
 
+/* 27 · Safety band: the level staircase ------------------------------------------------------------
+   The four levels are a radio group drawn as stairs. Once, on entry, it climbs from level 0 to 3 so
+   the rising sign-off is visible; then any step can be chosen by tap, click or arrow keys. */
+(function () {
+  var r = fxq("#fx-lvl");
+  if (!r) return;
+  var steps = fxqa(".fx-lvl-st", r), panels = fxqa(".fx-lvl-p", r), lvl = 3;
+  function set(l, focus) {
+    lvl = Math.max(0, Math.min(3, l));
+    steps.forEach(function (s, i) {
+      s.setAttribute("aria-checked", i === lvl ? "true" : "false");
+      s.tabIndex = i === lvl ? 0 : -1;
+      s.classList.toggle("is-climbed", i <= lvl);
+    });
+    panels.forEach(function (p, i) { p.classList.toggle("on", i === lvl); });
+    if (focus) steps[lvl].focus();
+  }
+  function user(l, focus) {
+    FX.finish("levels");
+    set(l, focus);
+    var p = panels[lvl];
+    fxq(".fx-lvl-say", r).textContent = fxq("h4", p).textContent + ". " + fxq("p", p).textContent + " Needs: " + fxqa(".fx-lvl-needs li", p).map(function (li) { return li.textContent; }).join(", ") + ".";
+  }
+  steps.forEach(function (s, i) {
+    s.addEventListener("click", function () { user(i); });
+    s.addEventListener("keydown", function (e) {
+      var m = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
+      if (m) { e.preventDefault(); user(lvl + m, true); }
+      else if (e.key === "Home") { e.preventDefault(); user(0, true); }
+      else if (e.key === "End") { e.preventDefault(); user(3, true); }
+    });
+  });
+  FX.register("levels", {
+    root: "#fx-lvl",
+    init: function () { set(3); },
+    reset: function () { set(0); },
+    play: function (root, t) {
+      [1, 2, 3].forEach(function (l) { t.after(l * 950, function () { set(l); }); });
+      t.after(3400, t.done);
+    },
+    finish: function () { if (r.getAttribute("data-state") !== "done") set(3); }
+  });
+})();
+
 FX.start();

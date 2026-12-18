@@ -521,9 +521,17 @@
               </ol>
             </div>
             <!-- 06 -->
-            <div class="vig" data-vig="5">
-              <div class="vig-bar"><span class="vig-title"><svg class="i"><use href="#i-shield"/></svg>Proof</span><span class="tag tag-ok">Verified fixed</span></div>
-              <div class="stamp"><svg class="i"><use href="#i-check"/></svg><div><b>Verified fixed</b><span>retest #42 · 2026-11-28 14:02 <abbr title="Coordinated Universal Time">UTC</abbr></span></div></div>
+            <div class="vig fx-vf" data-vig="5" id="fx-vf">
+              <div class="vig-bar"><span class="vig-title"><svg class="i"><use href="#i-shield"/></svg>Proof</span><span class="tag tag-ok fx-vf-tag">Verified fixed</span></div>
+              <div class="fx-vf-said"><p><span class="tag">Fix reported</span> The team marked the plan done. Saying it is fixed is not proof.</p><button type="button" class="fx-vf-go"><svg class="i"><use href="#i-shield"/></svg><span>Run the retest again</span></button></div>
+              <ol class="term fx-vf-log">
+                <li><span class="t-dim">retest</span> finding 17 · same check, same address</li>
+                <li><span class="t-dim">guard </span> 192.0.2.10:443 <span class="t-ok">allowed</span> <span class="t-dim">yours, level 2</span></li>
+                <li><span class="t-dim">check </span> version fixed · admin page <span class="t-ok">no longer reachable</span></li>
+                <li><span class="t-dim">saved </span> request, answer and time, in the activity record</li>
+              </ol>
+              <div class="stamp fx-vf-stamp"><svg class="i"><use href="#i-check"/></svg><div><b>Verified fixed</b><span>retest #42 · 2026-11-28 14:02 <abbr title="Coordinated Universal Time">UTC</abbr></span></div></div>
+              <p class="sr-only fx-vf-say" aria-live="polite"></p>
               <div class="alert-card"><svg class="i"><use href="#i-bell"/></svg><div><b>Drill caught in 38 s</b><span>your firewall alarm rang</span></div></div>
             </div>
           </div>

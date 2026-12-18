@@ -320,7 +320,10 @@
       var s = $(".status", row);
       s.classList.add("is-fixed");
       $(".d-s", row).textContent = "Verified fixed";
-      if (row === current) show(row, true);
+      if (row === current) {
+        show(row, true);
+        if (window.fxStamp) window.fxStamp($(".dd-now", result));
+      }
       var was = shownScore;
       setScore(before);
       reset.hidden = false;

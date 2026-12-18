@@ -4,7 +4,9 @@
 
   var doc = document;
   doc.documentElement.classList.add("js");
+  /* Reduced motion, or the page's "Pause motion" switch (js/fx.js keeps it in localStorage). */
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  try { reduce = reduce || window.localStorage.getItem("bw-calm") === "1"; } catch (e) { /* private mode */ }
   var wide = window.matchMedia("(min-width: 961px)");
   var hasIO = "IntersectionObserver" in window;
 

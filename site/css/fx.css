@@ -1,0 +1,50 @@
+/* Breakwater landing page: effects (js/fx.js). Same Paper palette and type as site.css.
+   Every effect is written in its final state; start states only dim, and only while
+   [data-state="idle"] or [data-state="playing"] is on the effect's root. */
+
+/* Calm mode: "Pause motion" or prefers-reduced-motion. Nothing moves; every effect is finished. */
+html.fx-calm { scroll-behavior: auto; }
+html.fx-calm *, html.fx-calm *::before, html.fx-calm *::after { animation: none !important; transition: none !important; }
+html.fx-calm .beam { stroke-dasharray: none; stroke-opacity: 0.55; }
+html.fx-calm .blip { opacity: 0.8; }
+html.fx-calm .radar-sweep { transform: rotate(-40deg); }
+html.fx-calm [data-reveal] { transform: none; }
+
+/* The "Pause motion" switch (header) ------------------------------------------------------------ */
+.fx-pause { display: none; }
+.js .fx-pause {
+  display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 11px; border-radius: 999px;
+  border: 1px solid var(--line-3); background: rgba(255, 255, 255, 0.6); color: var(--text-2);
+  font: 500 13px/1 var(--sans); cursor: pointer; transition: border-color 0.2s, background 0.2s, color 0.2s;
+}
+.fx-pause:hover { border-color: var(--accent-2); color: var(--text); }
+.fx-pause .i { width: 15px; height: 15px; }
+.fx-pause .fx-on { display: none; }
+.fx-pause[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.fx-pause[aria-pressed="true"] .fx-on { display: block; }
+.fx-pause[aria-pressed="true"] .fx-off { display: none; }
+.fx-pause-t { white-space: nowrap; }
+.nav-links { align-items: center; }
+@media (min-width: 961px) and (max-width: 1180px) {
+  .js .fx-pause { width: 38px; padding: 0; justify-content: center; }
+  .fx-pause-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+@media (max-width: 960px) {
+  .nav-links { align-items: stretch; }
+  .js .fx-pause { align-self: flex-start; height: 40px; margin-top: 8px; padding: 0 14px; font-size: 14.5px; }
+}
+
+/* 6 · The lit path under the header ------------------------------------------------------------- */
+.fx-path { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+.nav.is-scrolled .fx-path { opacity: 1; }
+.fx-path::before { content: ""; position: absolute; inset: 0; background: var(--line-2); }
+.fx-path-fill { position: absolute; inset: 0; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transform: scaleX(0); transform-origin: 0 50%; }
+.fx-path-dot {
+  position: absolute; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%;
+  border: 2px solid var(--line-3); background: var(--bg); transition: border-color 0.3s, background 0.3s;
+}
+.fx-path-dot.is-lit { border-color: var(--accent); background: var(--accent); }
+.nav-links a[aria-current] { color: var(--text); box-shadow: inset 0 -2px 0 var(--accent); }
+@media (max-width: 960px) {
+  .nav-links a[aria-current] { box-shadow: inset 2px 0 0 var(--accent); padding-left: 10px; }
+}

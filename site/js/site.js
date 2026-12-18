@@ -229,25 +229,69 @@
     }
   })();
 
-  /* 3 · Platform demo: retest the VPN finding ----------------------------------------------- */
+  /* 5 · Live demo: pick a problem, retest it, watch it close ------------------------------------
+     The three numbered steps tick as the visitor acts. The score is an example: exposure starts at
+     100 and loses 25 points per open Immediate problem, 10 per Urgent and 3 per Planned, and it
+     counts for half of the score (settings 78 and alarms 75 make up the rest), as in the app. */
   (function demo() {
+    var app = $("#demo-app");
+    if (!app) return;
+    var rows = $$(".d-row", app);
+    var detail = $("#demo-detail");
     var button = $("#retest");
-    if (!button) return;
+    var label = $("#retest-label");
     var log = $("#probe-log");
-    var done = false;
-    var LINES = [
-      ["retest", "#42 · level 2 · finding 17", ""],
-      ["guard ", "192.0.2.10:443 ", "allowed", "t-ok"],
-      ["answer", "192.0.2.10:443 ", "open", ""],
-      ["check ", "admin page ", "no longer public", "t-ok"],
-      ["check ", "CVE-2024-21762 ", "fixed version", "t-ok"],
-      ["result", "", "VERIFIED FIXED · proof saved", "t-ok"]
-    ];
-    var BEFORE = [92, 90, 88, 84, 80, 76, 73, 69, 66, 62, 58, 54];
-    var AFTER_RISK = 29;
-    var AFTER = 74;
+    var result = $("#dd-result");
+    var reset = $("#demo-reset");
+    var status = $("#demo-status");
+    var steps = $$("#demo-steps li");
+    var narrow = window.matchMedia("(max-width: 640px)");
+    var homeOfDetail = detail.parentNode;
     var CIRC = 213.63;
+    var WEIGHT = { imm: 25, urg: 10, pla: 3 };
+    var SEV = { imm: ["sev-imm", "Immediate"], urg: ["sev-urg", "Urgent"], pla: ["sev-pla", "Planned"] };
+    var fixed = {};
+    var busy = false;
+    var current = rows[0];
+    var shownScore = score();
 
+    function score() {
+      var exposure = 100;
+      rows.forEach(function (r) { if (!fixed[r.dataset.id]) exposure -= WEIGHT[r.dataset.sev]; });
+      return Math.round(0.5 * Math.max(0, exposure) + 0.3 * 78 + 0.2 * 75);
+    }
+    function step(n) {
+      steps.forEach(function (li, k) {
+        li.classList.toggle("is-done", k < n);
+        li.classList.toggle("is-current", k === n);
+      });
+    }
+    function place() {
+      var target = narrow.matches ? current.parentNode : homeOfDetail;
+      if (detail.parentNode !== target) target.appendChild(detail);
+    }
+    function show(row, keepLog) {
+      current = row;
+      rows.forEach(function (r) { r.setAttribute("aria-pressed", r === row ? "true" : "false"); });
+      var d = row.dataset;
+      var done = !!fixed[d.id];
+      var sev = $("#dd-sev");
+      sev.className = "sev " + (done ? "sev-ok" : SEV[d.sev][0]);
+      sev.textContent = done ? "Fixed" : SEV[d.sev][1];
+      $("#dd-id").textContent = "finding " + d.id;
+      $("#dd-title").textContent = d.title;
+      $("#dd-where").textContent = d.where;
+      $("#dd-why").textContent = d.why;
+      $("#dd-fix").textContent = d.fix;
+      if (!keepLog) log.textContent = "";
+      button.classList.toggle("is-done", done);
+      button.disabled = false;
+      label.textContent = done ? "Verified fixed" : "Retest this finding";
+      result.classList.toggle("is-done", done);
+      $("#dd-before").textContent = "Open";
+      $("#dd-after").textContent = done ? "Verified fixed" : "Retest to find out";
+      place();
+    }
     function line(parts) {
       var li = doc.createElement("li");
       li.className = "appear";
@@ -258,71 +302,86 @@
       li.appendChild(doc.createTextNode(parts[1]));
       if (parts[2]) {
         var b = doc.createElement("span");
-        if (parts[3]) b.className = parts[3];
+        b.className = parts[3] || "";
         b.textContent = parts[2];
         li.appendChild(b);
       }
       return li;
     }
-    function y(v) { return (130 - v).toFixed(1); }
-    function trend(p) {
-      var n = BEFORE.length + 1;
-      var points = [];
-      for (var k = 0; k < n; k++) {
-        var xOld = k < n - 1 ? (k * 320) / (n - 2) : 320;
-        var xNew = (k * 320) / (n - 1);
-        var x = xOld + (xNew - xOld) * p;
-        var v = k < n - 1 ? BEFORE[k] : 54 + (AFTER_RISK - 54) * p;
-        points.push([x.toFixed(1), y(v)]);
-      }
-      var d = "M" + points.map(function (q) { return q.join(" "); }).join(" L");
-      $("#trend-line").setAttribute("d", d);
-      $("#trend-area").setAttribute("d", d + " L320 130 L0 130 Z");
-      var last = points[points.length - 1];
-      $("#trend-dot").setAttribute("cx", last[0]);
-      $("#trend-dot").setAttribute("cy", last[1]);
-    }
-    function finish() {
-      done = true;
-      button.classList.add("is-done");
-      button.disabled = false;
-      $("#retest-label").textContent = "Verified fixed";
-      ["#vpn-sev", "#drawer-sev"].forEach(function (sel) {
-        var el = $(sel);
-        el.className = "sev sev-ok";
-        el.textContent = "Fixed";
-      });
-      var status = $("#vpn-status");
-      status.classList.add("is-fixed");
-      status.lastChild.textContent = "Verified";
-      $("#open-count").textContent = "5";
-      $("#imm-count").textContent = "0 immediate";
-      $("#stack-imm").classList.add("is-gone");
-      $("#score-parts").textContent = "exposure 71 · checks 78 · detection 75";
-      $("#trend-label").textContent = "last 13 weeks · from 92 to 29 points, lower is better";
+    function setScore(to) {
+      var from = shownScore;
+      shownScore = to;
       var ring = $("#ring-fg");
-      ring.style.setProperty("stroke-dashoffset", (CIRC * (1 - AFTER / 100)).toFixed(2));
-      ring.classList.add("is-up");
-      $("#score").classList.add("is-up");
-      $("#trend-dot").classList.add("is-up");
-      tween(1100, function (p) {
-        $("#score").textContent = String(Math.round(61 + (AFTER - 61) * p));
-        trend(p);
-      });
-      $("#retest-status").textContent = "Verified fixed. The security score rose from 61 to 74.";
+      ring.style.setProperty("stroke-dashoffset", (CIRC * (1 - to / 100)).toFixed(2));
+      ring.classList.toggle("is-up", to > 64);
+      $("#score").classList.toggle("is-up", to > 64);
+      tween(900, function (p) { $("#score").textContent = String(Math.round(from + (to - from) * p)); });
+      var open = rows.filter(function (r) { return !fixed[r.dataset.id]; });
+      $("#open-count").textContent = String(open.length);
+      $("#imm-count").textContent = String(open.filter(function (r) { return r.dataset.sev === "imm"; }).length);
     }
-    button.addEventListener("click", function () {
-      if (done || button.disabled) return;
-      button.disabled = true;
-      $("#retest-label").textContent = "Retesting…";
-      log.textContent = "";
-      LINES.forEach(function (parts, i) {
-        wait(function () {
-          log.appendChild(line(parts));
-          if (i === LINES.length - 1) finish();
-        }, 480 * (i + 1));
+    function finish(row) {
+      var d = row.dataset;
+      fixed[d.id] = true;
+      busy = false;
+      var before = score();
+      var s = $(".status", row);
+      s.classList.add("is-fixed");
+      $(".d-s", row).textContent = "Verified fixed";
+      if (row === current) show(row, true);
+      var was = shownScore;
+      setScore(before);
+      reset.hidden = false;
+      step(3);
+      status.textContent = d.title + ": verified fixed. The example security score rose from " + was + " to " + before + ".";
+    }
+
+    rows.forEach(function (row) {
+      row.addEventListener("click", function () {
+        if (busy) return;
+        show(row);
+        step(fixed[row.dataset.id] ? 3 : 1);
       });
     });
+    button.addEventListener("click", function () {
+      var row = current;
+      var d = row.dataset;
+      if (busy || fixed[d.id]) return;
+      busy = true;
+      step(2);
+      button.disabled = true;
+      label.textContent = "Retesting…";
+      status.textContent = "Retesting " + d.title + ".";
+      log.textContent = "";
+      var LINES = [
+        ["retest", "finding " + d.id + " · same check, same address", ""],
+        ["guard ", d.where + " ", "allowed, yours", "t-ok"],
+        ["check ", d.check + " ", "", ""],
+        ["result", "", "Verified fixed · proof saved", "t-ok"]
+      ];
+      LINES.forEach(function (parts, i) {
+        wait(function () {
+          if (row === current) log.appendChild(line(parts));
+          if (i === LINES.length - 1) finish(row);
+        }, 520 * (i + 1));
+      });
+    });
+    reset.addEventListener("click", function () {
+      if (busy) return;
+      fixed = {};
+      rows.forEach(function (r) {
+        $(".status", r).classList.remove("is-fixed");
+        $(".d-s", r).textContent = "Open";
+      });
+      setScore(score());
+      reset.hidden = true;
+      show(rows[0]);
+      step(0);
+      status.textContent = "The demo is back to the start.";
+      rows[0].focus();
+    });
+    narrow.addEventListener("change", place);
+    show(rows[0]);
   })();
 
   /* SVG animations (SMIL) follow the reduced-motion preference. */

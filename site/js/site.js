@@ -109,16 +109,6 @@
     });
   });
 
-  /* Count-up numbers -------------------------------------------------------------------------- */
-  $$(".count").forEach(function (el) {
-    var to = Number(el.getAttribute("data-to"));
-    var pre = el.getAttribute("data-prefix") || "";
-    var suf = el.getAttribute("data-suffix") || "";
-    onView(el, function () {
-      tween(1500, function (p) { el.textContent = pre + Math.round(to * p) + suf; });
-    }, { threshold: 0.6 });
-  });
-
   /* First screen: one problem goes from Found to Verified fixed ---------------------------------
      The page is written in its final state. With motion allowed, the trail replays once: earlier
      steps stay readable (only dimmed), so nothing is ever hidden. */

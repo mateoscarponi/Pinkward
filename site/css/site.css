@@ -386,18 +386,6 @@ h3 { letter-spacing: -0.015em; }
 .rows li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 14px; padding: 11px 14px; border-top: 1px solid var(--line); font-size: 13px; }
 .rows li:first-child { border-top: 0; }
 .rows .mono { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.radar {
-  position: relative; height: 110px; margin-bottom: 14px; border-radius: 12px; border: 1px solid var(--line); overflow: hidden;
-  background: radial-gradient(circle at 50% 100%, rgba(76, 147, 201, 0.16), transparent 62%), repeating-radial-gradient(circle at 50% 100%, transparent 0 26px, rgba(48, 113, 161, 0.16) 26px 27px), var(--well);
-}
-.radar-sweep { position: absolute; left: 50%; bottom: -130px; width: 260px; height: 260px; margin-left: -130px; border-radius: 50%; background: conic-gradient(from 0deg, rgba(76, 147, 201, 0.34), transparent 60deg); animation: spin 4.5s linear infinite; }
-.blip { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: var(--accent-2); box-shadow: 0 0 0 3px rgba(48, 113, 161, 0.18); animation: blip 4.5s ease-out infinite; }
-.b1 { left: 28%; top: 44%; }
-.b2 { left: 62%; top: 30%; animation-delay: 1.1s; }
-.b3 { left: 45%; top: 64%; animation-delay: 2.2s; background: var(--amber-dot); box-shadow: 0 0 0 3px rgba(224, 162, 58, 0.22); }
-.b4 { left: 76%; top: 60%; animation-delay: 3.3s; }
-@keyframes spin { to { transform: rotate(360deg); } }
-@keyframes blip { 0% { opacity: 0; transform: scale(0.4); } 10% { opacity: 1; transform: scale(1); } 70% { opacity: 0.55; } 100% { opacity: 0; } }
 .verdict { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--red-line); background: linear-gradient(90deg, var(--red-bg), rgba(255, 228, 225, 0.35)); font-size: 14px; }
 .verdict .i { width: 18px; height: 18px; color: var(--red-solid); }
 .verdict .muted { margin-left: auto; font: 500 12px/1 var(--mono); }
@@ -572,11 +560,13 @@ h3 { letter-spacing: -0.015em; }
 .arch { margin: 0; padding: 18px; overflow-x: auto; }
 .arch svg { width: 100%; min-width: 760px; height: auto; }
 .a-paths path { fill: none; stroke: rgba(101, 105, 112, 0.3); stroke-width: 1.5; }
-.beam { fill: none; stroke: var(--accent-2); stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 10 110; stroke-dashoffset: 10; animation: beam 3.2s linear infinite; }
-.b2 { animation-delay: -0.8s; }
-.b3 { animation-delay: -1.6s; }
-.b4 { animation-delay: -2.4s; }
-@keyframes beam { from { stroke-dashoffset: 10; } to { stroke-dashoffset: -100; } }
+.beam { fill: none; stroke: var(--accent-2); stroke-width: 2.4; stroke-linecap: round; stroke-opacity: 0.55; }
+/* Once the drawing is on screen, light travels each line twice, then the lines stay lit. */
+.arch.is-in .beam { animation: beam 3.2s linear 2; }
+.arch.is-in .b2 { animation-delay: -0.8s; }
+.arch.is-in .b3 { animation-delay: -1.6s; }
+.arch.is-in .b4 { animation-delay: -2.4s; }
+@keyframes beam { from { stroke-dasharray: 10 110; stroke-dashoffset: 10; stroke-opacity: 1; } to { stroke-dasharray: 10 110; stroke-dashoffset: -100; stroke-opacity: 1; } }
 .a-box rect { fill: var(--panel-2); stroke: var(--line-3); }
 .a-box text { fill: var(--text-2); font: 500 13px var(--sans); text-anchor: middle; }
 .a-h { fill: var(--text-3); font: 500 11px var(--mono); letter-spacing: 0.14em; text-anchor: middle; }
@@ -813,8 +803,6 @@ abbr[title] { text-decoration: underline dotted rgba(101, 105, 112, 0.6); text-u
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; transition-delay: 0ms !important; }
-  .radar-sweep { animation: none !important; transform: rotate(-40deg); }
-  .blip { animation: none !important; opacity: 0.8; }
-  .beam { animation: none !important; stroke-dasharray: none; stroke-opacity: 0.55; }
+  .beam { animation: none !important; }
   .js [data-reveal] { transform: none; }
 }

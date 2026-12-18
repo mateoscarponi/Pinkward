@@ -5,9 +5,6 @@
 /* Calm mode: "Pause motion" or prefers-reduced-motion. Nothing moves; every effect is finished. */
 html.fx-calm { scroll-behavior: auto; }
 html.fx-calm *, html.fx-calm *::before, html.fx-calm *::after { animation: none !important; transition: none !important; }
-html.fx-calm .beam { stroke-dasharray: none; stroke-opacity: 0.55; }
-html.fx-calm .blip { opacity: 0.8; }
-html.fx-calm .radar-sweep { transform: rotate(-40deg); }
 html.fx-calm [data-reveal] { transform: none; }
 
 /* The "Pause motion" switch (header) ------------------------------------------------------------ */
@@ -1092,6 +1089,7 @@ li[data-st="over"] > .fx-due-st { border-color: var(--red-line); background: var
   .fx-al-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .fx-al-c { min-height: 0; }
 }
+@media (max-width: 360px) { .fx-al-path span:first-child, .fx-al-path i:first-of-type { display: none; } }
 @media (max-width: 520px) {
   .fx-al-path { gap: 4px; font-size: 10.5px; }
   .fx-al-path span { padding: 5px 7px; }

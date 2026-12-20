@@ -57,6 +57,16 @@
     $$("[data-repo-url]").forEach(function (el) { el.textContent = repo + ".git"; });
   })();
 
+  /* Tutorial links ---------------------------------------------------------------------------
+     Published, the tutorial sits next to this page (tutorial/). Opened from a copy of the
+     repository, the page is in site/ and the tutorial one folder up, so the links follow it. */
+  (function tutorialLinks() {
+    var fromRepo = window.location.protocol === "file:" || /\/site\/(index\.html)?$/.test(window.location.pathname);
+    if (!fromRepo) return;
+    var target = window.location.protocol === "file:" ? "../tutorial/index.html" : "../tutorial/";
+    $$("[data-tutorial-link]").forEach(function (a) { a.setAttribute("href", target); });
+  })();
+
   /* Navigation ------------------------------------------------------------------------------- */
   (function navigation() {
     var nav = $("#nav");

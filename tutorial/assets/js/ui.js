@@ -1,7 +1,7 @@
 // Interface strings. Course content lives in content/<lang>/; these are the words around it.
 export const UI = {
   en: {
-    brandSub: "Learn", navMap: "Map", navGlossary: "Glossary", navCheat: "Cheat sheet",
+    brandSub: "Learn", navMap: "Map", navGlossary: "Glossary", navCheat: "Cheat sheet", navSite: "Breakwater site",
     searchLabel: "Search the tutorial", searchPlaceholder: "How do I accept a risk?", settings: "Settings",
     baseLabel: "Address of your Breakwater", baseHelp: "\"Open in Breakwater\" buttons go to this address. Start it with python manage.py runlocal.",
     reset: "Reset my progress", save: "Save", resetConfirm: "Forget every module and quiz on this browser?",
@@ -39,7 +39,7 @@ export const UI = {
     simIntro: "Guided practice", simReset: "Start again", earned: "Done",
   },
   es: {
-    brandSub: "Aprender", navMap: "Mapa", navGlossary: "Glosario", navCheat: "Resumen",
+    brandSub: "Aprender", navMap: "Mapa", navGlossary: "Glosario", navCheat: "Resumen", navSite: "Sitio de Breakwater",
     searchLabel: "Buscar en el tutorial", searchPlaceholder: "¿Cómo acepto un riesgo?", settings: "Ajustes",
     baseLabel: "Dirección de tu Breakwater", baseHelp: "Los botones \"Abrir en Breakwater\" van a esta dirección. Levantalo con python manage.py runlocal.",
     reset: "Borrar mi progreso", save: "Guardar", resetConfirm: "¿Olvidar todos los módulos y repasos en este navegador?",

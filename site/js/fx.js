@@ -1,4 +1,4 @@
-/* Breakwater landing page: effects. No dependencies and no network requests.
+/* Pinkward landing page: effects. No dependencies and no network requests.
 
    How an effect works
    - The HTML is written in the effect's final, complete state: without JavaScript the page reads
@@ -145,60 +145,25 @@ function fxCount(el, to, ms, t) {
   t.frame(step);
 }
 
-/* 6 · A lit path from seen to proven -------------------------------------------------------------
-   Under the header, a thin line fills with the real scroll position, a dot lights as each section
-   of the menu is passed, and the menu marks the section on screen. It only answers the scroll. */
-FX.register("path", {
-  root: "#nav",
-  init: function (nav) {
-    var fill = fxq(".fx-path-fill", nav);
-    var track = fxq(".fx-path", nav);
-    var links = fxqa("#nav-links a[href^='#']");
-    var targets = links.map(function (a) { return document.getElementById(a.getAttribute("href").slice(1)); });
-    var dots = [];
-    var height = 0;
-    targets.forEach(function () {
-      var d = document.createElement("span");
-      d.className = "fx-path-dot";
-      track.appendChild(d);
-      dots.push(d);
+/* The menu marks the section on screen (not an animation: it only answers the scroll). -------- */
+(function () {
+  var links = fxqa("#nav-links a[href^='#']");
+  var targets = links.map(function (a) { return document.getElementById(a.getAttribute("href").slice(1)); });
+  var queued = false;
+  function update() {
+    queued = false;
+    var probe = window.innerHeight * 0.35;
+    links.forEach(function (a, k) {
+      var r = targets[k] && targets[k].getBoundingClientRect();
+      if (r && r.top <= probe && r.bottom > probe) a.setAttribute("aria-current", "true");
+      else a.removeAttribute("aria-current");
     });
-    function measure() {
-      height = document.documentElement.scrollHeight;
-      var range = Math.max(1, height - window.innerHeight);
-      targets.forEach(function (s, k) {
-        var at = s ? Math.min(1, Math.max(0, (s.getBoundingClientRect().top + window.scrollY - 90) / range)) : 0;
-        dots[k].style.setProperty("left", (at * 100).toFixed(2) + "%");
-        dots[k].dataset.at = at;
-      });
-    }
-    function update() {
-      if (document.documentElement.scrollHeight !== height) measure();
-      var range = Math.max(1, height - window.innerHeight);
-      var p = Math.min(1, Math.max(0, window.scrollY / range));
-      fill.style.setProperty("transform", "scaleX(" + p.toFixed(4) + ")");
-      dots.forEach(function (d) { d.classList.toggle("is-lit", p + 0.002 >= +d.dataset.at); });
-      var probe = window.innerHeight * 0.35;
-      links.forEach(function (a, k) {
-        var s = targets[k];
-        var r = s && s.getBoundingClientRect();
-        if (r && r.top <= probe && r.bottom > probe) a.setAttribute("aria-current", "true");
-        else a.removeAttribute("aria-current");
-      });
-    }
-    var queued = false;
-    function onScroll() {
-      if (queued) return;
-      queued = true;
-      window.requestAnimationFrame(function () { queued = false; update(); });
-    }
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", function () { measure(); onScroll(); });
-    window.addEventListener("load", function () { measure(); update(); });
-    measure();
-    update();
   }
-});
+  function onScroll() { if (!queued) { queued = true; window.requestAnimationFrame(update); } }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll);
+  update();
+})();
 
 /* 3 · Three counts under the headline climb once ------------------------------------------------ */
 FX.register("counts", {
@@ -303,18 +268,6 @@ FX.register("claims", {
   finish: function (r) { fxqa(".fx-claim", r).forEach(function (b) { b.classList.add("is-ok"); }); }
 });
 
-/* 5 · One company, followed down the page: the sketch draws itself and its systems light up ---- */
-FX.register("sketch", {
-  root: "#fx-sketch",
-  reset: function (r) { r.classList.remove("is-drawn"); fxqa(".fx-sk-m", r).forEach(function (m) { m.classList.remove("on"); }); },
-  play: function (r, t) {
-    t.after(60, function () { r.classList.add("is-drawn"); });
-    fxqa(".fx-sk-m", r).forEach(function (m, i) { t.after(1300 + i * 420, function () { m.classList.add("on"); }); });
-    t.after(4300, t.done);
-  },
-  finish: function (r) { r.classList.add("is-drawn"); fxqa(".fx-sk-m", r).forEach(function (m) { m.classList.add("on"); }); }
-});
-
 /* 1 · What the internet sees unfolds from one domain, with the same numbers as the sketch ----- */
 (function () {
   var END = { names: 12, addr: 5, cand: 3 };
@@ -344,7 +297,7 @@ FX.register("sketch", {
 })();
 
 /* 2 · Reads the record, sends nothing --------------------------------------------------------------
-   A scanner sweeps all 256 addresses and its count climbs into the thousands; Breakwater reads
+   A scanner sweeps all 256 addresses and its count climbs into the thousands; Pinkward reads
    public records, proves ownership, and connects once, to an address that is yours. */
 FX.register("lanes", {
   root: "#fx-lanes",
@@ -370,7 +323,7 @@ FX.register("lanes", {
     t.after(950, function () { r.dataset.step = "1"; });
     t.after(3450, function () { r.dataset.step = "2"; });
     t.after(4000, function () {
-      fxq("#fx-lanes-status").textContent = "The scanner made 5,020 connections to systems that are not yours. Breakwater made none.";
+      fxq("#fx-lanes-status").textContent = "The scanner made 5,020 connections to systems that are not yours. Pinkward made none.";
       t.done();
     });
   },
@@ -407,10 +360,10 @@ function fxRun(end) {
   var r = fxq("#fx-own");
   if (!r || !("IntersectionObserver" in window)) return;
   var SAY = ["",
-    "Step 1 of 4: Breakwater gives you one text record, made only for you.",
+    "Step 1 of 4: Pinkward gives you one text record, made only for you.",
     "Step 2 of 4: you add it to your domain's DNS, where anyone can read it.",
-    "Step 3 of 4: Breakwater looks the record up in public DNS. It matches.",
-    "Step 4 of 4: only now does anything about example.com appear, or get tested. Breakwater checks every proof again on its own."];
+    "Step 3 of 4: Pinkward looks the record up in public DNS. It matches.",
+    "Step 4 of 4: only now does anything about example.com appear, or get tested. Pinkward checks every proof again on its own."];
   function go(n) {
     if (n) r.dataset.step = n; else delete r.dataset.step;
     var cur = n || 4;
@@ -528,24 +481,7 @@ function fxRun(end) {
   });
 })();
 
-/* 12 · What changed: the certificate gauge settles on the days left --------------------------- */
-FX.register("gauge", {
-  root: "#fx-gauge",
-  reset: function (r) { r.classList.remove("is-set"); fxq(".fx-g-v", r).textContent = "30"; },
-  play: function (r, t) {
-    var v = fxq(".fx-g-v", r), start = null;
-    function step(now) {
-      if (start === null) start = now;
-      var p = Math.min(1, (now - start) / 1600);
-      v.textContent = Math.round(30 - 17 * (1 - Math.pow(1 - p, 3)));
-      if (p < 1) t.frame(step); else t.done();
-    }
-    t.after(200, function () { r.classList.add("is-set"); t.frame(step); });
-  },
-  finish: function (r) { r.classList.add("is-set"); fxq(".fx-g-v", r).textContent = "13"; }
-});
-
-/* 13 · What is open: doors you can count. Pick a door to read what it is and how to close it. ---- */
+/* 13 · What is open: pick a door to read what it is and how to close it (no motion). ----------- */
 (function () {
   var r = fxq("#fx-doors");
   if (!r) return;
@@ -554,90 +490,17 @@ FX.register("gauge", {
     doors.forEach(function (d) { d.setAttribute("aria-pressed", d === b ? "true" : "false"); });
     fxqa(".fx-dp", r).forEach(function (p) { p.classList.toggle("on", p.id === b.getAttribute("aria-controls")); });
   }
-  FX.register("doors", {
-    root: "#fx-doors",
-    init: function () { doors.forEach(function (b) { b.addEventListener("click", function () { FX.finish("doors"); pick(b); }); }); },
-    reset: function () { doors.forEach(function (d) { d.classList.remove("on"); }); fxq(".fx-dbig", r).textContent = "0"; },
-    play: function (root, t) {
-      var n = 0;
-      doors.forEach(function (d, i) {
-        t.after(300 + i * 450, function () { d.classList.add("on"); n += +fxq(".fx-dx", d).textContent.slice(1); fxq(".fx-dbig", r).textContent = n; });
-      });
-      t.after(300 + doors.length * 450 + 400, t.done);
-    },
-    finish: function () { doors.forEach(function (d) { d.classList.add("on"); }); fxq(".fx-dbig", r).textContent = "11"; }
-  });
+  doors.forEach(function (b) { b.addEventListener("click", function () { pick(b); }); });
 })();
 
-/* 10 · Which networks: a block is yours when three public records agree ------------------------ */
-FX.register("nets", {
-  root: "#fx-nets",
-  reset: function (r) { fxqa("[data-k]", r).forEach(function (k) { k.classList.remove("on"); }); },
-  play: function (r, t) {
-    fxqa("[data-k]", r).forEach(function (k) { t.after(200 + (k.dataset.k - 1) * 650, function () { k.classList.add("on"); }); });
-    t.after(4000, function () {
-      fxq(".fx-nets-say", r).textContent = "Three records agree: 192.0.2.0/24 is added to your networks. 203.0.113.0/24 is shared with other customers and left out.";
-      t.done();
-    });
-  },
-  finish: function (r) { fxqa("[data-k]", r).forEach(function (k) { k.classList.add("on"); }); }
-});
-
-/* 14 · Who else can get in: a key that only turns to read. The visitor can try to turn it to
-   write; it stops at the pin, and the reason is announced. ------------------------------------- */
-FX.register("key", {
-  root: "#fx-key",
-  init: function (r) {
-    var msg = fxq(".fx-kmsg", r), btn = fxq(".fx-try", r);
-    btn.addEventListener("click", function () {
-      FX.finish("key");
-      r.classList.remove("is-try");
-      void r.offsetWidth;
-      if (!FX.calm()) r.classList.add("is-try");
-      msg.textContent = "";
-      window.setTimeout(function () { msg.textContent = "It will not turn: the role has no write permission. Breakwater can only read settings."; }, 60);
-    });
-    r.addEventListener("animationend", function () { r.classList.remove("is-try"); });
-  },
-  reset: function (r) { r.classList.remove("is-on"); fxqa(".fx-reads li, .fx-found", r).forEach(function (l) { l.classList.remove("on"); }); },
-  play: function (r, t) {
-    t.after(300, function () { r.classList.add("is-on"); });
-    fxqa(".fx-reads li", r).forEach(function (l, i) { t.after(1200 + i * 170, function () { l.classList.add("on"); }); });
-    t.after(3600, function () { fxq(".fx-found", r).classList.add("on"); });
-    t.after(4100, t.done);
-  },
-  finish: function (r) { r.classList.add("is-on"); fxqa(".fx-reads li, .fx-found", r).forEach(function (l) { l.classList.add("on"); }); }
-});
-
-/* 22 · How it works, step 4: the reason it goes first, added up ---------------------------------
-   Each fact lights in turn and adds its points to the meter; the total sets the priority. The
-   numbers follow the real model (remediation/prioritization.py): 2 + 1 + 1 + 2 = 6 of 7. */
+/* 14 · Who else can get in: the key only turns to read. Trying to turn it to write says why not. */
 (function () {
-  var r = fxq("#fx-why");
-  if (!r || !("IntersectionObserver" in window)) return;
-  var rows = fxqa(".fx-why-rows li", r), cells = fxqa(".fx-why-meter i", r), n = fxq(".fx-why-n", r);
-  function fill(k) { cells.forEach(function (c, i) { c.classList.toggle("on", i < k); }); n.textContent = k; }
-  var run = fxRun(function () {
-    delete r.dataset.run;
-    rows.forEach(function (x) { x.classList.add("on"); });
-    fill(6);
-    fxq(".fx-why-say", r).textContent = "Score 6 of 7, so Immediate: fix within 3 days.";
-  });
-  fxOnShow(r, function () {
-    if (FX.calm()) return;
-    run.start();
-    r.dataset.run = "";
-    rows.forEach(function (x) { x.classList.remove("on"); });
-    fill(0);
-    var total = 0;
-    rows.forEach(function (row, i) {
-      var from = total;
-      total += +row.dataset.pts;
-      run.after(300 + i * 750, function () { row.classList.add("on"); });
-      for (var c = from; c < total; c++) (function (c) { run.after(450 + i * 750 + (c - from) * 130, function () { fill(c + 1); }); })(c);
-    });
-    run.after(3500, function () { r.dataset.run = "v"; });
-    run.after(4200, run.stop);
+  var r = fxq("#fx-key");
+  if (!r) return;
+  var msg = fxq(".fx-kmsg", r);
+  fxq(".fx-try", r).addEventListener("click", function () {
+    msg.textContent = "";
+    window.setTimeout(function () { msg.textContent = "It will not turn: the role has no write permission. Pinkward can only read settings."; }, 60);
   });
 })();
 
@@ -785,31 +648,6 @@ document.addEventListener("animationend", function (e) { if (e.animationName ===
   });
 })();
 
-/* 18 · Look-alike domains: two signatures before any takedown ------------------------------------
-   The first signature alone leaves the request waiting; a second, different person approves it. */
-FX.register("takedown", {
-  root: "#fx-td",
-  reset: function (r) { fxqa(".fx-td-sig, .fx-td-seal", r).forEach(function (e) { e.classList.remove("on"); }); fxq(".fx-td-seal b", r).textContent = "Waiting"; fxq(".fx-td-seal small", r).textContent = "for a second person"; },
-  play: function (r, t) {
-    t.after(300, function () { fxq('[data-s="1"]', r).classList.add("on"); fxq(".fx-td-say", r).textContent = "Signed by the first person. Waiting for a second person."; });
-    t.after(1900, function () { fxq('[data-s="2"]', r).classList.add("on"); });
-    t.after(2700, function () {
-      var seal = fxq(".fx-td-seal", r);
-      seal.classList.add("on");
-      fxq("b", seal).textContent = "Approved";
-      fxq("small", seal).textContent = "two different people signed";
-      fxStamp(seal);
-      fxq(".fx-td-say", r).textContent = "Approved by a second person. Ready to send to the registrar.";
-    });
-    t.after(3300, t.done);
-  },
-  finish: function (r) {
-    fxqa(".fx-td-sig, .fx-td-seal", r).forEach(function (e) { e.classList.add("on"); });
-    fxq(".fx-td-seal b", r).textContent = "Approved";
-    fxq(".fx-td-seal small", r).textContent = "two different people signed";
-  }
-});
-
 /* 16 · Product tour, mail in your name: from watching mail to refusing forgeries --------------------
    Six steps from p=none to p=reject. At each step three messages run to the mail check: your own
    pass, forged ones are delivered, sent to spam, then refused. Back and Next walk the steps. */
@@ -909,41 +747,6 @@ FX.register("takedown", {
   });
 })();
 
-/* 17 · Mail in your name: every sender, filed in its tray -------------------------------------------
-   Messages from the daily reports are filed one by one into four trays, and the counts climb. */
-(function () {
-  var r = fxq("#fx-tray");
-  if (!r) return;
-  var rows = fxqa(".fx-tray-rows li", r), now = fxq(".fx-tray-now", r);
-  var MAIL = [[0, "192.0.2.25 · office mail"], [1, "198.51.100.22 · invoicing"], [0, "192.0.2.26 · office mail"], [2, "lists.partner.example"], [3, "203.0.113.7 · unknown"], [0, "192.0.2.25 · office mail"], [1, "198.51.100.22 · invoicing"], [2, "lists.partner.example"]];
-  var PER = [3, 2, 2, 1];
-  function count(i, k) {
-    var b = fxq(".fx-tray-n b", rows[i]);
-    b.textContent = fxNum(+b.dataset.to * k / PER[i]);
-    rows[i].style.setProperty("--p", (k / PER[i]).toFixed(3));
-  }
-  FX.register("trays", {
-    root: "#fx-tray",
-    reset: function () { rows.forEach(function (x, i) { count(i, 0); x.classList.remove("hit"); }); now.textContent = "Waiting for the reports"; },
-    play: function (root, t) {
-      var seen = [0, 0, 0, 0];
-      MAIL.forEach(function (m, j) {
-        t.after(250 + j * 450, function () {
-          seen[m[0]]++;
-          count(m[0], seen[m[0]]);
-          now.textContent = "Filing: from " + m[1];
-          rows.forEach(function (x, i) { x.classList.toggle("hit", i === m[0]); });
-        });
-      });
-      t.after(250 + MAIL.length * 450 + 200, t.done);
-    },
-    finish: function () {
-      rows.forEach(function (x, i) { count(i, PER[i]); x.style.removeProperty("--p"); x.classList.remove("hit"); });
-      now.textContent = "All filed, from 22 daily reports";
-    }
-  });
-})();
-
 /* 21 · Product tour, attack paths: close one door and the chain comes apart -----------------------
    Lines are drawn between the real positions of the boxes (left to right, or top to bottom when
    the columns stack). Taking the admin page off the internet cuts the chain; pressing again undoes it. */
@@ -1010,7 +813,7 @@ FX.register("takedown", {
 
 /* 19 · Product tour, Who else can get in: vendor access that runs out on time ----------------------
    The date line runs from mid-November to today. When it passes a vendor's end date the access turns
-   past due and a problem opens by itself. The visitor can move the date. */
+   past due and a problem opens by itself. The visitor can move the date (no motion of its own). */
 (function () {
   var r = fxq("#fx-vend");
   if (!r) return;
@@ -1031,40 +834,8 @@ FX.register("takedown", {
     r.classList.toggle("is-early", !past);
     if (announce) say.textContent = date + ": " + (past ? "Harborlight IT Services is past its end date, so a problem opened." : "every vendor access is still within its end date.");
   }
-  FX.register("vendors", {
-    root: "#fx-vend",
-    init: function () {
-      input.addEventListener("input", function () { var v = +input.value; FX.finish("vendors"); at(v, true); });
-      at(TODAY);
-    },
-    reset: function () { at(75); },
-    play: function (root, t) {
-      for (var k = 1; k <= 8; k++) (function (k) { t.after(200 + k * 380, function () { at(75 + k * 4, k === 8); }); })(k);
-      t.after(200 + 8 * 380 + 400, t.done);
-    },
-    finish: function () { if (r.getAttribute("data-state") !== "done") at(TODAY); }
-  });
-})();
-
-/* 25 · Also in the app: one ticket, start to finish ------------------------------------------------
-   Five stops light in order; marking it done is not the end, the retest closes it. */
-(function () {
-  var r = fxq("#fx-tk");
-  if (!r) return;
-  var stops = fxqa(".fx-tk-s", r), loop = fxq(".fx-tk-loop", r);
-  FX.register("ticket", {
-    root: "#fx-tk",
-    reset: function () { stops.forEach(function (s) { s.classList.remove("on", "is-seg"); }); loop.classList.remove("on"); },
-    play: function (root, t) {
-      stops.forEach(function (s, i) {
-        t.after(150 + i * 800, function () { s.classList.add("on"); });
-        t.after(450 + i * 800, function () { s.classList.add("is-seg"); });
-      });
-      t.after(4300, function () { loop.classList.add("on"); });
-      t.after(4700, t.done);
-    },
-    finish: function () { stops.forEach(function (s) { s.classList.add("on", "is-seg"); }); loop.classList.add("on"); }
-  });
+  input.addEventListener("input", function () { at(+input.value, true); });
+  at(TODAY);
 })();
 
 /* 26 · Safety band: the guard asks three questions before every connection ------------------------
@@ -1133,8 +904,8 @@ FX.register("takedown", {
 })();
 
 /* 27 · Safety band: the level staircase ------------------------------------------------------------
-   The four levels are a radio group drawn as stairs. Once, on entry, it climbs from level 0 to 3 so
-   the rising sign-off is visible; then any step can be chosen by tap, click or arrow keys. */
+   The four levels are a radio group drawn as stairs: any step can be chosen by tap, click or arrow
+   keys. It opens on level 3, where every sign-off is visible (no motion). */
 (function () {
   var r = fxq("#fx-lvl");
   if (!r) return;
@@ -1150,7 +921,6 @@ FX.register("takedown", {
     if (focus) steps[lvl].focus();
   }
   function user(l, focus) {
-    FX.finish("levels");
     set(l, focus);
     var p = panels[lvl];
     fxq(".fx-lvl-say", r).textContent = fxq("h4", p).textContent + ". " + fxq("p", p).textContent + " Needs: " + fxqa(".fx-lvl-needs li", p).map(function (li) { return li.textContent; }).join(", ") + ".";
@@ -1164,16 +934,7 @@ FX.register("takedown", {
       else if (e.key === "End") { e.preventDefault(); user(3, true); }
     });
   });
-  FX.register("levels", {
-    root: "#fx-lvl",
-    init: function () { set(3); },
-    reset: function () { set(0); },
-    play: function (root, t) {
-      [1, 2, 3].forEach(function (l) { t.after(l * 950, function () { set(l); }); });
-      t.after(3400, t.done);
-    },
-    finish: function () { if (r.getAttribute("data-state") !== "done") set(3); }
-  });
+  set(3);
 })();
 
 /* 28 · Detection drills: a drill you can time ----------------------------------------------------
@@ -1229,8 +990,7 @@ FX.register("takedown", {
 /* 29 · How it's built: a record nobody can quietly rewrite -----------------------------------------
    Five activity-record events, each with the real SHA-256 of (previous hash | time|who|what).
    "Change event 3" moves one date by a year: its hash changes, so event 4's "previous" no longer
-   matches and the chain shows broken from there. "Restore" puts it back. On entry the links are
-   written one after the other. */
+   matches and the chain shows broken from there. "Restore" puts it back (no motion). */
 (function () {
   var r = fxq("#fx-hc");
   if (!r) return;
@@ -1248,13 +1008,8 @@ FX.register("takedown", {
     change.disabled = broken;
     restore.disabled = !broken;
   }
-  change.addEventListener("click", function () { FX.finish("chain"); set(true); restore.focus(); });
-  restore.addEventListener("click", function () { FX.finish("chain"); set(false); change.focus(); });
-  FX.register("chain", {
-    root: "#fx-hc",
-    play: function (root, t) { t.after(2300, t.done); },
-    finish: function () {}
-  });
+  change.addEventListener("click", function () { set(true); restore.focus(); });
+  restore.addEventListener("click", function () { set(false); change.focus(); });
 })();
 
 /* 30 · Who it is for, advisers: every client on one chart ------------------------------------------
@@ -1282,89 +1037,6 @@ FX.register("takedown", {
     finish: function () { scores.forEach(function (b) { b.textContent = b.getAttribute("data-to"); }); }
   });
 })();
-
-/* 31 · Who it is for, sign-off: one page your boss can read ---------------------------------------
-   The summary report writes itself once: the score climbs from September's 15 to 24 as its line is
-   drawn, then what was fixed, what is still open and what is needed from you appear in turn. */
-FX.register("report", {
-  root: "#fx-rp",
-  reset: function (r) { fxq(".fx-rp-num b", r).textContent = "15"; },
-  play: function (r, t) {
-    var b = fxq(".fx-rp-num b", r), start = null;
-    t.after(200, function () {
-      t.frame(function tick(now) {
-        if (start === null) start = now;
-        var p = Math.min(1, (now - start) / 1100);
-        b.textContent = String(Math.round(15 + 9 * (1 - Math.pow(1 - p, 3))));
-        if (p < 1) t.frame(tick);
-      });
-    });
-    t.after(2700, t.done);
-  },
-  finish: function (r) { fxq(".fx-rp-num b", r).textContent = "24"; }
-});
-
-/* 32 · Get started: the install types itself once -------------------------------------------------
-   The three commands type out one after the other. The whole command is there from the start, only
-   dimmed until it is typed, so each Copy button copies it at any moment; Skip typing ends it. */
-(function () {
-  var r = fxq("#fx-ty");
-  if (!r) return;
-  var cmds = fxqa(".cmd-text", r).map(function (el) {
-    var segs = [], walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), n, list = [];
-    while ((n = walk.nextNode())) list.push(n);
-    list.forEach(function (t) {
-      var on = document.createElement("span"), off = document.createElement("span");
-      off.className = "fx-ty-off";
-      off.textContent = t.data;
-      t.parentNode.insertBefore(on, t);
-      t.parentNode.replaceChild(off, t);
-      segs.push({ on: on, off: off, full: off.textContent });
-    });
-    return { segs: segs, len: segs.reduce(function (a, g) { return a + g.full.length; }, 0) };
-  });
-  function type(c, k) {
-    var left = k, mark = null;
-    c.segs.forEach(function (g) {
-      var m = Math.max(0, Math.min(g.full.length, left));
-      left -= g.full.length;
-      g.on.textContent = g.full.slice(0, m);
-      g.off.textContent = g.full.slice(m);
-      g.on.classList.remove("fx-ty-at");
-      if (m > 0) mark = g.on;
-    });
-    if (mark && k < c.len) mark.classList.add("fx-ty-at");
-  }
-  function all(done) { cmds.forEach(function (c) { type(c, done ? c.len : 0); }); }
-  fxq(".fx-ty-skip", r).addEventListener("click", function () {
-    FX.finish("typing");
-    var status = fxq("#copy-status");
-    if (status) status.textContent = "All three commands shown.";
-    fxq(".copy", r).focus();
-  });
-  FX.register("typing", {
-    root: "#fx-ty",
-    reset: function () { all(false); },
-    play: function (root, t) {
-      var at = 250;
-      cmds.forEach(function (c) {
-        var per = Math.min(32, 1300 / c.len);
-        for (var i = 1; i <= c.len; i++) (function (i, ms) { t.after(ms, function () { type(c, i); }); })(i, at + i * per);
-        at += c.len * per + 350;
-      });
-      t.after(at, t.done);
-    },
-    finish: function () { all(true); }
-  });
-})();
-
-/* 33 · Close: quiet when nothing is wrong ---------------------------------------------------------
-   Above the footer the loop see, prove, fix, verify closes once, then the hard limits light one by
-   one. CSS does the drawing; the main button is never covered or delayed. */
-FX.register("close", {
-  root: "#fx-end",
-  play: function (root, t) { t.after(3600, t.done); }
-});
 
 /* 20 · Glossary notes on acronyms -----------------------------------------------------------------
    Each marked acronym is a button. Tap or click pins its note open; keyboard focus and a mouse

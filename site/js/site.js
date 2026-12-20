@@ -1,4 +1,4 @@
-/* Breakwater landing page. No dependencies and no network requests: everything here is local. */
+/* Pinkward landing page. No dependencies and no network requests: everything here is local. */
 (function () {
   "use strict";
 
@@ -69,12 +69,8 @@
 
   /* Navigation ------------------------------------------------------------------------------- */
   (function navigation() {
-    var nav = $("#nav");
     var toggle = $("#nav-toggle");
     var links = $("#nav-links");
-    function onScroll() { nav.classList.toggle("is-scrolled", window.scrollY > 8); }
-    window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
     function close() { links.classList.remove("is-open"); toggle.setAttribute("aria-expanded", "false"); }
     toggle.addEventListener("click", function () {
       var open = links.classList.toggle("is-open");
@@ -103,15 +99,6 @@
     }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
     items.forEach(function (el) { io.observe(el); });
   })();
-
-  /* Spotlight cards --------------------------------------------------------------------------- */
-  $$(".spot").forEach(function (card) {
-    card.addEventListener("pointermove", function (e) {
-      var r = card.getBoundingClientRect();
-      card.style.setProperty("--mx", e.clientX - r.left + "px");
-      card.style.setProperty("--my", e.clientY - r.top + "px");
-    });
-  });
 
   /* First screen: one problem goes from Found to Verified fixed ---------------------------------
      The page is written in its final state. With motion allowed, the trail replays once: earlier

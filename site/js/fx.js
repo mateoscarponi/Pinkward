@@ -1130,14 +1130,15 @@ document.addEventListener("animationend", function (e) {
 })();
 
 /* 28 · Detection drills: a drill you can time ----------------------------------------------------
-   Run a drill sends one harmless connection through the guard to 192.0.2.21:6379. The clock runs
-   until the visitor's own alarm rings at 00:38 and reports back at 00:39; then the Public web apps
-   cell turns to Caught and the counts move from 11 to 12. It plays once on entry, and again on
-   every press of the button. */
+   Run a drill sends one harmless connection through the guard to 192.0.2.21:6379 (the rule is the
+   one the app generates for that service, suricata:1018003). The route is inked as it travels, the
+   clock runs until the visitor's own alarm rings at 00:38, the Public web apps cell changes from
+   pencil to Caught and the totals move from 11 to 12; at 00:39 the alert is back and the result is
+   pressed like a seal. About 4 s. It plays once on entry, and again on every press of the button. */
 (function () {
   var r = fxq("#fx-al");
   if (!r) return;
-  var time = fxq(".fx-al-time", r), steps = fxqa(".fx-al-steps li", r), cell = fxq("[data-drill]", r);
+  var time = fxq(".fx-al-time", r), steps = fxqa(".fx-al-steps li", r), cell = fxq("[data-drill]", r), res = fxq(".fx-al-res", r);
   var say = fxq(".fx-al-say", r), asked = false;
   function clock(s) { time.textContent = "00:" + (s < 10 ? "0" : "") + s; }
   function at(step, hit) {
@@ -1152,11 +1153,11 @@ document.addEventListener("animationend", function (e) {
   fxq(".fx-al-run", r).addEventListener("click", function () { asked = true; FX.replay("drill"); });
   FX.register("drill", {
     root: "#fx-al-d",
-    reset: function () { clock(0); at(-1, false); cell.classList.remove("is-new"); },
+    reset: function () { clock(0); at(-1, false); cell.classList.remove("is-new"); res.classList.remove("fx-stamp-drop"); },
     play: function (root, t) {
-      t.after(100, function () { at(0, false); });
-      t.after(500, function () { clock(1); at(1, false); });
-      t.after(800, function () {
+      t.after(120, function () { at(0, false); });
+      t.after(520, function () { clock(1); at(1, false); });
+      t.after(820, function () {
         var start = null;
         t.frame(function tick(now) {
           if (start === null) start = now;
@@ -1165,8 +1166,8 @@ document.addEventListener("animationend", function (e) {
           if (p < 1) { t.frame(tick); return; }
           at(2, true);
           cell.classList.add("is-new");
-          t.after(450, function () { clock(39); at(3, true); });
-          t.after(800, t.done);
+          t.after(420, function () { clock(39); at(3, true); res.classList.add("fx-stamp-drop"); });
+          t.after(1150, t.done);
         });
       });
     },

@@ -1327,69 +1327,100 @@ li.is-flip .fx-due-st { animation: fx-due-flip 0.6s var(--ease); }
   .fx-lvl-n { color: var(--band-text); font-size: 12px; }
 }
 
-/* 28 · Detection drills: a drill you can time ------------------------------------------------------ */
+/* 28 · Detection drills: a drill you can time ------------------------------------------------------
+   Left, the drill sheet: a serif clock over a double rule, the route the harmless connection takes
+   (pencilled, then inked in burgundy as it travels), the four timed steps, and the result pressed
+   in green like the Verified fixed seal, because a caught alarm is proof. Right, the ATT&CK ledger:
+   ruled cells, missed ones with a red rule, untested ones pencilled; the drilled cell changes from
+   pencil to ink and the totals under the double rule move from 11 to 12. */
 .fx-al { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 18px; align-items: start; }
-.fx-al-target { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; padding-bottom: 16px; border-bottom: 1px dashed var(--line-3); }
+.fx-al-target { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; padding-bottom: 16px; border-bottom: 1px solid var(--line-2); }
 .fx-al-target p { margin: 0; }
-.fx-al-target b { display: block; font-size: 16px; font-family: var(--serif); font-weight: 500; }
-.fx-al-target .mono { display: block; margin-top: 2px; color: var(--text-3); font-size: 12.5px; }
-.fx-al-clock { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin: 18px 0 12px; }
+.fx-al-target b { display: block; font: 500 19px/1.25 var(--serif); }
+.fx-al-target .mono { display: block; margin-top: 3px; color: var(--text-3); font-size: 12.5px; }
 .fx-al-k { color: var(--text-3); font: 500 11px/1.4 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; }
-.fx-al-time { color: var(--accent); font-size: clamp(38px, 4.4vw, 52px); font-weight: 500; line-height: 1; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; font-family: var(--serif); font-weight: 500; }
-.fx-al-path { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; color: var(--text-2); font: 500 11.5px/1 var(--mono); }
-.fx-al-path span { padding: 6px 9px; border-radius: var(--r); border: 1px solid var(--line-2); background: var(--panel-2); white-space: nowrap; transition: color 0.3s, border-color 0.3s, background 0.3s; }
-.fx-al-path .fx-al-guard, .fx-al-path .fx-al-ring { border-color: var(--accent-line); background: var(--accent-faint); color: var(--accent); }
-.fx-al-path i { position: relative; flex: 1; min-width: 10px; height: 2px; overflow: hidden; background: var(--line-2); }
-.fx-al-path i::after { content: ""; position: absolute; inset: 0; background: var(--accent-2); transform-origin: 0 50%; transition: transform 0.35s ease-out; }
-.fx-al-steps { position: relative; margin: 0; padding: 0; list-style: none; }
-.fx-al-steps::before { content: ""; position: absolute; left: 7px; top: 16px; bottom: 16px; width: 2px; background: var(--line-2); }
-.fx-al-steps li { position: relative; display: grid; grid-template-columns: 16px 46px minmax(0, 1fr); gap: 12px; align-items: start; padding: 8px 0; font-size: 14.5px; transition: color 0.3s; }
-.fx-al-steps li::before { content: ""; position: relative; z-index: 1; width: 16px; height: 16px; margin-top: 3px; border-radius: 50%; border: 2px solid var(--blue-dot); background: var(--blue-dot); box-sizing: border-box; transition: background 0.3s, border-color 0.3s; }
-.fx-al-steps li[data-step="2"]::before { border-color: var(--amber-dot); background: var(--amber-dot); }
-.fx-al-steps li[data-step="3"]::before { border-color: var(--green-dot); background: var(--green-dot); }
-.fx-al-steps li > .mono { padding-top: 2px; color: var(--text-3); font-size: 12.5px; }
-.fx-al-res { display: flex; align-items: center; gap: 12px; margin: 12px 0 0; padding: 13px 16px; border-radius: var(--r); border: 1px solid var(--green-line); background: var(--green-bg); font-size: 14.5px; transition: opacity 0.35s; }
-.fx-al-res .i { width: 20px; height: 20px; color: var(--green); stroke-width: 2.4; }
-.fx-al-res b { color: var(--green); }
-.fx-al-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; font-size: 14.5px; }
-.fx-al-h .muted { font-size: 13px; }
-.fx-al-note { margin: 4px 0 14px; color: var(--text-3); font-size: 13px; }
-.fx-al-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
-.fx-al-c { display: flex; flex-direction: column; gap: 3px; min-height: 76px; padding: 9px 10px; border-radius: var(--r); border: 1px solid var(--line-2); background: var(--panel-2); font-size: 12px; line-height: 1.3; transition: background 0.3s, border-color 0.3s; }
-.fx-al-c b { font-size: 12px; font-weight: 500; }
-.fx-al-c em { margin-top: auto; font: 500 10.5px/1.2 var(--mono); font-style: normal; letter-spacing: 0.06em; text-transform: uppercase; }
-.fx-al-c.is-ok { border-color: var(--green-line); background: var(--green-bg); }
-.fx-al-c.is-ok b, .fx-al-c.is-ok em { color: var(--green); }
-.fx-al-c.is-bad { border-color: var(--red-line); background: var(--red-bg); }
-.fx-al-c.is-bad b, .fx-al-c.is-bad em { color: var(--red); }
-.fx-al-c.is-none { border-style: dashed; border-color: var(--line-3); }
-.fx-al-c.is-none b, .fx-al-c.is-none em { color: var(--text-3); }
-.fx-al-c.is-new { animation: fx-al-ping 0.7s ease-out; }
-@keyframes fx-al-ping { from { box-shadow: 0 0 0 0 rgba(110, 138, 106, 0.6); } to { box-shadow: 0 0 0 10px rgba(110, 138, 106, 0); } }
-.fx-al-leg { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 14px 0 0; color: var(--text-3); font-size: 13px; }
-.fx-al-leg span::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 7px; border-radius: var(--r); vertical-align: -1px; }
-.fx-al-leg .is-ok::before { background: var(--green-dot); }
-.fx-al-leg .is-bad::before { background: var(--red-dot); }
-.fx-al-leg .is-none::before { border: 1px dashed var(--gray-dot); }
-.fx-al-leg b { color: var(--text); font-weight: 600; }
-/* While the drill runs: what has not happened yet is dimmed, never hidden. */
+.fx-al-clock { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin: 18px 0 14px; padding-bottom: 10px; border-bottom: 3px double var(--line-3); }
+.fx-al-time { color: var(--accent); font: 400 clamp(44px, 5vw, 60px)/1 var(--serif); letter-spacing: -0.01em; font-variant-numeric: tabular-nums lining-nums; }
+
+/* the route of the drill */
+.fx-al-path { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; color: var(--text-2); font: 500 11.5px/1 var(--mono); }
+.fx-al-path span { padding: 6px 0; white-space: nowrap; transition: color 0.3s, border-color 0.3s, background-color 0.3s; }
+.fx-al-path .fx-al-guard { color: var(--brass-ink); box-shadow: inset 0 -1px 0 var(--brass); }
+.fx-al-path .fx-al-ring { padding: 5px 9px; border: 1px solid var(--accent); border-radius: var(--r); background: var(--accent-faint); color: var(--accent); }
+.fx-al-path i { position: relative; flex: 1; min-width: 12px; height: 1px; border-top: 1px dashed var(--line-3); }
+.fx-al-path i::after { content: ""; position: absolute; left: 0; right: 0; top: -1.5px; height: 2px; background: var(--accent); transform-origin: 0 50%; transition: transform 0.35s var(--ease); }
+
+/* the four timed steps */
+.fx-al-steps { margin: 0; padding: 0; list-style: none; }
+.fx-al-steps li { display: grid; grid-template-columns: 12px 44px minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14.5px; line-height: 1.45; transition: color 0.3s; }
+.fx-al-steps li::before { content: ""; width: 9px; height: 9px; border-radius: 50%; border: 1px solid var(--accent); background: var(--accent); transform: translateY(-1px); transition: background-color 0.3s, border-color 0.3s; }
+.fx-al-steps li > .mono { color: var(--text-3); font-size: 12.5px; }
+
+/* the result, pressed like the Verified fixed seal (effect 24) */
+.fx-al-slot { position: relative; display: flex; align-items: center; min-height: 74px; margin-top: 12px; }
+.fx-al-res {
+  --rot: -1.5deg; position: relative; display: inline-flex; align-items: center; gap: 12px; margin: 0; padding: 9px 16px 9px 10px; border: 2px solid var(--green); border-radius: var(--r);
+  background: var(--panel-2); color: var(--green); box-shadow: inset 0 0 0 3px var(--panel-2), inset 0 0 0 4px var(--green); transform: rotate(var(--rot)); transform-origin: 30% 60%;
+}
+.fx-al-res > .i { width: 30px; height: 30px; flex: none; padding: 7px; border-radius: 50%; background: var(--green); color: #ffffff; stroke-width: 2.6; }
+.fx-al-res > span { display: flex; flex-direction: column; gap: 2px; }
+.fx-al-res b { font: 500 21px/1.1 var(--serif); }
+.fx-al-res .mono { font-size: 11.5px; }
+.fx-al-res::after { content: ""; position: absolute; inset: -3px; border-radius: 3px; box-shadow: 0 0 0 1px rgba(44, 106, 58, 0.25), 0 0 10px 1px rgba(44, 106, 58, 0.18); opacity: 0; pointer-events: none; }
+.fx-al-res.fx-stamp-drop::after { animation: fx-stamp-ink 0.9s ease-out both; }
+.fx-al-slot::before {
+  content: "Waiting for the alert"; position: absolute; left: 0; top: 50%; display: flex; align-items: center; min-height: 54px; margin-top: -27px; padding: 0 16px;
+  border: 1px dashed var(--line-3); border-radius: var(--r); color: var(--text-3); font: italic 400 17px/1 var(--serif); opacity: 0; transition: opacity 0.12s 0.3s;
+}
+
+/* the ATT&CK ledger */
+.fx-al-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.fx-al-h b { font: 500 19px/1.25 var(--serif); }
+.fx-al-note { margin: 4px 0 14px; color: var(--text-3); font: italic 400 15px/1.4 var(--serif); }
+.fx-al-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line-2); border-left: 1px solid var(--line-2); }
+.fx-al-c { position: relative; display: flex; flex-direction: column; gap: 2px; min-height: 84px; padding: 9px 10px 8px; border-right: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); background: var(--panel-2); font-size: 12.5px; line-height: 1.3; transition: background-color 0.3s, color 0.3s; }
+.fx-al-c b { color: var(--text-3); font-size: 11.5px; font-weight: 500; }
+.fx-al-c span { color: var(--text); }
+.fx-al-c em { margin-top: auto; padding-top: 4px; font: 500 10.5px/1.2 var(--mono); font-style: normal; letter-spacing: 0.1em; text-transform: uppercase; }
+.fx-al-c.is-ok em { color: var(--green); }
+.fx-al-c.is-ok em::before { content: "✓ "; letter-spacing: 0; }
+.fx-al-c.is-bad { box-shadow: inset 3px 0 0 var(--red-dot); }
+.fx-al-c.is-bad em { color: var(--red); }
+.fx-al-c.is-none { background: var(--panel); }
+.fx-al-c.is-none::after { content: ""; position: absolute; inset: 4px; border: 1px dashed var(--line-3); pointer-events: none; }
+.fx-al-c.is-none span, .fx-al-c.is-none em { color: var(--text-3); }
+.fx-al-c.is-new em { display: inline-block; animation: fx-stamp 0.62s both; }
+.fx-al-tot { display: flex; flex-wrap: wrap; gap: 4px 26px; margin: 14px 0 0; padding-top: 10px; border-top: 3px double var(--line-3); color: var(--text-3); font: 500 11px/1.4 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; }
+.fx-al-tot span { display: inline-flex; align-items: baseline; gap: 8px; }
+.fx-al-tot b { font: 400 28px/1 var(--serif); letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.fx-al-tot .is-ok b { color: var(--green); }
+.fx-al-tot .is-bad b { color: var(--red); }
+.fx-al-tot .is-none b { color: var(--text-2); }
+
+/* While the drill runs: what has not happened yet is pencilled or dimmed, never hidden. */
 #fx-al-d[data-state="idle"] .fx-al-path i::after, #fx-al-d[data-state="playing"] .fx-al-path i::after { transform: scaleX(0); }
 #fx-al[data-step="1"] .fx-al-path i:nth-of-type(-n+2)::after, #fx-al[data-step="2"] .fx-al-path i::after, #fx-al[data-step="3"] .fx-al-path i::after { transform: scaleX(1); }
-#fx-al-d[data-state="idle"] .fx-al-ring, #fx-al[data-step="0"] .fx-al-ring, #fx-al[data-step="1"] .fx-al-ring { border-color: var(--line-2); background: var(--panel-2); color: var(--text-3); }
+#fx-al-d[data-state="idle"] .fx-al-ring, #fx-al[data-step="0"] .fx-al-ring, #fx-al[data-step="1"] .fx-al-ring { border-style: dashed; border-color: var(--line-3); background: transparent; color: var(--text-3); }
 #fx-al-d[data-state="idle"] .fx-al-steps li:not(.on), #fx-al-d[data-state="playing"] .fx-al-steps li:not(.on) { color: var(--text-3); }
-#fx-al-d[data-state="idle"] .fx-al-steps li:not(.on)::before, #fx-al-d[data-state="playing"] .fx-al-steps li:not(.on)::before { border-color: var(--line-3); background: var(--panel-2); }
-#fx-al-d[data-state="idle"] .fx-al-res, #fx-al:not([data-step="3"]) #fx-al-d[data-state="playing"] .fx-al-res { opacity: 0.35; }
+#fx-al-d[data-state="idle"] .fx-al-steps li:not(.on)::before, #fx-al-d[data-state="playing"] .fx-al-steps li:not(.on)::before { border-style: dashed; border-color: var(--line-3); background: transparent; }
+#fx-al-d[data-state="idle"] .fx-al-time, #fx-al[data-step="0"] .fx-al-time, #fx-al[data-step="1"] .fx-al-time { color: var(--text-2); }
+#fx-al-d[data-state="idle"] .fx-al-slot::before, #fx-al:not([data-step="3"]) #fx-al-d[data-state="playing"] .fx-al-slot::before { opacity: 1; transition: none; }
+#fx-al-d[data-state="idle"] .fx-al-res, #fx-al:not([data-step="3"]) #fx-al-d[data-state="playing"] .fx-al-res { opacity: 0; }
+
 @media (max-width: 960px) { .fx-al { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 640px) {
   .fx-al-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .fx-al-c { min-height: 0; }
+  .fx-al-tot { gap: 4px 18px; }
 }
-@media (max-width: 360px) { .fx-al-path span:first-child, .fx-al-path i:first-of-type { display: none; } }
 @media (max-width: 520px) {
-  .fx-al-path { gap: 4px; font-size: 10.5px; }
-  .fx-al-path span { padding: 5px 7px; }
+  .fx-al-path { gap: 6px; font-size: 10.5px; }
   .fx-al-path .fx-al-ip, .fx-al-path i:nth-of-type(3) { display: none; }
+  .fx-al-res { --rot: -1deg; max-width: calc(100% - 6px); gap: 10px; padding: 8px 12px 8px 8px; }
+  .fx-al-res b { font-size: 19px; }
+  .fx-al-res .mono { font-size: 10.5px; }
 }
+@media (max-width: 360px) { .fx-al-path .fx-al-from, .fx-al-path i:first-of-type { display: none; } }
 
 /* 29 · How it's built: a record nobody can quietly rewrite ----------------------------------------- */
 .fx-hc { margin-top: 22px; padding: clamp(20px, 3vw, 32px); border-radius: var(--r); border: 1px solid var(--line-2); background: var(--panel-2); box-shadow: var(--shadow-sm); }

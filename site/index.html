@@ -984,23 +984,25 @@
       <div class="fx-al" id="fx-al" data-reveal>
         <div class="card fx-al-drill" id="fx-al-d">
           <div class="fx-al-target">
-            <p><b>Drill on the database</b><span class="mono">192.0.2.21:6379 · alarm rule 1018003</span></p>
+            <p><b>Drill on the database</b><span class="mono">192.0.2.21:6379 · rule suricata:1018003</span></p>
             <button type="button" class="btn btn-primary btn-sm fx-al-run"><svg class="i"><use href="#i-bell"/></svg>Run a drill</button>
           </div>
-          <p class="fx-al-clock"><span class="fx-al-k">Time until your alarm rang</span><span class="fx-al-time mono">00:39</span></p>
-          <p class="fx-al-path" aria-hidden="true"><span>Pinkward</span><i></i><span class="fx-al-guard">guard · yours</span><i></i><span class="mono fx-al-ip">192.0.2.21</span><i></i><span class="fx-al-ring">your alarm</span></p>
+          <p class="fx-al-clock"><span class="fx-al-k">Time until your alarm rang</span><span class="fx-al-time" role="timer" aria-label="Time until your alarm rang">00:39</span></p>
+          <p class="fx-al-path" aria-hidden="true"><span class="fx-al-from">Pinkward</span><i></i><span class="fx-al-guard">guard · yours</span><i></i><span class="fx-al-ip">192.0.2.21</span><i></i><span class="fx-al-ring">your alarm</span></p>
           <ol class="fx-al-steps">
-            <li class="on" data-step="0"><span class="mono">00:00</span><span>Drill starts on <span class="mono">192.0.2.21:6379</span></span></li>
-            <li class="on" data-step="1"><span class="mono">00:01</span><span>One harmless connection goes through the guard</span></li>
-            <li class="on" data-step="2"><span class="mono">00:38</span><span>Your network alarm (Suricata) raises an alert</span></li>
-            <li class="on" data-step="3"><span class="mono">00:39</span><span>The alert reports back to Pinkward</span></li>
+            <li class="on"><span class="mono">00:00</span><span>Drill starts on <span class="mono">192.0.2.21:6379</span></span></li>
+            <li class="on"><span class="mono">00:01</span><span>One harmless connection goes through the guard</span></li>
+            <li class="on"><span class="mono">00:38</span><span>Your network alarm (Suricata) raises an alert</span></li>
+            <li class="on"><span class="mono">00:39</span><span>The alert reports back to Pinkward</span></li>
           </ol>
-          <p class="fx-al-res"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><b>Caught in 38 s.</b> Public web apps (T1190) now counts as caught.</span></p>
+          <div class="fx-al-slot">
+            <p class="fx-al-res"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><b>Caught in 38 s</b><span class="mono">public web apps (T1190) now counts as caught</span></span></p>
+          </div>
           <p class="sr-only fx-al-say" aria-live="polite"></p>
         </div>
 
         <div class="card fx-al-att">
-          <div class="fx-al-h"><b>Attacks your alarms catch</b><span class="muted">MITRE ATT&amp;CK · last 90 days</span></div>
+          <div class="fx-al-h"><b>Attacks your alarms catch</b><span class="fx-al-k">MITRE ATT&amp;CK · last 90 days</span></div>
           <p class="fx-al-note">A public catalogue of attack techniques, each with a code.</p>
           <ul class="fx-al-grid">
             <li class="fx-al-c is-ok" data-drill title="Exploit Public-Facing Application"><b class="mono">T1190</b><span>Public web apps</span><em>Caught</em></li>
@@ -1020,7 +1022,7 @@
             <li class="fx-al-c is-none" title="External Remote Services, industrial control systems"><b class="mono">T0822</b><span>Industrial remote access</span><em>Not tested</em></li>
             <li class="fx-al-c is-none" title="Remote Services, industrial control systems"><b class="mono">T0886</b><span>Industrial remote services</span><em>Not tested</em></li>
           </ul>
-          <p class="fx-al-leg"><span class="is-ok">Caught <b class="fx-al-n-ok">12</b></span><span class="is-bad">Missed <b>2</b></span><span class="is-none">Not tested <b class="fx-al-n-none">2</b></span></p>
+          <p class="fx-al-tot"><span class="is-ok"><b class="fx-al-n-ok">12</b> caught</span><span class="is-bad"><b>2</b> missed</span><span class="is-none"><b class="fx-al-n-none">2</b> not tested</span></p>
         </div>
       </div>
     </div>

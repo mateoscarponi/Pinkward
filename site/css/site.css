@@ -195,7 +195,7 @@ b, strong { font-weight: 600; }
 .pc-side .pc-k:first-child { margin-top: 2px; }
 .pc-side span { display: flex; justify-content: space-between; padding: 5px 16px; color: var(--text-2); }
 .pc-side span.on { background: var(--panel-2); box-shadow: inset 2px 0 0 var(--accent); color: var(--text); font-weight: 600; }
-.pc-side span b { padding: 0 6px; border-radius: 9px; background: var(--red-bg); color: var(--red); font-size: 11px; font-weight: 600; }
+.pc-side span b { padding: 0 6px; border-radius: var(--r); background: var(--red-bg); color: var(--red); font-size: 11px; font-weight: 600; }
 .pc-body { min-width: 0; padding: 18px 22px 20px; }
 .pc-crumb { margin: 0 0 10px; color: var(--text-2); font-size: 11px; }
 .pc-head { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
@@ -561,7 +561,7 @@ h3, h4 { font-family: var(--serif); font-weight: 500; letter-spacing: -0.01em; }
 .a-small { fill: var(--text-3); font: 400 11.5px var(--mono); text-anchor: middle; }
 .a-guard rect { fill: var(--accent-faint); stroke: var(--accent); stroke-width: 1.5; }
 .a-guard text { fill: var(--text); font: 600 13px var(--sans); text-anchor: middle; }
-.a-target rect { stroke: var(--green-dot); }
+.a-target rect { stroke: var(--brass-ink); }
 .arch-legend { margin: 12px 4px 0; color: var(--text-3); font-size: 13px; line-height: 1.6; }
 .arch-legend b { color: var(--text-2); font-weight: 600; }
 abbr[title] { text-decoration: underline dotted var(--line-3); text-underline-offset: 3px; cursor: help; }

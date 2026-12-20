@@ -365,6 +365,7 @@ html.fx-calm [data-reveal] { transform: none; }
 }
 .fx-own-steps li:first-child .fx-own-b { padding-left: 2px; }
 .fx-own-b:hover { color: var(--text); }
+.fx-own-n::before { content: attr(data-n); }
 .fx-own-n { flex: none; min-width: 1.4em; color: var(--accent); font: italic 400 19px/1 var(--serif); }
 /* the tick of a step that is done */
 .fx-own-b::after { content: ""; position: absolute; right: 8px; top: 50%; width: 8px; height: 4px; margin-top: -4px; border-left: 1.6px solid var(--green); border-bottom: 1.6px solid var(--green); transform: rotate(-45deg); transition: opacity 0.25s; }

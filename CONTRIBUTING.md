@@ -1,7 +1,8 @@
 # Contributing
 
-Thank you for helping. Contributions from people who operate, secure or study industrial systems
-are especially valuable.
+Thank you for helping. Contributions from people who run, secure or study the systems Breakwater
+looks at (web sites, mail, remote access, cloud accounts, and the building, factory and medical
+equipment that is often forgotten) are especially valuable.
 
 Before you start, read [`ETHICS.md`](ETHICS.md). Contributions that cross its hard limits will be
 declined, however well written.

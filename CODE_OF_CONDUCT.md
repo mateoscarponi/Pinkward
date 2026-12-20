@@ -6,7 +6,8 @@ In short:
 - be respectful;
 - assume good intent;
 - give and accept constructive feedback;
-- remember that the people affected by exposed industrial systems are real communities.
+- remember that the people affected by exposed systems, from a small company's customers to the
+  patients of a clinic or the town served by a water utility, are real communities.
 
 Harassment, discrimination and personal attacks are not tolerated, in project spaces or in
 interactions that arise from them.

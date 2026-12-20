@@ -1,9 +1,13 @@
 [project]
 name = "breakwater"
 version = "0.1.0"
-description = "Owner-verified exposure management for industrial, IoT and medical devices."
+description = "Open-source attack surface management that only looks at what you prove is yours."
 readme = "README.md"
 license = "Apache-2.0"
+keywords = [
+  "attack-surface-management", "security", "vulnerability-management", "dmarc", "cisa-kev",
+  "epss", "ot-security", "django",
+]
 requires-python = ">=3.12"
 classifiers = [
   "Framework :: Django :: 5.2",

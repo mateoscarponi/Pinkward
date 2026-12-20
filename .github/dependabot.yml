@@ -24,3 +24,8 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # requires-python and CI test 3.12 and 3.13; a new Python line is adopted on purpose, after
+      # the dependencies support it.
+      - dependency-name: python
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]

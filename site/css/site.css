@@ -198,6 +198,9 @@ b, strong { font-weight: 600; }
 .hero-sub { max-width: 34em; margin: 0 0 30px; color: var(--text-2); font-size: clamp(17px, 1.5vw, 20px); line-height: 1.5; text-wrap: pretty; }
 .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; }
 .hero-note { margin: 16px 0 0; color: var(--text-3); font-size: 14px; }
+.hero-tour { color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.hero-or { display: none; }
+.js .hero-or { display: inline; }
 
 /* The product in the first screen: one problem, from Found to Verified fixed */
 .proof-card {

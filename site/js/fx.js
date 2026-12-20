@@ -600,35 +600,44 @@ function fxRun(end) {
   });
 })();
 
-/* The Verified fixed stamp drops into place: How it works step 6 and the live demo share it. */
-function fxStamp(el) {
+/* The Verified fixed stamp is pressed onto the record: How it works step 6 and the live demo share it.
+   The card under it answers the press (class on the card, optional). */
+function fxStamp(el, card) {
   el.classList.remove("fx-stamp-drop");
+  if (card) card.classList.remove("is-pressed");
   void el.offsetWidth;
-  if (!FX.calm()) el.classList.add("fx-stamp-drop");
+  if (FX.calm()) return;
+  el.classList.add("fx-stamp-drop");
+  if (card) card.classList.add("is-pressed");
 }
-document.addEventListener("animationend", function (e) { if (e.animationName === "fx-stamp") e.target.classList.remove("fx-stamp-drop"); });
+document.addEventListener("animationend", function (e) {
+  if (e.animationName === "fx-stamp") e.target.classList.remove("fx-stamp-drop");
+  if (e.animationName === "fx-stamp-press") e.target.classList.remove("is-pressed");
+});
 
 /* 24 · How it works, step 6: fixed, then proven in writing ---------------------------------------
-   A reported fix is not proof. The retest runs once when the step shows: each line of the check
-   appears, then the stamp drops. "Run the retest again" replays it. */
+   A reported fix is not proof. The retest runs once when the step shows: the slot is pencilled
+   ("Not proven yet"), each line of the check is inked, then the stamp is pressed. "Run the retest
+   again" replays it. */
 (function () {
   var r = fxq("#fx-vf");
   if (!r) return;
-  var lines = fxqa(".fx-vf-log li", r), stamp = fxq(".fx-vf-stamp", r), word = fxq("b", stamp), say = fxq(".fx-vf-say", r);
-  var run = fxRun(function () { delete r.dataset.run; lines.forEach(function (l) { l.classList.add("on"); }); word.textContent = "Verified fixed"; });
+  var lines = fxqa(".fx-vf-log li", r), stamp = fxq(".fx-vf-stamp", r), say = fxq(".fx-vf-say", r);
+  var DONE = "Verified fixed: retest 42 found the admin page no longer reachable, and kept the proof.";
+  var run = fxRun(function () { delete r.dataset.run; lines.forEach(function (l) { l.classList.add("on"); }); });
   function retest() {
     run.stop();
     say.textContent = "";
-    if (FX.calm()) { say.textContent = "Verified fixed: retest 42 found the admin page no longer reachable, and saved the proof."; return; }
+    if (FX.calm()) { say.textContent = DONE; return; }
     run.start();
     r.dataset.run = "";
-    word.textContent = "Not proven yet";
+    say.textContent = "Retest running.";
     lines.forEach(function (l) { l.classList.remove("on"); });
-    lines.forEach(function (l, i) { run.after(350 + i * 550, function () { l.classList.add("on"); }); });
-    run.after(2700, function () {
+    lines.forEach(function (l, i) { run.after(300 + i * 480, function () { l.classList.add("on"); }); });
+    run.after(2350, function () {
       run.stop();
-      fxStamp(stamp);
-      say.textContent = "Verified fixed: retest 42 found the admin page no longer reachable, and saved the proof.";
+      fxStamp(stamp, r);
+      say.textContent = DONE;
     });
   }
   fxq(".fx-vf-go", r).addEventListener("click", retest);

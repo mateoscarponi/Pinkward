@@ -688,25 +688,65 @@ html:not(.js) .fx-wk-hint { display: none; }
   .fx-why-n { font-size: 32px; font-family: var(--serif); font-weight: 500; }
 }
 
-/* 24 · The Verified fixed stamp: How it works step 6, and the demo's retest ---------------------- */
-@keyframes fx-stamp { 0% { transform: scale(1.45) rotate(-5deg); opacity: 0.3; } 55% { transform: scale(0.97); opacity: 1; } 100% { transform: none; } }
-.fx-stamp-drop { animation: fx-stamp 0.55s cubic-bezier(0.3, 0.7, 0.2, 1); }
+/* 24 · The Verified fixed stamp: How it works step 6, and the demo's retest ----------------------
+   The product's promise in one gesture: saying it is fixed is not proof. While the retest runs the
+   slot is pencilled ("Not proven yet") and the log is inked line by line. Then the stamp is pressed:
+   it comes down slightly large and soft, meets the paper, gives a little and settles, and the wet
+   ink sharpens. The card answers the press by one pixel. Nothing bounces. */
+@keyframes fx-stamp {
+  0% { opacity: 0; transform: translateY(-14px) scale(1.16) rotate(calc(var(--rot, 0deg) - 2.5deg)); filter: blur(1.4px); animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.35); }
+  52% { opacity: 1; transform: translateY(0) scale(0.982) rotate(var(--rot, 0deg)); filter: blur(0.5px); animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
+  72% { transform: scale(1.004) rotate(var(--rot, 0deg)); filter: blur(0); }
+  100% { opacity: 1; transform: rotate(var(--rot, 0deg)); filter: none; }
+}
+@keyframes fx-stamp-ink { 0%, 50% { opacity: 0; } 56% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes fx-stamp-press { 0%, 50% { transform: none; } 56% { transform: translateY(1px); } 100% { transform: none; } }
+.fx-stamp-drop { animation: fx-stamp 0.62s both; }
+.fx-vf-slot { position: relative; display: flex; align-items: center; min-height: 78px; padding: 6px 0 4px 4px; }
+.fx-vf-stamp {
+  --rot: -2deg; position: relative; display: inline-flex; align-items: center; gap: 13px; padding: 10px 18px 10px 12px; border: 2px solid var(--green); border-radius: var(--r);
+  background: var(--panel-2); color: var(--green); box-shadow: inset 0 0 0 3px var(--panel-2), inset 0 0 0 4px var(--green); transform: rotate(var(--rot)); transform-origin: 30% 60%;
+}
+.fx-vf-stamp > .i { width: 34px; height: 34px; flex: none; padding: 8px; border-radius: 50%; background: var(--green); color: #ffffff; stroke-width: 2.6; }
+.fx-vf-stamp div { display: flex; flex-direction: column; gap: 2px; }
+.fx-vf-stamp b { font: 500 22px/1.1 var(--serif); letter-spacing: 0.005em; }
+.fx-vf-stamp span { color: var(--green); font-size: 11.5px; letter-spacing: 0.02em; }
+/* the wet ink at the moment of contact: a soft halo that dries at once */
+.fx-vf-stamp::after { content: ""; position: absolute; inset: -3px; border-radius: 3px; box-shadow: 0 0 0 1px rgba(44, 106, 58, 0.25), 0 0 10px 1px rgba(44, 106, 58, 0.18); opacity: 0; pointer-events: none; }
+.fx-vf-stamp.fx-stamp-drop::after { animation: fx-stamp-ink 0.9s ease-out both; }
+#fx-vf.is-pressed { animation: fx-stamp-press 0.62s both; }
+/* pencilled while the retest runs */
+.fx-vf-slot::before {
+  content: "Not proven yet"; position: absolute; left: 4px; top: 50%; display: flex; align-items: center; min-height: 58px; padding: 0 18px; margin-top: -29px;
+  border: 1px dashed var(--line-3); border-radius: var(--r); color: var(--text-3); font: italic 400 17px/1 var(--serif); opacity: 0; transition: opacity 0.12s 0.3s;
+}
+#fx-vf[data-run] .fx-vf-slot::before { opacity: 1; transition: none; }
+#fx-vf[data-run] .fx-vf-stamp { opacity: 0; }
 .fx-vf-said { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-bottom: 10px; }
 .fx-vf-said p { flex: 1 1 240px; margin: 0; color: var(--text-2); font-size: 13.5px; line-height: 1.5; }
 .fx-vf-said .tag { margin-right: 4px; }
 .fx-vf-go {
   display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 14px; border-radius: var(--r);
-  border: 1px solid var(--line-3); background: var(--panel-2); color: var(--text); font: 600 13px/1 var(--sans); cursor: pointer;
+  border: 1px solid var(--line-3); background: var(--panel-2); color: var(--text); font: 600 13px/1 var(--sans); cursor: pointer; transition: border-color 0.2s, color 0.2s;
 }
 .fx-vf-go:hover { border-color: var(--accent); color: var(--accent); }
 .fx-vf-go .i { width: 15px; height: 15px; color: var(--accent); }
-.fx-vf-log { margin-bottom: 12px; }
-.fx-vf-log li, .fx-vf .stamp, .fx-vf-tag { transition: opacity 0.3s, border-color 0.3s, background 0.3s; }
-#fx-vf[data-run] .fx-vf-log li:not(.on), #fx-vf[data-run] .fx-vf-tag { opacity: 0.3; }
-#fx-vf[data-run] .stamp { border-style: dashed; border-color: var(--line-3); background: var(--panel-2); }
-#fx-vf[data-run] .stamp > .i { background: var(--line-3); }
-#fx-vf[data-run] .stamp b { color: var(--text-3); }
-.dd-result.is-done .dd-now { padding: 3px 10px; border-radius: var(--r); border: 1.5px solid var(--green); background: var(--panel-2); }
+.fx-vf-log { margin-bottom: 6px; }
+.fx-vf-log li { transition: opacity 0.35s var(--ease), transform 0.35s var(--ease); }
+.fx-vf-tag { transition: border-color 0.3s 0.3s, background-color 0.3s 0.3s, color 0.3s 0.3s; }
+#fx-vf[data-run] .fx-vf-log li:not(.on) { opacity: 0.22; transform: translateX(-4px); }
+#fx-vf[data-run] .fx-vf-tag { border-style: dashed; border-color: var(--line-3); background: transparent; color: var(--text-3); transition: none; }
+@media (max-width: 480px) {
+  .fx-vf-stamp { gap: 10px; padding: 8px 12px 8px 9px; }
+  .fx-vf-stamp > .i { width: 28px; height: 28px; padding: 6px; }
+  .fx-vf-stamp b { font-size: 19px; }
+  .fx-vf-stamp span { font-size: 10.5px; letter-spacing: 0; white-space: nowrap; }
+}
+@media (max-width: 360px) {
+  .fx-vf-stamp span { white-space: normal; }
+}
+/* the demo's result takes the same press, without the tilt */
+.dd-result.is-done .dd-now { padding: 3px 10px; border-radius: var(--r); border: 1.5px solid var(--green); background: var(--panel-2); box-shadow: inset 0 0 0 2px var(--panel-2), inset 0 0 0 3px var(--green-line); }
 .dd-now { display: inline-block; }
 
 /* 23 · Product tour, What do I fix first: every priority has its deadline ------------------------

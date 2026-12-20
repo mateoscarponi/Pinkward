@@ -138,7 +138,7 @@ def _contrast(a: str, b: str) -> float:
 
 
 def test_text_colours_meet_wcag_aa():
-    """The page uses the light Paper palette: every text colour on every surface it sits on."""
+    """The page uses the light Ledger palette: every text colour on every surface it sits on."""
     css = (SITE / "css" / "site.css").read_text(encoding="utf-8")
     root = re.search(r":root\s*\{(.*?)\}", css, re.S).group(1)
     colours = _variables(css, root)
@@ -166,7 +166,7 @@ def test_fonts_are_self_hosted_pinned_and_licensed():
     for name, digest in pinned.items():
         assert hashlib.sha256((fonts / name).read_bytes()).hexdigest() == digest, name
     assert {p.name for p in fonts.glob("*.woff2")} == set(pinned)
-    for licence in ("OFL-Inter.txt", "OFL-IBMPlexMono.txt"):
+    for licence in ("OFL-Newsreader.txt", "OFL-PublicSans.txt", "OFL-DMMono.txt"):
         assert "SIL OPEN FONT LICENSE" in (fonts / licence).read_text(encoding="utf-8")
     css = (SITE / "css" / "site.css").read_text(encoding="utf-8")
     sources = re.findall(r"url\(\"?([^\")]+)\"?\)", css)

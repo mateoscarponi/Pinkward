@@ -399,8 +399,9 @@ def test_the_policies_allow_only_reads_and_trust_only_the_platform_with_the_exte
     assert aws.role_principal(aws.TRAINING_PLATFORM) == aws.TRAINING_PLATFORM
 
 
-def test_the_readme_shows_the_minimal_read_policy():
-    readme = (Path(__file__).resolve().parent.parent / "README.md").read_text(encoding="utf-8")
+def test_the_configuration_guide_shows_the_minimal_read_policy():
+    guide = Path(__file__).resolve().parent.parent / "docs" / "configuration.md"
+    readme = guide.read_text(encoding="utf-8")
     section = readme.split("The minimal read policy of the role", 1)[1]
     block = section.split("```json", 1)[1].split("```", 1)[0]
     assert json.loads(block) == aws.read_policy()

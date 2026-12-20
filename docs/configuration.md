@@ -1,0 +1,100 @@
+# Optional features and their settings
+
+Everything here is optional: Breakwater works without any of it. Each feature reads its
+secrets from the server's environment (`.env`), never from the database, and needs a restart
+after you set them. Back to the [README](../README.md#quick-start).
+
+- [Mail in your name: DMARC reports from a mailbox](#dmarc-reports-from-a-mailbox)
+- [Remediation assistant](#remediation-assistant)
+- [Cloud connector (AWS)](#cloud-connector-aws)
+- [Ticket and chat integrations](#ticket-and-chat-integrations)
+
+No search-engine key is needed: *Find my networks* and the check of a whole network find the
+services nobody listed, from Breakwater itself.
+
+## DMARC reports from a mailbox
+
+DMARC reports can be uploaded on the *Mail in your name* page. To have Breakwater read them from
+the mailbox your DMARC record sends them to, set the mailbox in the environment; it connects with
+implicit TLS on port 993, marks what it read and never deletes anything.
+
+```bash
+DMARC_IMAP_HOST=imap.your-provider.example
+DMARC_IMAP_USER=dmarc-reports@your-domain.example
+DMARC_IMAP_PASSWORD=change-me
+```
+
+## Remediation assistant
+
+The remediation assistant is off until an administrator turns it on for an organization, on the
+*Remediation assistant* page; its built-in provider needs nothing more. To let an AI model write
+the drafts instead, set a hosted endpoint or a local Ollama model in the environment and restart.
+A hosted model also needs a second confirmation on that page, and only redacted text is sent.
+
+```bash
+ANTHROPIC_API_KEY=your-key-here                          # a hosted model: key, endpoint and model
+ASSISTANT_HOSTED_URL=https://api.provider.example/v1/messages
+ASSISTANT_HOSTED_MODEL=model-id
+ASSISTANT_HOSTED_HEADERS={"api-version": "2026-01-01"}   # extra headers, if its API needs them
+ASSISTANT_OLLAMA_MODEL=your-model                        # or a model Ollama serves on this computer
+```
+
+## Cloud connector (AWS)
+
+The cloud connector is off until the platform has an AWS identity of its own in the environment;
+AWS's configuration files and profiles are never read. That identity only assumes roles: each
+organization connects its account on the *Cloud accounts* page, creates a role with the trust
+policy shown there (the platform's identity and the account's own external ID) and the minimal
+read policy below, pastes the role's ARN and tests the connection. Only for a platform that serves
+one organization, `CLOUD_AWS_KEYS_ORGANIZATION` lets the keys read that organization's account
+directly.
+
+```bash
+CLOUD_AWS_ACCESS_KEY_ID=your-key-id      # an identity that may call sts:AssumeRole, nothing more
+CLOUD_AWS_SECRET_ACCESS_KEY=your-secret
+```
+
+The minimal read policy of the role ([ADR 0014](adr/0014-cloud-connector.md)), which every session also carries as its session
+policy:
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ExposureReadOnly",
+      "Effect": "Allow",
+      "Action": [
+        "ec2:DescribeAddresses",
+        "ec2:DescribeInstances",
+        "ec2:DescribeRegions",
+        "ec2:DescribeSecurityGroups",
+        "elasticloadbalancing:DescribeLoadBalancers",
+        "rds:DescribeDBInstances",
+        "s3:GetAccountPublicAccessBlock",
+        "s3:GetBucketAcl",
+        "s3:GetBucketLocation",
+        "s3:GetBucketOwnershipControls",
+        "s3:GetBucketPolicyStatus",
+        "s3:GetBucketPublicAccessBlock",
+        "s3:ListAllMyBuckets"
+      ],
+      "Resource": "*"
+    }
+  ]
+}
+```
+
+## Ticket and chat integrations
+
+Ticket and chat integrations read their secrets from the environment, under names that carry each
+integration's reference, which its page shows with the steps to set it up in the tool. Restart the
+platform after setting them:
+
+```bash
+INTEGRATION_7KQ2M9XD_TOKEN=github_pat_your-token    # GitHub: a fine-grained token, Issues read and write
+INTEGRATION_7KQ2M9XD_SECRET=your-webhook-secret     # optional: to hear when issues close or reopen
+INTEGRATION_3HD8W2PL_USER=you@example.com           # Jira: the account's e-mail address
+INTEGRATION_3HD8W2PL_TOKEN=your-api-token           # and its API token
+INTEGRATION_5RT6Y7UI_URL=https://hooks.slack.com/services/your-webhook  # Slack or Teams: the address
+```

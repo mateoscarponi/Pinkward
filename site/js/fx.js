@@ -268,31 +268,50 @@ FX.register("claims", {
   finish: function (r) { fxqa(".fx-claim", r).forEach(function (b) { b.classList.add("is-ok"); }); }
 });
 
-/* 1 · What the internet sees unfolds from one domain, with the same numbers as the sketch ----- */
+/* 1 · What the internet sees unfolds from one domain, with the same numbers as the sketch -------
+   The map starts pencilled in. The domain is stamped proven, then each system public records name is
+   inked in turn: the trunk grows to it, its branch draws, its marker on the drawing lights up and the
+   counts move. Last, the addresses that are not proven yours come in, dashed, and stay outside. */
 (function () {
   var END = { names: 12, addr: 5, cand: 3 };
   function counts(r, c) { Object.keys(c).forEach(function (k) { fxq('[data-c="' + k + '"]', r).textContent = c[k]; }); }
+  function trunk(r, node) {
+    var list = fxq(".fx-nodes", r), nodes = fxqa(".fx-node", r), last = nodes[nodes.length - 1];
+    var mid = function (n) { return n.offsetTop + n.offsetHeight / 2; };
+    list.style.setProperty("--trunk", node ? Math.min(1, mid(node) / mid(last)).toFixed(3) : "0");
+  }
   FX.register("map", {
     root: "#fx-map",
     reset: function (r) {
-      fxqa(".fx-node, .fx-cands li", r).forEach(function (n) { n.classList.remove("on"); });
+      fxqa(".fx-root, .fx-node, .fx-sk-m, .fx-cands li", r).forEach(function (n) { n.classList.remove("on"); });
+      trunk(r, null);
       counts(r, { names: 1, addr: 0, cand: 0 });
     },
     play: function (r, t) {
       var c = { names: 1, addr: 0, cand: 0 };
+      var marks = fxqa(".fx-sk-m", r);
+      t.after(250, function () { fxq(".fx-root", r).classList.add("on"); });
       fxqa(".fx-node", r).forEach(function (n, i) {
-        t.after(1300 + i * 420, function () { n.classList.add("on"); c.names += +n.dataset.n; c.addr += +n.dataset.a; counts(r, c); });
+        t.after(800 + i * 430, function () {
+          trunk(r, n);
+          n.classList.add("on");
+          if (marks[i]) marks[i].classList.add("on");
+          c.names += +n.dataset.n; c.addr += +n.dataset.a; counts(r, c);
+        });
       });
       fxqa(".fx-cands li", r).forEach(function (n, i) {
-        t.after(4000 + i * 220, function () { n.classList.add("on"); c.cand += 1; counts(r, c); });
+        t.after(3500 + i * 260, function () { n.classList.add("on"); c.cand += 1; counts(r, c); });
       });
-      t.after(4800, function () {
-        var s = fxq("#fx-map-status");
-        if (s) s.textContent = "Map complete: 12 names, 5 addresses, 3 to confirm.";
+      t.after(4500, function () {
+        fxq("#fx-map-status").textContent = "Map complete: 12 names, 5 addresses, 3 to confirm.";
         t.done();
       });
     },
-    finish: function (r) { counts(r, END); }
+    finish: function (r) {
+      fxqa(".fx-root, .fx-node, .fx-sk-m, .fx-cands li", r).forEach(function (n) { n.classList.add("on"); });
+      fxq(".fx-nodes", r).style.removeProperty("--trunk");
+      counts(r, END);
+    }
   });
 })();
 

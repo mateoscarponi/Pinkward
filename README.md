@@ -1,14 +1,18 @@
-# Breakwater
+# Pinkward
 
 **See what attackers see, test it safely, fix it and prove it's fixed.**
+
+*Formerly called Breakwater. The screens of the application and the recorded tutorial still show
+the old name while they are being renamed.*
 
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 ![Python 3.12 | 3.13](https://img.shields.io/badge/python-3.12%20%7C%203.13-blue.svg)
 ![Django 5.2 LTS](https://img.shields.io/badge/django-5.2%20LTS-0c4b33.svg)
+[![Accessibility: WCAG 2.1 AA](https://img.shields.io/badge/accessibility-WCAG%202.1%20AA-7a1f2b.svg)](ACCESSIBILITY.md)
 
 **[Landing page and live demo](site/)** · **[Tutorial, English and Spanish](tutorial/)** ·
 [Quick start](#quick-start) · [Every feature](docs/features.md) · [Security policy](SECURITY.md) ·
-[Ethics](ETHICS.md)
+[Ethics](ETHICS.md) · [Accessibility](ACCESSIBILITY.md)
 
 Attack-surface management and owner-authorized security testing for any organization: web sites,
 mail, remote access, databases, cloud services, and the cameras, building systems, factory and
@@ -28,11 +32,11 @@ exploited, on average, about a week *before* a fix was available
 ([Mandiant M-Trends 2026, as reported by Help Net Security](https://www.helpnetsecurity.com/2026/03/24/mandiant-m-trends-2026/)).
 Knowing what you expose, and closing it, has to take days, not quarters.
 
-Breakwater helps an organization, and the CERTs (computer emergency response teams) and security
+Pinkward helps an organization, and the CERTs (computer emergency response teams) and security
 providers that support it, find that exposure, test it without risk, understand it in plain
 language, close it and prove that it stays closed.
 
-![A finding in Breakwater: why it has its priority, input by input, and the exposure chain that raised it](tutorial/media/captures/finding-vpn-why.jpg)
+![A finding in Pinkward: why it has its priority, input by input, and the exposure chain that raised it](tutorial/media/captures/finding-vpn-why.jpg)
 
 <sub>Every finding shows why it stands where it does: the points of each input, what CISA's catalog
 of exploited flaws added and the exposure chain that raised it. The data is made up: Saltmarsh
@@ -42,7 +46,7 @@ Logistics is the training company.</sub>
 
 It follows one loop, from "is this ours?" to "it is fixed, and here is the proof":
 
-| Step | What Breakwater does |
+| Step | What Pinkward does |
 |------|----------------------|
 | **Prove** | Nothing is shown in detail or tested until your organization proves it controls a domain or network: a DNS record, a file on its HTTPS site, reverse DNS, registry records that name you, or a CERT's attestation. |
 | **Map** | Lists your host names, mail servers and address blocks from certificate logs, DNS, registry (RDAP) and routing (BGP) records, with its own check and no outside search engine. Reads a cloud account (AWS) through a read-only role. Spots look-alike domains registered to pass as yours. |
@@ -111,7 +115,7 @@ Settings refuse local mode outside development or with any host name but this co
 answers only requests from this computer.
 
 No search-engine key is needed: *Find my networks* and the check of a whole network find the
-services nobody listed, from Breakwater itself. DMARC mailboxes, the remediation assistant's AI
+services nobody listed, from Pinkward itself. DMARC mailboxes, the remediation assistant's AI
 model, the AWS cloud connector and the GitHub, Jira, Slack and Teams integrations are optional;
 their settings are in [`docs/configuration.md`](docs/configuration.md).
 
@@ -159,7 +163,7 @@ flowchart LR
 
 ## First-run tutorial
 
-[`tutorial/`](tutorial/) teaches every function to someone who has never used Breakwater and does
+[`tutorial/`](tutorial/) teaches every function to someone who has never used Pinkward and does
 not work in security: fourteen short modules that follow the product's flow, with spotlights on
 real screenshots, captioned videos recorded from the app, guided simulations, quizzes, a glossary,
 a journey map, search and a printable cheat sheet, in English and Spanish. It uses the training
@@ -178,7 +182,7 @@ against a throwaway instance, so they can be regenerated when the app changes; s
 A static page in [`site/`](site/) shows how the system works with synthetic data: a fictional
 company on documentation addresses. It has no build step, no trackers and no third-party code:
 its fonts are self-hosted and pinned by hash, and a strict Content-Security-Policy blocks anything
-else. Every acronym is explained where it appears. It walks through what Breakwater never does,
+else. Every acronym is explained where it appears. It walks through what Pinkward never does,
 how it works, the main screens drawn in HTML, a small demo with a retest, an alarm drill, who it is
 for, sourced public figures, where to check each claim in this repository, the architecture with a
 tamper-evident activity record, questions and an honest comparison, three ways to start, and the

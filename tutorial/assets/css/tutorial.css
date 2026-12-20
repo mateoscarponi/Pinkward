@@ -81,7 +81,7 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 .bm-wall { fill: var(--text); }
 .brand-sub { font-weight: 500; color: var(--text-2); border-left: 1px solid var(--line-2); padding-left: 10px; }
 .topnav { display: flex; gap: 4px; }
-.topnav a { color: var(--text-2); text-decoration: none; padding: 6px 10px; border-radius: 7px; font-size: 0.92rem; }
+.topnav a { white-space: nowrap; color: var(--text-2); text-decoration: none; padding: 6px 10px; border-radius: 7px; font-size: 0.92rem; }
 .topnav a:hover, .topnav a[aria-current="page"] { color: var(--text); background: var(--surface-2); }
 .search { position: relative; margin-left: auto; width: min(320px, 34vw); }
 .search input { width: 100%; font: inherit; font-size: 0.92rem; color: var(--text); background: var(--field); border: 1px solid var(--line-3); border-radius: 9px; padding: 8px 12px; }
@@ -92,9 +92,9 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 .search-results .where { display: block; color: var(--text-3); font-size: 0.8rem; }
 .search-results .none { padding: 10px 12px; color: var(--text-2); }
 .top-actions { display: flex; gap: 8px; }
-.lang { background: transparent; color: var(--text-2); border: 1px solid var(--line-3); padding: 7px 10px; font-size: 0.82rem; }
+.lang { white-space: nowrap; background: transparent; color: var(--text-2); border: 1px solid var(--line-3); padding: 7px 10px; font-size: 0.82rem; }
 .lang:hover { background: var(--surface-2); color: var(--text); }
-.top-actions .ghost { padding: 7px 12px; font-size: 0.85rem; }
+.top-actions .ghost { white-space: nowrap; padding: 7px 12px; font-size: 0.85rem; }
 @media (max-width: 860px) {
   .topbar { flex-wrap: wrap; gap: 10px; padding: 10px 14px; }
   .topnav { order: 3; width: 100%; overflow-x: auto; }

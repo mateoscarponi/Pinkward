@@ -28,6 +28,15 @@ These are not configurable and will not be accepted in contributions:
 5. No public lists of exposed systems, IP addresses or organization names.
 6. Level 3 tests and notices to third parties always need approval by a second person.
 
+**What these limits can and cannot promise.** They are built into the code, and every test
+checks them, so the platform will not cross them for any user. They cannot stop the person who
+runs an instance and controls its code and database: on your own instance you are the
+administrator. An attestation is a statement by an administrator, not a technical proof, and in
+local mode (`runlocal`) one person can act as both administrators. Attestations and the
+two-person rule protect instances that several people share; on a single-person instance they
+are a record of what was decided, and the rules of engagement you sign remain your
+responsibility.
+
 ## Safe by design
 
 - Every scope starts at level 0 (passive). Higher levels need signed rules of engagement.

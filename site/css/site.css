@@ -198,6 +198,9 @@ b, strong { font-weight: 600; }
 .hero-sub { max-width: 34em; margin: 0 0 30px; color: var(--text-2); font-size: clamp(17px, 1.5vw, 20px); line-height: 1.5; text-wrap: pretty; }
 .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; }
 .hero-note { margin: 16px 0 0; color: var(--text-3); font-size: 14px; }
+.hero-tour { color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.hero-or { display: none; }
+.js .hero-or { display: inline; }
 
 /* The product in the first screen: one problem, from Found to Verified fixed */
 .proof-card {
@@ -672,6 +675,8 @@ abbr[title] { text-decoration: underline dotted rgba(101, 105, 112, 0.6); text-u
 .path-go { display: inline-flex; align-items: center; gap: 8px; padding-top: 14px; border-top: 1px dashed var(--line-3); font-weight: 600; text-decoration: none; }
 .path-go .i { width: 16px; height: 16px; transform: rotate(90deg); transition: transform 0.25s var(--ease); }
 .path-go:hover .i { transform: rotate(90deg) translateX(3px); }
+.path-go-page .i { transform: none; }
+.path-go-page:hover .i { transform: translateX(3px); }
 
 .terminal { overflow: hidden; border-radius: 16px; border: 1px solid var(--line-2); background: var(--panel); box-shadow: 0 1px 2px rgba(31, 30, 28, 0.05), 0 24px 48px -30px rgba(31, 30, 28, 0.4); }
 .terminal-bar { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-bottom: 1px solid var(--line-2); background: var(--bg-alt); color: var(--text-3); font: 500 12px/1 var(--mono); }

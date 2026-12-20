@@ -87,6 +87,10 @@ def test_local_links_and_anchors_resolve(page):
                 continue
             if value.startswith("#"):
                 assert value == "#" or value[1:] in page.ids, value
+            elif "data-tutorial-link" in attrs:
+                # The Pages workflow publishes the tutorial next to the page; here it is one up.
+                assert value == "tutorial/", value
+                assert (SITE.parent / "tutorial" / "index.html").is_file(), value
             else:
                 assert (SITE / value.split("#")[0]).is_file(), value
         for name in ("aria-controls", "aria-labelledby", "aria-describedby"):

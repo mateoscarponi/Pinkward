@@ -613,6 +613,16 @@ async function boot() {
   const lang = state.store.lang || (navigator.language || "en").slice(0, 2);
   await loadContent(lang === "es" ? "es" : "en");
   setupSearch(); setupInput(); setupSettings();
+  // Published next to the landing page (…/tutorial/), link back to it; tutorial/serve.py serves
+  // the tutorial alone, where there is no landing page to go back to. Served from a copy of the
+  // repository, the landing page is in ../site/.
+  if (/\/tutorial\/(index\.html)?$/.test(location.pathname)) {
+    const siteLink = document.getElementById("site-link");
+    siteLink.hidden = false;
+    fetch("../site/index.html", { method: "HEAD" })
+      .then((r) => { if (r.ok) siteLink.href = "../site/"; })
+      .catch(() => { /* published: ../ is the landing page */ });
+  }
   window.addEventListener("hashchange", route);
   route();
 }

@@ -1,0 +1,12 @@
+Breakwater
+Copyright 2026 The Breakwater authors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+It includes the following fonts, each under the SIL Open Font License 1.1, whose full text is
+kept next to the font files:
+- Inter, Copyright The Inter Project Authors (site/fonts, static/fonts, tutorial/assets/fonts)
+- IBM Plex Mono, Copyright IBM Corp. (site/fonts, static/fonts, tutorial/assets/fonts)
+
+Training data, screenshots and videos show a fictional company on documentation addresses
+(RFC 5737, RFC 3849 and example.* domains). No real organization's data is included.

@@ -1,0 +1,126 @@
+# What Breakwater does, in detail
+
+The [README](../README.md) gives the short version. Each feature below links to its design or
+decision record where there is one; [`design.md`](design.md) describes the architecture.
+
+- **Proves ownership before anything else.** Detailed data and every test are limited to networks
+  and domains your organization has proven it controls: a text record in its DNS (the internet's
+  name system), a file on its HTTPS web site, a reverse-DNS record, public registry and reverse-DNS
+  records that already name you, or an attestation by your CERT.
+  Everyone else sees aggregates.
+- **Maps your surface in minutes.** Type your domain, publish one DNS TXT record, and Breakwater
+  starts by itself: it lists your host names, mail servers, aliases and address blocks from
+  certificate logs, DNS (including your SPF mail policy) and registry records. Anything outside
+  your verified scopes waits as a candidate until you prove it is yours.
+- **Watches it change.** Every discovery and posture run leaves a dated photo of the surface, and
+  a weekly run compares them: new host names, DNS changes, new mail or name servers, certificates
+  that expire within 30 days and checks that got worse. The overview says what changed since last
+  week, each change in plain words with its first fix; the important ones open a finding with the
+  usual priority model and close by themselves when the cause is gone.
+- **Spots domains that pretend to be you.** It looks in the public certificate logs for names
+  registered to look like your verified domains (a swapped letter, a "1" for an "l", letters from
+  another alphabet, your name with "login") and reads their public DNS records to see whether they
+  can host a site or send mail. The dangerous ones become findings with the usual priority model;
+  you mark the rest as yours or harmless, and prepare a takedown request for the registrar that a
+  second person approves. Nothing is ever sent to the look-alike itself.
+- **Finds your networks, with no account anywhere.** From the addresses you already have, it
+  reads public registry records (RDAP) and routing records (BGP, through Team Cymru and RIPEstat)
+  to list the address blocks that may be yours, and leaves out cloud and hosting blocks shared
+  with other customers. A block is added only when the registry names you and its reverse DNS
+  (the name each address points back to) leads to your verified domains. Then, inside your signed
+  rules, a level-1 check walks the addresses nobody listed, a slice at a time, and marks every
+  service it finds there as *Not in your inventory*.
+- **Needs no outside search engine.** Breakwater finds what is exposed with its own check, so no
+  key, account or third party is needed, and your addresses are never sent to another company
+  ([ADR 0020](adr/0020-no-outside-search-engine.md)).
+- **Checks the basics every company needs.** Mail authentication (SPF, DKIM, DMARC, MTA-STS),
+  TLS versions, cipher suites and certificates, web security headers, `security.txt`, DNSSEC and aliases that point nowhere, each with a
+  plain-language result and the first fix.
+- **Shows who sends mail in your name.** DMARC is the DNS record that tells mail receivers what
+  to do with mail that claims to come from your domain but fails its checks, and where to send a
+  daily report about it. Upload those reports (or let Breakwater read the mailbox they arrive in)
+  and it lists every server and service that sent mail as you: yours and passing, yours but
+  failing, forwarded by a mailing list, or forging you. Then it walks you from `p=none` (watch
+  only) to `p=reject` (refuse forged mail), and proposes the next record only once the reports
+  show it will not block your own mail.
+- **Covers the whole surface, in packs.** Knowledge packs for web, email, remote access, data
+  stores, cloud, cameras, building and factory systems, and medical equipment. Each entry explains
+  what the service is, why its exposure matters and how to fix it.
+- **Turns exposure data into a plan.** It imports the reports that ethical scanning projects
+  already send to network owners (for example Shadowserver), or your own inventory. Findings are
+  matched against the Known Exploited Vulnerabilities catalog of CISA (the US Cybersecurity and
+  Infrastructure Security Agency) and the Exploit Prediction Scoring System (EPSS) published by
+  FIRST, the global forum of incident response teams, and prioritised with a transparent model. You
+  get ordered, plain-language remediation steps, and every finding shows why it stands where it
+  does: the points of each input, what CISA's catalog added, and the exposure chains (an
+  administration panel next to an exploited flaw, remote access next to a building controller)
+  that raised it. The chains are rules in a versioned data file.
+- **Draws how your problems connect.** *Attack paths* lays out every host, its services, their
+  problems and the chains between them in four columns, coloured and labelled by priority. Choose
+  a node to see why it has its priority and the path through it; filter by priority or host. It
+  works from the keyboard and without JavaScript, stays fluid with 600 problems, and its only
+  script is the platform's own, pinned by its hash.
+- **Keeps track of how vendors get in.** *Vendor access* is a register of the outside companies
+  that can reach your systems: by VPN, a remote support tool, a shared account or an API key,
+  to which systems, who answers for each access, until when, and when it was last reviewed. It
+  reminds the person in charge before each review and end date, opens a problem to fix when an
+  access lapses (raised when it lands on remote access or an industrial controller), and keeps
+  the reports vendors send you, such as a SOC 2 report, without ever opening them. It never scans
+  or looks up anything of a vendor's.
+- **Lets the consultants who advise you in, on your terms.** An administrator can let a
+  consultant, such as a managed security provider, see the organization (read only) or also work
+  on it (like an analyst), never as an administrator, for a purpose and until a date, and take
+  it back at once. Everything they do is in your activity record. A consultant gets a portfolio
+  that compares the organizations they advise: open problems by priority, late ones, fixes made
+  on time and how the Security score moves.
+- **Reads what your cloud account exposes, without changing anything in it.** Connect an Amazon
+  Web Services (AWS) account through a read-only role, and it lists the storage buckets anyone can
+  open, the firewall rules (security groups) that let the whole internet reach remote
+  administration or a database, the public addresses of your machines and load balancers, and
+  the databases with a public address. Each one joins your inventory and opens a prioritised
+  finding, which closes as *Verified fixed* when a later check no longer sees it. The role may make
+  13 reads of how things are set up, and never reads a file.
+- **Sends each fix where your team already works, and keeps it in step.** Each finding above the
+  priority you choose becomes an issue in GitHub or Jira, a message in Slack or Microsoft Teams,
+  or a signed message to your own system. The platform updates the ticket when the priority or the
+  deadline changes, closes it when a retest verifies the fix and reopens it if the problem comes
+  back. When someone closes it as done in the tracker, that only reports a fix: a retest decides.
+  Tokens stay in the server's environment, and every message back must be signed.
+- **Explains each finding in plain words, and shows where every sentence comes from.** An
+  optional assistant writes what is going on, why the finding has its priority and what to do
+  first with the product you actually run, citing the knowledge base and the explanation of the
+  priority beside every sentence. The built-in version uses no AI model and sends nothing
+  anywhere; a hosted model, or one on your own computer (Ollama), can write it instead, after
+  names and addresses are hidden. Every answer is checked for invented commands, weaknesses and
+  links, and stays a *Draft* until a person reviews it.
+- **Holds you to a deadline.** Each priority has a response target you set (3, 14 and 60 days by
+  default), and every finding shows whether it is within target, due soon or overdue. Accepting a
+  risk takes a reason, an end date and a second administrator; when the acceptance or the deadline
+  runs out, the finding reopens by itself and a retest is scheduled.
+- **Tests itself safely, and proves the fix.** Graded tests on what you have proven you own:
+  open ports, read-only weakness checks and single-attempt login simulations, each behind signed
+  rules of engagement. One click retests a finding and marks it *Verified fixed* with evidence.
+- **Speaks to management and auditors.** A posture score with its trend, a printable executive
+  report, evidence mapped to the Cybersecurity Framework 2.0 of the US National Institute of
+  Standards and Technology (NIST CSF 2.0) and to the CIS Controls v8 of the Center for Internet
+  Security, and CSV and JSON exports. One click downloads an evidence pack: the report, the
+  evidence behind every outcome and control, and a manifest with the SHA-256 of each file.
+- **Points to the controls your auditors ask about.** The same evidence linked to the HIPAA
+  Security Rule (the US health-data rule), PCI DSS 4.0.1 (the payment card industry's standard),
+  SOC 2 (the Trust Services Criteria a CPA firm examines) and ISO/IEC 27001:2022 Annex A: for
+  each control, open problems first by priority, what fixes and passed checks support, and where
+  there is no evidence yet. Identifiers only, in our own words, and always marked as guidance,
+  not a certification.
+- **Keeps a log nobody can quietly rewrite.** Every audit event carries the hash of the one before
+  it, per organization, so a changed, deleted or reordered event shows; the retention purge leaves
+  an anchor, and `manage.py verify_audit_chain` and the *Audit log* page say where a chain breaks.
+- **Coordinates notices.** CERTs can find the authoritative contact (the `security.txt` file of a
+  web site, or the `abuse` contact in RDAP, the public registry of who holds each address block),
+  draft a short notice, have a second person approve it, and track the outcome.
+- **Measures what matters.** Time to remediation per finding, plus opt-in public statistics that
+  suppress any group smaller than ten.
+- **Checks that your alarms ring.** Detection drills send one harmless connection, or give you
+  one synthetic log line, that your rules should catch, then measure time to detect and coverage
+  by ATT&CK technique.
+- **Helps you defend what you cannot remove yet.** Suricata and Sigma rules generated for your own
+  address ranges, and guidance for decoys inside your network.

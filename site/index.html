@@ -327,28 +327,30 @@
         </div>
         <div class="fx-eg-body">
           <svg class="fx-eg-svg" viewBox="0 0 440 250" role="img" aria-labelledby="fx-eg-t">
-            <title id="fx-eg-t">Three test connections go through the guard: two addresses that are yours get through, and 203.0.113.9, which is not yours, is blocked and logged.</title>
+            <title id="fx-eg-t">Three test connections go through the guard: two addresses that are yours get through, and 203.0.113.9, which is not yours, is denied and logged.</title>
             <path class="fx-eg-p" d="M72 125H178"/><path class="fx-eg-p" d="M238 125C278 125 276 45 312 45"/><path class="fx-eg-p" d="M238 125H312"/><path class="fx-eg-p is-bad" d="M238 125C278 125 276 205 312 205"/>
-            <path class="fx-eg-l fx-eg-in" pathLength="1" d="M72 125H178"/><path class="fx-eg-l fx-eg-o" pathLength="1" d="M238 125C278 125 276 45 312 45"/><path class="fx-eg-l fx-eg-o" pathLength="1" d="M238 125H312"/>
-            <g class="fx-eg-node"><rect x="8" y="103" width="64" height="44" rx="2"/><text x="40" y="130">a test</text></g>
-            <g class="fx-eg-g"><rect x="178" y="87" width="60" height="76" rx="2"/><path d="M208 101l12 4.8v8.4c0 7.4-5 13.2-12 14.8-7-1.6-12-7.4-12-14.8v-8.4z"/><text x="208" y="152">guard</text></g>
-            <g class="fx-eg-t" data-t="0"><rect x="312" y="21" width="122" height="48" rx="2"/><text x="373" y="42">192.0.2.10</text><text x="373" y="58" class="fx-eg-sub">yours</text></g><g class="fx-eg-t" data-t="1"><rect x="312" y="101" width="122" height="48" rx="2"/><text x="373" y="122">192.0.2.21</text><text x="373" y="138" class="fx-eg-sub">yours</text></g><g class="fx-eg-t is-bad" data-t="2"><rect x="312" y="181" width="122" height="48" rx="2"/><text x="373" y="202">203.0.113.9</text><text x="373" y="218" class="fx-eg-sub">not yours</text></g>
-            <g class="fx-eg-x"><circle cx="266" cy="145" r="11"/><path d="M261.5 140.5l9 9M270.5 140.5l-9 9"/></g>
-            <text class="fx-eg-bl" x="208" y="196">blocked · logged</text><text class="fx-eg-pz" x="208" y="196">testing paused</text>
+            <path class="fx-eg-l fx-eg-in" data-tone="bad" pathLength="1" d="M72 125H178"/><path class="fx-eg-l fx-eg-o" pathLength="1" d="M238 125C278 125 276 45 312 45"/><path class="fx-eg-l fx-eg-o" pathLength="1" d="M238 125H312"/>
+            <g class="fx-eg-node"><rect x="6" y="103" width="66" height="44" rx="2"/><text x="39" y="130">a test</text></g>
+            <g class="fx-eg-g"><rect x="178" y="85" width="60" height="80" rx="2"/><path d="M208 99l12 4.8v8.4c0 7.4-5 13.2-12 14.8-7-1.6-12-7.4-12-14.8v-8.4z"/><text x="208" y="154">guard</text></g>
+            <g class="fx-eg-t" data-t="0"><rect x="312" y="21" width="124" height="48" rx="2"/><text x="374" y="42">192.0.2.10</text><text x="374" y="59" class="fx-eg-sub">yours</text></g><g class="fx-eg-t" data-t="1"><rect x="312" y="101" width="124" height="48" rx="2"/><text x="374" y="122">192.0.2.21</text><text x="374" y="139" class="fx-eg-sub">yours</text></g><g class="fx-eg-t is-bad" data-t="2"><rect x="312" y="181" width="124" height="48" rx="2"/><text x="374" y="202">203.0.113.9</text><text x="374" y="219" class="fx-eg-sub">not yours</text></g>
+            <g class="fx-eg-x"><g class="fx-eg-xi"><circle cx="266" cy="146" r="11"/><path d="M261.5 141.5l9 9M270.5 141.5l-9 9"/></g></g>
+            <text class="fx-eg-bl" x="208" y="200">denied · logged</text><text class="fx-eg-pz" x="208" y="200">testing paused</text>
           </svg>
           <div class="fx-eg-chk">
-            <p class="fx-eg-ch"><span class="fx-eg-lab">Connection <span class="fx-eg-n">3</span> of 3</span><b class="mono fx-eg-dst">203.0.113.9:443</b></p>
+            <p class="fx-eg-ch"><span class="fx-eg-lab">Connection 3 of 3</span><b class="mono fx-eg-dst">203.0.113.9:443</b></p>
+            <p class="fx-eg-intro">Before every connection the guard asks, in this order:</p>
             <ol class="fx-eg-qs">
-              <li class="ok"><span class="fx-eg-qi" aria-hidden="true"><svg class="i fx-eg-yes"><use href="#i-check"/></svg><svg class="i fx-eg-no"><use href="#i-x"/></svg></span><span>Is testing paused?</span><b>No</b></li>
-              <li class="bad"><span class="fx-eg-qi" aria-hidden="true"><svg class="i fx-eg-yes"><use href="#i-check"/></svg><svg class="i fx-eg-no"><use href="#i-x"/></svg></span><span>Is this address proven yours, at the level you signed?</span><b>No · not yours</b></li>
-              <li class="na"><span class="fx-eg-qi" aria-hidden="true"><svg class="i fx-eg-yes"><use href="#i-check"/></svg><svg class="i fx-eg-no"><use href="#i-x"/></svg></span><span>Is it within your hours and pace?</span><b>Not asked</b></li>
+              <li class="ok"><span class="fx-eg-q">Is testing paused?</span><b><svg class="i fx-eg-yes" aria-hidden="true"><use href="#i-check"/></svg><svg class="i fx-eg-no" aria-hidden="true"><use href="#i-x"/></svg><span>No</span></b></li>
+              <li class="bad"><span class="fx-eg-q">Is this address proven yours, at the level you signed?</span><b><svg class="i fx-eg-yes" aria-hidden="true"><use href="#i-check"/></svg><svg class="i fx-eg-no" aria-hidden="true"><use href="#i-x"/></svg><span>No · not yours</span></b></li>
+              <li class="na"><span class="fx-eg-q">Is it within your hours and pace?</span><b><svg class="i fx-eg-yes" aria-hidden="true"><use href="#i-check"/></svg><svg class="i fx-eg-no" aria-hidden="true"><use href="#i-x"/></svg><span>Not asked</span></b></li>
             </ol>
-            <p class="fx-eg-res" data-rc="bad">One "no" and nothing is sent. Blocked and logged.</p>
+            <p class="fx-eg-res" data-rc="bad">One "no" and nothing is sent. Denied, and logged.</p>
           </div>
         </div>
         <div class="fx-eg-log">
-          <p class="fx-eg-lab">Activity record · every connection, even blocked ones</p>
-          <ol class="mono"><li><span>14:02:01</span><span>192.0.2.10:443</span><b class="ok">allowed</b><span>yours, level 2</span></li><li><span>14:02:02</span><span>192.0.2.21:6379</span><b class="ok">allowed</b><span>yours, level 2</span></li><li><span>14:02:03</span><span>203.0.113.9:443</span><b class="bad">blocked</b><span>not yours</span></li></ol>
+          <p class="fx-eg-lab">Activity record · every connection, even the denied ones</p>
+          <ol class="mono"><li><span>14:02:01</span><span>192.0.2.10:443</span><b class="ok">allowed</b><span>yours, level 2</span></li><li><span>14:02:02</span><span>192.0.2.21:6379</span><b class="ok">allowed</b><span>yours, level 2</span></li><li><span>14:02:03</span><span>203.0.113.9:443</span><b class="bad">denied</b><span>not yours</span></li></ol>
+          <p class="fx-eg-tot"><span><b class="fx-eg-c">3</b> asked</span><span><b class="fx-eg-c">2</b> sent</span><span class="is-bad"><b class="fx-eg-c">1</b> denied, nothing sent</span></p>
         </div>
         <p class="sr-only fx-eg-say" aria-live="polite"></p>
       </div>

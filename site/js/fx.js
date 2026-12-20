@@ -1022,8 +1022,10 @@ document.addEventListener("animationend", function (e) {
 })();
 
 /* 26 · Safety band: the guard asks three questions before every connection ------------------------
-   Three test connections arrive one after another. The guard answers its three questions for each:
-   two are sent, the third is not yours and is blocked, and all three go in the activity record.
+   Three test connections arrive one after another. For each one the line is drawn up to the guard,
+   the guard answers its questions in order (I, II, III) and stops at the first "no": two are sent
+   along a brass line, the third is not yours and is denied with a coral cross. Each lands in the
+   activity record and the totals under its double rule count up. About 4.6 s, once.
    Emergency stop is a real toggle: while pressed, the guard refuses everything. */
 (function () {
   var r = fxq("#fx-eg");
@@ -1032,22 +1034,29 @@ document.addEventListener("animationend", function (e) {
   var C = [
     { dst: "192.0.2.10:443", a: OK, s: ["ok", "ok", "ok"], res: "Three answers allow it. Sent.", rc: "ok" },
     { dst: "192.0.2.21:6379", a: OK, s: ["ok", "ok", "ok"], res: "Three answers allow it. Sent.", rc: "ok" },
-    { dst: "203.0.113.9:443", a: ["No", "No · not yours", "Not asked"], s: ["ok", "bad", "na"], res: "One \"no\" and nothing is sent. Blocked and logged.", rc: "bad" }];
+    { dst: "203.0.113.9:443", a: ["No", "No · not yours", "Not asked"], s: ["ok", "bad", "na"], res: "One \"no\" and nothing is sent. Denied, and logged.", rc: "bad" }];
   var STOP = { dst: "every address", a: ["Yes · emergency stop", "Not asked", "Not asked"], s: ["bad", "na", "na"], res: "Testing is paused. Nothing is sent until an administrator resumes it.", rc: "bad" };
   var qs = fxqa(".fx-eg-qs li", r), lin = fxq(".fx-eg-in", r), outs = fxqa(".fx-eg-o", r), tg = fxqa(".fx-eg-t", r), logs = fxqa(".fx-eg-log li", r);
-  var btn = fxq(".fx-eg-stop", r), say = fxq(".fx-eg-say", r), lab = fxq(".fx-eg-ch .fx-eg-lab", r), x = fxq(".fx-eg-x", r), bl = fxq(".fx-eg-bl", r);
+  var tot = fxqa(".fx-eg-c", r), btn = fxq(".fx-eg-stop", r), say = fxq(".fx-eg-say", r), lab = fxq(".fx-eg-ch .fx-eg-lab", r), x = fxq(".fx-eg-x", r), bl = fxq(".fx-eg-bl", r);
   var stopRow = null;
   function on(list, v) { (list.forEach ? list : [list]).forEach(function (e) { e.classList.toggle("on", v !== false); }); }
+  function count(n) { var c = [n, Math.min(n, 2), Math.max(0, n - 2)]; tot.forEach(function (b, i) { b.textContent = c[i]; }); }
   function panel(c, i, shown) {
     lab.textContent = i < 0 ? "Emergency stop" : "Connection " + (i + 1) + " of 3";
     fxq(".fx-eg-dst", r).textContent = c.dst;
-    qs.forEach(function (li, k) { li.className = k < shown ? c.s[k] : "pend"; fxq("b", li).textContent = k < shown ? c.a[k] : "…"; });
+    qs.forEach(function (li, k) { li.className = k < shown ? c.s[k] : "pend"; fxq("b span", li).textContent = k < shown ? c.a[k] : "asking"; });
     var res = fxq(".fx-eg-res", r);
     res.dataset.rc = shown >= 3 ? c.rc : "";
-    res.textContent = shown >= 3 ? c.res : "Checking…";
+    res.textContent = shown >= 3 ? c.res : "Checking, one question at a time.";
+  }
+  function draw(tone) {
+    lin.classList.remove("go");
+    lin.dataset.tone = tone;
+    void lin.getBoundingClientRect();
+    lin.classList.add("go");
   }
   function stopped() { return r.classList.contains("is-stopped"); }
-  function final() { panel(C[2], 2, 3); on(lin); on(outs); on(tg); on(logs); on(x); on(bl); }
+  function final() { panel(C[2], 2, 3); lin.dataset.tone = "bad"; on(outs); on(tg); on(logs); on(x); on(bl); count(3); r.classList.remove("is-asking"); }
   btn.addEventListener("click", function () {
     FX.finish("guard");
     var s = !stopped();
@@ -1068,21 +1077,21 @@ document.addEventListener("animationend", function (e) {
   });
   FX.register("guard", {
     root: "#fx-eg",
-    reset: function () { on(lin, false); on(outs, false); on(tg, false); on(logs, false); on(x, false); on(bl, false); panel(C[0], 0, 0); },
+    reset: function () { lin.classList.remove("go"); on(outs, false); on(tg, false); on(logs, false); on(x, false); on(bl, false); count(0); panel(C[0], 0, 0); },
     play: function (root, t) {
       C.forEach(function (c, i) {
-        var b = 150 + i * 1400;
+        var b = 200 + i * 1450;
         function step(ms, fn) { t.after(b + ms, function () { if (!stopped()) fn(); }); }
-        step(0, function () { panel(c, i, 0); lin.dataset.tone = c.rc; on(lin); });
-        step(420, function () { panel(c, i, 1); });
-        step(620, function () { panel(c, i, 2); });
-        step(820, function () { panel(c, i, 3); });
-        step(950, function () { if (i < 2) on(outs[i]); else { on(x); on(bl); } on(tg[i]); on(logs[i]); });
-        step(1250, function () { if (i < 2) on(lin, false); });
+        step(0, function () { panel(c, i, 0); draw(c.rc); });
+        step(380, function () { r.classList.add("is-asking"); panel(c, i, 1); });
+        step(600, function () { panel(c, i, 2); });
+        step(820, function () { panel(c, i, 3); r.classList.remove("is-asking"); });
+        step(960, function () { if (i < 2) on(outs[i]); else { on(x); on(bl); } on(tg[i]); on(logs[i]); count(i + 1); });
       });
-      t.after(4500, t.done);
+      t.after(4300, function () { if (!stopped()) say.textContent = "203.0.113.9 is not yours, so the guard denied it and logged it. Three connections asked, two sent, one denied."; });
+      t.after(4700, t.done);
     },
-    finish: function () { if (!stopped()) final(); }
+    finish: function () { lin.classList.add("go"); if (!stopped()) final(); }
   });
 })();
 

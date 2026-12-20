@@ -165,15 +165,19 @@ function fxCount(el, to, ms, t) {
   update();
 })();
 
-/* 3 · Three counts under the headline climb once ------------------------------------------------ */
+/* 3 · Three counts under the headline climb once ------------------------------------------------
+   Each count climbs, then is totalled: its double rule draws and its note comes in. */
 FX.register("counts", {
   root: "#fx-stats",
-  reset: function (r) { fxqa(".fx-stat-n", r).forEach(function (n) { n.textContent = "0"; }); },
+  reset: function (r) {
+    fxqa(".fx-stat-n", r).forEach(function (n) { n.textContent = "0"; n.parentNode.classList.remove("is-in"); });
+  },
   play: function (r, t) {
     fxqa(".fx-stat-n", r).forEach(function (n, i) {
-      t.after(200 + i * 220, function () { fxCount(n, +n.dataset.to, 1100, t); });
+      t.after(300 + i * 280, function () { fxCount(n, +n.dataset.to, 1000, t); });
+      t.after(1300 + i * 280, function () { n.parentNode.classList.add("is-in"); });
     });
-    t.after(1900, t.done);
+    t.after(2500, t.done);
   },
   finish: function (r) { fxqa(".fx-stat-n", r).forEach(function (n) { n.textContent = n.dataset.to; }); }
 });

@@ -762,7 +762,9 @@ abbr[title] { text-decoration: underline dotted var(--line-3); text-underline-of
   /* The product shrinks to one finding card: where it is, the state and four steps. */
   .proof-card { margin-top: 22px; padding: 0; }
   .win { border-top: 3px solid var(--green); box-shadow: 0 14px 30px -18px rgba(60, 40, 20, 0.35); }
-  .pc-bar, .pc-top, .pc-side, .pc-tags, .pc-foot, .tr-when, .tr-dot, .tr-more { display: none; }
+  .pc-bar, .pc-top, .pc-side, .pc-tags, .tr-when, .tr-dot, .tr-more { display: none; }
+  /* The slip stays: Before and After, as one ruled line under the card. */
+  .pc-foot { position: static; flex-wrap: wrap; gap: 4px 10px; margin-top: 10px; padding: 10px 2px 0; border: 0; border-top: 1px solid var(--text); background: none; box-shadow: none; font-size: 13px; white-space: normal; }
   .pc-app { display: block; }
   .pc-body { padding: 14px 16px; }
   .pc-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 10px; }

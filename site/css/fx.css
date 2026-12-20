@@ -56,7 +56,7 @@ html.fx-calm [data-reveal] { transform: none; }
 .fx-stats-note { margin: 8px 0 0; color: var(--text-3); font-size: 12.5px; }
 #fx-stats[data-state="idle"] .fx-stat-n, #fx-stats[data-state="playing"] div:not(.is-in) .fx-stat-n { color: var(--text-3); }
 #fx-stats[data-state="idle"] .fx-stat-n::after, #fx-stats[data-state="playing"] div:not(.is-in) .fx-stat-n::after { transform: scaleX(0); }
-#fx-stats[data-state="idle"] .fx-stat-d, #fx-stats[data-state="playing"] div:not(.is-in) .fx-stat-d { opacity: 0.2; }
+#fx-stats[data-state="idle"] .fx-stat-d, #fx-stats[data-state="playing"] div:not(.is-in) .fx-stat-d { opacity: 0.5; }
 #fx-stats[data-state="idle"] .fx-stat-bar i, #fx-stats[data-state="playing"] div:not(.is-in) .fx-stat-bar i { transform: scaleX(0); }
 .fx-stat-bar .p1 { transition-delay: 0.1s; }
 .fx-stat-bar .p2 { transition-delay: 0.2s; }

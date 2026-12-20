@@ -13,10 +13,15 @@ declined, however well written.
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install --require-hashes -r requirements/dev.txt
-cp .env.example .env               # set DJANGO_ENV=development and a DJANGO_SECRET_KEY
+cp .env.example .env               # see below
 python manage.py migrate
 pytest
 ```
+
+In `.env`, set `DJANGO_ENV=development` and a `DJANGO_SECRET_KEY`, and delete `DATABASE_URL`,
+`REDIS_URL` and `CELERY_BROKER_URL`, which point at the Docker services. Without them the platform
+uses SQLite and runs background jobs in the web process. The tests need no `.env`: they use
+`config/settings_test.py`.
 
 ## Checks that must pass
 

@@ -637,26 +637,35 @@ document.addEventListener("animationend", function (e) { if (e.animationName ===
 
 /* 23 · Product tour, What do I fix first: every priority has its deadline -------------------------
    Time runs from the day the problems were found to today (day 11); the visitor can drag it. Each
-   bar fills toward its deadline (3, 14 or 60 days) and the status follows: on time, due soon, overdue. */
+   track spans one and a half times its deadline (3, 14 or 60 days, the defaults), with the deadline
+   ruled at two thirds: the bar fills toward it in the priority's colour, and past it the late days
+   are hatched in red. The status follows the app's words: within target, due soon (the last quarter
+   of the time, at least a day) or overdue. When it plays, time runs once, smoothly, to today. */
 (function () {
   var r = fxq("#fx-due");
   if (!r) return;
   var input = fxq(".fx-due-in", r), rows = fxqa(".fx-due-rows li", r), say = fxq(".fx-due-say", r);
-  var T0 = Date.UTC(2026, 11, 6);
+  var T0 = Date.UTC(2026, 11, 6), TODAY = 11;
   function days(n) { return n + (n === 1 ? " day" : " days"); }
-  function render(d, announce) {
-    var date = new Date(T0 + d * 864e5).toISOString().slice(0, 10), parts = [];
+  function render(x, announce) {
+    var d = Math.round(x), date = new Date(T0 + d * 864e5).toISOString().slice(0, 10), parts = [];
     input.value = d;
     input.setAttribute("aria-valuetext", "Day " + d + ", " + date);
     fxq(".fx-due-d", r).textContent = d;
     fxq(".fx-due-now", r).textContent = date;
     rows.forEach(function (row) {
-      var w = +row.dataset.w, left = w - d, st, txt;
+      var w = +row.dataset.w, left = w - d, f = Math.min(1, x / (1.5 * w)), st, txt;
       if (left < 0) { st = "over"; txt = "Overdue · " + days(-left) + " late"; }
       else if (left <= Math.max(1, Math.round(w * 0.25))) { st = "soon"; txt = left ? "Due soon · " + days(left) + " left" : "Due today"; }
-      else { st = "ok"; txt = "On time · " + days(left) + " left"; }
+      else { st = "ok"; txt = "Within target · " + days(left) + " left"; }
+      if (row.dataset.st !== st && !FX.calm() && r.getAttribute("data-state") !== null) {
+        row.classList.remove("is-flip");
+        void row.offsetWidth;
+        row.classList.add("is-flip");
+      }
       row.dataset.st = st;
-      row.style.setProperty("--a", Math.min(1, d / (1.5 * w)).toFixed(4));
+      row.style.setProperty("--a", Math.min(f, 2 / 3).toFixed(4));
+      row.style.setProperty("--o", Math.max(f - 2 / 3, 0).toFixed(4));
       fxq(".fx-due-st", row).textContent = txt;
       parts.push(fxq(".sev", row).textContent + ": " + txt);
     });
@@ -674,14 +683,21 @@ document.addEventListener("animationend", function (e) { if (e.animationName ===
     root: "#fx-due",
     init: function () {
       input.addEventListener("input", function () { var v = +input.value; FX.finish("due"); render(v, true); });
-      render(11);
+      render(TODAY);
     },
-    reset: function () { render(0); },
+    reset: function () { r.classList.add("is-running"); render(0); },
     play: function (root, t) {
-      for (var d = 1; d <= 11; d++) (function (d) { t.after(250 + d * 280, function () { render(d, d === 11); }); })(d);
-      t.after(250 + 11 * 280 + 300, t.done);
+      var t0 = null, D = 3400;
+      t.after(300, function () {
+        t.frame(function tick(now) {
+          if (t0 === null) t0 = now;
+          var k = Math.min(1, (now - t0) / D);
+          render(TODAY * (1 - Math.pow(1 - k, 2.2)), k === 1);
+          if (k < 1) t.frame(tick); else { r.classList.remove("is-running"); t.after(500, t.done); }
+        });
+      });
     },
-    finish: function () { if (r.getAttribute("data-state") !== "done") render(11); }
+    finish: function () { r.classList.remove("is-running"); if (r.getAttribute("data-state") !== "done") render(TODAY); }
   });
 })();
 

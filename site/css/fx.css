@@ -709,47 +709,65 @@ html:not(.js) .fx-wk-hint { display: none; }
 .dd-result.is-done .dd-now { padding: 3px 10px; border-radius: var(--r); border: 1.5px solid var(--green); background: var(--panel-2); }
 .dd-now { display: inline-block; }
 
-/* 23 · Product tour, What do I fix first: every priority has its deadline ------------------------ */
+/* 23 · Product tour, What do I fix first: every priority has its deadline ------------------------
+   A day counter in serif, a ruled time line to drag, and for each problem a track with its deadline
+   ruled in ink at two thirds. The bar fills in the priority's colour; past the deadline the late
+   days are hatched in red. The status is a ruled tag that is re-inked when it changes. */
 .fx-due { display: flex; flex-direction: column; gap: 12px; }
-.fx-due-clock { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px 22px; padding: 12px 16px; border-radius: var(--r); border: 1px solid var(--line-2); background: var(--panel); }
-.fx-due-day { display: flex; flex-direction: column; margin: 0; font-size: 26px; font-family: var(--serif); font-weight: 500; line-height: 1.1; letter-spacing: -0.01em; }
-.fx-due-d { font-variant-numeric: tabular-nums; }
-.fx-due-day small { margin-top: 3px; color: var(--text-3); font-size: 11.5px; font-weight: 400; letter-spacing: 0; }
-.fx-due-lab { display: flex; flex-direction: column; gap: 4px; color: var(--text-3); font-size: 12.5px; }
-.fx-due-in { width: 100%; height: 30px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.fx-due-clock { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 8px 24px; padding: 12px 16px 10px; border-radius: var(--r); border: 1px solid var(--line-2); border-top-color: var(--text); background: var(--panel-2); }
+.fx-due-day { display: flex; flex-direction: column; margin: 0; font: 400 30px/1.05 var(--serif); letter-spacing: -0.01em; }
+.fx-due-d { display: inline-block; min-width: 1.1em; font-variant-numeric: tabular-nums lining-nums; }
+.fx-due-day small { margin-top: 4px; color: var(--text-3); font-size: 11.5px; letter-spacing: 0; }
+.fx-due-now { white-space: nowrap; }
+.fx-due-lab { display: flex; flex-direction: column; gap: 2px; color: var(--text-3); font: italic 400 14px/1.3 var(--serif); }
+/* the time line: a ruled track with a burgundy tab to take hold of */
+.fx-due-in { -webkit-appearance: none; appearance: none; width: 100%; height: 32px; margin: 0; background: transparent; cursor: pointer; }
+.fx-due-in::-webkit-slider-runnable-track { height: 2px; background: var(--line-3); }
+.fx-due-in::-moz-range-track { height: 2px; background: var(--line-3); }
+.fx-due-in::-moz-range-progress { height: 2px; background: var(--accent); }
+.fx-due-in::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 24px; margin-top: -11px; border: 0; border-radius: var(--r); background: var(--accent); box-shadow: 0 0 0 3px var(--panel-2); }
+.fx-due-in::-moz-range-thumb { width: 14px; height: 24px; border: 0; border-radius: var(--r); background: var(--accent); box-shadow: 0 0 0 3px var(--panel-2); }
+.fx-due-in:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .fx-due-rows { display: flex; flex-direction: column; margin: 0; padding: 0; overflow: hidden; border-radius: var(--r); border: 1px solid var(--line-2); background: var(--panel); list-style: none; }
-.fx-due-rows li { --a: 0.444; display: grid; grid-template-columns: minmax(0, 1fr) minmax(90px, 0.8fr) 170px; align-items: center; gap: 8px 16px; padding: 11px 14px; border-top: 1px solid var(--line); font-size: 13.5px; }
+.fx-due-rows li { --a: 0.4889; --o: 0; --tone: var(--blue-dot); display: grid; grid-template-columns: minmax(0, 1fr) minmax(90px, 0.85fr) auto; align-items: center; gap: 8px 18px; padding: 12px 14px; border-top: 1px solid var(--line); font-size: 13.5px; }
 .fx-due-rows li:first-child { border-top: 0; }
+.fx-due-rows li[data-w="3"] { --tone: var(--red-dot); }
+.fx-due-rows li[data-w="14"] { --tone: var(--amber-dot); }
 .fx-due-what { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; min-width: 0; }
-.fx-due-track { position: relative; height: 8px; margin-top: 14px; border-radius: var(--r); background: var(--bg-alt); box-shadow: inset 0 0 0 1px var(--line-2); }
-.fx-due-fill { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--a) * 100%); border-radius: var(--r); background: var(--blue-dot); transition: width 0.2s; }
-.fx-due-mark { position: absolute; left: 66.667%; bottom: -4px; height: 16px; padding-left: 4px; border-left: 2px solid var(--text-2); color: var(--text-3); font: 500 10.5px/1 var(--mono); white-space: nowrap; transform: translateY(-14px); }
-.fx-due-rows li[data-st="soon"] .fx-due-fill { background: var(--amber-dot); }
-.fx-due-rows li[data-st="over"] .fx-due-fill { background: repeating-linear-gradient(135deg, var(--red-solid) 0 5px, var(--red-dot) 5px 10px); }
-.fx-due-st { justify-self: end; }
-li[data-st="ok"] > .fx-due-st { border-color: var(--green-line); background: var(--green-bg); color: var(--green); }
-li[data-st="soon"] > .fx-due-st { border-color: var(--amber-line); background: var(--amber-bg); color: var(--amber); }
-li[data-st="over"] > .fx-due-st { border-color: var(--red-line); background: var(--red-bg); color: var(--red); }
+.fx-due-track { position: relative; height: 6px; margin-top: 16px; background: var(--well); box-shadow: inset 0 -1px 0 var(--line-2); }
+.fx-due-fill { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--a) * 100%); background: var(--tone); transition: width 0.25s var(--ease); }
+.fx-due-over { position: absolute; left: 66.667%; top: 0; bottom: 0; width: calc(var(--o) * 100%); background: repeating-linear-gradient(135deg, var(--red-solid) 0 3px, var(--red-bg) 3px 6px); transition: width 0.25s var(--ease); }
+.fx-due.is-running .fx-due-fill, .fx-due.is-running .fx-due-over { transition: none; }
+.fx-due-mark { position: absolute; left: 66.667%; bottom: -5px; height: 30px; padding-left: 5px; border-left: 1.5px solid var(--text); color: var(--text-2); font: 500 10.5px/1 var(--mono); white-space: nowrap; }
+.fx-due-s { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; min-width: 214px; }
+.fx-due-s small { color: var(--text-3); font-size: 11px; }
+.fx-due-st { transition: border-color 0.3s, background-color 0.3s, color 0.3s; }
+li[data-st="ok"] .fx-due-st { border-color: var(--green-line); background: var(--green-bg); color: var(--green); }
+li[data-st="soon"] .fx-due-st { border-color: var(--amber-line); background: var(--amber-bg); color: var(--amber); }
+li[data-st="over"] .fx-due-st { border-color: var(--red-line); background: var(--red-bg); color: var(--red); }
+li.is-flip .fx-due-st { animation: fx-due-flip 0.6s var(--ease); }
+@keyframes fx-due-flip { from { box-shadow: 0 0 0 3px var(--panel), 0 0 0 4px currentColor; } }
 .fx-due-accb {
   display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: var(--r);
   border: 1px solid var(--line-3); background: var(--panel-2); color: var(--text); font: 600 13px/1.2 var(--sans); text-align: left; cursor: pointer;
 }
-.fx-due-accb:hover { border-color: var(--accent); }
+.fx-due-accb:hover, .fx-due-accb[aria-expanded="true"] { border-color: var(--accent); }
 .fx-due-accb .i { width: 15px; height: 15px; color: var(--accent); }
-.fx-due-panel { margin-top: 8px; padding: 10px 14px; border-radius: var(--r); border: 1px solid var(--line-2); background: var(--panel); color: var(--text-2); font-size: 13px; }
-.fx-due-panel p { margin: 0 0 6px; }
+.fx-due-panel { margin-top: 8px; padding: 10px 14px; border-radius: var(--r); border: 1px solid var(--line-2); border-left: 3px solid var(--brass); background: var(--panel-2); color: var(--text-2); font-size: 13px; }
+.fx-due-panel p { margin: 0 0 8px; }
 .fx-due-panel b { color: var(--text); }
-.fx-due-panel ol { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; counter-reset: n; }
-.fx-due-panel li { counter-increment: n; padding: 4px 10px; border-radius: var(--r); border: 1px solid var(--line-2); background: var(--panel-2); color: var(--text); font-weight: 500; }
-.fx-due-panel li::before { content: counter(n) " · "; color: var(--accent); font-family: var(--mono); }
+.fx-due-panel ol { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; padding: 0; list-style: none; counter-reset: n; }
+.fx-due-panel li { counter-increment: n; color: var(--text); font: italic 400 15px/1.4 var(--serif); }
+.fx-due-panel li::before { content: counter(n, lower-roman) ". "; color: var(--accent); }
 @media (max-width: 640px) {
   .fx-due-clock { grid-template-columns: minmax(0, 1fr); padding: 10px 12px; }
-  .fx-due-day { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; font-size: 22px; font-family: var(--serif); font-weight: 500; }
-  .fx-due-rows li { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; padding: 10px 12px; }
+  .fx-due-day { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; font-size: 24px; }
+  .fx-due-rows li { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 10px 12px; }
   .fx-due-what { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
   .fx-due-what small { display: none; }
-  .fx-due-track { margin-top: 18px; }
-  .fx-due-st { align-self: end; font-size: 11px; }
+  .fx-due-track { grid-column: 1 / -1; margin: 22px 0 4px; }
+  .fx-due-s { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; min-width: 0; }
+  .fx-due-st { font-size: 11px; }
 }
 
 /* 15 · Product tour, look-alike domains: one wrong letter, caught in a sweep ---------------------

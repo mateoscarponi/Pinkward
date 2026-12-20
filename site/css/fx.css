@@ -352,36 +352,53 @@ html.fx-calm [data-reveal] { transform: none; }
   .fx-lane-foot { font-size: 18px; }
 }
 
-/* 8 · How it works, step 1: nothing shows until you prove it is yours -------------------------- */
-.fx-own-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 0 0 12px; padding: 0; list-style: none; }
+/* 8 · How it works, step 1: nothing shows until you prove it is yours --------------------------
+   Four ruled tabs (I to IV) tick as the proof goes through; the record is yours (burgundy) once it is
+   published, the public lookup matches (green, verified), and only then does the veil lift and the
+   data come in, row by row. */
+.fx-own-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 0 12px; padding: 0; list-style: none; border-top: 1px solid var(--text); border-bottom: 1px solid var(--line-2); }
+.fx-own-steps li + li { border-left: 1px solid var(--line); }
 .fx-own-b {
-  display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 6px 9px; border-radius: var(--r);
-  border: 1px solid var(--line-2); background: var(--panel-2); color: var(--text-2); font: 500 12.5px/1.25 var(--sans); text-align: left; cursor: pointer;
-  transition: border-color 0.25s, background 0.25s, color 0.25s;
+  position: relative; display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 6px 22px 6px 10px; border: 0; border-radius: 0;
+  background: none; color: var(--text-2); font: 500 12.5px/1.25 var(--sans); text-align: left; cursor: pointer;
+  transition: color 0.25s, box-shadow 0.3s var(--ease);
 }
-.fx-own-b:hover { border-color: var(--accent-2); }
-.fx-own-n { display: grid; place-items: center; width: 20px; height: 20px; flex: none; border-radius: 50%; background: var(--green-bg); color: var(--green); font: 600 11px/1 var(--mono); }
-.fx-own-b[aria-current] { border-color: var(--accent); background: var(--accent-faint); color: var(--text); box-shadow: inset 3px 0 0 var(--accent); }
-.fx-own-b[aria-current] .fx-own-n { background: var(--accent); color: var(--on-accent); }
-.fx-own-b.is-later .fx-own-n { background: var(--bg-alt); color: var(--text-3); }
+.fx-own-steps li:first-child .fx-own-b { padding-left: 2px; }
+.fx-own-b:hover { color: var(--text); }
+.fx-own-n { flex: none; min-width: 1.4em; color: var(--accent); font: italic 400 19px/1 var(--serif); }
+/* the tick of a step that is done */
+.fx-own-b::after { content: ""; position: absolute; right: 8px; top: 50%; width: 8px; height: 4px; margin-top: -4px; border-left: 1.6px solid var(--green); border-bottom: 1.6px solid var(--green); transform: rotate(-45deg); transition: opacity 0.25s; }
+.fx-own-b[aria-current] { color: var(--text); box-shadow: inset 0 -2px 0 var(--accent); }
+.fx-own-b[aria-current]::after, .fx-own-b.is-later::after { opacity: 0; }
+.fx-own-b.is-later { color: var(--text-3); }
+.fx-own-b.is-later .fx-own-n { color: var(--text-3); }
 .fx-zone { white-space: normal; margin: 0 0 10px; padding: 11px 13px; overflow-x: auto; border-radius: var(--r); border: 1px solid var(--line); background: var(--well); color: var(--text-2); font-size: 12px; line-height: 1.7; }
 .fx-z { display: block; white-space: pre; }
-.fx-new { margin: 2px -6px 0; padding: 0 6px; border-radius: var(--r); background: var(--green-bg); color: var(--green); box-shadow: inset 0 0 0 1px var(--green-line); transition: background 0.3s, color 0.3s, box-shadow 0.3s; }
+.fx-new { margin: 2px -6px 0; padding: 0 6px; border-radius: var(--r); background: var(--accent-faint); color: var(--accent); box-shadow: inset 2px 0 0 var(--accent); transition: background-color 0.3s, color 0.3s, box-shadow 0.3s; }
 .fx-own[data-step="1"] .fx-new { background: var(--panel-2); color: var(--text-2); box-shadow: inset 0 0 0 1px var(--line-3); }
 .fx-look { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin: 0 0 10px; padding: 9px 13px; border-radius: var(--r); border: 1px solid var(--line); font-size: 12px; color: var(--text-2); transition: opacity 0.3s; }
-.fx-own[data-step="1"] .fx-look, .fx-own[data-step="2"] .fx-look,
-.fx-own[data-step="1"] .fx-own-tag, .fx-own[data-step="2"] .fx-own-tag { opacity: 0.3; }
-.fx-own-tag { transition: opacity 0.3s; }
+.fx-look .tag, .fx-own-tag { transition: opacity 0.3s, transform 0.45s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.fx-own[data-step="1"] .fx-look, .fx-own[data-step="2"] .fx-look { opacity: 0.3; }
+.fx-own[data-step="1"] .fx-look .tag, .fx-own[data-step="2"] .fx-look .tag,
+.fx-own[data-step="1"] .fx-own-tag, .fx-own[data-step="2"] .fx-own-tag { opacity: 0; transform: scale(1.25); }
 .fx-own-data { position: relative; }
 .fx-own-data .rows { transition: opacity 0.35s, filter 0.35s; }
 .fx-veil {
-  position: absolute; inset: 0; display: none; align-items: center; justify-content: center; gap: 10px; margin: 0; padding: 12px 18px;
-  border-radius: var(--r); border: 1px dashed var(--line-3); background: rgba(248, 247, 244, 0.86); color: var(--text); font-size: 14px; font-weight: 600; text-align: center;
+  position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 6px; margin: 0; padding: 12px 18px;
+  border-radius: var(--r); border: 1px solid var(--line-2); color: var(--text); text-align: center;
+  background-color: rgba(251, 248, 241, 0.9); background-image: repeating-linear-gradient(135deg, transparent 0 9px, rgba(156, 142, 116, 0.16) 9px 10px);
 }
-.fx-veil .i { width: 20px; height: 20px; color: var(--accent); }
+.fx-veil .i { width: 18px; height: 18px; color: var(--accent); }
+.fx-veil-t { max-width: 26ch; font: italic 400 17px/1.3 var(--serif); }
+.fx-veil-k { color: var(--text-3); font: 500 10.5px/1.4 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; }
 .fx-own[data-step="1"] .fx-veil, .fx-own[data-step="2"] .fx-veil, .fx-own[data-step="3"] .fx-veil { display: flex; }
-.fx-own[data-step="1"] .rows, .fx-own[data-step="2"] .rows, .fx-own[data-step="3"] .rows { opacity: 0.45; filter: blur(2px); }
+.fx-own[data-step="1"] .rows, .fx-own[data-step="2"] .rows, .fx-own[data-step="3"] .rows { opacity: 0.4; filter: blur(2px); }
+.fx-own[data-step="4"] .rows li { animation: fx-row 0.4s var(--ease) both; }
+.fx-own[data-step="4"] .rows li:nth-child(2) { animation-delay: 0.12s; }
+.fx-own[data-step="4"] .rows li:nth-child(3) { animation-delay: 0.24s; }
+@keyframes fx-row { from { opacity: 0.2; transform: translateY(6px); } }
 .fx-own .rows li { grid-template-columns: minmax(0, 1fr) auto auto; }
+.fx-own-say { font: italic 400 15px/1.45 var(--serif); color: var(--text-2); }
 
 /* 9 · How it works, step 2: what isn't proven waits outside the fence --------------------------- */
 .fx-yard { padding: 10px 12px 12px; border-radius: var(--r); border: 2px dashed var(--green-dot); background: rgba(222, 242, 219, 0.28); }
@@ -405,6 +422,9 @@ html.fx-calm [data-reveal] { transform: none; }
 .fx-outside.is-empty .fx-out { display: none; }
 @media (max-width: 640px) {
   .fx-own-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fx-own-steps li:nth-child(3) { border-left: 0; }
+  .fx-own-steps li:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .fx-own-steps li:nth-child(3) .fx-own-b { padding-left: 2px; }
   .fx-zone { font-size: 11.5px; }
   .fx-new { white-space: pre-wrap; overflow-wrap: anywhere; }
   .fx-own .rows li .muted { display: none; }

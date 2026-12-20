@@ -445,7 +445,7 @@
             <!-- 01 -->
             <div class="vig is-active fx-own" data-vig="0" id="fx-own">
               <div class="vig-bar"><span class="vig-title"><svg class="i"><use href="#i-key"/></svg>Proof it's yours · example.com</span><span class="tag tag-ok fx-own-tag"><svg class="i"><use href="#i-check"/></svg>Verified</span></div>
-              <ol class="fx-own-steps" aria-label="The four steps of the proof"><li><button type="button" class="fx-own-b" data-go="1"><span class="fx-own-n">1</span>Get your record</button></li><li><button type="button" class="fx-own-b" data-go="2"><span class="fx-own-n">2</span>Publish it in your DNS</button></li><li><button type="button" class="fx-own-b" data-go="3"><span class="fx-own-n">3</span>Pinkward looks it up</button></li><li><button type="button" class="fx-own-b" data-go="4"><span class="fx-own-n">4</span>Your data appears</button></li></ol>
+              <ol class="fx-own-steps" aria-label="The four steps of the proof"><li><button type="button" class="fx-own-b" data-go="1"><span class="fx-own-n" aria-hidden="true">I</span><span class="sr-only">Step 1: </span>Get your record</button></li><li><button type="button" class="fx-own-b" data-go="2"><span class="fx-own-n" aria-hidden="true">II</span><span class="sr-only">Step 2: </span>Publish it in your DNS</button></li><li><button type="button" class="fx-own-b" data-go="3"><span class="fx-own-n" aria-hidden="true">III</span><span class="sr-only">Step 3: </span>Pinkward looks it up</button></li><li><button type="button" class="fx-own-b" data-go="4"><span class="fx-own-n" aria-hidden="true">IV</span><span class="sr-only">Step 4: </span>Your data appears</button></li></ol>
               <pre class="fx-zone mono"><span class="fx-z">@     <abbr title="mail exchanger: where mail for the domain is delivered">MX</abbr>    10 mx.example.com</span>
 <span class="fx-z">www   A     198.51.100.7</span>
 <span class="fx-z fx-new">_exposure-ownership  <abbr title="text record">TXT</abbr>  "exposure-ownership=8Jf…Q2"</span></pre>
@@ -456,7 +456,7 @@
                   <li><span class="mono">shop.example.com</span><span class="muted">certificate log</span><span class="mono">198.51.100.7</span></li>
                   <li><span class="mono">mx.example.com</span><span class="muted">mail record</span><span class="mono">192.0.2.25</span></li>
                 </ul>
-                <p class="fx-veil"><svg class="i"><use href="#i-lock"/></svg>Nothing is shown or tested until you prove it's yours.</p>
+                <p class="fx-veil"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span class="fx-veil-t">Nothing is shown or tested until you prove it's yours.</span><span class="fx-veil-k">Waiting for the proof</span></p>
               </div>
               <p class="vig-foot fx-own-say" aria-live="polite">Step 4 of 4: only now does anything about example.com appear, or get tested. Pinkward checks every proof again on its own.</p>
             </div>

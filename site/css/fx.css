@@ -843,51 +843,81 @@ li[data-st="over"] > .fx-due-st { border-color: var(--red-line); background: var
   .fx-td-seal { grid-column: 1 / -1; }
 }
 
-/* 16 · Product tour, mail in your name: from watching mail to refusing forgeries ----------------- */
-.fx-dm { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border-radius: var(--r); border: 1px solid var(--line-2); background: var(--panel); }
-.fx-dm-top { display: flex; flex-direction: column; gap: 8px; }
-.fx-dm-count { margin: 0; color: var(--text-2); font-size: 13.5px; }
-.fx-dm-count b { color: var(--accent); font-size: 17px; }
-.fx-dm-cur { color: var(--text); font-weight: 600; }
-.fx-dm-steps { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0; list-style: none; }
-.fx-dm-steps li { display: flex; flex-direction: column; gap: 4px; padding-top: 7px; border-top: 4px solid var(--line-2); color: var(--text-3); font-size: 11px; line-height: 1.3; transition: border-color 0.3s, color 0.3s; }
-.fx-dm-steps li .mono { font-size: 10.5px; }
-.fx-dm-steps li.done { border-top-color: var(--green-dot); color: var(--text-2); }
-.fx-dm-steps li[aria-current] { border-top-color: var(--accent); color: var(--text); font-weight: 600; }
-.fx-dm-rec { display: flex; flex-direction: column; gap: 3px; margin: 0; padding: 8px 12px; border-radius: var(--r); background: var(--well); }
+/* 16 · Product tour, mail in your name: from watching mail to refusing forgeries -----------------
+   Six ruled steps (I to VI, drawn from CSS). Three messages run to the mail check, drawn as a post on
+   a dashed line: pencilled while it only watches (p=none), a burgundy rule once it acts. The gate
+   below holds while one of your own senders fails, and opens when its signing key is published. */
+.fx-dm { display: flex; flex-direction: column; gap: 12px; padding: 12px 14px 14px; border-radius: var(--r); border: 1px solid var(--line-2); background: var(--panel); }
+.fx-dm-top { display: flex; flex-direction: column; gap: 6px; }
+.fx-dm-count { margin: 0; color: var(--text-2); font: 400 17px/1.3 var(--serif); }
+.fx-dm-count b { color: var(--accent); font-weight: 500; }
+.fx-dm-cur { color: var(--text); font-style: italic; }
+.fx-dm-steps { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--text); border-bottom: 1px solid var(--line-2); counter-reset: dm; }
+.fx-dm-steps li { position: relative; display: flex; flex-direction: column; gap: 3px; padding: 7px 8px 8px; color: var(--text-3); font-size: 11.5px; line-height: 1.3; counter-increment: dm; transition: color 0.3s, box-shadow 0.35s var(--ease); }
+.fx-dm-steps li + li { border-left: 1px solid var(--line); }
+.fx-dm-steps li::before { content: counter(dm, upper-roman); color: var(--text-3); font: italic 400 16px/1 var(--serif); transition: color 0.3s; }
+.fx-dm-steps li::after { content: ""; position: absolute; right: 8px; top: 10px; width: 8px; height: 4px; border-left: 1.6px solid var(--green); border-bottom: 1.6px solid var(--green); transform: rotate(-45deg); opacity: 0; transition: opacity 0.3s; }
+.fx-dm-steps li.done { color: var(--text-2); }
+.fx-dm-steps li.done::before { color: var(--accent); }
+.fx-dm-steps li.done::after { opacity: 1; }
+.fx-dm-steps li[aria-current] { color: var(--text); font-weight: 600; box-shadow: inset 0 -2px 0 var(--accent); }
+.fx-dm-steps li[aria-current]::before { color: var(--accent); }
+.fx-dm-rec { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 9px 12px; border-radius: var(--r); border: 1px solid var(--line); background: var(--well); }
 .fx-dm-rec code { color: var(--text); font-size: 12px; overflow-wrap: anywhere; }
-.fx-dm-p { padding: 1px 5px; border-radius: var(--r); background: var(--accent); color: var(--on-accent); }
-.fx-dm-gloss { color: var(--text-2); font-size: 12.5px; }
-.fx-dm-gloss b { color: var(--text); font-family: var(--mono); font-weight: 500; }
+.fx-dm-p { padding: 1px 5px; border-radius: var(--r); background: var(--accent); color: var(--on-accent); transition: background-color 0.3s; }
+.fx-dm-gloss { color: var(--text-2); font: italic 400 14.5px/1.4 var(--serif); }
+.fx-dm-gloss b { color: var(--text); font: 500 12px var(--mono); font-style: normal; }
+/* the lanes: who sends, the road to the mail check, and what happens */
+.fx-dm-hd, .fx-dm-lanes li { display: grid; grid-template-columns: minmax(0, 150px) minmax(60px, 1fr) 160px; align-items: center; gap: 6px 12px; }
+.fx-dm-hd { margin: 0; padding-bottom: 5px; border-bottom: 1px solid var(--line-2); color: var(--text-3); font: 500 10px/1.3 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; }
+.fx-dm-hd span:nth-child(2) { justify-self: start; margin-left: calc(62% - 14px); transform: translateX(-50%); white-space: nowrap; }
 .fx-dm-lanes { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
-.fx-dm-lanes li { display: grid; grid-template-columns: minmax(0, 150px) minmax(60px, 1fr) 150px; align-items: center; gap: 6px 12px; padding: 6px 0; border-top: 1px solid var(--line); }
-.fx-dm-lanes li:first-child { border-top: 0; }
+.fx-dm-lanes li { padding: 7px 0; border-bottom: 1px solid var(--line); }
 .fx-dm-from { display: flex; flex-direction: column; min-width: 0; font-size: 13px; line-height: 1.3; }
 .fx-dm-from .mono { color: var(--text-3); font-size: 11px; }
 .fx-dm-track { position: relative; height: 28px; overflow: hidden; }
-.fx-dm-track::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: repeating-linear-gradient(90deg, var(--line-3) 0 6px, transparent 6px 11px); }
-.fx-dm-gate { position: absolute; left: 62%; top: 2px; bottom: 2px; width: 4px; margin-left: -2px; border-radius: var(--r); border: 1.5px dashed var(--text-3); transition: background 0.3s, border-color 0.3s; }
-.fx-dm[data-pol="quarantine"] .fx-dm-gate, .fx-dm[data-pol="reject"] .fx-dm-gate { border: 0; background: var(--accent); width: 5px; }
-.fx-dm-run { position: absolute; inset: 0 28px 0 0; transform: translateX(100%); transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.fx-dm-track::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: repeating-linear-gradient(90deg, var(--line-3) 0 5px, transparent 5px 10px); }
+.fx-dm-gate { position: absolute; left: 62%; top: 1px; bottom: 1px; width: 4px; margin-left: -2px; border: 1px dashed var(--line-3); border-radius: 1px; transition: background-color 0.35s, border-color 0.35s; }
+.fx-dm:not([data-pol="none"]) .fx-dm-gate { border: 0; background: var(--accent); }
+.fx-dm-run { position: absolute; inset: 0 28px 0 0; transform: translateX(100%); transition: transform 0.5s cubic-bezier(0.25, 0.7, 0.2, 1); }
 .fx-dm-lanes li[data-o="stop"] .fx-dm-run { transform: translateX(calc(62% - 30px)); }
-.fx-dm-env { position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--r); border: 1.5px solid currentColor; background: var(--panel-2); color: var(--text-3); transition: color 0.3s, background 0.3s; }
+.fx-dm-env { position: absolute; left: 0; top: 2px; display: grid; place-items: center; width: 28px; height: 24px; border-radius: var(--r); border: 1px solid currentColor; background: var(--panel-2); color: var(--text-3); transition: color 0.3s, background-color 0.3s; }
 .fx-dm-env .i { width: 15px; height: 15px; }
 .fx-dm-lanes li[data-tone="ok"] .fx-dm-env { color: var(--green); background: var(--green-bg); }
 .fx-dm-lanes li[data-tone="warn"] .fx-dm-env { color: var(--amber); background: var(--amber-bg); }
 .fx-dm-lanes li[data-tone="bad"] .fx-dm-env { color: var(--red); background: var(--red-bg); }
 .fx-dm-out { justify-self: start; white-space: normal; transition: opacity 0.25s; }
 .fx-dm-lanes li.rst .fx-dm-run { transition: none; }
-.fx-dm.is-moving .fx-dm-lanes li:not(.arr) .fx-dm-run { transform: none; }
+.fx-dm.is-moving .fx-dm-lanes li:not(.arr) .fx-dm-run, .fx-dm.is-held .fx-dm-lanes li[data-k="bill"]:not(.arr) .fx-dm-run { transform: none; }
 .fx-dm.is-moving .fx-dm-lanes li:not(.arr) .fx-dm-out { opacity: 0.25; }
-.fx-dm-check { margin: 0; padding: 8px 12px; border-radius: var(--r); background: var(--green-bg); color: var(--green); font-size: 13px; font-weight: 600; transition: background 0.25s, color 0.25s; }
-.fx-dm-check[data-c="no"] { background: var(--amber-bg); color: var(--amber); }
-.fx-dm-check[data-c="wait"] { background: var(--well); color: var(--text-2); }
+/* held: the invoices stop at the gate, which shows it would have caught your own mail */
+.fx-dm.is-held .fx-dm-lanes li[data-k="bill"] { box-shadow: inset 3px 0 0 var(--amber-dot); background: var(--accent-faint); }
+.fx-dm.is-held .fx-dm-lanes li[data-k="bill"] .fx-dm-gate { border: 0; background: var(--accent); }
+.fx-dm-lanes li[data-k="bill"] { transition: background-color 0.35s, box-shadow 0.35s; }
+/* the gate: a ruled note, amber while it holds, green once it is open */
+.fx-dm-check { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; padding: 9px 12px; border-radius: var(--r); border: 1px solid var(--green-line); border-left: 3px solid var(--green-dot); background: var(--green-bg); transition: background-color 0.3s, border-color 0.3s; }
+.fx-dm-ct { flex: 1 1 260px; margin: 0; color: var(--green); font-size: 13px; line-height: 1.45; }
+.fx-dm-ck { display: block; margin-bottom: 1px; font: 500 10.5px/1.4 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; }
+.fx-dm-check[data-c="no"] { border-color: var(--amber-line); border-left-color: var(--amber-dot); background: var(--amber-bg); }
+.fx-dm-check[data-c="no"] .fx-dm-ct { color: var(--amber); }
+.fx-dm-check[data-c="wait"] { border-color: var(--line); border-left-color: var(--line-3); background: var(--well); }
+.fx-dm-check[data-c="wait"] .fx-dm-ct { color: var(--text-2); }
+.fx-dm.is-held .fx-dm-check { animation: fx-dm-held 0.8s var(--ease); }
+@keyframes fx-dm-held { 30% { border-left-color: var(--red-dot); background-color: var(--red-bg); } }
+.fx-dm-fix { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 14px; border-radius: var(--r); border: 1px solid var(--accent); background: var(--panel-2); color: var(--accent); font: 600 13px/1.2 var(--sans); cursor: pointer; transition: background-color 0.2s; }
+.fx-dm-fix:hover { background: var(--accent-faint); }
+.fx-dm-fix .i { width: 15px; height: 15px; }
+.fx-dm-fix[hidden] { display: none; }
 .fx-dm-nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
-.fx-dm-nav button { min-height: 40px; padding: 0 16px; border-radius: var(--r); border: 1px solid var(--line-3); background: var(--panel-2); color: var(--text); font: 600 13px/1.2 var(--sans); cursor: pointer; }
+.fx-dm-nav button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 40px; padding: 0 16px; border-radius: var(--r); border: 1px solid var(--line-3); background: var(--panel-2); color: var(--text); font: 600 13px/1.2 var(--sans); cursor: pointer; }
 .fx-dm-nav .fx-dm-next { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
 .fx-dm-nav button:hover { border-color: var(--accent-hover); }
 .fx-dm-nav .fx-dm-next:hover { background: var(--accent-hover); }
-.fx-dm-nav [aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+.fx-dm-lock { display: none; width: 14px; height: 14px; }
+.fx-dm[data-gate="held"] .fx-dm-lock { display: block; }
+.fx-dm-nav [aria-disabled="true"] { border-color: var(--line-3); background: var(--panel-2); color: var(--text-3); cursor: not-allowed; }
+.fx-dm-nav .fx-dm-next[aria-disabled="true"] { border-style: dashed; color: var(--text-2); }
+.fx-dm-nav .fx-dm-next[aria-disabled="true"]:hover { background: var(--panel-2); }
 
 /* 17 · Mail in your name: every sender, filed in its tray ---------------------------------------- */
 .fx-tray { padding: 12px 14px; border-radius: var(--r); border: 1px solid var(--line-2); background: var(--panel); }
@@ -912,8 +942,12 @@ li[data-st="over"] > .fx-due-st { border-color: var(--red-line); background: var
 @media (max-width: 640px) {
   .fx-dm, .fx-tray { padding: 10px 12px; }
   .fx-dm-sn { display: none; }
-  .fx-dm-steps li { align-items: center; }
+  .fx-dm-steps li { align-items: center; padding: 8px 2px; }
+  .fx-dm-steps li::after { display: none; }
+  .fx-dm-steps li.done { box-shadow: inset 0 -2px 0 var(--green-dot); }
+  .fx-dm-hd { display: none; }
   .fx-dm-lanes li { grid-template-columns: minmax(0, 1fr) 124px; }
+  .fx-dm-fix { flex: 1 1 auto; justify-content: center; }
   .fx-tray-rows li { padding: 6px 4px; }
   .fx-tray-n { flex-direction: row; align-items: baseline; gap: 6px; }
   .fx-dm-from { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; gap: 0 8px; align-items: baseline; }

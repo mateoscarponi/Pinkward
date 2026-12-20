@@ -747,38 +747,69 @@ document.addEventListener("animationend", function (e) { if (e.animationName ===
 
 /* 16 · Product tour, mail in your name: from watching mail to refusing forgeries --------------------
    Six steps from p=none to p=reject. At each step three messages run to the mail check: your own
-   pass, forged ones are delivered, sent to spam, then refused. Back and Next walk the steps. */
+   pass, forged ones are delivered, sent to spam, then refused. Back and Next (or the arrow keys)
+   walk the steps. The gate holds at step 3 while one of your own senders fails: pressing Next shows
+   what tightening would do to your invoices, and publishing its signing key opens the gate. */
 (function () {
   var r = fxq("#fx-dm");
   if (!r) return;
   var NAMES = ["Watch only", "Read the reports", "Fix your own senders", "Send forged mail to spam", "Check the reports again", "Refuse forged mail"];
   var POL = ["none", "none", "none", "quarantine", "quarantine", "reject"];
   var GLOSS = { none: "means watch only: mail is delivered and you get daily reports.", quarantine: "means send to spam: mail that fails the checks goes to the spam folder.", reject: "means refuse: mail that fails the checks is never delivered." };
-  var CHECK = [
-    ["ok", "Reports are arriving. Nothing is blocked yet."],
-    ["no", "The reports show one of your own senders failing: the invoicing service fails DKIM."],
-    ["no", "1 of yours failing: the invoicing service fails DKIM. Publish its signing key before you tighten anything."],
-    ["ok", "Forged mail now goes to spam. Your own mail still arrives."],
-    ["ok", "The reports show refusing will not block your own mail."],
-    ["ok", "Done. Forged mail is refused, and your own mail arrives."]];
   var NEXT = ["Next: read the reports", "Next: fix your own senders", "Next: send forged mail to spam", "Next: check the reports again", "Next: refuse forged mail", "All six steps done"];
-  var lanes = fxqa(".fx-dm-lanes li", r), next = fxq(".fx-dm-next", r), back = fxq(".fx-dm-back", r), check = fxq(".fx-dm-check", r);
-  var step = 3, busy = false, own = [];
+  var lanes = fxqa(".fx-dm-lanes li", r), next = fxq(".fx-dm-next", r), back = fxq(".fx-dm-back", r), fix = fxq(".fx-dm-fix", r);
+  var check = fxq(".fx-dm-check", r), say = fxq(".fx-dm-say", r);
+  var step = 3, fixed = false, busy = false, own = [];
   function later(ms, fn) { own.push(window.setTimeout(fn, ms)); }
-  function stopOwn() { own.forEach(window.clearTimeout); own = []; busy = false; r.classList.remove("is-moving"); }
+  function stopOwn() { own.forEach(window.clearTimeout); own = []; busy = false; r.classList.remove("is-moving", "is-held"); }
+  function held() { return step === 3 && !fixed; }
+  function verdict(s) {
+    if (s === 1) return ["ok", "Reports", "Reports are arriving. Nothing is blocked yet."];
+    if (!fixed) return ["no", "Gate held", s === 2 ? "The reports show one of your own senders failing: the invoicing service fails DKIM." : "1 of yours failing: the invoicing service fails DKIM. Tightening now would send your own invoices to spam."];
+    return [["ok", "Gate open", "All of your own senders pass. Forged mail can go to spam."], ["ok", "Forged mail to spam", "Forged mail now goes to spam. Your own mail still arrives."], ["ok", "Gate open", "The reports show refusing will not block your own mail."], ["ok", "Done", "Forged mail is refused, and your own mail arrives."]][Math.max(0, s - 3)];
+  }
   function out(k, s) {
-    if (k === "own") return ["go", "ok", "sev-ok", "Delivered"];
-    if (k === "bill") return s <= 3 ? ["go", "warn", "sev-urg", "Delivered · fails DKIM"] : ["go", "ok", "sev-ok", "Delivered"];
+    if (k === "own" || (k === "bill" && fixed)) return ["go", "ok", "sev-ok", "Delivered"];
+    if (k === "bill") return ["go", "warn", "sev-urg", "Delivered · fails DKIM"];
     return s < 4 ? ["go", "bad", "sev-imm", "Delivered · forged"] : s < 6 ? ["stop", "warn", "sev-urg", "Sent to spam"] : ["stop", "ok", "sev-ok", "Refused"];
   }
-  function nav() {
-    next.setAttribute("aria-disabled", busy || step >= 6 ? "true" : "false");
-    back.setAttribute("aria-disabled", busy || step <= 1 ? "true" : "false");
+  function lane(l, o) {
+    var pill = fxq(".fx-dm-out", l);
+    l.dataset.o = o[0];
+    l.dataset.tone = o[1];
+    pill.className = "sev " + o[2] + " fx-dm-out";
+    pill.textContent = o[3];
   }
-  function verdict(s) {
-    var c = CHECK[s - 1];
-    check.dataset.c = c[0];
-    check.textContent = c[1];
+  function nav() {
+    r.dataset.gate = held() ? "held" : "open";
+    next.setAttribute("aria-disabled", busy || step >= 6 || held() ? "true" : "false");
+    back.setAttribute("aria-disabled", busy || step <= 1 ? "true" : "false");
+    fix.hidden = !(step >= 2 && step <= 3 && !fixed);
+  }
+  function showVerdict(s) {
+    var v = verdict(s);
+    check.dataset.c = v[0];
+    fxq(".fx-dm-ck", r).textContent = v[1];
+    fxq(".fx-dm-cm", r).textContent = v[2];
+  }
+  function run(after, end) {
+    busy = true;
+    r.classList.add("is-moving");
+    lanes.forEach(function (l) { l.classList.add("rst"); l.classList.remove("arr"); });
+    void r.offsetWidth;
+    lanes.forEach(function (l) { l.classList.remove("rst"); });
+    check.dataset.c = "wait";
+    fxq(".fx-dm-ck", r).textContent = "Reading";
+    fxq(".fx-dm-cm", r).textContent = "this week's reports…";
+    nav();
+    lanes.forEach(function (l, i) { after(150 + i * 140, function () { l.classList.add("arr"); }); });
+    after(150 + lanes.length * 140 + 450, function () {
+      busy = false;
+      r.classList.remove("is-moving");
+      showVerdict(step);
+      nav();
+      if (end) end();
+    });
   }
   function apply(s, after, end) {
     step = s;
@@ -791,56 +822,66 @@ document.addEventListener("animationend", function (e) { if (e.animationName ===
     fxq(".fx-dm-cur", r).textContent = NAMES[s - 1];
     fxq(".fx-dm-p", r).textContent = "p=" + POL[s - 1];
     fxq(".fx-dm-gloss", r).innerHTML = "<b>p=" + POL[s - 1] + "</b> " + GLOSS[POL[s - 1]];
-    next.textContent = NEXT[s - 1];
-    lanes.forEach(function (l) {
-      var o = out(l.dataset.k, s), pill = fxq(".fx-dm-out", l);
-      l.dataset.o = o[0];
-      l.dataset.tone = o[1];
-      pill.className = "sev " + o[2] + " fx-dm-out";
-      pill.textContent = o[3];
-    });
-    if (!after) { verdict(s); nav(); return; }
+    fxq(".fx-dm-nt", r).textContent = NEXT[s - 1];
+    lanes.forEach(function (l) { lane(l, out(l.dataset.k, s)); });
+    if (after) run(after, end); else { showVerdict(s); nav(); }
+  }
+  function tell(text) { say.textContent = ""; window.setTimeout(function () { say.textContent = text; }, 60); }
+  /* Next while the gate is held: the invoices run to the gate as they would at p=quarantine, and stop. */
+  function hold() {
+    var bill = lanes[1];
+    tell("Not yet. " + verdict(3)[2] + " Publish its signing key first.");
+    if (FX.calm()) return;
+    stopOwn();
     busy = true;
-    r.classList.add("is-moving");
-    lanes.forEach(function (l) { l.classList.add("rst"); l.classList.remove("arr"); });
+    r.classList.add("is-held");
+    bill.classList.add("rst");
+    bill.classList.remove("arr");
+    lane(bill, ["stop", "warn", "sev-urg", "Would go to spam"]);
     void r.offsetWidth;
-    lanes.forEach(function (l) { l.classList.remove("rst"); });
-    check.dataset.c = "wait";
-    check.textContent = "Reading this week's reports…";
-    nav();
-    lanes.forEach(function (l, i) { after(150 + i * 140, function () { l.classList.add("arr"); }); });
-    after(150 + lanes.length * 140 + 450, function () {
-      busy = false;
-      r.classList.remove("is-moving");
-      verdict(s);
-      nav();
-      if (end) end();
-    });
+    bill.classList.remove("rst");
+    later(120, function () { bill.classList.add("arr"); });
+    later(1900, function () { stopOwn(); apply(3); });
   }
   function go(d) {
     if (r.getAttribute("data-state") === "playing") FX.finish("dmarc");
-    else if (busy) return;
+    else if (busy && !r.classList.contains("is-held")) return;
+    if (d > 0 && held()) { hold(); return; }
     var s = step + d;
     if (s < 1 || s > 6) return;
     stopOwn();
-    apply(s, FX.calm() ? null : later, function () { own = []; });
-    fxq(".fx-dm-say", r).textContent = "Step " + s + " of 6: " + NAMES[s - 1] + ". " + CHECK[s - 1][1];
+    apply(s, FX.calm() ? null : later);
+    tell("Step " + s + " of 6: " + NAMES[s - 1] + ". " + verdict(s)[2]);
   }
   FX.register("dmarc", {
     root: "#fx-dm",
     init: function () {
       next.addEventListener("click", function () { go(1); });
       back.addEventListener("click", function () { go(-1); });
+      fix.addEventListener("click", function () {
+        if (r.getAttribute("data-state") === "playing") FX.finish("dmarc");
+        stopOwn();
+        fixed = true;
+        apply(step, FX.calm() ? null : later, function () { next.focus(); });
+        if (FX.calm()) next.focus();
+        tell("Signing key published. The invoicing service passes DKIM, so the gate is open: " + NEXT[step - 1] + ".");
+      });
+      r.addEventListener("keydown", function (e) {
+        if (e.target.closest && e.target.closest(".fx-dm-nav") && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
+          e.preventDefault();
+          go(e.key === "ArrowRight" ? 1 : -1);
+        }
+      });
       FX.onCalm(function (on) { if (on && busy) { stopOwn(); apply(step); } });
       nav();
     },
-    reset: function () { stopOwn(); apply(1); },
+    reset: function () { stopOwn(); fixed = false; apply(1); },
     play: function (root, t) {
       apply(1, t.after);
       t.after(1700, function () { apply(2, t.after); });
       t.after(3300, function () { apply(3, t.after, t.done); });
     },
-    finish: function () { if (r.getAttribute("data-state") !== "done") { stopOwn(); apply(3); } }
+    finish: function () { if (r.getAttribute("data-state") !== "done") { stopOwn(); fixed = false; apply(3); } }
   });
 })();
 

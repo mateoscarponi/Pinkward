@@ -1208,26 +1208,34 @@ document.addEventListener("animationend", function (e) {
 /* 30 · Who it is for, advisers: every client on one chart ------------------------------------------
    Each organization the consultant advises is one row: its problems by priority, how many are late
    and its score. Pressing a row shows how far that organization lets the consultant in. On entry
-   the bars grow and the scores count up once. */
+   the bars are drawn row by row and the late counts and scores count up; then Saltmarsh Logistics
+   is chosen, its row takes the burgundy rule and its access sheet is inked in (about 2 s). */
 (function () {
   var r = fxq("#fx-pf");
   if (!r) return;
-  var orgs = fxqa(".fx-pf-org", r), cards = fxqa(".fx-pf-card", r), scores = fxqa(".fx-pf-sc b", r);
+  var orgs = fxqa(".fx-pf-org", r), cards = fxqa(".fx-pf-card", r), nums = fxqa(".fx-pf-num b", r);
   fxqa(".fx-pf-fill i", r).forEach(function (i) { i.style.setProperty("flex-grow", i.getAttribute("data-w")); });
   function pick(k) {
+    r.classList.toggle("is-unpicked", !k);
     orgs.forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-org") === k ? "true" : "false"); });
-    cards.forEach(function (c) { c.hidden = c.getAttribute("data-for") !== k; });
+    cards.forEach(function (c) { c.hidden = c.getAttribute("data-for") !== (k || "salt"); });
   }
   orgs.forEach(function (b) { b.addEventListener("click", function () { FX.finish("portfolio"); pick(b.getAttribute("data-org")); }); });
   pick("salt");
   FX.register("portfolio", {
     root: "#fx-pf",
-    reset: function () { scores.forEach(function (b) { b.textContent = "0"; }); },
+    reset: function () { nums.forEach(function (b) { b.textContent = "0"; }); pick(""); },
     play: function (root, t) {
-      scores.forEach(function (b) { fxCount(b, +b.getAttribute("data-to"), 1100, t); });
-      t.after(1400, t.done);
+      fxqa(".fx-pf-list li", r).forEach(function (li, i) {
+        fxqa(".fx-pf-num b", li).forEach(function (b) { t.after(i * 220, function () { fxCount(b, +b.getAttribute("data-to"), 900, t); }); });
+      });
+      t.after(1650, function () { pick("salt"); });
+      t.after(2100, t.done);
     },
-    finish: function () { scores.forEach(function (b) { b.textContent = b.getAttribute("data-to"); }); }
+    finish: function () {
+      nums.forEach(function (b) { b.textContent = b.getAttribute("data-to"); });
+      if (r.classList.contains("is-unpicked")) pick("salt");
+    }
   });
 })();
 

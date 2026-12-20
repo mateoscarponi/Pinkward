@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load assistant_tags integration_tags %}
+{% load assistant_tags integration_tags numbers %}
 {% block head %}{% assistant_refresh finding %}{% endblock %}
 {% block title %}{{ finding.title }} · {{ organization.name }}{% endblock %}
 {% block content %}
@@ -107,7 +107,7 @@
           </tfoot>
         </table>
       </div>
-      <p class="section-note">EPSS {% if finding.decision.epss %}is {{ finding.decision.epss.probability|floatformat:3 }} for {{ finding.decision.epss.cve }} (higher than {% widthratio finding.decision.epss.percentile 1 100 %}% of scored flaws){% else %}has no score for this finding{% endif %}. It orders findings of the same priority and never adds points.</p>
+      <p class="section-note">EPSS {% if finding.decision.epss %}is {{ finding.decision.epss.probability|floatformat:3 }} for {{ finding.decision.epss.cve }} (higher than {{ finding.decision.epss.percentile|share_below }}% of scored flaws){% else %}has no score for this finding{% endif %}. It orders findings of the same priority and never adds points.</p>
     {% else %}
       <p>{{ finding.decision.rule }}</p>
     {% endif %}

@@ -523,12 +523,14 @@ function fxRun(end) {
 })();
 
 /* 11 · What changed: a divider between last week's look and this week's -------------------------
-   Left of the line is the last look, right of it this look. Drag it, use the arrow keys (it is a
-   range input), or pick a look. It plays once: the last look slides away to show what changed. */
+   Left of the rule is the last look, right of it this look. Drag it (a range input under the whole
+   sheet: on touch a vertical swipe still scrolls the page), use the arrow keys, or pick a look. It
+   plays once: the rule sweeps last week away, then each change is inked in the list and in its entry
+   below, with its first fix. */
 (function () {
   var r = fxq("#fx-week");
   if (!r) return;
-  var cmp = fxq(".fx-cmp", r), range = fxq(".fx-range", r), btns = fxqa(".fx-wk-btns button", r);
+  var cmp = fxq(".fx-cmp", r), range = fxq(".fx-range", r), btns = fxqa(".fx-wk-btns button", r), marks = fxqa("[data-c]", r);
   function set(v, glide) {
     v = Math.max(0, Math.min(100, Math.round(v)));
     cmp.classList.toggle("is-gliding", !!glide && !FX.calm());
@@ -539,19 +541,39 @@ function fxRun(end) {
     range.setAttribute("aria-valuetext", v === 0 ? "Showing this look" : v === 100 ? "Showing the last look" : v + "% of the last look shown");
     btns.forEach(function (b) { b.setAttribute("aria-pressed", +b.dataset.p === v ? "true" : "false"); });
   }
+  function ink(n, on) { marks.forEach(function (m) { if (+m.dataset.c === n) m.classList.toggle("is-inked", on); }); }
+  var KEYS = { ArrowLeft: -10, ArrowDown: -10, ArrowRight: 10, ArrowUp: 10, PageDown: -25, PageUp: 25 };
   FX.register("week", {
     root: "#fx-week",
     init: function () {
-      range.addEventListener("input", function () { FX.finish("week"); set(+range.value, false); });
+      range.addEventListener("input", function () { var v = +range.value; FX.finish("week"); set(v, false); });
+      range.addEventListener("keydown", function (e) {
+        if (e.key !== "Home" && e.key !== "End" && KEYS[e.key] === undefined) return;
+        e.preventDefault();
+        FX.finish("week");
+        set(e.key === "Home" ? 0 : e.key === "End" ? 100 : +range.value + KEYS[e.key], true);
+      });
       btns.forEach(function (b) { b.addEventListener("click", function () { FX.finish("week"); set(+b.dataset.p, true); }); });
       set(0, false);
     },
-    reset: function () { set(100, false); },
+    reset: function () { set(100, false); [1, 2, 3].forEach(function (n) { ink(n, false); }); },
     play: function (root, t) {
-      t.after(900, function () { set(0, true); });
-      t.after(1700, t.done);
+      var t0 = null, D = 1700;
+      t.after(500, function () {
+        t.frame(function tick(now) {
+          if (t0 === null) t0 = now;
+          var k = Math.min(1, (now - t0) / D);
+          set(100 * (1 - (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2)), false);
+          if (k < 1) t.frame(tick);
+        });
+      });
+      [1, 2, 3].forEach(function (n, i) { t.after(2450 + i * 480, function () { ink(n, true); }); });
+      t.after(4100, t.done);
     },
-    finish: function () { if (r.getAttribute("data-state") !== "done") set(0, false); }
+    finish: function () {
+      if (r.getAttribute("data-state") !== "done") set(0, false);
+      [1, 2, 3].forEach(function (n) { ink(n, false); });
+    }
   });
 })();
 

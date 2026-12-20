@@ -449,44 +449,78 @@ html.fx-calm [data-reveal] { transform: none; }
   .fx-fence .vig-bar, .fx-own .vig-bar { flex-wrap: wrap; }
 }
 
-/* 11 · Product tour, What changed: a divider between last week's look and this week's ---------- */
+/* 11 · Product tour, What changed: a divider between last week's look and this week's ----------
+   Two sheets of the same ledger, one over the other: last week's look (the older, darker stock) on
+   the left of a burgundy rule, this week's on the right. When it plays the rule sweeps last week
+   away, then each change is inked, in the list and in its list entry below, with its first fix. */
 .fx-wk-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
-.fx-wk-btns { display: none; gap: 4px; padding: 3px; border-radius: var(--r); background: var(--bg-alt); }
+.fx-wk-btns { display: none; border: 1px solid var(--line-2); border-radius: var(--r); background: var(--panel-2); }
 .js .fx-wk-btns { display: inline-flex; }
-.fx-wk-btns button { min-height: 32px; padding: 0 11px; border: 0; border-radius: var(--r); background: transparent; color: var(--text-2); font: 500 12.5px/1 var(--sans); cursor: pointer; }
-.fx-wk-btns button[aria-pressed="true"] { background: var(--panel-2); color: var(--text); box-shadow: var(--shadow-sm); }
-.fx-cmp { --p: 0%; position: relative; overflow: hidden; border-radius: var(--r); border: 1px solid var(--line-2); }
-.fx-layer { background: var(--panel); }
-.fx-last { position: absolute; inset: 0; background: var(--well); clip-path: inset(0 calc(100% - var(--p)) 0 0); }
-.fx-chip { display: block; padding: 7px 12px; border-bottom: 1px solid var(--line); color: var(--text-3); font: 500 11px/1.4 var(--mono); }
+.fx-wk-btns button { min-height: 34px; padding: 0 12px; border: 0; border-radius: 0; background: transparent; color: var(--text-2); font: 500 12.5px/1 var(--sans); cursor: pointer; transition: color 0.2s, box-shadow 0.25s var(--ease); }
+.fx-wk-btns button + button { border-left: 1px solid var(--line); }
+.fx-wk-btns button:hover { color: var(--text); }
+.fx-wk-btns button[aria-pressed="true"] { color: var(--accent); box-shadow: inset 0 -2px 0 var(--accent); }
+.fx-cmp { --p: 0%; position: relative; overflow: hidden; border-radius: var(--r); border: 1px solid var(--line-2); border-top-color: var(--text); user-select: none; -webkit-user-select: none; }
+.fx-layer { background: var(--panel-2); }
+.fx-last { position: absolute; inset: 0; background: var(--bg-alt); clip-path: inset(0 calc(100% - var(--p)) 0 0); }
+.fx-chip { display: block; padding: 8px 12px 7px; border-bottom: 1px solid var(--line-2); color: var(--text-3); font: 500 10.5px/1.4 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; }
 .fx-this .fx-chip { text-align: right; color: var(--accent); }
 .fx-rows { margin: 0; padding: 0; list-style: none; }
-.fx-rows li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 10px; padding: 8px 12px; border-top: 1px solid var(--line); font-size: 13px; }
+.fx-rows li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 10px; padding: 8px 12px; border-top: 1px solid var(--line); font-size: 13px; }
 .fx-rows li:first-child { border-top: 0; }
 .fx-dn { overflow: hidden; color: var(--text); font-size: 12.5px; white-space: nowrap; text-overflow: ellipsis; }
 .fx-dd { grid-column: 1 / -1; color: var(--text-3); font-size: 12px; }
-.fx-pill { padding: 2px 8px; border-radius: var(--r); font: 600 11px/1.4 var(--sans); }
-.is-new .fx-pill { background: var(--blue-bg); color: var(--blue); }
-.is-urg .fx-pill { background: var(--amber-bg); color: var(--amber); }
-.is-imm .fx-pill { background: var(--red-bg); color: var(--red); }
-.fx-rows li.is-new, .fx-rows li.is-urg, .fx-rows li.is-imm { box-shadow: inset 3px 0 0 var(--line-3); }
-.fx-rows li.is-imm { box-shadow: inset 3px 0 0 var(--red-dot); }
-.fx-rows li.is-urg { box-shadow: inset 3px 0 0 var(--amber-dot); }
-.fx-rows li.is-new { box-shadow: inset 3px 0 0 var(--blue-dot); }
+.fx-last .fx-dn { color: var(--text-2); }
+/* a change: a coloured rule in the margin and a ruled tag, like a correction in the ledger */
+.fx-pill { padding: 2px 7px; border: 1px solid; border-radius: var(--r); font: 500 10.5px/1.4 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; }
+.is-new .fx-pill { border-color: var(--blue-line); background: var(--blue-bg); color: var(--blue); }
+.is-urg .fx-pill { border-color: var(--amber-line); background: var(--amber-bg); color: var(--amber); }
+.is-imm .fx-pill { border-color: var(--red-line); background: var(--red-bg); color: var(--red); }
+.fx-rows li[data-c]::before, .fx-wk-list li::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--rule); transform-origin: 50% 0; transition: transform 0.5s var(--ease), background-color 0.3s; }
+.is-new { --rule: var(--blue-dot); }
+.is-urg { --rule: var(--amber-dot); }
+.is-imm { --rule: var(--red-dot); }
 .fx-rows li.is-ghost .fx-dn { color: var(--text-3); text-decoration: line-through; }
-.fx-range { display: none; position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
+.fx-rows li.is-ghost { background-image: repeating-linear-gradient(135deg, transparent 0 9px, rgba(156, 142, 116, 0.14) 9px 10px); }
+/* the divider: a burgundy rule with a tab at the top, clear of the rows, to take hold of */
+.fx-range { display: none; position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
 .js .fx-range { display: block; }
 .fx-line { display: none; position: absolute; top: 0; bottom: 0; left: var(--p); z-index: 1; width: 2px; margin-left: -1px; background: var(--accent); pointer-events: none; }
 .js .fx-line { display: block; }
-.fx-knob { position: absolute; top: 2px; left: 50%; display: grid; place-items: center; width: 26px; height: 26px; margin: 0 0 0 -13px; border-radius: 50%; background: var(--accent); color: var(--on-accent); box-shadow: var(--shadow-sm); }
-.fx-knob svg { width: 15px; height: 9px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.fx-knob {
+  position: absolute; top: 0; left: 50%; display: grid; place-items: center; width: 34px; height: 30px; margin-left: -17px;
+  border-radius: 0 0 var(--r) var(--r); background: var(--accent); color: var(--on-accent); transform-origin: 50% 0; transition: transform 0.2s var(--ease);
+}
+.fx-knob svg { width: 14px; height: 9px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .fx-p0 .fx-knob { margin-left: 0; }
-.fx-p100 .fx-knob { margin-left: -26px; }
-.fx-range:focus-visible + .fx-line .fx-knob { outline: 3px solid var(--accent); outline-offset: 3px; }
+.fx-p100 .fx-knob { margin-left: -34px; }
+.fx-cmp:hover .fx-knob { transform: scaleY(1.08); }
+.fx-range:focus-visible + .fx-line .fx-knob { outline: 2px solid var(--accent); outline-offset: 3px; }
 .fx-cmp.is-gliding .fx-last { transition: clip-path 0.6s var(--ease); }
 .fx-cmp.is-gliding .fx-line { transition: left 0.6s var(--ease); }
-.fx-wk-hint { margin: 8px 0 0; color: var(--text-3); font-size: 12px; }
+.fx-wk-hint { margin: 7px 0 0; color: var(--text-3); font: italic 400 13.5px/1.4 var(--serif); }
 html:not(.js) .fx-wk-hint { display: none; }
+/* the three changes, each with its first fix */
+.fx-wk-ch { margin-top: 12px; border-top: 3px double var(--line-3); }
+.fx-wk-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; margin: 0; padding: 8px 0 6px; }
+.fx-wk-say { color: var(--text-3); font: italic 400 13.5px/1.3 var(--serif); }
+.fx-wk-list { margin: 0; padding: 0; list-style: none; counter-reset: wk; }
+.fx-wk-list li { position: relative; display: grid; grid-template-columns: 1.9em minmax(0, 1fr); gap: 3px 8px; padding: 9px 4px 9px 14px; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.45; counter-increment: wk; transition: opacity 0.4s var(--ease); }
+.fx-wk-list li::after { content: counter(wk, lower-roman) "."; grid-column: 1; grid-row: 1; color: var(--accent); font: italic 400 16px/1.3 var(--serif); }
+.fx-wk-k, .fx-wk-t, .fx-wk-f { grid-column: 2; }
+.fx-wk-k { grid-row: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.fx-wk-k .mono { font-size: 12.5px; overflow-wrap: anywhere; }
+.fx-wk-t { color: var(--text-2); }
+.fx-wk-t .mono, .fx-wk-f .mono { white-space: nowrap; }
+.fx-wk-f { color: var(--text-2); }
+.fx-wk-f b { margin-right: 4px; color: var(--accent); font: 500 10.5px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; }
+/* start state: the marks are pencilled (grey, dashed), and inked one by one */
+.fx-wk[data-state="idle"] [data-c]:not(.is-inked)::before, .fx-wk[data-state="playing"] [data-c]:not(.is-inked)::before { transform: scaleY(0); }
+.fx-wk[data-state="idle"] [data-c]:not(.is-inked) .fx-pill, .fx-wk[data-state="playing"] [data-c]:not(.is-inked) .fx-pill { border-style: dashed; border-color: var(--line-3); background: transparent; color: var(--text-3); }
+.fx-wk[data-state="idle"] .fx-wk-list li:not(.is-inked), .fx-wk[data-state="playing"] .fx-wk-list li:not(.is-inked) { opacity: 0.38; }
+.fx-pill { transition: border-color 0.35s, background-color 0.35s, color 0.35s; }
+.fx-wk-list li.is-inked .fx-wk-f b { animation: fx-wk-ink 0.7s var(--ease); }
+@keyframes fx-wk-ink { from { color: var(--text-3); } }
 
 /* 12 · Product tour, What changed: a gauge that warns while there is time to plan ------------------ */
 .fx-gauge { display: grid; grid-template-columns: 168px minmax(0, 1fr); align-items: center; gap: 16px; padding: 12px 16px; border-radius: var(--r); border: 1px solid var(--line-2); background: var(--panel); }
@@ -510,8 +544,9 @@ html:not(.js) .fx-wk-hint { display: none; }
   .fx-gauge { grid-template-columns: 112px minmax(0, 1fr); gap: 12px; padding: 10px 12px; }
   .fx-g-n b { font-size: 24px; font-family: var(--serif); font-weight: 500; }
   .fx-g-f { display: none; }
-  .fx-wk-hint { display: none; }
-  .fx-chip { font-size: 10.5px; }
+  .fx-chip { padding: 7px 10px 6px; font-size: 9.5px; letter-spacing: 0.06em; }
+  .fx-knob { height: 27px; }
+  .fx-wk-h { flex-direction: column; }
 }
 
 /* Product tour: eight questions sit in a 4 by 2 grid on wide screens ----------------------------- */

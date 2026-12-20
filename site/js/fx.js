@@ -205,7 +205,7 @@ FX.register("preview", {
       if (FX.calm()) { box.dataset.s = "3"; return; }
       box.dataset.s = "1";
       timers.push(window.setTimeout(function () { box.dataset.s = "2"; }, 900));
-      timers.push(window.setTimeout(function () { box.dataset.s = "3"; }, 1900));
+      timers.push(window.setTimeout(function () { box.dataset.s = "3"; }, 2000));
     }
     function close() {
       stop();

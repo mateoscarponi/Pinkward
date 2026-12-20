@@ -236,40 +236,71 @@ FX.register("preview", {
 });
 
 /* 4 · Every claim, with its file -----------------------------------------------------------------
-   Each claim in the strip checks itself in turn; selecting one (click, tap, Enter, or pointing with
-   a mouse) shows the file in the repository that backs it. The file names become links once the
-   repository address is known (site.js). */
+   Each claim ticks itself in turn, then the seal closes. A click, tap, Enter or Space opens the file
+   that backs a claim and a second one closes it; Escape closes it and returns focus to its claim.
+   Pointing with a mouse only previews a claim's file: it never opens or closes anything, so it never
+   fights the click. The file names become links once the repository address is known (site.js). */
 FX.register("claims", {
   root: "#fx-claims",
   init: function (r) {
     var buttons = fxqa(".fx-claim", r);
-    var src = fxq(".fx-src", r);
+    var src = fxq(".fx-src", r), slip = fxq(".fx-slip", r);
     var status = fxq("#fx-src-status");
     var hover = window.matchMedia("(hover: hover) and (pointer: fine)");
-    function select(b) {
+    var pinned = null, peek = null;
+    function place(b) {
+      var box = src.getBoundingClientRect(), at = b.getBoundingClientRect();
+      var w = slip.offsetWidth, mid = at.left + at.width / 2 - box.left;
+      var x = Math.max(0, Math.min(box.width - w, mid - w / 2));
+      slip.style.setProperty("--sx", Math.round(x) + "px");
+      slip.style.setProperty("--cx", Math.round(Math.max(18, Math.min(w - 18, mid - x))) + "px");
+    }
+    function show() {
+      var b = peek || pinned;
       buttons.forEach(function (x) {
-        var on = x === b;
-        x.setAttribute("aria-expanded", on ? "true" : "false");
-        document.getElementById(x.getAttribute("aria-controls")).classList.toggle("is-on", on);
+        x.setAttribute("aria-expanded", x === pinned ? "true" : "false");
+        x.classList.toggle("is-peek", x === peek && x !== pinned);
+        document.getElementById(x.getAttribute("aria-controls")).classList.toggle("is-on", x === b);
       });
       src.classList.toggle("has", !!b);
-      if (b && status) {
-        var panel = document.getElementById(b.getAttribute("aria-controls"));
-        status.textContent = b.textContent + ": " + fxq(".fx-src-file", panel).textContent;
+      if (b) place(b);
+    }
+    function pin(b) {
+      pinned = b;
+      peek = null;
+      show();
+      if (status) {
+        status.textContent = b
+          ? b.textContent + ": " + fxq(".fx-src-file", document.getElementById(b.getAttribute("aria-controls"))).textContent
+          : "File closed.";
       }
     }
     buttons.forEach(function (b) {
-      b.addEventListener("click", function () { select(b.getAttribute("aria-expanded") === "true" ? null : b); });
-      b.addEventListener("mouseenter", function () { if (hover.matches) select(b); });
-      b.addEventListener("keydown", function (e) { if (e.key === "Escape") select(null); });
+      b.addEventListener("click", function () { pin(pinned === b ? null : b); });
+      b.addEventListener("mouseenter", function () { if (hover.matches) { peek = b; show(); } });
     });
+    r.addEventListener("mouseleave", function () { if (peek) { peek = null; show(); } });
+    r.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape" || !pinned) return;
+      var b = pinned;
+      pin(null);
+      b.focus();
+    });
+    window.addEventListener("resize", function () { var b = peek || pinned; if (b) place(b); });
   },
-  reset: function (r) { fxqa(".fx-claim", r).forEach(function (b) { b.classList.remove("is-ok"); }); },
+  reset: function (r) {
+    r.classList.remove("is-sealed");
+    fxqa(".fx-claim", r).forEach(function (b) { b.classList.remove("is-ok"); });
+  },
   play: function (r, t) {
-    fxqa(".fx-claim", r).forEach(function (b, i) { t.after(250 + i * 380, function () { b.classList.add("is-ok"); }); });
-    t.after(2700, t.done);
+    fxqa(".fx-claim", r).forEach(function (b, i) { t.after(300 + i * 420, function () { b.classList.add("is-ok"); }); });
+    t.after(2100, function () { r.classList.add("is-sealed"); });
+    t.after(3200, t.done);
   },
-  finish: function (r) { fxqa(".fx-claim", r).forEach(function (b) { b.classList.add("is-ok"); }); }
+  finish: function (r) {
+    r.classList.add("is-sealed");
+    fxqa(".fx-claim", r).forEach(function (b) { b.classList.add("is-ok"); });
+  }
 });
 
 /* 1 · What the internet sees unfolds from one domain, with the same numbers as the sketch -------

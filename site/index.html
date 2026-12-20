@@ -6,15 +6,16 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#f3f1ec">
-  <meta name="description" content="Breakwater is free, open source attack surface management you host yourself. It finds what your organization has on the internet, looks only at what you prove is yours, tells you what to fix first and proves each fix.">
+  <meta name="theme-color" content="#f6f1e7">
+  <meta name="description" content="Pinkward is free, open source attack surface management you host yourself. It finds what your organization has on the internet, looks only at what you prove is yours, tells you what to fix first and proves each fix.">
   <meta name="repository" content="">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Breakwater: free, open source attack surface management you host yourself">
+  <meta property="og:title" content="Pinkward: free, open source attack surface management you host yourself">
   <meta property="og:description" content="See everything your organization has on the internet. Fix the worst first. Prove it's fixed. Free, open source, runs on your own server, and only looks at what you prove is yours.">
-  <title>Breakwater: free, open source attack surface management you host yourself</title>
+  <title>Pinkward: free, open source attack surface management you host yourself</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/public-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/site.css">
   <link rel="stylesheet" href="css/screens.css">
   <link rel="stylesheet" href="css/fx.css">
@@ -24,6 +25,7 @@
 <body>
 <svg class="sprite" aria-hidden="true" focusable="false">
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
   <symbol id="i-out" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
@@ -67,25 +69,24 @@
 
 <header class="nav" id="nav">
   <div class="container nav-inner">
-    <a class="brand" href="#top" aria-label="Breakwater, back to top">
-      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path class="bm-wave" d="M2 22c3.6 0 4.4-3.6 8-3.6s4.4 3.6 8 3.6 4.4-3.6 8-3.6"/><rect class="bm-wall" x="21" y="5" width="5" height="22" rx="1.6"/></svg>
-      <span>Breakwater</span>
+    <a class="brand" href="#top" aria-label="Pinkward, back to top">
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16l-7-4-7 4z"/><path d="M9 9l2.2 2.2L15 7.5"/></svg>
+      <span>Pinkward</span>
     </a>
     <nav class="nav-links" id="nav-links" aria-label="Sections">
       <a href="#safe">Safety</a>
       <a href="#how">How it works</a>
-      <a href="#product">Product</a>
+      <a href="#product">The app</a>
       <a href="#faq">Questions</a>
       <a href="tutorial/" data-tutorial-link>Tutorial</a>
-      <a href="#start">Get started</a>
       <button class="fx-pause" id="fx-pause" type="button" aria-pressed="false"><svg class="i fx-off" aria-hidden="true"><use href="#i-pause"/></svg><svg class="i fx-on" aria-hidden="true"><use href="#i-play"/></svg><span class="fx-pause-t">Pause motion</span></button>
     </nav>
     <div class="nav-cta">
-      <a class="btn btn-primary btn-sm" href="#demo">Try the live demo</a>
+      <span class="nav-ver" title="The current release">v0.1.0</span>
+      <a class="nav-install" href="#start">Install</a>
       <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links"><svg class="i"><use href="#i-menu"/></svg><span class="sr-only">Menu</span></button>
     </div>
   </div>
-  <div class="fx-path" aria-hidden="true"><span class="fx-path-fill"></span></div>
   <p class="sr-only" id="fx-pause-status" aria-live="polite"></p>
 </header>
 
@@ -93,17 +94,15 @@
 
   <!-- 1 · First screen ------------------------------------------------------------------------ -->
   <section class="hero" id="top" aria-labelledby="hero-title">
-    <div class="hero-glow" aria-hidden="true"></div>
-    <div class="hero-grid" aria-hidden="true"></div>
     <div class="container hero-inner">
       <div class="hero-copy">
-        <p class="hero-kicker"><span class="pill-dot" aria-hidden="true"></span>Open-source attack surface management</p>
-        <h1 class="display" id="hero-title">See everything your organization has on the internet. Fix the worst first. <span class="grad">Prove it's fixed.</span></h1>
+        <p class="kicker">Open-source attack surface management</p>
+        <h1 class="display" id="hero-title">See everything your organization has on the internet. Fix the worst first. <span class="acc">Prove it's fixed.</span></h1>
         <p class="hero-sub">Free, open source, runs on your own server. It only looks at what you prove is yours.</p>
         <div class="fx-cta" id="fx-cta">
           <div class="hero-cta">
-            <a class="btn btn-primary" id="fx-go" href="#demo">Try the live demo<svg class="i arrow"><use href="#i-arrow"/></svg></a>
-            <a class="btn btn-ghost" href="#start"><svg class="i"><use href="#i-terminal"/></svg>Install in 3 commands</a>
+            <a class="btn btn-primary" id="fx-go" href="#demo">Try the live demo<svg class="i arrow"><use href="#i-down"/></svg></a>
+            <a class="btn btn-ghost" href="#start"><span class="mono prompt" aria-hidden="true">$</span>Install in 3 commands</a>
           </div>
           <p class="hero-note"><span class="hero-note-t">No sign-up. The demo runs on this page, with a made-up company.</span> <button type="button" class="fx-peek" id="fx-peek" aria-expanded="false" aria-controls="fx-preview">Preview the demo</button> <span class="hero-or" aria-hidden="true">·</span> <a class="hero-tour" href="tutorial/" data-tutorial-link>Take the 5-minute tour</a></p>
           <div class="fx-preview" id="fx-preview" role="region" aria-label="Preview of the live demo" data-s="3" hidden>
@@ -126,32 +125,49 @@
       </div>
 
       <figure class="proof-card" id="proof-card" aria-labelledby="proof-card-caption">
-        <div class="pc-bar" aria-hidden="true">
-          <span class="dots"><i></i><i></i><i></i></span>
-          <span class="pc-url mono">breakwater.example.com/orgs/saltmarsh/problems/17</span>
-        </div>
-        <div class="pc-body">
-          <p class="pc-crumb mono">Problems to fix / finding 17</p>
-          <div class="pc-head">
-            <div>
-              <p class="pc-title"><abbr title="virtual private network: the gateway staff use to work from home">VPN</abbr> with a flaw criminals already use</p>
-              <p class="pc-where mono">vpn.example.com · 192.0.2.10:443</p>
+        <div class="win">
+          <div class="pc-bar" aria-hidden="true">
+            <span class="dots"><i></i><i></i><i></i></span>
+            <span class="pc-url mono">pinkward.example.com/orgs/saltmarsh/problems/17</span>
+          </div>
+          <div class="pc-top" aria-hidden="true">
+            <span class="brand"><svg class="brand-mark" viewBox="0 0 24 24"><path d="M5 4h14v16l-7-4-7 4z"/><path d="M9 9l2.2 2.2L15 7.5"/></svg>Pinkward</span>
+            <span class="pc-org">Saltmarsh Logistics (training)<svg class="i" viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3"/></svg></span>
+          </div>
+          <div class="pc-app">
+            <div class="pc-side" aria-hidden="true">
+              <p class="pc-k">What is exposed</p>
+              <span>What the internet sees</span><span>What changed</span><span>Look-alike domains</span>
+              <p class="pc-k">Fix it</p>
+              <span class="on">Problems to fix <b>30</b></span><span>Attack paths</span>
+              <p class="pc-k">Prove it</p>
+              <span>Summary report</span>
             </div>
-            <span class="pc-state is-fixed" id="pc-state"><svg class="i"><use href="#i-check"/></svg><span id="pc-state-label">Verified fixed</span></span>
+            <div class="pc-body">
+              <div class="pc-head">
+                <p class="pc-crumb mono">Problems to fix / finding 17</p>
+                <div>
+                  <p class="pc-title"><abbr title="virtual private network: the gateway staff use to work from home">VPN</abbr> with a flaw criminals already use</p>
+                  <p class="pc-where mono">vpn.example.com · 192.0.2.10:443</p>
+                </div>
+                <span class="pc-state is-fixed" id="pc-state"><svg class="i"><use href="#i-check"/></svg><span id="pc-state-label">Verified fixed</span></span>
+              </div>
+              <div class="pc-tags">
+                <span class="sev sev-imm">Immediate · fix in 3 days</span>
+                <span class="chip">On the <abbr title="US Cybersecurity and Infrastructure Security Agency">CISA</abbr> list of flaws under attack</span>
+                <span class="chip">Used by ransomware</span>
+              </div>
+              <ol class="trail" id="pc-trail">
+                <li class="is-on" data-tone="bad"><span class="tr-when mono">Nov 27</span><span class="tr-dot"></span><span class="tr-what"><b>Found</b><span class="tr-more"> by the weekly look. The admin page answers from the internet.</span></span></li>
+                <li class="is-on"><span class="tr-when mono">Dec 16</span><span class="tr-dot"></span><span class="tr-what"><b>Fix reported</b><span class="tr-more"> by <abbr title="information technology">IT</abbr>: update installed, admin page taken off the internet.</span></span></li>
+                <li class="is-on"><span class="tr-when mono">Dec 17</span><span class="tr-dot"></span><span class="tr-what"><b>Retested</b><span class="tr-more">: the same check, on the same address.</span></span></li>
+                <li class="is-on" data-tone="ok"><span class="tr-when mono">10:42</span><span class="tr-dot"></span><span class="tr-what"><b>Verified fixed.</b><span class="tr-more"> Nothing answers on 443 any more. The proof is saved in the activity record.</span></span></li>
+              </ol>
+            </div>
           </div>
-          <div class="pc-tags">
-            <span class="sev sev-imm">Immediate · fix in 3 days</span>
-            <span class="chip">On the <abbr title="US Cybersecurity and Infrastructure Security Agency">CISA</abbr> list of flaws under attack</span>
-          </div>
-          <ol class="trail" id="pc-trail">
-            <li class="is-on" data-tone="bad"><span class="tr-when mono">Nov 27</span><span class="tr-dot"></span><span class="tr-what"><b>Found</b> by the weekly look. The admin page answers from the internet.</span></li>
-            <li class="is-on"><span class="tr-when mono">Dec 16</span><span class="tr-dot"></span><span class="tr-what"><b>Fix reported</b> by <abbr title="information technology">IT</abbr>: update installed, admin page taken off the internet.</span></li>
-            <li class="is-on"><span class="tr-when mono">Dec 17</span><span class="tr-dot"></span><span class="tr-what"><b>Retested</b>: the same check, on the same address.</span></li>
-            <li class="is-on" data-tone="ok"><span class="tr-when mono">10:42</span><span class="tr-dot"></span><span class="tr-what"><b>Verified fixed.</b> The proof is saved in the activity record.</span></li>
-          </ol>
         </div>
         <div class="pc-foot">
-          <span class="pc-was"><span class="pc-k">Before</span>Open for 20 days</span>
+          <span class="pc-was"><span class="pc-k">Before</span><span class="pc-v">Open · 20 days</span></span>
           <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg>
           <span class="pc-now"><span class="pc-k">After</span>Verified fixed</span>
         </div>
@@ -162,21 +178,17 @@
     <div class="container">
       <div class="fx-claims" id="fx-claims">
         <ul class="trust fx-claim-list" aria-label="The basics, each with the file that backs it">
-          <li><button type="button" class="fx-claim" id="fx-c0" aria-expanded="false" aria-controls="fx-s0"><span class="fx-box" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span>Apache 2.0 licence</button></li>
+          <li><button type="button" class="fx-claim" id="fx-c0" aria-expanded="false" aria-controls="fx-s0"><span class="fx-box" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span>Apache 2.0</button></li>
           <li><button type="button" class="fx-claim" id="fx-c1" aria-expanded="false" aria-controls="fx-s1"><span class="fx-box" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span>Self-hosted</button></li>
           <li><button type="button" class="fx-claim" id="fx-c2" aria-expanded="false" aria-controls="fx-s2"><span class="fx-box" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span>Only what you prove is yours</button></li>
           <li><button type="button" class="fx-claim" id="fx-c3" aria-expanded="false" aria-controls="fx-s3"><span class="fx-box" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span>No internet-wide scans</button></li>
-          <li><button type="button" class="fx-claim" id="fx-c4" aria-expanded="false" aria-controls="fx-s4"><span class="fx-box" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span>1,272 automated tests</button></li>
-          <li><button type="button" class="fx-claim" id="fx-c5" aria-expanded="false" aria-controls="fx-s5"><span class="fx-box" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span>20 design decisions</button></li>
         </ul>
         <div class="fx-src">
-          <p class="fx-src-hint">Each claim names the file in the repository that backs it. Select one to see it.</p>
-          <div class="fx-src-p" id="fx-s0" role="region" aria-labelledby="fx-c0"><p class="fx-src-file"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg><span class="repo-ref mono" data-repo-path="LICENSE"><abbr title="the licence file">LICENSE</abbr></span></p><p class="fx-src-t"><b>Apache 2.0 licence.</b> The licence file starts with "Apache License, Version 2.0": you may use, change and share the code, for free.</p></div>
+          <p class="fx-src-hint">Each check names the file in the repository that backs it. Select one to see it.</p>
+          <div class="fx-src-p" id="fx-s0" role="region" aria-labelledby="fx-c0"><p class="fx-src-file"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg><span class="repo-ref mono" data-repo-path="LICENSE"><abbr title="the licence file">LICENSE</abbr></span></p><p class="fx-src-t"><b>Apache 2.0.</b> The licence file starts with "Apache License, Version 2.0": you may use, change and share the code, for free.</p></div>
           <div class="fx-src-p" id="fx-s1" role="region" aria-labelledby="fx-c1"><p class="fx-src-file"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg><span class="repo-ref mono" data-repo-path="docker-compose.yml">docker-compose.yml</span></p><p class="fx-src-t"><b>Self-hosted.</b> It starts the database, the cache, the web app and two background services on your own server. There is no hosted service.</p></div>
           <div class="fx-src-p" id="fx-s2" role="region" aria-labelledby="fx-c2"><p class="fx-src-file"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg><span class="repo-ref mono" data-repo-path="ETHICS.md"><abbr title="the ethics file">ETHICS</abbr>.md</span></p><p class="fx-src-t"><b>Only what you prove is yours.</b> Nothing runs outside a verified scope. Proof is a DNS text record, a file on your website, reverse DNS, registry records or a statement from your national computer emergency team.</p></div>
           <div class="fx-src-p" id="fx-s3" role="region" aria-labelledby="fx-c3"><p class="fx-src-file"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg><span class="repo-ref mono" data-repo-path="ETHICS.md"><abbr title="the ethics file">ETHICS</abbr>.md</span></p><p class="fx-src-t"><b>No internet-wide scans.</b> It never searches the whole internet, a country, a sector or a vendor. This is a hard limit, not a setting.</p></div>
-          <div class="fx-src-p" id="fx-s4" role="region" aria-labelledby="fx-c4"><p class="fx-src-file"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg><span class="repo-ref mono" data-repo-path="docs/validation.md">docs/validation.md</span></p><p class="fx-src-t"><b>1,272 automated tests.</b> 1,272 passed on 6 Dec 2026, and none of them can reach the internet, call a language model or touch a cloud account.</p></div>
-          <div class="fx-src-p" id="fx-s5" role="region" aria-labelledby="fx-c5"><p class="fx-src-file"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg><span class="repo-ref mono" data-repo-path="docs/adr/">docs/adr/</span></p><p class="fx-src-t"><b>20 design decisions.</b> Twenty short records of what was chosen and why, numbered and dated.</p></div>
         </div>
         <p class="sr-only" id="fx-src-status" aria-live="polite"></p>
       </div>
@@ -210,14 +222,13 @@
             </defs>
             <path class="fx-sk-net" d="M8 22H552"/>
             <text class="fx-sk-label" x="10" y="12">the internet</text>
-            <use class="fx-sk-faint" href="#fx-sk-art"/>
-            <use class="fx-sk-draw" href="#fx-sk-art"/>
-            <g class="fx-sk-m"><path class="fx-sk-up" d="M352 134V22"/><circle class="fx-sk-halo" cx="352" cy="150" r="14"/><circle class="fx-sk-dot" cx="352" cy="150" r="14"/><text x="352" y="150">1</text></g>
-            <g class="fx-sk-m"><path class="fx-sk-up" d="M412 134V22"/><circle class="fx-sk-halo" cx="412" cy="150" r="14"/><circle class="fx-sk-dot" cx="412" cy="150" r="14"/><text x="412" y="150">2</text></g>
-            <g class="fx-sk-m"><path class="fx-sk-up" d="M494 170V22"/><circle class="fx-sk-halo" cx="494" cy="186" r="14"/><circle class="fx-sk-dot" cx="494" cy="186" r="14"/><text x="494" y="186">3</text></g>
-            <g class="fx-sk-m"><path class="fx-sk-up" d="M214 134V22"/><circle class="fx-sk-halo" cx="214" cy="150" r="14"/><circle class="fx-sk-dot" cx="214" cy="150" r="14"/><text x="214" y="150">4</text></g>
-            <g class="fx-sk-m"><path class="fx-sk-up" d="M288 158V22"/><circle class="fx-sk-halo" cx="288" cy="174" r="14"/><circle class="fx-sk-dot" cx="288" cy="174" r="14"/><text x="288" y="174">5</text></g>
-            <g class="fx-sk-m"><path class="fx-sk-up" d="M470 46V22"/><circle class="fx-sk-halo" cx="470" cy="62" r="14"/><circle class="fx-sk-dot" cx="470" cy="62" r="14"/><text x="470" y="62">6</text></g>
+            <use href="#fx-sk-art"/>
+            <g class="fx-sk-m"><path class="fx-sk-up" d="M352 134V22"/><circle class="fx-sk-dot" cx="352" cy="150" r="14"/><text x="352" y="150">1</text></g>
+            <g class="fx-sk-m"><path class="fx-sk-up" d="M412 134V22"/><circle class="fx-sk-dot" cx="412" cy="150" r="14"/><text x="412" y="150">2</text></g>
+            <g class="fx-sk-m"><path class="fx-sk-up" d="M494 170V22"/><circle class="fx-sk-dot" cx="494" cy="186" r="14"/><text x="494" y="186">3</text></g>
+            <g class="fx-sk-m"><path class="fx-sk-up" d="M214 134V22"/><circle class="fx-sk-dot" cx="214" cy="150" r="14"/><text x="214" y="150">4</text></g>
+            <g class="fx-sk-m"><path class="fx-sk-up" d="M288 158V22"/><circle class="fx-sk-dot" cx="288" cy="174" r="14"/><text x="288" y="174">5</text></g>
+            <g class="fx-sk-m"><path class="fx-sk-up" d="M470 46V22"/><circle class="fx-sk-dot" cx="470" cy="62" r="14"/><text x="470" y="62">6</text></g>
           </svg>
         </figure>
 
@@ -255,7 +266,7 @@
       <header class="band-head" data-reveal>
         <p class="eyebrow eyebrow-band">Will this touch my systems?</p>
         <h2 id="safe-title">What it does, and what it never does.</h2>
-        <p class="lead">Every domain and network starts at level 0: Breakwater only reads public records and sends nothing to your systems. Going any further takes an administrator's signature.</p>
+        <p class="lead">Every domain and network starts at level 0: Pinkward only reads public records and sends nothing to your systems. Going any further takes an administrator's signature.</p>
       </header>
 
       <div class="fx-lanes" id="fx-lanes">
@@ -268,7 +279,7 @@
           <ol class="fx-log mono"><li><span class="fx-lv">sweep</span><span>192.0.2.0 to 192.0.2.255, 20 ports each</span><span class="fx-lr is-bad">no proof asked</span></li><li><span class="fx-lv">reply</span><span>5 addresses answered</span><span class="fx-lr">yours</span></li><li><span class="fx-lv">reply</span><span>251 addresses contacted anyway</span><span class="fx-lr is-bad">not yours</span></li></ol>
         </div>
         <div class="fx-lane fx-lane-b">
-          <p class="fx-lane-k">Breakwater</p>
+          <p class="fx-lane-k">Pinkward</p>
           <h3>Reads first, asks first</h3>
           <p class="fx-lane-d">Reads public records first. It connects only to an address you have proven is yours, inside the rules you signed.</p>
           <div class="fx-grid" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="m"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="m"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="m"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="m"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="m"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -312,9 +323,9 @@
             <title id="fx-eg-t">Three test connections go through the guard: two addresses that are yours get through, and 203.0.113.9, which is not yours, is blocked and logged.</title>
             <path class="fx-eg-p" d="M72 125H178"/><path class="fx-eg-p" d="M238 125C278 125 276 45 312 45"/><path class="fx-eg-p" d="M238 125H312"/><path class="fx-eg-p is-bad" d="M238 125C278 125 276 205 312 205"/>
             <path class="fx-eg-l fx-eg-in" pathLength="1" d="M72 125H178"/><path class="fx-eg-l fx-eg-o" pathLength="1" d="M238 125C278 125 276 45 312 45"/><path class="fx-eg-l fx-eg-o" pathLength="1" d="M238 125H312"/>
-            <g class="fx-eg-node"><rect x="8" y="103" width="64" height="44" rx="10"/><text x="40" y="130">a test</text></g>
-            <g class="fx-eg-g"><rect x="178" y="87" width="60" height="76" rx="12"/><path d="M208 101l12 4.8v8.4c0 7.4-5 13.2-12 14.8-7-1.6-12-7.4-12-14.8v-8.4z"/><text x="208" y="152">guard</text></g>
-            <g class="fx-eg-t" data-t="0"><rect x="312" y="21" width="122" height="48" rx="10"/><text x="373" y="42">192.0.2.10</text><text x="373" y="58" class="fx-eg-sub">yours</text></g><g class="fx-eg-t" data-t="1"><rect x="312" y="101" width="122" height="48" rx="10"/><text x="373" y="122">192.0.2.21</text><text x="373" y="138" class="fx-eg-sub">yours</text></g><g class="fx-eg-t is-bad" data-t="2"><rect x="312" y="181" width="122" height="48" rx="10"/><text x="373" y="202">203.0.113.9</text><text x="373" y="218" class="fx-eg-sub">not yours</text></g>
+            <g class="fx-eg-node"><rect x="8" y="103" width="64" height="44" rx="2"/><text x="40" y="130">a test</text></g>
+            <g class="fx-eg-g"><rect x="178" y="87" width="60" height="76" rx="2"/><path d="M208 101l12 4.8v8.4c0 7.4-5 13.2-12 14.8-7-1.6-12-7.4-12-14.8v-8.4z"/><text x="208" y="152">guard</text></g>
+            <g class="fx-eg-t" data-t="0"><rect x="312" y="21" width="122" height="48" rx="2"/><text x="373" y="42">192.0.2.10</text><text x="373" y="58" class="fx-eg-sub">yours</text></g><g class="fx-eg-t" data-t="1"><rect x="312" y="101" width="122" height="48" rx="2"/><text x="373" y="122">192.0.2.21</text><text x="373" y="138" class="fx-eg-sub">yours</text></g><g class="fx-eg-t is-bad" data-t="2"><rect x="312" y="181" width="122" height="48" rx="2"/><text x="373" y="202">203.0.113.9</text><text x="373" y="218" class="fx-eg-sub">not yours</text></g>
             <g class="fx-eg-x"><circle cx="266" cy="145" r="11"/><path d="M261.5 140.5l9 9M270.5 140.5l-9 9"/></g>
             <text class="fx-eg-bl" x="208" y="196">blocked · logged</text><text class="fx-eg-pz" x="208" y="196">testing paused</text>
           </svg>
@@ -376,7 +387,7 @@
             <button type="button" class="step-btn" aria-controls="story-visual" aria-current="step">
               <span class="step-n">01</span>
               <span class="step-body"><span class="step-t">Prove it's yours</span>
-                <span class="step-d">Add one record to your domain's DNS (the internet's address book). Until you do, Breakwater shows and tests nothing.</span></span>
+                <span class="step-d">Add one record to your domain's DNS (the internet's address book). Until you do, Pinkward shows and tests nothing.</span></span>
             </button>
           </li>
           <li class="step" data-step="1">
@@ -427,7 +438,7 @@
             <!-- 01 -->
             <div class="vig is-active fx-own" data-vig="0" id="fx-own">
               <div class="vig-bar"><span class="vig-title"><svg class="i"><use href="#i-key"/></svg>Proof it's yours · example.com</span><span class="tag tag-ok fx-own-tag"><svg class="i"><use href="#i-check"/></svg>Verified</span></div>
-              <ol class="fx-own-steps" aria-label="The four steps of the proof"><li><button type="button" class="fx-own-b" data-go="1"><span class="fx-own-n">1</span>Get your record</button></li><li><button type="button" class="fx-own-b" data-go="2"><span class="fx-own-n">2</span>Publish it in your DNS</button></li><li><button type="button" class="fx-own-b" data-go="3"><span class="fx-own-n">3</span>Breakwater looks it up</button></li><li><button type="button" class="fx-own-b" data-go="4"><span class="fx-own-n">4</span>Your data appears</button></li></ol>
+              <ol class="fx-own-steps" aria-label="The four steps of the proof"><li><button type="button" class="fx-own-b" data-go="1"><span class="fx-own-n">1</span>Get your record</button></li><li><button type="button" class="fx-own-b" data-go="2"><span class="fx-own-n">2</span>Publish it in your DNS</button></li><li><button type="button" class="fx-own-b" data-go="3"><span class="fx-own-n">3</span>Pinkward looks it up</button></li><li><button type="button" class="fx-own-b" data-go="4"><span class="fx-own-n">4</span>Your data appears</button></li></ol>
               <pre class="fx-zone mono"><span class="fx-z">@     <abbr title="mail exchanger: where mail for the domain is delivered">MX</abbr>    10 mx.example.com</span>
 <span class="fx-z">www   A     198.51.100.7</span>
 <span class="fx-z fx-new">_exposure-ownership  <abbr title="text record">TXT</abbr>  "exposure-ownership=8Jf…Q2"</span></pre>
@@ -440,7 +451,7 @@
                 </ul>
                 <p class="fx-veil"><svg class="i"><use href="#i-lock"/></svg>Nothing is shown or tested until you prove it's yours.</p>
               </div>
-              <p class="vig-foot fx-own-say" aria-live="polite">Step 4 of 4: only now does anything about example.com appear, or get tested. Breakwater checks every proof again on its own.</p>
+              <p class="vig-foot fx-own-say" aria-live="polite">Step 4 of 4: only now does anything about example.com appear, or get tested. Pinkward checks every proof again on its own.</p>
             </div>
             <!-- 02 -->
             <div class="vig fx-fence" data-vig="1" id="fx-fence">
@@ -490,7 +501,6 @@
                 <p class="fx-why-rule">6 or more is Immediate. 4 to 5 is Urgent, 2 to 3 Planned, 0 to 1 Monitor.</p>
               </div>
               <div class="verdict"><svg class="i"><use href="#i-clock"/></svg><span><b>Immediate</b> · fix within 3 days</span><span class="muted">score 6 of 7</span></div>
-              <p class="sr-only fx-why-say" aria-live="polite"></p>
             </div>
             <!-- 05 -->
             <div class="vig" data-vig="4">
@@ -556,7 +566,7 @@
             </ul>
           </div>
           <div class="scr">
-            <div class="scr-top" aria-hidden="true"><span class="scr-brand"><svg class="brand-mark" viewBox="0 0 32 32"><path class="bm-wave" d="M2 22c3.6 0 4.4-3.6 8-3.6s4.4 3.6 8 3.6 4.4-3.6 8-3.6"/><rect class="bm-wall" x="21" y="5" width="5" height="22" rx="1.6"/></svg>Breakwater</span><span class="scr-org">Saltmarsh Logistics (training)</span></div>
+            <div class="scr-top" aria-hidden="true"><span class="scr-brand"><svg class="brand-mark" viewBox="0 0 24 24"><path d="M5 4h14v16l-7-4-7 4z"/><path d="M9 9l2.2 2.2L15 7.5"/></svg>Pinkward</span><span class="scr-org">Saltmarsh Logistics (training)</span></div>
             <div class="scr-body">
               <div class="scr-head tone-blue"><p class="scr-group">What is exposed</p><p class="scr-title">What changed since 2026-12-10</p><span class="seg"><i class="on">7 days</i><i>30</i><i>90</i></span></div>
               <div class="fx-wk" id="fx-week">
@@ -598,7 +608,7 @@
             </ul>
           </div>
           <div class="scr">
-            <div class="scr-top" aria-hidden="true"><span class="scr-brand"><svg class="brand-mark" viewBox="0 0 32 32"><path class="bm-wave" d="M2 22c3.6 0 4.4-3.6 8-3.6s4.4 3.6 8 3.6 4.4-3.6 8-3.6"/><rect class="bm-wall" x="21" y="5" width="5" height="22" rx="1.6"/></svg>Breakwater</span><span class="scr-org">Saltmarsh Logistics (training)</span></div>
+            <div class="scr-top" aria-hidden="true"><span class="scr-brand"><svg class="brand-mark" viewBox="0 0 24 24"><path d="M5 4h14v16l-7-4-7 4z"/><path d="M9 9l2.2 2.2L15 7.5"/></svg>Pinkward</span><span class="scr-org">Saltmarsh Logistics (training)</span></div>
             <div class="scr-body">
               <div class="scr-head tone-blue"><p class="scr-group">What is exposed</p><p class="scr-title">Open services</p></div>
               <div class="fx-doors" id="fx-doors">
@@ -623,7 +633,7 @@
             </ul>
           </div>
           <div class="scr">
-            <div class="scr-top" aria-hidden="true"><span class="scr-brand"><svg class="brand-mark" viewBox="0 0 32 32"><path class="bm-wave" d="M2 22c3.6 0 4.4-3.6 8-3.6s4.4 3.6 8 3.6 4.4-3.6 8-3.6"/><rect class="bm-wall" x="21" y="5" width="5" height="22" rx="1.6"/></svg>Breakwater</span><span class="scr-org">Saltmarsh Logistics (training)</span></div>
+            <div class="scr-top" aria-hidden="true"><span class="scr-brand"><svg class="brand-mark" viewBox="0 0 24 24"><path d="M5 4h14v16l-7-4-7 4z"/><path d="M9 9l2.2 2.2L15 7.5"/></svg>Pinkward</span><span class="scr-org">Saltmarsh Logistics (training)</span></div>
             <div class="scr-body">
               <div class="scr-head tone-blue"><p class="scr-group">What is exposed</p><p class="scr-title">Find my networks</p></div>
               <div class="fx-nets" id="fx-nets">
@@ -631,7 +641,6 @@
                 <ol class="fx-chain"><li class="fx-rec" data-k="2"><span class="fx-rn mono">01</span><span class="fx-rb"><b>Registry record</b><small><abbr title="Registration Data Access Protocol">RDAP</abbr>: the public register of who holds each address block.</small><span class="fx-kvs"><span class="fx-kv"><small>Block</small><span class="mono">192.0.2.0/24</span></span><span class="fx-kv"><small>Holder</small><span class="mono">Saltmarsh Logistics Ltd</span></span></span></span><span class="tag tag-ok fx-rok"><svg class="i"><use href="#i-check"/></svg>Same holder</span></li><li class="fx-rec" data-k="3"><span class="fx-rn mono">02</span><span class="fx-rb"><b>Routing record</b><small><abbr title="Border Gateway Protocol: how networks announce the addresses they carry">BGP</abbr>: which network announces the block.</small><span class="fx-kvs"><span class="fx-kv"><small>Carried by</small><span class="mono">AS64500</span></span><span class="fx-kv"><small>Network name</small><span class="mono">saltmarsh-net</span></span></span></span><span class="tag tag-ok fx-rok"><svg class="i"><use href="#i-check"/></svg>Your own network</span></li><li class="fx-rec" data-k="4"><span class="fx-rn mono">03</span><span class="fx-rb"><b>Reverse DNS</b><small>The name the address gives back when asked.</small><span class="fx-kvs"><span class="fx-kv"><small>Asked</small><span class="mono">192.0.2.10</span></span><span class="fx-kv"><small>Answer</small><span class="mono">vpn.example.com</span></span></span></span><span class="tag tag-ok fx-rok"><svg class="i"><use href="#i-check"/></svg>Points back to you</span></li></ol>
                 <div class="fx-res" data-k="5"><svg class="fx-parcel" viewBox="0 0 60 36" aria-hidden="true"><rect x="2" y="2" width="56" height="32" rx="4"/><path d="M2 12h56M20 2v32M40 2v32"/></svg><span><small>Result · 3 of 3 agree</small><b class="mono">192.0.2.0/24</b><span class="fx-res-ok"><svg class="i"><use href="#i-check"/></svg>Added to your networks, waiting for an administrator to confirm</span></span></div>
                 <p class="fx-left" data-k="6"><small>Second address · 203.0.113.80</small><span><span class="mono">203.0.113.0/24</span> is held by Example Hosting Ltd and carried by <span class="mono">AS64510</span>. Not your name: <b>shared with other customers, left out.</b></span></p>
-                <p class="sr-only fx-nets-say" aria-live="polite"></p>
               </div>
             </div>
           </div>
@@ -645,12 +654,12 @@
             <p class="tour-say">Find the web addresses made to look like yours, before your customers find them.</p>
             <ul class="ticks">
               <li>Catches a swapped letter, a "1" for an "l", letters from another alphabet, or your name plus "login"</li>
-              <li>Found in public certificate logs. Breakwater never contacts those domains</li>
+              <li>Found in public certificate logs. Pinkward never contacts those domains</li>
               <li>A takedown request needs a second person to approve it</li>
             </ul>
           </div>
           <div class="scr">
-            <div class="scr-top" aria-hidden="true"><span class="scr-brand"><svg class="brand-mark" viewBox="0 0 32 32"><path class="bm-wave" d="M2 22c3.6 0 4.4-3.6 8-3.6s4.4 3.6 8 3.6 4.4-3.6 8-3.6"/><rect class="bm-wall" x="21" y="5" width="5" height="22" rx="1.6"/></svg>Breakwater</span><span class="scr-org">Saltmarsh Logistics (training)</span></div>
+            <div class="scr-top" aria-hidden="true"><span class="scr-brand"><svg class="brand-mark" viewBox="0 0 24 24"><path d="M5 4h14v16l-7-4-7 4z"/><path d="M9 9l2.2 2.2L15 7.5"/></svg>Pinkward</span><span class="scr-org">Saltmarsh Logistics (training)</span></div>
             <div class="scr-body">
               <div class="scr-head tone-blue"><p class="scr-group">What is exposed</p><p class="scr-title">Look-alike domains</p><span class="seg" aria-hidden="true"><i class="on">Needs attention (3)</i><i>Watching (1)</i></span></div>
               <div class="fx-lk" id="fx-lk">
@@ -682,7 +691,6 @@
                   <div class="fx-td-sig" data-s="2"><svg class="fx-td-ink" viewBox="0 0 120 44" aria-hidden="true"><path pathLength="1" d="M6 26C10 12 18 10 18 20S12 36 22 32S30 18 36 22S38 34 46 28L52 20S58 34 66 28S74 16 80 24S88 30 96 26S108 18 114 30M30 39C50 35 80 37 112 35"/></svg><span class="fx-td-who">Second person · Operations manager</span><span class="fx-td-when mono">signed 2026-12-17 10:40</span></div>
                   <p class="fx-td-seal"><svg class="i"><use href="#i-check"/></svg><span><b>Approved</b><small>two different people signed</small></span></p>
                 </div>
-                <p class="sr-only fx-td-say" aria-live="polite"></p>
               </div>
             </div>
           </div>
@@ -693,7 +701,7 @@
           <div class="tour-copy">
             <p class="tour-n mono">5 / 8</p>
             <h3>Can anyone send mail in our name?</h3>
-            <p class="tour-say">Anyone can write your domain in the "From" line of an email. Breakwater shows who really sends mail in your name, then walks you to a setting that stops forged mail without blocking your own.</p>
+            <p class="tour-say">Anyone can write your domain in the "From" line of an email. Pinkward shows who really sends mail in your name, then walks you to a setting that stops forged mail without blocking your own.</p>
             <ul class="ticks">
               <li>Mail providers check three settings of your domain: <abbr title="Sender Policy Framework">SPF</abbr> (the list of servers allowed to send your mail), <abbr title="DomainKeys Identified Mail">DKIM</abbr> (a signature only your own services can make) and <abbr title="Domain-based Message Authentication, Reporting and Conformance">DMARC</abbr> (what to do with mail that fails, and where to send a daily report)</li>
               <li>It reads those daily reports and tells your own senders from forgers</li>
@@ -701,7 +709,7 @@
             </ul>
           </div>
           <div class="scr">
-            <div class="scr-top" aria-hidden="true"><span class="scr-brand"><svg class="brand-mark" viewBox="0 0 32 32"><path class="bm-wave" d="M2 22c3.6 0 4.4-3.6 8-3.6s4.4 3.6 8 3.6 4.4-3.6 8-3.6"/><rect class="bm-wall" x="21" y="5" width="5" height="22" rx="1.6"/></svg>Breakwater</span><span class="scr-org">Saltmarsh Logistics (training)</span></div>
+            <div class="scr-top" aria-hidden="true"><span class="scr-brand"><svg class="brand-mark" viewBox="0 0 24 24"><path d="M5 4h14v16l-7-4-7 4z"/><path d="M9 9l2.2 2.2L15 7.5"/></svg>Pinkward</span><span class="scr-org">Saltmarsh Logistics (training)</span></div>
             <div class="scr-body">
               <div class="scr-head tone-amber"><p class="scr-group">Safety checks</p><p class="scr-title">Mail in your name</p></div>
               <div class="mail-row">
@@ -747,7 +755,7 @@
             </ul>
           </div>
           <div class="scr">
-            <div class="scr-top" aria-hidden="true"><span class="scr-brand"><svg class="brand-mark" viewBox="0 0 32 32"><path class="bm-wave" d="M2 22c3.6 0 4.4-3.6 8-3.6s4.4 3.6 8 3.6 4.4-3.6 8-3.6"/><rect class="bm-wall" x="21" y="5" width="5" height="22" rx="1.6"/></svg>Breakwater</span><span class="scr-org">Saltmarsh Logistics (training)</span></div>
+            <div class="scr-top" aria-hidden="true"><span class="scr-brand"><svg class="brand-mark" viewBox="0 0 24 24"><path d="M5 4h14v16l-7-4-7 4z"/><path d="M9 9l2.2 2.2L15 7.5"/></svg>Pinkward</span><span class="scr-org">Saltmarsh Logistics (training)</span></div>
             <div class="scr-body">
               <div class="scr-head tone-red"><p class="scr-group">Fix it</p><p class="scr-title">Attack paths</p></div>
               <div class="fx-ap" id="fx-ap">
@@ -779,7 +787,7 @@
             </ul>
           </div>
           <div class="scr">
-            <div class="scr-top" aria-hidden="true"><span class="scr-brand"><svg class="brand-mark" viewBox="0 0 32 32"><path class="bm-wave" d="M2 22c3.6 0 4.4-3.6 8-3.6s4.4 3.6 8 3.6 4.4-3.6 8-3.6"/><rect class="bm-wall" x="21" y="5" width="5" height="22" rx="1.6"/></svg>Breakwater</span><span class="scr-org">Saltmarsh Logistics (training)</span></div>
+            <div class="scr-top" aria-hidden="true"><span class="scr-brand"><svg class="brand-mark" viewBox="0 0 24 24"><path d="M5 4h14v16l-7-4-7 4z"/><path d="M9 9l2.2 2.2L15 7.5"/></svg>Pinkward</span><span class="scr-org">Saltmarsh Logistics (training)</span></div>
             <div class="scr-body">
               <div class="scr-head tone-red"><p class="scr-group">Fix it</p><p class="scr-title">Problems to fix</p></div>
               <div class="fx-due" id="fx-due">
@@ -795,7 +803,7 @@
                 <p class="sr-only fx-due-say" aria-live="polite"></p>
                 <div class="fx-due-acc">
                   <button type="button" class="fx-due-accb" aria-expanded="true" aria-controls="fx-due-acc"><svg class="i"><use href="#i-clock"/></svg>Can't fix it in time? Accept the risk instead</button>
-                  <div class="fx-due-panel" id="fx-due-acc"><p>The deadline pauses and the problem shows <b>Risk accepted</b>. Breakwater asks for three things first:</p><ol><li>a reason</li><li>an end date</li><li>a second administrator</li></ol></div>
+                  <div class="fx-due-panel" id="fx-due-acc"><p>The deadline pauses and the problem shows <b>Risk accepted</b>. Pinkward asks for three things first:</p><ol><li>a reason</li><li>an end date</li><li>a second administrator</li></ol></div>
                 </div>
                 <p class="scr-note">The gateway is first because attackers already use its flaw and anyone can reach it: step 4 of How it works adds it up.</p>
               </div>
@@ -816,7 +824,7 @@
             </ul>
           </div>
           <div class="scr">
-            <div class="scr-top" aria-hidden="true"><span class="scr-brand"><svg class="brand-mark" viewBox="0 0 32 32"><path class="bm-wave" d="M2 22c3.6 0 4.4-3.6 8-3.6s4.4 3.6 8 3.6 4.4-3.6 8-3.6"/><rect class="bm-wall" x="21" y="5" width="5" height="22" rx="1.6"/></svg>Breakwater</span><span class="scr-org">Saltmarsh Logistics (training)</span></div>
+            <div class="scr-top" aria-hidden="true"><span class="scr-brand"><svg class="brand-mark" viewBox="0 0 24 24"><path d="M5 4h14v16l-7-4-7 4z"/><path d="M9 9l2.2 2.2L15 7.5"/></svg>Pinkward</span><span class="scr-org">Saltmarsh Logistics (training)</span></div>
             <div class="scr-body">
               <div class="scr-head tone-blue"><p class="scr-group">What is exposed</p><p class="scr-title">Vendor access</p></div>
               <div class="fx-vend" id="fx-vend">
@@ -898,7 +906,7 @@
       </header>
 
       <div class="demo" id="demo-app" data-reveal>
-        <div class="scr-top" aria-hidden="true"><span class="scr-brand"><svg class="brand-mark" viewBox="0 0 32 32"><path class="bm-wave" d="M2 22c3.6 0 4.4-3.6 8-3.6s4.4 3.6 8 3.6 4.4-3.6 8-3.6"/><rect class="bm-wall" x="21" y="5" width="5" height="22" rx="1.6"/></svg>Breakwater</span><span class="demo-pill">Practice data</span><span class="scr-org">Saltmarsh Logistics (training)</span></div>
+        <div class="scr-top" aria-hidden="true"><span class="scr-brand"><svg class="brand-mark" viewBox="0 0 24 24"><path d="M5 4h14v16l-7-4-7 4z"/><path d="M9 9l2.2 2.2L15 7.5"/></svg>Pinkward</span><span class="demo-pill">Practice data</span><span class="scr-org">Saltmarsh Logistics (training)</span></div>
         <div class="demo-body">
           <div class="demo-kpis">
             <div class="demo-kpi">
@@ -961,12 +969,12 @@
             <button type="button" class="btn btn-primary btn-sm fx-al-run"><svg class="i"><use href="#i-bell"/></svg>Run a drill</button>
           </div>
           <p class="fx-al-clock"><span class="fx-al-k">Time until your alarm rang</span><span class="fx-al-time mono">00:39</span></p>
-          <p class="fx-al-path" aria-hidden="true"><span>Breakwater</span><i></i><span class="fx-al-guard">guard · yours</span><i></i><span class="mono fx-al-ip">192.0.2.21</span><i></i><span class="fx-al-ring">your alarm</span></p>
+          <p class="fx-al-path" aria-hidden="true"><span>Pinkward</span><i></i><span class="fx-al-guard">guard · yours</span><i></i><span class="mono fx-al-ip">192.0.2.21</span><i></i><span class="fx-al-ring">your alarm</span></p>
           <ol class="fx-al-steps">
             <li class="on" data-step="0"><span class="mono">00:00</span><span>Drill starts on <span class="mono">192.0.2.21:6379</span></span></li>
             <li class="on" data-step="1"><span class="mono">00:01</span><span>One harmless connection goes through the guard</span></li>
             <li class="on" data-step="2"><span class="mono">00:38</span><span>Your network alarm (Suricata) raises an alert</span></li>
-            <li class="on" data-step="3"><span class="mono">00:39</span><span>The alert reports back to Breakwater</span></li>
+            <li class="on" data-step="3"><span class="mono">00:39</span><span>The alert reports back to Pinkward</span></li>
           </ol>
           <p class="fx-al-res"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><b>Caught in 38 s.</b> Public web apps (T1190) now counts as caught.</span></p>
           <p class="sr-only fx-al-say" aria-live="polite"></p>
@@ -1031,7 +1039,7 @@
             <a class="who-go" href="#demo">Try it in the demo<svg class="i"><use href="#i-arrow"/></svg></a>
           </div>
           <div class="scr">
-            <div class="scr-top" aria-hidden="true"><span class="scr-brand"><svg class="brand-mark" viewBox="0 0 32 32"><path class="bm-wave" d="M2 22c3.6 0 4.4-3.6 8-3.6s4.4 3.6 8 3.6 4.4-3.6 8-3.6"/><rect class="bm-wall" x="21" y="5" width="5" height="22" rx="1.6"/></svg>Breakwater</span><span class="scr-org">Saltmarsh Logistics (training)</span></div>
+            <div class="scr-top" aria-hidden="true"><span class="scr-brand"><svg class="brand-mark" viewBox="0 0 24 24"><path d="M5 4h14v16l-7-4-7 4z"/><path d="M9 9l2.2 2.2L15 7.5"/></svg>Pinkward</span><span class="scr-org">Saltmarsh Logistics (training)</span></div>
             <div class="scr-body">
               <div class="scr-head tone-blue"><p class="scr-group">Home</p><p class="scr-title">Saltmarsh Logistics (training)</p></div>
               <div class="tiles">
@@ -1065,7 +1073,7 @@
             <a class="who-go" href="#start">Get started<svg class="i"><use href="#i-arrow"/></svg></a>
           </div>
           <div class="scr">
-            <div class="scr-top" aria-hidden="true"><span class="scr-brand"><svg class="brand-mark" viewBox="0 0 32 32"><path class="bm-wave" d="M2 22c3.6 0 4.4-3.6 8-3.6s4.4 3.6 8 3.6 4.4-3.6 8-3.6"/><rect class="bm-wall" x="21" y="5" width="5" height="22" rx="1.6"/></svg>Breakwater</span><span class="scr-org">Tidewater Advisory · consultant</span></div>
+            <div class="scr-top" aria-hidden="true"><span class="scr-brand"><svg class="brand-mark" viewBox="0 0 24 24"><path d="M5 4h14v16l-7-4-7 4z"/><path d="M9 9l2.2 2.2L15 7.5"/></svg>Pinkward</span><span class="scr-org">Tidewater Advisory · consultant</span></div>
             <div class="scr-body">
               <div class="scr-head tone-blue"><p class="scr-group">Consultant</p><p class="scr-title">Organizations you advise</p></div>
               <div class="fx-pf" id="fx-pf">
@@ -1099,7 +1107,7 @@
             <a class="who-go" href="#safe">See what it never does<svg class="i"><use href="#i-arrow"/></svg></a>
           </div>
           <div class="scr">
-            <div class="scr-top" aria-hidden="true"><span class="scr-brand"><svg class="brand-mark" viewBox="0 0 32 32"><path class="bm-wave" d="M2 22c3.6 0 4.4-3.6 8-3.6s4.4 3.6 8 3.6 4.4-3.6 8-3.6"/><rect class="bm-wall" x="21" y="5" width="5" height="22" rx="1.6"/></svg>Breakwater</span><span class="scr-org">Saltmarsh Logistics (training)</span></div>
+            <div class="scr-top" aria-hidden="true"><span class="scr-brand"><svg class="brand-mark" viewBox="0 0 24 24"><path d="M5 4h14v16l-7-4-7 4z"/><path d="M9 9l2.2 2.2L15 7.5"/></svg>Pinkward</span><span class="scr-org">Saltmarsh Logistics (training)</span></div>
             <div class="scr-body">
               <div class="scr-head tone-green"><p class="scr-group">Prove it</p><p class="scr-title">Summary report</p></div>
               <div class="fx-rp" id="fx-rp">
@@ -1273,8 +1281,8 @@
       </header>
       <figure class="arch card" data-reveal>
         <svg viewBox="0 0 960 420" role="img" aria-labelledby="arch-t arch-d">
-          <title id="arch-t">Breakwater architecture</title>
-          <desc id="arch-d">Public data comes in: CISA's list of flaws under attack (KEV), FIRST's attack predictions (EPSS), public certificate logs, address records (RDAP) and DNS, and the reports you import. They feed the Breakwater core: Django web, Celery workers, PostgreSQL and Redis or Valkey. Out go Suricata and Sigma alarm rules, warnings in the STIX 2.1 sharing format, a report for managers and CSV or JSON exports. All test traffic leaves through the egress guard, and only to what is proven yours.</desc>
+          <title id="arch-t">Pinkward architecture</title>
+          <desc id="arch-d">Public data comes in: CISA's list of flaws under attack (KEV), FIRST's attack predictions (EPSS), public certificate logs, address records (RDAP) and DNS, and the reports you import. They feed the Pinkward core: Django web, Celery workers, PostgreSQL and Redis or Valkey. Out go Suricata and Sigma alarm rules, warnings in the STIX 2.1 sharing format, a report for managers and CSV or JSON exports. All test traffic leaves through the egress guard, and only to what is proven yours.</desc>
           <g class="a-paths">
             <path d="M196 70 C270 70 280 170 352 170"/>
             <path d="M196 140 C270 140 280 185 352 185"/>
@@ -1301,29 +1309,29 @@
           </g>
           <g class="a-col">
             <text class="a-h" x="110" y="34">Sources</text>
-            <g class="a-box"><rect x="24" y="52" width="172" height="36" rx="10"/><text x="110" y="75">CISA KEV · FIRST EPSS</text></g>
-            <g class="a-box"><rect x="24" y="122" width="172" height="36" rx="10"/><text x="110" y="145">Certificate logs</text></g>
-            <g class="a-box"><rect x="24" y="192" width="172" height="36" rx="10"/><text x="110" y="215">RDAP · DNS</text></g>
-            <g class="a-box"><rect x="24" y="262" width="172" height="36" rx="10"/><text x="110" y="285">Reports you import</text></g>
+            <g class="a-box"><rect x="24" y="52" width="172" height="36" rx="2"/><text x="110" y="75">CISA KEV · FIRST EPSS</text></g>
+            <g class="a-box"><rect x="24" y="122" width="172" height="36" rx="2"/><text x="110" y="145">Certificate logs</text></g>
+            <g class="a-box"><rect x="24" y="192" width="172" height="36" rx="2"/><text x="110" y="215">RDAP · DNS</text></g>
+            <g class="a-box"><rect x="24" y="262" width="172" height="36" rx="2"/><text x="110" y="285">Reports you import</text></g>
           </g>
           <g class="a-core">
-            <rect class="a-core-frame" x="352" y="40" width="256" height="250" rx="18"/>
-            <text class="a-h" x="480" y="70">Breakwater</text>
-            <g class="a-inner"><rect x="372" y="88" width="104" height="44" rx="10"/><text x="424" y="115">Django web</text></g>
-            <g class="a-inner"><rect x="484" y="88" width="104" height="44" rx="10"/><text x="536" y="115">Celery workers</text></g>
-            <g class="a-inner"><rect x="372" y="142" width="104" height="44" rx="10"/><text x="424" y="169">PostgreSQL</text></g>
-            <g class="a-inner"><rect x="484" y="142" width="104" height="44" rx="10"/><text x="536" y="169">Redis · Valkey</text></g>
+            <rect class="a-core-frame" x="352" y="40" width="256" height="250" rx="2"/>
+            <text class="a-h" x="480" y="70">Pinkward</text>
+            <g class="a-inner"><rect x="372" y="88" width="104" height="44" rx="2"/><text x="424" y="115">Django web</text></g>
+            <g class="a-inner"><rect x="484" y="88" width="104" height="44" rx="2"/><text x="536" y="115">Celery workers</text></g>
+            <g class="a-inner"><rect x="372" y="142" width="104" height="44" rx="2"/><text x="424" y="169">PostgreSQL</text></g>
+            <g class="a-inner"><rect x="484" y="142" width="104" height="44" rx="2"/><text x="536" y="169">Redis · Valkey</text></g>
             <text class="a-small" x="480" y="222">ownership lock · fix guides</text>
             <text class="a-small" x="480" y="240">priorities · audit log</text>
           </g>
-          <g class="a-guard"><rect x="420" y="330" width="120" height="44" rx="12"/><text x="480" y="357">Egress guard</text></g>
-          <g class="a-box a-target"><rect x="640" y="332" width="150" height="40" rx="10"/><text x="715" y="357">Only what's yours</text></g>
+          <g class="a-guard"><rect x="420" y="330" width="120" height="44" rx="2"/><text x="480" y="357">Egress guard</text></g>
+          <g class="a-box a-target"><rect x="640" y="332" width="150" height="40" rx="2"/><text x="715" y="357">Only what's yours</text></g>
           <g class="a-col">
             <text class="a-h" x="850" y="34">Outputs</text>
-            <g class="a-box"><rect x="764" y="52" width="172" height="36" rx="10"/><text x="850" y="75">Suricata · Sigma rules</text></g>
-            <g class="a-box"><rect x="764" y="122" width="172" height="36" rx="10"/><text x="850" y="145">STIX 2.1 warnings</text></g>
-            <g class="a-box"><rect x="764" y="192" width="172" height="36" rx="10"/><text x="850" y="215">Report for managers</text></g>
-            <g class="a-box"><rect x="764" y="262" width="172" height="36" rx="10"/><text x="850" y="285">CSV · JSON exports</text></g>
+            <g class="a-box"><rect x="764" y="52" width="172" height="36" rx="2"/><text x="850" y="75">Suricata · Sigma rules</text></g>
+            <g class="a-box"><rect x="764" y="122" width="172" height="36" rx="2"/><text x="850" y="145">STIX 2.1 warnings</text></g>
+            <g class="a-box"><rect x="764" y="192" width="172" height="36" rx="2"/><text x="850" y="215">Report for managers</text></g>
+            <g class="a-box"><rect x="764" y="262" width="172" height="36" rx="2"/><text x="850" y="285">CSV · JSON exports</text></g>
           </g>
         </svg>
         <figcaption class="arch-legend fx-gls"><span class="fx-gls-h">Words in the drawing:</span><ul><li><span class="fx-gl"><button type="button" class="fx-gl-b" aria-expanded="false" aria-controls="gl-kev" aria-describedby="gl-kev"><abbr title="Known Exploited Vulnerabilities">KEV</abbr></button><span class="fx-gl-n" id="gl-kev" role="note">Known Exploited Vulnerabilities: the list <abbr title="US Cybersecurity and Infrastructure Security Agency">CISA</abbr>, the US cyber defence agency, keeps of flaws attackers already use.</span></span> <span>flaws attackers already use</span></li><li><span class="fx-gl"><button type="button" class="fx-gl-b" aria-expanded="false" aria-controls="gl-epss" aria-describedby="gl-epss"><abbr title="Exploit Prediction Scoring System">EPSS</abbr></button><span class="fx-gl-n" id="gl-epss" role="note">Exploit Prediction Scoring System: a daily estimate from <abbr title="Forum of Incident Response and Security Teams">FIRST</abbr> of how likely a flaw is to be attacked in the next 30 days.</span></span> <span>how likely an attack is soon</span></li><li><span class="fx-gl"><button type="button" class="fx-gl-b" aria-expanded="false" aria-controls="gl-rdap" aria-describedby="gl-rdap"><abbr title="Registration Data Access Protocol">RDAP</abbr></button><span class="fx-gl-n" id="gl-rdap" role="note">Registration Data Access Protocol: the public record of who holds a domain or a block of addresses.</span></span> <span>who holds each address</span></li><li><span class="fx-gl"><button type="button" class="fx-gl-b" aria-expanded="false" aria-controls="gl-stix" aria-describedby="gl-stix"><abbr title="Structured Threat Information Expression">STIX</abbr></button><span class="fx-gl-n" id="gl-stix" role="note">Structured Threat Information Expression: a standard format other security tools can read.</span></span> <span>a format for sharing warnings</span></li><li><span class="fx-gl"><button type="button" class="fx-gl-b" aria-expanded="false" aria-controls="gl-csv" aria-describedby="gl-csv"><abbr title="comma-separated values">CSV</abbr></button><span class="fx-gl-n" id="gl-csv" role="note">Comma-separated values: a plain table any spreadsheet opens.</span></span> <span>spreadsheet file</span></li><li><span class="fx-gl"><button type="button" class="fx-gl-b" aria-expanded="false" aria-controls="gl-json" aria-describedby="gl-json"><abbr title="JavaScript Object Notation">JSON</abbr></button><span class="fx-gl-n" id="gl-json" role="note">JavaScript Object Notation: a data file other programs read.</span></span> <span>data file</span></li></ul></figcaption>
@@ -1363,7 +1371,7 @@
           </header>
           <dl class="gloss" data-reveal>
             <p class="gloss-h">Words on this page</p>
-            <div><dt>Scope</dt><dd>The domains and networks you proved are yours. The only place Breakwater looks or tests.</dd></div>
+            <div><dt>Scope</dt><dd>The domains and networks you proved are yours. The only place Pinkward looks or tests.</dd></div>
             <div><dt>Passive</dt><dd>Reading public records only, sending nothing to your systems.</dd></div>
             <div><dt>The guard</dt><dd>The check that stops any test connection outside your scope.</dd></div>
             <div><dt>Retest</dt><dd>The same check again after a fix, so "fixed" means proven.</dd></div>
@@ -1372,8 +1380,8 @@
 
         <div class="faq" data-reveal>
           <details open><summary>Is it really free?</summary><div class="faq-a"><p>Yes. It is open source under the Apache License 2.0. There is no price, no account to create, and no paid data source needed to run it.</p></div></details>
-          <details open><summary>Will it touch my production systems?</summary><div class="faq-a"><p>By default, no. Every scope starts passive: it reads public records and sends nothing to your systems. Active tests need rules signed by an administrator, a time window and a pace, and one button stops them all. Factory, building and medical equipment stays passive unless an administrator records an exception with a maintenance window.</p><p>To be exact: from level 1 up, Breakwater does connect to your own addresses, inside the rules you signed, and your monitoring may see it.</p></div></details>
-          <details open><summary>Where does my data go?</summary><div class="faq-a"><p>It stays on your server. Breakwater reads public sources (certificate logs, <abbr title="Domain Name System: the internet's address book">DNS</abbr>, registry and routing records, and public lists of exploited flaws) and does not send your addresses to another company. Anything optional, such as tickets, chat, a mailbox for mail reports or a cloud account, is off until you turn it on.</p></div></details>
+          <details open><summary>Will it touch my production systems?</summary><div class="faq-a"><p>By default, no. Every scope starts passive: it reads public records and sends nothing to your systems. Active tests need rules signed by an administrator, a time window and a pace, and one button stops them all. Factory, building and medical equipment stays passive unless an administrator records an exception with a maintenance window.</p><p>To be exact: from level 1 up, Pinkward does connect to your own addresses, inside the rules you signed, and your monitoring may see it.</p></div></details>
+          <details open><summary>Where does my data go?</summary><div class="faq-a"><p>It stays on your server. Pinkward reads public sources (certificate logs, <abbr title="Domain Name System: the internet's address book">DNS</abbr>, registry and routing records, and public lists of exploited flaws) and does not send your addresses to another company. Anything optional, such as tickets, chat, a mailbox for mail reports or a cloud account, is off until you turn it on.</p></div></details>
           <details><summary>Does it scan the internet?</summary><div class="faq-a"><p>No. It never searches the whole internet, a country, an industry or a vendor. It only looks at the domains and networks you have proved are yours.</p></div></details>
           <details><summary>What do I need to install it?</summary><div class="faq-a"><p>A server that runs Docker. You copy the example settings file, change the values marked "change-me", start it, and create the first administrator. It starts a database, a cache, the web app and two background services. For real use, put it behind a reverse proxy with <abbr title="the secure version of the web protocol">HTTPS</abbr>.</p></div></details>
           <details><summary>How is it different from an internet search engine, or a commercial platform?</summary><div class="faq-a"><p>It works from your side. You prove what is yours, and it only shows and tests that. It does not index other people's systems, it can retest a problem and mark it fixed with evidence, and it runs on your server, not as a service. See the comparison below.</p></div></details>
@@ -1392,19 +1400,19 @@
         </div>
         <div class="cmp-wrap">
           <table class="cmp" id="cmp">
-            <caption class="sr-only">Breakwater compared with three kinds of tools</caption>
+            <caption class="sr-only">Pinkward compared with three kinds of tools</caption>
             <thead>
-              <tr><th scope="col"><span class="sr-only">Question</span></th><th scope="col" class="us">Breakwater</th><th scope="col">Internet search engines</th><th scope="col">Commercial attack surface platforms</th><th scope="col">Network monitoring appliances for plants</th></tr>
+              <tr><th scope="col"><span class="sr-only">Question</span></th><th scope="col" class="us">Pinkward</th><th scope="col">Internet search engines</th><th scope="col">Commercial attack surface platforms</th><th scope="col">Network monitoring appliances for plants</th></tr>
             </thead>
             <tbody>
-              <tr><th scope="row">What it looks at</th><td class="us" data-l="Breakwater">Only the domains and networks you proved are yours</td><td data-l="Internet search engines">The public internet, whoever owns it</td><td data-l="Commercial platforms">Typically your own assets, found from your domains</td><td data-l="Plant monitoring appliances">Traffic inside your plant or building</td></tr>
-              <tr><th scope="row">Proof of ownership</th><td class="us" data-l="Breakwater">Required for detail and for every test</td><td data-l="Internet search engines">None; anyone can look up anyone</td><td data-l="Commercial platforms">Varies</td><td data-l="Plant monitoring appliances">Not needed; it sits on your own network</td></tr>
-              <tr><th scope="row">Where it runs</th><td class="us" data-l="Breakwater">Your own server; your data stays there</td><td data-l="Internet search engines">The provider's service</td><td data-l="Commercial platforms">Typically the provider's cloud</td><td data-l="Plant monitoring appliances">Typically a box or software inside your network</td></tr>
-              <tr><th scope="row">Touches your systems?</th><td class="us" data-l="Breakwater">Passive by default; tests only inside signed rules</td><td data-l="Internet search engines">Scans everyone, you included</td><td data-l="Commercial platforms">Varies</td><td data-l="Plant monitoring appliances">Usually listens only</td></tr>
-              <tr><th scope="row">Proves a fix?</th><td class="us" data-l="Breakwater">Yes: a retest marks it "Verified fixed", with evidence</td><td data-l="Internet search engines">No</td><td data-l="Commercial platforms">Varies</td><td data-l="Plant monitoring appliances">Varies</td></tr>
-              <tr><th scope="row">Mail and look-alike domains</th><td class="us" data-l="Breakwater">Yes, with a guided path to blocking forged mail</td><td data-l="Internet search engines">No</td><td data-l="Commercial platforms">Often some</td><td data-l="Plant monitoring appliances">No</td></tr>
-              <tr><th scope="row">Cost and code</th><td class="us" data-l="Breakwater">Free, open source (Apache 2.0)</td><td data-l="Internet search engines">Varies</td><td data-l="Commercial platforms">Typically paid, closed</td><td data-l="Plant monitoring appliances">Typically paid, closed</td></tr>
-              <tr class="cmp-limits"><th scope="row">Honest limits</th><td class="us" data-l="Breakwater">No view of the whole internet. No history from before you install it. Sees you from where it runs. Does not watch traffic inside your network. Not a certification.</td><td data-l="Internet search engines">Shows what attackers see, but cannot test or prove a fix</td><td data-l="Commercial platforms">Probably broader features and paid support</td><td data-l="Plant monitoring appliances">Sees inside the network, which an outside view cannot</td></tr>
+              <tr><th scope="row">What it looks at</th><td class="us" data-l="Pinkward">Only the domains and networks you proved are yours</td><td data-l="Internet search engines">The public internet, whoever owns it</td><td data-l="Commercial platforms">Typically your own assets, found from your domains</td><td data-l="Plant monitoring appliances">Traffic inside your plant or building</td></tr>
+              <tr><th scope="row">Proof of ownership</th><td class="us" data-l="Pinkward">Required for detail and for every test</td><td data-l="Internet search engines">None; anyone can look up anyone</td><td data-l="Commercial platforms">Varies</td><td data-l="Plant monitoring appliances">Not needed; it sits on your own network</td></tr>
+              <tr><th scope="row">Where it runs</th><td class="us" data-l="Pinkward">Your own server; your data stays there</td><td data-l="Internet search engines">The provider's service</td><td data-l="Commercial platforms">Typically the provider's cloud</td><td data-l="Plant monitoring appliances">Typically a box or software inside your network</td></tr>
+              <tr><th scope="row">Touches your systems?</th><td class="us" data-l="Pinkward">Passive by default; tests only inside signed rules</td><td data-l="Internet search engines">Scans everyone, you included</td><td data-l="Commercial platforms">Varies</td><td data-l="Plant monitoring appliances">Usually listens only</td></tr>
+              <tr><th scope="row">Proves a fix?</th><td class="us" data-l="Pinkward">Yes: a retest marks it "Verified fixed", with evidence</td><td data-l="Internet search engines">No</td><td data-l="Commercial platforms">Varies</td><td data-l="Plant monitoring appliances">Varies</td></tr>
+              <tr><th scope="row">Mail and look-alike domains</th><td class="us" data-l="Pinkward">Yes, with a guided path to blocking forged mail</td><td data-l="Internet search engines">No</td><td data-l="Commercial platforms">Often some</td><td data-l="Plant monitoring appliances">No</td></tr>
+              <tr><th scope="row">Cost and code</th><td class="us" data-l="Pinkward">Free, open source (Apache 2.0)</td><td data-l="Internet search engines">Varies</td><td data-l="Commercial platforms">Typically paid, closed</td><td data-l="Plant monitoring appliances">Typically paid, closed</td></tr>
+              <tr class="cmp-limits"><th scope="row">Honest limits</th><td class="us" data-l="Pinkward">No view of the whole internet. No history from before you install it. Sees you from where it runs. Does not watch traffic inside your network. Not a certification.</td><td data-l="Internet search engines">Shows what attackers see, but cannot test or prove a fix</td><td data-l="Commercial platforms">Probably broader features and paid support</td><td data-l="Plant monitoring appliances">Sees inside the network, which an outside view cannot</td></tr>
             </tbody>
           </table>
         </div>
@@ -1448,12 +1456,12 @@
 
       <div class="install" id="install" data-reveal>
         <div class="terminal" id="fx-ty">
-          <div class="terminal-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span>Install · 3 commands</span><button type="button" class="fx-ty-skip">Skip typing</button></div>
+          <div class="terminal-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span>Install · 3 commands</span></div>
           <ol class="cmd-steps">
             <li>
               <p class="cmd-h"><span class="cmd-n">1</span>Download the code</p>
-              <div class="cmd"><code id="cmd-1"><span class="t-dim" aria-hidden="true">$ </span><span class="cmd-text">git clone <span class="placeholder" data-repo-url title="Shown here once the repository is public">&lt;repository-url&gt;</span> breakwater &amp;&amp; cd breakwater</span></code><button class="copy" type="button" data-copy="cmd-1" aria-label="Copy command 1"><svg class="i"><use href="#i-copy"/></svg><span>Copy</span></button></div>
-              <p class="cmd-out"><span class="cmd-k">You'll see</span><code>Cloning into 'breakwater'... done.</code></p>
+              <div class="cmd"><code id="cmd-1"><span class="t-dim" aria-hidden="true">$ </span><span class="cmd-text">git clone <span class="placeholder" data-repo-url title="Shown here once the repository is public">&lt;repository-url&gt;</span> pinkward &amp;&amp; cd pinkward</span></code><button class="copy" type="button" data-copy="cmd-1" aria-label="Copy command 1"><svg class="i"><use href="#i-copy"/></svg><span>Copy</span></button></div>
+              <p class="cmd-out"><span class="cmd-k">You'll see</span><code>Cloning into 'pinkward'... done.</code></p>
               <p class="cmd-note" id="repo-note">The repository address is not public yet. Until it is, use the address you were given.</p>
             </li>
             <li>
@@ -1492,7 +1500,7 @@
     <div class="container fx-end-in" id="fx-end">
       <div class="fx-end-loop">
         <svg viewBox="0 0 200 200" role="img" aria-label="A closed ring of four steps: see, prove, fix, verify, then back to see."><circle class="fx-end-track" cx="100" cy="100" r="78"/><path class="fx-end-arc a0" pathLength="1" d="M100 22 A78 78 0 0 1 178 100"/><path class="fx-end-arc a1" pathLength="1" d="M178 100 A78 78 0 0 1 100 178"/><path class="fx-end-arc a2" pathLength="1" d="M100 178 A78 78 0 0 1 22 100"/><path class="fx-end-arc a3" pathLength="1" d="M22 100 A78 78 0 0 1 100 22"/><circle class="fx-end-dot d0" cx="100" cy="22" r="7"/><circle class="fx-end-dot d1" cx="178" cy="100" r="7"/><circle class="fx-end-dot d2" cx="100" cy="178" r="7"/><circle class="fx-end-dot d3" cx="22" cy="100" r="7"/></svg>
-        <span class="fx-end-c" aria-hidden="true"><svg class="brand-mark" viewBox="0 0 32 32"><path class="bm-wave" d="M2 22c3.6 0 4.4-3.6 8-3.6s4.4 3.6 8 3.6 4.4-3.6 8-3.6"/><rect class="bm-wall" x="21" y="5" width="5" height="22" rx="1.6"/></svg><small class="mono">loop closed</small></span>
+        <span class="fx-end-c" aria-hidden="true"><svg class="brand-mark" viewBox="0 0 24 24"><path d="M5 4h14v16l-7-4-7 4z"/><path d="M9 9l2.2 2.2L15 7.5"/></svg><small class="mono">loop closed</small></span>
         <span class="fx-end-s s0" aria-hidden="true">See</span><span class="fx-end-s s1" aria-hidden="true">Prove</span><span class="fx-end-s s2" aria-hidden="true">Fix</span><span class="fx-end-s s3" aria-hidden="true">Verify</span>
       </div>
       <div class="fx-end-copy">
@@ -1514,9 +1522,9 @@
 <footer class="footer">
   <div class="container footer-inner">
     <div class="footer-brand">
-      <a class="brand" href="#top" aria-label="Breakwater, back to top">
-        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path class="bm-wave" d="M2 22c3.6 0 4.4-3.6 8-3.6s4.4 3.6 8 3.6 4.4-3.6 8-3.6"/><rect class="bm-wall" x="21" y="5" width="5" height="22" rx="1.6"/></svg>
-        <span>Breakwater</span>
+      <a class="brand" href="#top" aria-label="Pinkward, back to top">
+        <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16l-7-4-7 4z"/><path d="M9 9l2.2 2.2L15 7.5"/></svg>
+        <span>Pinkward</span>
       </a>
       <p class="small muted">Open-source attack surface management. It only looks at what you prove is yours.</p>
     </div>

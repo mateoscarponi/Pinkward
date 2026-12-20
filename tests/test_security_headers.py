@@ -46,13 +46,13 @@ def test_templates_never_disable_autoescaping():
     assert offenders == []
 
 
-def test_application_fonts_are_the_pinned_landing_fonts():
-    """The application reuses the landing page's fonts: the same files, pinned by SHA-256."""
+def test_application_fonts_match_their_pins():
+    """The application's self-hosted fonts match the SHA-256 pins kept next to them."""
     import hashlib
 
     root = TEMPLATES.parent
     pinned = {}
-    for line in (root / "site" / "fonts" / "SHA256SUMS").read_text(encoding="utf-8").splitlines():
+    for line in (root / "static" / "fonts" / "SHA256SUMS").read_text(encoding="utf-8").splitlines():
         digest, name = line.split()
         pinned[name] = digest
     fonts = sorted((root / "static" / "fonts").glob("*.woff2"))

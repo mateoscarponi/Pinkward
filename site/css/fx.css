@@ -401,20 +401,32 @@ html.fx-calm [data-reveal] { transform: none; }
 .fx-own .rows li { grid-template-columns: minmax(0, 1fr) auto auto; }
 .fx-own-say { font: italic 400 15px/1.45 var(--serif); color: var(--text-2); }
 
-/* 9 · How it works, step 2: what isn't proven waits outside the fence --------------------------- */
-.fx-yard { padding: 10px 12px 12px; border-radius: var(--r); border: 2px dashed var(--green-dot); background: rgba(222, 242, 219, 0.28); }
-.fx-outside { margin-top: 10px; padding: 10px 12px 12px; border-radius: var(--r); border: 1px solid var(--line-2); background: var(--well); }
-.fx-zl { display: flex; align-items: center; gap: 7px; margin: 0 0 8px; color: var(--text-2); font-size: 12.5px; font-weight: 600; }
-.fx-zl .i { width: 15px; height: 15px; color: var(--green); }
-.fx-outside .fx-zl .i { color: var(--amber); }
+/* 9 · How it works, step 2: what isn't proven waits outside the fence ---------------------------
+   The fence is a double burgundy rule, drawn round what is proven yours. Proven names glide inside one
+   by one and land with a brief mark; candidates wait outside, dashed and grey, until proven. */
+.fx-yard { position: relative; padding: 12px 14px 14px; border-radius: var(--r); background: var(--panel-2); }
+.fx-yard::before { content: ""; position: absolute; inset: 0; border: 3px double var(--accent); border-radius: var(--r); pointer-events: none; transition: clip-path 0.9s var(--ease); clip-path: inset(0); }
+.fx-fence.is-drawing .fx-yard::before { clip-path: inset(0 100% 0 0); transition: none; }
+.fx-outside { margin-top: 12px; padding: 10px 12px 12px; border-radius: var(--r); border: 1px dashed var(--line-3); }
+.fx-zl { display: flex; align-items: center; gap: 7px; margin: 0 0 9px; color: var(--text-2); font: 500 10.5px/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
+.fx-zl .i { width: 15px; height: 15px; color: var(--accent); }
+.fx-outside .fx-zl .i { color: var(--text-3); }
 .fx-in, .fx-out { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .fx-card { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 4px 12px; padding: 8px 10px; border-radius: var(--r); border: 1px solid var(--line-2); background: var(--panel-2); font-size: 13px; }
 .fx-card .mono { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.fx-out .fx-card { border-style: dashed; }
-.fx-in .fx-t-out, .fx-out .fx-t-in, .fx-in .fx-prove { display: none; }
+.fx-in .fx-card { box-shadow: inset 2px 0 0 var(--accent); }
+.fx-in .fx-card.is-landed { animation: fx-land 0.9s ease-out; }
+@keyframes fx-land { from { background-color: var(--accent-faint); border-color: var(--accent); } }
+.fx-out .fx-card { border-style: dashed; border-color: var(--line-3); background: var(--panel); }
+.fx-out .fx-card .mono { color: var(--text-2); }
+.fx-t-out { border-style: dashed; border-color: var(--line-3); color: var(--text-3); }
+.fx-card.is-busy .fx-t-out { border-style: solid; border-color: var(--accent-line); color: var(--accent); }
+.fx-wait { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; color: var(--text-3); font-size: 12px; }
+.fx-wait .i { width: 13px; height: 13px; }
+.fx-in .fx-t-out, .fx-out .fx-t-in, .fx-in .fx-prove, .fx-in .fx-wait { display: none; }
 .fx-prove {
   grid-column: 1 / -1; justify-self: start; min-height: 36px; padding: 0 14px; border-radius: var(--r); border: 1px solid var(--accent);
-  background: var(--panel-2); color: var(--accent); font: 600 13px/1 var(--sans); cursor: pointer;
+  background: var(--panel-2); color: var(--accent); font: 600 13px/1 var(--sans); cursor: pointer; transition: background-color 0.2s;
 }
 .fx-prove:hover { background: var(--accent-faint); }
 .fx-prove[disabled] { border-color: var(--line-3); color: var(--text-3); cursor: progress; }
@@ -433,6 +445,8 @@ html.fx-calm [data-reveal] { transform: none; }
   .fx-card { grid-template-columns: minmax(0, 1fr) auto; }
   .fx-card .muted { grid-column: 1; grid-row: 2; font-size: 12px; }
   .fx-card .tag { grid-column: 2; grid-row: 1; }
+  .fx-card .mono { white-space: normal; overflow-wrap: anywhere; }
+  .fx-fence .vig-bar, .fx-own .vig-bar { flex-wrap: wrap; }
 }
 
 /* 11 · Product tour, What changed: a divider between last week's look and this week's ---------- */

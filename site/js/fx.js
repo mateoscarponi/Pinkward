@@ -454,8 +454,8 @@ function fxRun(end) {
 })();
 
 /* 9 · How it works, step 2: what isn't proven waits outside the fence ----------------------------
-   Proven names move inside one by one; the two candidates wait outside until the visitor proves
-   them. Cards glide to their new place (FLIP), and each move is announced. */
+   The fence draws itself, then proven names glide inside one by one (FLIP) and land with a brief
+   mark; the two candidates wait outside until the visitor proves them, and each proof is announced. */
 (function () {
   var r = fxq("#fx-fence");
   if (!r) return;
@@ -477,7 +477,8 @@ function fxRun(end) {
       if (Math.abs(dx) + Math.abs(dy) > 1) c.animate([{ transform: "translate(" + dx + "px," + dy + "px)" }, { transform: "none" }], { duration: 420, easing: "cubic-bezier(.2,.7,.2,1)" });
     });
   }
-  var run = fxRun(function () { fin.innerHTML = IN0; fout.innerHTML = OUT0; count(); });
+  function land(c) { if (!FX.calm()) { c.classList.remove("is-landed"); void c.offsetWidth; c.classList.add("is-landed"); } }
+  var run = fxRun(function () { r.classList.remove("is-drawing"); fin.innerHTML = IN0; fout.innerHTML = OUT0; count(); });
   r.addEventListener("click", function (e) {
     var btn = e.target.closest(".fx-prove");
     if (!btn) return;
@@ -488,9 +489,12 @@ function fxRun(end) {
     var name = fxq(".mono", card).textContent;
     b.disabled = true;
     b.textContent = "Checking the proof…";
+    card.classList.add("is-busy");
+    fxq(".fx-t-out", card).textContent = "Checking";
     window.setTimeout(function () {
       if (!card.isConnected || !fxq(".fx-prove", card)) return;
-      flip(function () { fxq(".fx-prove", card).remove(); fin.appendChild(card); });
+      flip(function () { fxq(".fx-prove", card).remove(); card.classList.remove("is-busy"); fin.appendChild(card); });
+      land(card);
       say.textContent = name + " is proven yours and moved inside the fence.";
       var next = fxq(".fx-prove", fout);
       if (next) next.focus(); else { card.tabIndex = -1; card.focus({ preventScroll: true }); }
@@ -502,10 +506,16 @@ function fxRun(end) {
     run.start();
     fxqa(".fx-card", fin).forEach(function (c) { fout.insertBefore(c, fout.firstChild); });
     count();
+    r.classList.add("is-drawing");
+    run.after(60, function () { r.classList.remove("is-drawing"); });
     ["vpn", "shop", "mx", "addr"].forEach(function (id, i) {
-      run.after(700 + i * 600, function () { flip(function () { fin.appendChild(fxq('.fx-card[data-id="' + id + '"]', r)); }); });
+      run.after(1000 + i * 600, function () {
+        var c = fxq('.fx-card[data-id="' + id + '"]', r);
+        flip(function () { fin.appendChild(c); });
+        land(c);
+      });
     });
-    run.after(3300, function () {
+    run.after(3700, function () {
       say.textContent = "Four proven names are inside the fence. Two candidates wait outside until you prove them.";
       run.stop();
     });

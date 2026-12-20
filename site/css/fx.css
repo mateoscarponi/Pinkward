@@ -229,44 +229,71 @@ html.fx-calm [data-reveal] { transform: none; }
   .fx-root-t b { font-size: 15px; }
 }
 
-/* 2 · A scanner next to Pinkward (on the blue safety band) ----------------------------------- */
-.fx-lanes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; margin-bottom: 18px; }
-.fx-lane { display: flex; flex-direction: column; padding: 24px; border-radius: var(--r); border: 1px solid var(--band-line); background: var(--band-card); }
-.fx-lane-k { margin: 0 0 6px; color: var(--band-text-3); font: 500 11px/1.4 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; }
-.fx-lane h3 { margin: 0 0 6px; font-size: 19px; font-family: var(--serif); font-weight: 500; letter-spacing: -0.015em; }
-.fx-lane-d { margin: 0 0 16px; color: var(--band-text-2); font-size: 14.5px; line-height: 1.5; }
-.fx-grid { display: grid; grid-template-columns: repeat(32, minmax(0, 1fr)); gap: 2px; }
-.fx-grid i { aspect-ratio: 1; border-radius: 2px; background: rgba(246, 241, 231, 0.09); transition: background 0.15s; }
-.fx-lane-a .fx-grid i { background: var(--band-no); }
-.fx-lane-a .fx-grid i.m, .fx-lane-b .fx-grid i.m { background: transparent; box-shadow: inset 0 0 0 2px var(--band-yes); }
-.fx-lane-b .fx-grid i:nth-child(11) { background: var(--band-yes); }
-#fx-lanes[data-state="idle"] .fx-lane-a .fx-grid i:not(.m), #fx-lanes[data-state="playing"] .fx-lane-a .fx-grid i:not(.h):not(.m) { background: rgba(246, 241, 231, 0.09); }
-#fx-lanes[data-step="0"] .fx-lane-b .fx-grid i.m { box-shadow: none; }
-#fx-lanes[data-step="0"] .fx-lane-b .fx-grid i:nth-child(11), #fx-lanes[data-step="1"] .fx-lane-b .fx-grid i:nth-child(11) { background: transparent; }
-.fx-lane-n { display: flex; align-items: baseline; gap: 10px; margin: 16px 0 0; color: var(--band-text-2); font-size: 13.5px; }
-.fx-lane-n b { color: var(--band-no); font-size: 34px; font-family: var(--serif); font-weight: 500; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
-.fx-lane-n.is-zero b { color: var(--band-yes); }
-.fx-log { display: flex; flex-direction: column; gap: 4px; margin: 14px 0 0; padding: 12px 14px; border-radius: var(--r); background: rgba(0, 0, 0, 0.18); list-style: none; font-size: 12px; line-height: 1.45; }
-.fx-log li { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; gap: 10px; color: var(--band-text); transition: opacity 0.3s; }
+/* 2 · A scanner next to Pinkward, on the ink safety band: two ruled columns of one ledger ------ */
+.fx-lanes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto repeat(7, auto) auto; margin-bottom: 56px; border-top: 1px solid var(--band-text); border-bottom: 1px solid var(--band-line); }
+.fx-lanes-key { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0; padding: 10px 0; border-bottom: 1px solid var(--band-line); color: var(--band-text-3); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
+.fx-sw { display: inline-block; width: 11px; height: 11px; border-radius: 1px; box-shadow: inset 0 0 0 1px rgba(246, 241, 231, 0.34); }
+.fx-sw + .fx-sw { margin-left: 12px; }
+.fx-sw-m { box-shadow: inset 0 0 0 2px var(--band-mark); }
+.fx-sw-h { background: var(--band-hit); box-shadow: none; }
+/* each column is a subgrid, so the two blocks, counts and logs sit on the same lines */
+.fx-lane { display: grid; grid-row: span 7; grid-template-rows: subgrid; align-content: start; min-width: 0; padding: 26px 28px 28px 0; }
+.fx-lane + .fx-lane { padding: 26px 0 28px 28px; border-left: 1px solid var(--band-line); }
+.fx-lane-k { margin: 0 0 6px; color: var(--band-mark); font: 500 11px/1.4 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; }
+.fx-lane-a .fx-lane-k { color: var(--band-text-3); }
+.fx-lane h3 { margin: 0 0 6px; font-size: 22px; font-family: var(--serif); font-weight: 500; letter-spacing: -0.015em; }
+.fx-lane-d { margin: 0 0 20px; color: var(--band-text-2); font-size: 14.5px; line-height: 1.5; }
+.fx-grid { display: grid; grid-template-columns: repeat(32, minmax(0, 1fr)); gap: 3px; }
+.fx-grid i { aspect-ratio: 1; border-radius: 1px; box-shadow: inset 0 0 0 1px rgba(246, 241, 231, 0.16); }
+.fx-grid i.m { box-shadow: inset 0 0 0 2px var(--band-mark); }
+.fx-lane-a .fx-grid i:not(.m) { background: var(--band-hit); box-shadow: none; }
+.fx-lane-a .fx-grid i.m { background: rgba(216, 188, 120, 0.22); }
+/* the one connection Pinkward makes: 192.0.2.10, proven yours */
+.fx-lane-b .fx-grid i:nth-child(11) { background: var(--band-mark); box-shadow: 0 0 0 3px rgba(216, 188, 120, 0.3); }
+.fx-lane-cap { margin: 10px 0 0; color: var(--band-text-3); font-size: 11.5px; }
+.fx-cap-bad { color: var(--band-no); }
+#fx-cap-b { color: var(--band-mark); }
+.fx-lane-n { display: flex; flex-direction: column; gap: 4px; margin: 22px 0 0; padding-top: 14px; border-top: 1px solid var(--band-line); color: var(--band-text-2); font: 500 11px/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
+.fx-lane-n b { color: var(--band-no); font: 400 clamp(44px, 5vw, 60px)/1 var(--serif); letter-spacing: -0.02em; text-transform: none; font-variant-numeric: lining-nums tabular-nums; }
+.fx-lane-n.is-zero b { color: var(--band-text); }
+.fx-log { display: flex; flex-direction: column; margin: 18px 0 0; padding: 0; list-style: none; font-size: 12px; line-height: 1.45; }
+.fx-log li { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; gap: 10px; padding: 6px 0; border-top: 1px solid var(--band-line); color: var(--band-text); transition: opacity 0.35s, transform 0.35s var(--ease); }
 .fx-lv { color: var(--band-text-3); }
 .fx-lr { color: var(--band-text-2); text-align: right; }
 .fx-lr.is-ok { color: var(--band-yes); }
 .fx-lr.is-bad { color: var(--band-no); }
-.fx-lane .fx-log { margin-top: auto; }
-.fx-lane-n + .fx-log { margin-top: 14px; }
-#fx-lanes[data-state="idle"] .fx-lane-b .fx-log li:not(.on), #fx-lanes[data-state="playing"] .fx-lane-b .fx-log li:not(.on) { opacity: 0.3; }
-.fx-lane-foot { grid-column: 1 / -1; margin: 0; color: var(--band-text); font-size: 15px; font-weight: 600; }
-.fx-lane-foot span { display: block; margin-top: 2px; color: var(--band-text-3); font-size: 13px; font-weight: 400; }
-@media (max-width: 960px) { .fx-lanes { grid-template-columns: minmax(0, 1fr); } }
+.fx-lane-foot { grid-column: 1 / -1; margin: 0; padding: 16px 0; border-top: 1px solid var(--band-line); color: var(--band-text); font: 400 20px/1.35 var(--serif); transition: opacity 0.4s; }
+.fx-lane-foot span { display: block; margin-top: 4px; color: var(--band-text-3); font: 400 13px/1.5 var(--sans); }
+/* Start state: the block is empty boxes. The scanner's sweep lights every box it knocks on, hot for a
+   moment, then wine; Pinkward reads the records, outlines what is proven, and connects once. */
+#fx-lanes[data-state="idle"] .fx-lane-a .fx-grid i:not(.h),
+#fx-lanes[data-state="playing"] .fx-lane-a .fx-grid i:not(.h) { background: none; box-shadow: inset 0 0 0 1px rgba(246, 241, 231, 0.16); }
+#fx-lanes[data-state="playing"] .fx-lane-a .fx-grid i.h { animation: fx-knock 0.7s ease-out; }
+@keyframes fx-knock { from { background-color: var(--band-no); } }
+#fx-lanes[data-step="0"] .fx-lane-b .fx-grid i.m { box-shadow: inset 0 0 0 1px rgba(246, 241, 231, 0.16); }
+#fx-lanes[data-step="0"] .fx-lane-b .fx-grid i:nth-child(11), #fx-lanes[data-step="1"] .fx-lane-b .fx-grid i:nth-child(11) { background: none; box-shadow: inset 0 0 0 2px var(--band-mark); }
+#fx-lanes[data-step="2"] .fx-lane-b .fx-grid i:nth-child(11) { animation: fx-ping 0.9s ease-out; }
+@keyframes fx-ping { from { box-shadow: 0 0 0 0 rgba(216, 188, 120, 0.75); } 60% { box-shadow: 0 0 0 7px rgba(216, 188, 120, 0); } }
+.fx-lane-b .fx-grid i { transition: box-shadow 0.4s, background-color 0.4s; }
+#fx-lanes[data-step="0"] #fx-cap-b, #fx-lanes[data-step="1"] #fx-cap-b { color: var(--band-text-3); }
+#fx-lanes[data-state="idle"] .fx-lane-b .fx-log li:not(.on), #fx-lanes[data-state="playing"] .fx-lane-b .fx-log li:not(.on) { opacity: 0.25; transform: translateY(3px); }
+#fx-lanes[data-state="idle"] .fx-lane-foot, #fx-lanes[data-state="playing"] .fx-lane-foot { opacity: 0.3; }
+@media (max-width: 960px) {
+  .fx-lanes { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .fx-lane { grid-row: auto; grid-template-rows: none; }
+  .fx-lane, .fx-lane + .fx-lane { padding: 24px 0; }
+  .fx-lane + .fx-lane { border-left: 0; border-top: 1px solid var(--band-line); }
+}
 @media (max-width: 640px) {
-  .fx-lane { padding: 18px; }
-  .fx-grid { gap: 1.5px; }
-  .fx-lane-n b { font-size: 28px; font-family: var(--serif); font-weight: 500; }
-  .fx-log { gap: 6px; padding: 10px 12px; font-size: 11.5px; }
-  .fx-log li { display: block; }
-  .fx-lv { display: inline-block; width: 44px; }
-  .fx-lr { margin-left: 8px; }
+  .fx-lanes { margin-bottom: 40px; }
+  .fx-grid { gap: 2px; }
+  .fx-lane h3 { font-size: 20px; }
+  .fx-lane-n b { font-size: 44px; }
+  .fx-log { font-size: 11.5px; }
+  .fx-log li { grid-template-columns: 44px minmax(0, 1fr); gap: 0 8px; }
+  .fx-lr { grid-column: 2; text-align: left; }
   .fx-lane-a .fx-log { display: none; }
+  .fx-lane-foot { font-size: 18px; }
 }
 
 /* 8 · How it works, step 1: nothing shows until you prove it is yours -------------------------- */

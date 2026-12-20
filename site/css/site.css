@@ -493,7 +493,8 @@ h3, h4 { font-family: var(--serif); font-weight: 500; letter-spacing: -0.01em; }
 
 /* 2 · Will this touch my systems? The one deep-ink band of the page ---------------------------
    Cream text on ink #211c18: band-text 15:1, band-text-2 12:1, band-text-3 7.9:1.
-   Marks on the band: coral for "no", sage for "yes", light brass for the guard and the levels. */
+   Marks on the band: coral for "no", sage for "yes", light brass for the guard and the levels.
+   band-hit is the muted wine of a connection a scanner made to someone else's system. */
 .band {
   --band-bg: #211c18;
   --band-text: #f6f1e7;
@@ -504,6 +505,7 @@ h3, h4 { font-family: var(--serif); font-weight: 500; letter-spacing: -0.01em; }
   --band-no: #f0a49b;
   --band-yes: #b9d6b0;
   --band-mark: #d8bc78;
+  --band-hit: #8f4248;
   position: relative; padding: clamp(80px, 9vw, 120px) 0; background: var(--band-bg); color: var(--band-text);
 }
 .band .container { position: relative; }

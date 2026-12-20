@@ -388,12 +388,9 @@ h3, h4 { font-family: var(--serif); font-weight: 500; letter-spacing: -0.01em; }
 .plan .box { display: grid; place-items: center; width: 20px; height: 20px; flex: none; border-radius: var(--r); border: 1.5px solid var(--line-3); }
 .plan .done .box { border-color: var(--green-dot); background: var(--green-bg); color: var(--green); }
 .plan .box .i { width: 13px; height: 13px; stroke-width: 2.4; }
-.stamp, .alert-card { display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: var(--r); }
-.stamp { border: 1px solid var(--green); background: var(--green-bg); }
-.stamp > .i { width: 38px; height: 38px; padding: 9px; border-radius: 50%; background: var(--green); color: #ffffff; stroke-width: 2.6; }
-.stamp div, .alert-card div { display: flex; flex-direction: column; gap: 3px; }
-.stamp b { font: 500 20px/1.2 var(--serif); color: var(--green); }
-.stamp span, .alert-card span { color: var(--text-3); font: 400 12px/1.4 var(--mono); }
+.alert-card { display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: var(--r); }
+.alert-card div { display: flex; flex-direction: column; gap: 3px; }
+.alert-card span { color: var(--text-3); font: 400 12px/1.4 var(--mono); }
 .alert-card { margin-top: 12px; border: 1px solid var(--line-2); background: var(--panel-2); }
 .alert-card > .i { width: 38px; height: 38px; padding: 9px; border-radius: var(--r); background: var(--amber-bg); color: var(--amber); }
 

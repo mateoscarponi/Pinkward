@@ -686,7 +686,8 @@ document.addEventListener("animationend", function (e) { if (e.animationName ===
 })();
 
 /* 15 · Product tour, look-alike domains: one wrong letter, caught in a sweep ----------------------
-   A beam compares the look-alike with example.com letter by letter and stops where they differ.
+   A reading frame compares the look-alike with example.com letter by letter and stops where they
+   differ, while the wrong letter is circled in red.
    It sweeps once when the tab is first seen; picking another domain sweeps that one. */
 (function () {
   var r = fxq("#fx-lk");
@@ -701,7 +702,7 @@ document.addEventListener("animationend", function (e) { if (e.animationName ===
   function park(g, col) { g.style.setProperty("--bx", col.offsetLeft + "px"); g.style.setProperty("--bw", col.offsetWidth + "px"); }
   function done(c, tell) {
     fxqa(".fx-lk-col, .fx-lk-diffs li", c).forEach(function (e) { e.classList.add("seen"); });
-    fxq(".fx-lk-grid", c).classList.remove("is-on");
+    fxq(".fx-lk-grid", c).classList.remove("is-on", "is-stop");
     if (tell) say.textContent = fxq(".sr-only", c).textContent + " " + fxqa(".fx-lk-diffs li", c).map(function (d) { return d.textContent.slice(1); }).join(". ") + ". Priority: " + fxq(".sev", btns[ex]).textContent + ".";
   }
   function sweep(c, after, end) {
@@ -710,16 +711,16 @@ document.addEventListener("animationend", function (e) { if (e.animationName ===
     park(g, cols[0]);
     after(60, function () { g.classList.add("is-on"); });
     cols.forEach(function (col, i) {
-      after(at, function () { park(g, col); });
-      after(at + 120, function () {
+      after(at, function () { park(g, col); g.classList.toggle("is-stop", col === hit); });
+      after(at + 140, function () {
         col.classList.add("seen");
         if (col === hit) diffs[0].classList.add("seen");
         if (i === cols.length - 1) diffs[diffs.length - 1].classList.add("seen");
       });
-      at += col === hit ? 900 : 230;
+      at += col === hit ? 1000 : 210;
     });
-    after(at + 150, function () { park(g, hit); });
-    after(at + 600, end);
+    after(at + 120, function () { park(g, hit); g.classList.add("is-stop"); });
+    after(at + 700, end);
   }
   FX.register("look", {
     root: "#fx-lk",

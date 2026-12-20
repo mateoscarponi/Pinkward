@@ -752,49 +752,68 @@ li[data-st="over"] > .fx-due-st { border-color: var(--red-line); background: var
   .fx-due-st { align-self: end; font-size: 11px; }
 }
 
-/* 15 · Product tour, look-alike domains: one wrong letter, caught in a sweep --------------------- */
+/* 15 · Product tour, look-alike domains: one wrong letter, caught in a sweep ---------------------
+   Read like a proof: a burgundy reading frame walks the look-alike against your name, column by
+   column. Matching letters get a brass "=", and where they differ it stops and the wrong letter is
+   circled in red ink, as a proofreader would. The ending that differs is marked in amber. */
+@property --ring { syntax: "<angle>"; inherits: false; initial-value: 360deg; }
 .fx-lk { display: flex; flex-direction: column; gap: 12px; }
-.fx-lk-pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.fx-lk-pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--text); border-bottom: 1px solid var(--line-2); }
 .fx-lk-btn {
-  display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-height: 44px; padding: 9px 12px; border-radius: var(--r);
-  border: 1px solid var(--line-2); background: var(--panel); color: var(--text); font: inherit; text-align: left; cursor: pointer; transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 8px; min-height: 44px; padding: 10px 12px 11px; border: 0; border-radius: 0;
+  background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; transition: background-color 0.2s, box-shadow 0.3s var(--ease);
 }
-.fx-lk-btn .mono { font-size: 13px; overflow-wrap: anywhere; }
-.fx-lk-btn:hover { border-color: var(--accent-2); }
-.fx-lk-btn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-faint); box-shadow: inset 3px 0 0 var(--accent); }
+.fx-lk-btn + .fx-lk-btn { border-left: 1px solid var(--line); }
+.fx-lk-d { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.fx-lk-d .mono { font-size: 13.5px; overflow-wrap: anywhere; }
+.fx-lk-d small { color: var(--text-3); font: italic 400 14px/1.3 var(--serif); }
+.fx-lk-btn:hover { background: var(--panel-2); }
+.fx-lk-btn[aria-pressed="true"] { background: var(--panel-2); box-shadow: inset 0 -2px 0 var(--accent); }
 .fx-lk-case { display: flex; flex-direction: column; gap: 10px; }
 .js .fx-lk-case:not(.on) { display: none; }
 .fx-lk-case + .fx-lk-case { padding-top: 12px; border-top: 1px solid var(--line-2); }
 .js .fx-lk-case + .fx-lk-case { padding-top: 0; border-top: 0; }
 .fx-lk-grid {
-  position: relative; display: flex; align-items: stretch; gap: 2px; overflow: hidden; padding: 12px 14px; border-radius: var(--r);
-  border: 1px solid var(--line-2); background: var(--panel-2); font: 400 clamp(15px, 4.6vw, 30px)/1 var(--mono);
+  position: relative; display: flex; align-items: stretch; gap: 0.04em; overflow: hidden; padding: 16px 18px; border-radius: var(--r);
+  border: 1px solid var(--line-2); background: var(--panel-2); font: 400 clamp(17px, 5.4vw, 34px)/1 var(--mono);
 }
 .fx-lk-grid i { font-style: normal; }
 .fx-lk-rl, .fx-lk-col { display: grid; grid-template-rows: 1.3em 0.8em 1.3em; align-items: center; }
-.fx-lk-rl { padding-right: 10px; color: var(--text-3); font: 500 10.5px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; grid-template-rows: 1.3fr 0.8fr 1.3fr; }
+.fx-lk-rl { padding-right: 14px; color: var(--text-3); font: 500 10.5px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; grid-template-rows: 1.3fr 0.8fr 1.3fr; }
 .fx-lk-rl i:last-child { grid-row: 3; }
-.fx-lk-col { position: relative; z-index: 1; justify-items: center; padding: 0 0.12em; border-radius: var(--r); transition: background 0.25s, box-shadow 0.25s; }
-.fx-lk-a { color: var(--text); }
+.fx-lk-col { position: relative; z-index: 1; justify-items: center; padding: 0 0.1em; border-radius: var(--r); transition: box-shadow 0.3s, background-color 0.3s; }
+.fx-lk-a { color: var(--text); transition: color 0.25s; }
 .fx-lk-b { color: var(--text-3); }
-.fx-lk-m { color: var(--text-3); font-size: 0.45em; transition: opacity 0.2s; }
-.fx-lk-col:not([data-k="same"]) { background: var(--amber-bg); box-shadow: inset 0 0 0 1px var(--amber-line); }
-.fx-lk-col:not([data-k="same"]) .fx-lk-a, .fx-lk-col:not([data-k="same"]) .fx-lk-m { color: var(--red); font-weight: 600; }
-.fx-lk-col.hit { background: var(--red-bg); box-shadow: inset 0 0 0 1.5px var(--red-dot); }
+.fx-lk-m { color: var(--brass-ink); font-size: 0.45em; transition: opacity 0.25s, color 0.25s; }
+.fx-lk-col:not([data-k="same"]) .fx-lk-a, .fx-lk-col:not([data-k="same"]) .fx-lk-m { color: var(--red); }
+/* the ending that differs: a secondary mark, dashed in amber */
+.fx-lk-col[data-k="end"] { box-shadow: inset 0 0 0 1px var(--amber-line); margin-left: 0.12em; }
+.fx-lk-col[data-k="end"] .fx-lk-a, .fx-lk-col[data-k="end"] .fx-lk-m { color: var(--amber); }
+/* the wrong letter, circled in red ink (drawn round from the top left) */
+.fx-lk-col.hit::after {
+  content: ""; position: absolute; inset: -6px -0.32em; border: 1.6px solid var(--red-dot); border-radius: 50%; transform: rotate(-4deg); pointer-events: none;
+  -webkit-mask: conic-gradient(from 300deg, #000 var(--ring), transparent 0); mask: conic-gradient(from 300deg, #000 var(--ring), transparent 0);
+  transition: --ring 0.55s cubic-bezier(0.5, 0, 0.3, 1);
+}
 .fx-lk-beam { display: none; }
 .js .fx-lk-beam {
-  display: block; position: absolute; z-index: 2; top: 6px; bottom: 6px; left: 0; width: var(--bw, 1em); transform: translateX(var(--bx, 0));
-  border: 2px solid var(--accent); border-radius: var(--r); opacity: 0; pointer-events: none; transition: transform 0.2s ease-out, width 0.2s ease-out, opacity 0.25s;
+  display: block; position: absolute; z-index: 2; top: 10px; bottom: 10px; left: 0; width: var(--bw, 1em); transform: translateX(var(--bx, 0));
+  border: 1.5px solid var(--accent); border-radius: var(--r); opacity: 0; pointer-events: none; transition: transform 0.18s var(--ease), width 0.18s var(--ease), opacity 0.3s, border-color 0.2s;
 }
+.fx-lk-col.hit[data-k="extra"]::after { inset: -6px -0.12em; }
 .fx-lk-grid.is-on .fx-lk-beam { opacity: 1; }
-.fx-lk[data-state="idle"] .fx-lk-col:not(.seen), .fx-lk[data-state="playing"] .fx-lk-col:not(.seen), .fx-lk[data-sweep] .fx-lk-col:not(.seen) { background: transparent; box-shadow: none; }
-.fx-lk[data-state="idle"] .fx-lk-col:not(.seen) i, .fx-lk[data-state="playing"] .fx-lk-col:not(.seen) i, .fx-lk[data-sweep] .fx-lk-col:not(.seen) i { color: var(--text-2); font-weight: 400; }
-.fx-lk[data-state="idle"] .fx-lk-col:not(.seen) .fx-lk-m, .fx-lk[data-state="playing"] .fx-lk-col:not(.seen) .fx-lk-m, .fx-lk[data-sweep] .fx-lk-col:not(.seen) .fx-lk-m { opacity: 0.25; }
-.fx-lk[data-state="idle"] .fx-lk-diffs li:not(.seen), .fx-lk[data-state="playing"] .fx-lk-diffs li:not(.seen), .fx-lk[data-sweep] .fx-lk-diffs li:not(.seen) { opacity: 0.3; }
-.fx-lk-diffs { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 13.5px; }
-.fx-lk-diffs li { display: flex; align-items: baseline; gap: 10px; transition: opacity 0.3s; }
-.fx-lk-diffs b { color: var(--red); font: 600 13px var(--mono); }
-.fx-lk-n { display: inline-grid; place-items: center; width: 20px; height: 20px; flex: none; border-radius: 50%; background: var(--red-bg); color: var(--red); font-size: 11px; }
+.fx-lk-grid.is-stop .fx-lk-beam { border-color: var(--red-dot); }
+/* start state: nothing marked yet, the matches pencilled */
+.fx-lk:is([data-state="idle"], [data-state="playing"], [data-sweep]) .fx-lk-col:not(.seen) { background: transparent; box-shadow: none; }
+.fx-lk:is([data-state="idle"], [data-state="playing"], [data-sweep]) .fx-lk-col:not(.seen)::after { --ring: 0deg; transition: none; }
+.fx-lk:is([data-state="idle"], [data-state="playing"], [data-sweep]) .fx-lk-col:not(.seen) i { color: var(--text-2); }
+.fx-lk:is([data-state="idle"], [data-state="playing"], [data-sweep]) .fx-lk-col:not(.seen) .fx-lk-m { opacity: 0.2; }
+.fx-lk:is([data-state="idle"], [data-state="playing"], [data-sweep]) .fx-lk-diffs li:not(.seen) { opacity: 0.32; }
+.fx-lk-diffs { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line-2); font-size: 13.5px; }
+.fx-lk-diffs li { display: flex; align-items: baseline; gap: 10px; padding: 7px 2px; border-bottom: 1px solid var(--line); transition: opacity 0.35s var(--ease); }
+.fx-lk-diffs b { color: var(--red); font: 500 13px var(--mono); }
+.fx-lk-diffs li:last-child b { color: var(--amber); }
+.fx-lk-n { flex: none; min-width: 1.3em; color: var(--accent); font: italic 400 16px/1 var(--serif); }
 .fx-lk-has { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0; font-size: 12.5px; }
 .fx-lk-has .scr-k { margin-right: 2px; }
 .fx-lk-has .muted { font-family: var(--mono); font-size: 11.5px; }
@@ -816,9 +835,10 @@ li[data-st="over"] > .fx-due-st { border-color: var(--red-line); background: var
 .fx-td-seal small { color: var(--text-2); font-size: 11.5px; }
 @media (max-width: 640px) {
   .fx-lk-pick { grid-template-columns: minmax(0, 1fr); }
-  .fx-lk-btn { flex-direction: row; align-items: center; justify-content: space-between; padding: 8px 12px; }
+  .fx-lk-btn { flex-direction: row; align-items: center; padding: 8px 4px; }
+  .fx-lk-btn + .fx-lk-btn { border-left: 0; border-top: 1px solid var(--line); }
   .fx-lk-rl { display: none; }
-  .fx-lk-grid { justify-content: center; padding: 10px 8px; }
+  .fx-lk-grid { justify-content: center; padding: 14px 10px; }
   .fx-td-sigs { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .fx-td-seal { grid-column: 1 / -1; }
 }

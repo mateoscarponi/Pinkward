@@ -887,13 +887,19 @@ document.addEventListener("animationend", function (e) { if (e.animationName ===
 
 /* 21 · Product tour, attack paths: close one door and the chain comes apart -----------------------
    Lines are drawn between the real positions of the boxes (left to right, or top to bottom when
-   the columns stack). Taking the admin page off the internet cuts the chain; pressing again undoes it. */
+   the columns stack). It plays once: each column is inked in turn, with the lines that reach it.
+   Taking the admin page off the internet runs as in the app: the problem stays open until a retest
+   confirms it is gone, then the chain rule is applied again from each problem's own priority. A
+   chain only raises, so once it is broken it raises nothing, and the flaw keeps its own Immediate.
+   Pressing again puts the admin page back. */
 (function () {
   var r = fxq("#fx-ap");
   if (!r) return;
   var NS = "http://www.w3.org/2000/svg";
-  var map = fxq(".fx-ap-map", r), svg = fxq(".fx-ap-edges", r), btn = fxq(".fx-ap-act", r), cols = fxqa(".fx-ap-col", r);
-  var EDGES = [["h", "s1", 1], ["h", "s2", 1, 1], ["s1", "p1", 2], ["s2", "p2", 2, 1], ["p1", "c", 3, 1], ["p2", "c", 3, 1]];
+  var map = fxq(".fx-ap-map", r), svg = fxq(".fx-ap-edges", r), btn = fxq(".fx-ap-act", r), cols = fxqa(".fx-ap-col", r), live = fxq(".fx-ap-live", r);
+  /* from, to, column it reaches, kind: "" plain, "door" the line that is cut, "chain" a line the chain draws */
+  var EDGES = [["h", "s", 1, ""], ["s", "p1", 2, ""], ["s", "p2", 2, "door"], ["p1", "c", 3, "chain"], ["p2", "c", 3, "chain"]];
+  var run = fxRun(function () { r.classList.remove("is-pending"); setCut(true); });
   function draw() {
     var m = map.getBoundingClientRect();
     if (!m.width) return;
@@ -912,14 +918,15 @@ document.addEventListener("animationend", function (e) { if (e.animationName ===
       }
       var p = document.createElementNS(NS, "path");
       p.setAttribute("d", d);
-      p.setAttribute("class", "fx-ap-e" + (e[3] ? " is-cut" : "") + (cols[e[2]].classList.contains("on") ? " on" : ""));
+      p.setAttribute("pathLength", "1");
+      p.setAttribute("class", "fx-ap-e" + (e[3] ? " is-" + e[3] : "") + (cols[e[2]].classList.contains("on") ? " on" : ""));
       p.dataset.col = e[2];
       svg.appendChild(p);
-      if (e[0] === "h" && e[1] === "s2") {
+      if (e[3] === "door") {
         var pt = p.getPointAtLength(p.getTotalLength() / 2), g = document.createElementNS(NS, "g");
         g.setAttribute("class", "fx-ap-x");
         g.setAttribute("transform", "translate(" + pt.x.toFixed(1) + " " + pt.y.toFixed(1) + ")");
-        g.innerHTML = '<circle r="9"></circle><path d="M-3.5 -3.5L3.5 3.5M3.5 -3.5L-3.5 3.5"></path>';
+        g.innerHTML = '<circle r="9" pathLength="1"></circle><path d="M-3.5 -3.5L3.5 3.5M3.5 -3.5L-3.5 3.5"></path>';
         svg.appendChild(g);
       }
     });
@@ -928,13 +935,26 @@ document.addEventListener("animationend", function (e) { if (e.animationName ===
     cols[i].classList.add("on");
     fxqa('.fx-ap-e[data-col="' + i + '"]', svg).forEach(function (p) { p.classList.add("on"); });
   }
-  btn.addEventListener("click", function () {
-    FX.finish("paths");
-    var cut = !r.classList.contains("is-cut");
+  function say(k) { live.textContent = ""; window.setTimeout(function () { live.textContent = fxq(".fx-ap-say " + k, r).textContent; }, 60); }
+  function setCut(cut) {
     r.classList.toggle("is-cut", cut);
     btn.setAttribute("aria-pressed", cut ? "true" : "false");
-    fxq(".fx-ap-live", r).textContent = fxq(".fx-ap-say " + (cut ? ".v1" : ".v0"), r).textContent;
-    window.requestAnimationFrame(draw);
+  }
+  btn.addEventListener("click", function () {
+    FX.finish("paths");
+    run.stop();
+    if (r.classList.contains("is-cut") || FX.calm()) {
+      var cut = !r.classList.contains("is-cut");
+      setCut(cut);
+      say(cut ? ".v1" : ".v0");
+      return;
+    }
+    /* the door closes first; the problem stays open until the retest, then the chain comes apart */
+    run.start();
+    r.classList.add("is-pending");
+    btn.setAttribute("aria-pressed", "true");
+    live.textContent = "Admin page taken off the internet. Retest running.";
+    run.after(1300, function () { run.stop(); say(".v1"); });
   });
   if ("ResizeObserver" in window) new ResizeObserver(draw).observe(map); else window.addEventListener("resize", draw);
   FX.register("paths", {
@@ -942,8 +962,8 @@ document.addEventListener("animationend", function (e) { if (e.animationName ===
     init: draw,
     reset: function () { cols.forEach(function (c) { c.classList.remove("on"); }); draw(); },
     play: function (root, t) {
-      [0, 1, 2, 3].forEach(function (i) { t.after(150 + i * 600, function () { light(i); }); });
-      t.after(2500, t.done);
+      [0, 1, 2, 3].forEach(function (i) { t.after(200 + i * 650, function () { light(i); }); });
+      t.after(2900, t.done);
     },
     finish: function () { cols.forEach(function (c, i) { light(i); }); }
   });

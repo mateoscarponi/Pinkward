@@ -82,6 +82,7 @@ SECTIONS = (
                 "reports",
                 ("executive", "findings_csv", "checks_csv", "json", "evidence"),
             ),
+            ("Insurance and questionnaires", "insurance:overview", "insurance", ()),
             ("Activity record", "reports:audit", "reports", ("audit",)),
             ("Numbers over time", "metrics:organization", "metrics", ()),
         ),

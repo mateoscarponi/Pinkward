@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Insurance and questionnaires · {{ organization.name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">Prove it</p>
+    <h1>Insurance and questionnaires</h1>
+    <p class="sub">What insurers and customers usually ask about {{ organization.name }}, in our own words. {{ now|date:"Y-m-d H:i" }} UTC.</p>
+  </div>
+</header>
+
+<div class="table-wrap">
+  <table>
+    <caption class="visually-hidden">Each question, how the answer is known and what was looked at</caption>
+    <thead><tr><th scope="col">Question</th><th scope="col">How we know</th><th scope="col">Answer</th><th scope="col">What was looked at</th></tr></thead>
+    <tbody>
+      {% for row in rows %}
+        <tr>
+          <th scope="row">{{ row.question }}{% if row.asked_of_people and can_answer %}<br><a class="small no-print" href="{% url 'insurance:answer' organization.slug %}?question={{ row.id }}">{% if row.said %}Answer again{% else %}Answer{% endif %}</a>{% endif %}</th>
+          <td><span class="badge badge-{% if row.state == "verified" %}info{% elif row.state == "declared" %}warn{% else %}neutral{% endif %}">{{ row.state_label }}</span></td>
+          <td><strong>{{ row.answer }}</strong><br><span class="small">{{ row.why }}</span>{% if row.note %}<br><span class="small muted">Their note: {{ row.note }}</span>{% endif %}</td>
+          <td class="small">{{ row.looked }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

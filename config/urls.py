@@ -44,6 +44,7 @@ urlpatterns = [
     path("orgs/<slug:org_slug>/testing/", include("validation.urls")),
     path("orgs/<slug:org_slug>/drills/", include("drills.urls")),
     path("orgs/<slug:org_slug>/reports/", include("reports.urls")),
+    path("orgs/<slug:org_slug>/insurance/", include("insurance.urls")),
     path("orgs/<slug:org_slug>/sign-in/", include("accounts.org_urls")),
     path("orgs/<slug:org_slug>/consultants/", include("consulting.urls")),
     path("hooks/drills/<slug:org_slug>", drill_views.webhook, name="drill_webhook"),

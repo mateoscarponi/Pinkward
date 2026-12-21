@@ -78,7 +78,7 @@ attack path map's, is the platform's own and is pinned by its hash (ADR 0017).
 | `posture` | Mail, TLS, HTTP, security.txt, DNSSEC and dangling-alias checks | 8 |
 | `validation` | Testing policies, egress guard, levels 1–3, retest, emergency stop, check of a whole network | 9, 18 |
 | `drills` | Detection drills, alert confirmation webhook, coverage by technique | 10 |
-| `reports` | Posture score history, executive report, NIST CSF 2.0 and CIS v8 mapping, HIPAA, PCI DSS, SOC 2 and ISO/IEC 27001 view, exports | 11, 23 |
+| `reports` | Posture score history, executive report, NIST CSF 2.0 and CIS v8 mapping, view of seven other frameworks, exports | 11, 23 |
 | `monitoring` | Dated photos of the surface, the changes between them, weekly monitoring and its findings | 12 |
 | `lookalikes` | Domains that imitate the verified ones: certificate logs, public DNS, findings, takedown requests | 17 |
 | `brandaudit` | Addresses and phone numbers that AI assistants give as the organization's, read from pasted answers | 27 |
@@ -609,7 +609,7 @@ CSV exports, one JSON file per CSF 2.0 subcategory (`evidence/nist-csf-2.0/`) an
 (`evidence/cis-controls-v8/`) listing every piece of evidence for and against it (findings,
 verified fixes, posture checks, drills, signed rules of engagement, the inventory) and the
 findings whose risk was accepted, which count on neither side, one JSON file per mapped control
-of HIPAA, PCI DSS, SOC 2 and ISO/IEC 27001 (`evidence/<framework>/`),
+of the other frameworks (`evidence/<framework>/`),
 `audit/chain.json` with the verification of the organization's audit chain, `manifest.json` with
 the SHA-256 and size of every file and the chain's head, and `SHA256SUMS` for `sha256sum -c`. The
 framework view's counts are computed from the same evidence, so the page and the pack agree.
@@ -632,7 +632,7 @@ Controls v8** control:
 Recover has no automated evidence and the report says so. The mapping shows which outcome the
 evidence supports; it is not a full assessment.
 
-**HIPAA, PCI DSS, SOC 2 and ISO/IEC 27001** ([ADR 0016](adr/0016-compliance-mapping.md)).
+**HIPAA, PCI DSS, SOC 2, ISO/IEC 27001, NIS2, CISA CPG 2.0 and UK Cyber Essentials** ([ADR 0016](adr/0016-compliance-mapping.md)).
 `knowledge/controls.py` loads one file per framework from `knowledge/compliance/`: the framework's
 edition, owner, source and the date it was checked, and the controls the platform's evidence
 speaks to, each with the framework's identifier, a title in our own words and the kinds of
@@ -651,7 +651,7 @@ fills each control:
 The report shows one table per framework, the controls with open problems first by the most
 urgent priority among them (ADR 0003), under a visible note that it is guidance and not a
 certification. Each finding's page lists the controls it counts against; the CSV exports add
-`hipaa`, `pci_dss`, `soc2` and `iso_27001` columns; the JSON report and the evidence pack carry
+one column per framework (`hipaa`, `pci_dss`, `nis2`...); the JSON report and the evidence pack carry
 every framework. The platform never says a control is met, and an accepted risk is never support,
 in these views or in the CSF and CIS ones.
 
@@ -1254,7 +1254,7 @@ Valkey requires a password. Containers run as a non-root user.
 | [0013](adr/0013-remediation-assistant.md) | A remediation assistant that drafts only from the knowledge base |
 | [0014](adr/0014-cloud-connector.md) | A read-only cloud connector, AWS first |
 | [0015](adr/0015-ticket-and-chat-integrations.md) | Ticket and chat integrations |
-| [0016](adr/0016-compliance-mapping.md) | Compliance mapping: HIPAA, PCI DSS, SOC 2 and ISO/IEC 27001 |
+| [0016](adr/0016-compliance-mapping.md) | Compliance mapping: seven frameworks beyond NIST CSF and CIS |
 | [0017](adr/0017-attack-path-map.md) | Attack path map |
 | [0018](adr/0018-vendor-remote-access.md) | Vendor remote access register |
 | [0019](adr/0019-consultant-mode.md) | Consultants across organizations |

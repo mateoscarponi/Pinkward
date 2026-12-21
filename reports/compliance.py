@@ -1,4 +1,4 @@
-"""HIPAA, PCI DSS, SOC 2 and ISO/IEC 27001 in the reports (ADR 0016).
+"""The frameworks beyond NIST CSF 2.0 and CIS Controls v8 in the reports (ADR 0016).
 
 Every piece of evidence the reports already collect (a finding, a verified fix, a posture check, a
 drill, the signed rules of engagement, the inventory) gets the kinds of evidence it is, and each
@@ -102,7 +102,7 @@ def mapping(keys) -> list[dict]:
 
 def codes(keys) -> dict[str, str]:
     """Each framework's control identifiers for these kinds of evidence, for the CSV exports:
-    one column per framework (``hipaa``, ``pci_dss``, ``soc2``, ``iso_27001``)."""
+    one column per framework (``hipaa``, ``pci_dss``, ``soc2``, ``iso_27001``, ``nis2``...)."""
     return {
         framework.id.replace("-", "_"): ";".join(c.id for c in framework.controls_for(keys))
         for framework in controls.frameworks()

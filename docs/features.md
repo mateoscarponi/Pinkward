@@ -157,7 +157,8 @@ decision record where there is one; [`design.md`](design.md) describes the archi
   evidence behind every outcome and control, and a manifest with the SHA-256 of each file.
 - **Points to the controls your auditors ask about.** The same evidence linked to the HIPAA
   Security Rule (the US health-data rule), PCI DSS 4.0.1 (the payment card industry's standard),
-  SOC 2 (the Trust Services Criteria a CPA firm examines) and ISO/IEC 27001:2022 Annex A: for
+  SOC 2 (the Trust Services Criteria a CPA firm examines), ISO/IEC 27001:2022 Annex A, NIS2
+  Article 21 (the European directive), CISA's performance goals 2.0 and UK Cyber Essentials: for
   each control, open problems first by priority, what fixes and passed checks support, and where
   there is no evidence yet. Identifiers only, in our own words, and always marked as guidance,
   not a certification.

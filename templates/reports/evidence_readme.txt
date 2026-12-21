@@ -5,14 +5,15 @@ What is inside
 --------------
 report.html, report.json   The executive report: score and trend, key figures, the findings to
                            fix first, the NIST CSF 2.0 and CIS Controls v8 view, and the
-                           controls of HIPAA, PCI DSS, SOC 2 and ISO/IEC 27001 it speaks to.
+                           controls of the other frameworks it speaks to.
 findings.csv               Every finding in the verified scopes, with its deadline and mapping.
 posture-checks.csv         The latest result of every posture check.
 evidence/nist-csf-2.0/     One file per CSF 2.0 subcategory: the evidence for ("met") and
                            against ("gaps") it, item by item, and the findings whose risk
                            was accepted ("accepted"), which count on neither side.
 evidence/cis-controls-v8/  The same, per CIS Controls v8 control.
-evidence/hipaa/, evidence/pci-dss/, evidence/soc2/, evidence/iso-27001/
+evidence/hipaa/, evidence/pci-dss/, evidence/soc2/, evidence/iso-27001/, evidence/nis2/,
+evidence/cisa-cpg/, evidence/cyber-essentials/
                            The same, per mapped control of each framework: the framework's
                            identifier, our own short description and every item.
 audit/chain.json           The verification of this organization's audit log, a hash chain:
@@ -28,6 +29,6 @@ How to check it
    log is ever rewritten, the chain's events no longer lead to this head.
 
 The mapping to NIST CSF 2.0 and CIS Controls v8 says which outcome a piece of evidence supports;
-it is not a full assessment. The HIPAA, PCI DSS, SOC 2 and ISO/IEC 27001 view is guidance, not a
+it is not a full assessment. The view of the other frameworks is guidance, not a
 certification: it never says a control is met, and most of each framework is outside what the
 platform can see.

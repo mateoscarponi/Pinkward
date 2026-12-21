@@ -11,7 +11,7 @@
     <a class="button secondary small" href="{% url 'reports:findings_csv' organization.slug %}">Findings (CSV)</a>
     <a class="button secondary small" href="{% url 'reports:checks_csv' organization.slug %}">Posture checks (CSV)</a>
     <a class="button secondary small" href="{% url 'reports:json' organization.slug %}">Full report (JSON)</a>
-    <a class="button small" href="{% url 'reports:evidence' organization.slug %}" title="The report, the evidence for every NIST CSF 2.0 subcategory, CIS control and mapped control of HIPAA, PCI DSS, SOC 2 and ISO/IEC 27001, the audit chain and a manifest of hashes">Evidence pack (ZIP)</a>
+    <a class="button small" href="{% url 'reports:evidence' organization.slug %}" title="The report, the evidence for every NIST CSF 2.0 subcategory, CIS control and mapped control of the other frameworks, the audit chain and a manifest of hashes">Evidence pack (ZIP)</a>
   </div>
 </header>
 <p class="section-note no-print">Use your browser's print dialog to save this page as PDF.</p>
@@ -130,8 +130,8 @@
 </section>
 
 <section aria-labelledby="compliance-title">
-  <h2 id="compliance-title">HIPAA, PCI DSS, SOC 2 and ISO/IEC 27001</h2>
-  <p class="message message-warning" role="note"><strong>Guidance, not a certification.</strong> This links what the platform saw to the control numbers of four more frameworks. It is not an audit or an assessment, and it never says a control is met. It covers only systems the organization proved it controls, and most of each framework (policies, people, buildings, suppliers) is outside what the platform can see. The descriptions are our own short words: read each framework's official text for what a control asks.</p>
+  <h2 id="compliance-title">Other frameworks and laws</h2>
+  <p class="message message-warning" role="note"><strong>Guidance, not a certification.</strong> This links what the platform saw to the control numbers of {{ report.compliance|length }} more frameworks. It is not an audit or an assessment, and it never says a control is met. It covers only systems the organization proved it controls, and most of each framework (policies, people, buildings, suppliers) is outside what the platform can see. The descriptions are our own short words: read each framework's official text for what a control asks.</p>
   <p class="help"><span class="gap">Open problems</span> are open findings and failed checks, the most urgent first, by the priority the platform explains on each finding. <span class="met">Fixed or passed</span> are fixes confirmed by a retest, passed checks, detected drills and the signed rules for tests. A risk two people chose to accept is never counted as support: a control with one shows <b>Risk accepted</b> until it is fixed. The evidence pack lists every item behind these numbers.</p>
   {% for framework in report.compliance %}
     <h3 id="framework-{{ framework.id }}">{{ framework.name }} <span class="muted small">{{ framework.edition }}</span></h3>

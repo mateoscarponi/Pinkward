@@ -4,8 +4,8 @@
 * ``findings.csv`` and ``posture-checks.csv``;
 * ``evidence/nist-csf-2.0/<subcategory>.json`` and ``evidence/cis-controls-v8/control-NN.json``:
   every piece of evidence for and against each outcome and control;
-* ``evidence/<framework>/<control>.json`` for HIPAA, PCI DSS, SOC 2 and ISO/IEC 27001 (ADR 0016):
-  the same for each control the platform's evidence speaks to, marked as guidance;
+* ``evidence/<framework>/<control>.json`` for each file of ``knowledge/compliance/``
+  (ADR 0016): the same for each control the platform's evidence speaks to, marked as guidance;
 * ``audit/chain.json``: the verification of the organization's audit chain, with its head hash;
 * ``manifest.json``: the SHA-256 and size of every file, and the audit chain's head;
 * ``SHA256SUMS``: the same hashes, for ``sha256sum -c SHA256SUMS``.

@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added (three more frameworks)
+
+- The report and the evidence pack now also link what the platform saw to NIS2 Article 21(2),
+  CISA's Cybersecurity Performance Goals 2.0 and UK Cyber Essentials v3.3. Identifiers and our own
+  words only, and always guidance, not a certification.
+
 ### Added (a second step at sign-in, and single sign-on)
 
 - After the password, a code from an authenticator app, with ten recovery codes for a lost phone

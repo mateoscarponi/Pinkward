@@ -88,7 +88,7 @@ explainable model ranks findings (ADR 0003), then by how many problems they have
   counts for each control in plain words.
 - **Finding page:** the controls of each framework the finding counts against.
 - **Exports:** `hipaa`, `pci_dss`, `soc2` and `iso_27001` columns in the findings and posture CSVs,
-  and the four frameworks in the report's JSON.
+  and every framework in the report's JSON.
 - **Evidence pack:** one file per mapped control under `evidence/<framework>/`, with every item,
   the framework's edition and source and the guidance note, covered by the manifest's hashes.
 
@@ -108,6 +108,18 @@ training administrators shows how an accepted risk is counted.
 | A wrong or stale mapping | One file per framework, reviewed as data; identifiers validated against each framework's shape; every kind of evidence accounted for; edition, source and date checked shown with the section |
 | Copyright | Identifiers only, titles in our own words, tested against the official short titles; no framework text in the repository |
 
+## Update of 2026-12-20: three more files
+
+| File | Framework | Edition followed |
+|------|-----------|------------------|
+| `nis2.yaml` | NIS2, the points of Article 21(2) | Directive (EU) 2022/2555; no national law and not Regulation (EU) 2024/2690 (R48.1) |
+| `cisa-cpg.yaml` | CISA Cross-Sector Cybersecurity Performance Goals | Version 2.0, December 2025 (R48.2) |
+| `cyber-essentials.yaml` | UK Cyber Essentials | Requirements v3.3, April 2026; it numbers only its five themes, so an identifier is its section and the theme (R48.3) |
+
+The rules above are the same for them. CIS Implementation Group 1 is left out: the CIS Controls
+are under CC BY-NC-ND and their terms refuse works derived from any part of them (R48.4). A list
+of which safeguards belong to the group is such a part.
+
 ## What stays out
 
 - Assessments and certifications. Only a Qualified Security Assessor (or a self-assessment under
@@ -124,7 +136,7 @@ training administrators shows how an accepted risk is counted.
 
 - No new dependency and no migration: the mapping is data, the states are computed when a report
   is made.
-- A new posture check or change type must be mapped or listed as unmapped in all four files before
+- A new posture check or change type must be mapped or listed as unmapped in every file before
   the platform starts.
 - When a framework publishes a new edition, its file changes in one reviewed commit, with the new
   edition and the date it was checked.

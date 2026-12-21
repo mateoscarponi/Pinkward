@@ -26,7 +26,7 @@ def csv_text(rows: list[dict]) -> str:
 
 def report_data(organization, report: dict) -> dict:
     """The whole report as data: score, history, metrics, drills, frameworks (with the guidance
-    view of HIPAA, PCI DSS, SOC 2 and ISO/IEC 27001) and every item."""
+    view of the other frameworks) and every item."""
     return {
         "organization": organization.name,
         "generated_at": report["generated_at"].isoformat(),

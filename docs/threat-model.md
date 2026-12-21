@@ -155,7 +155,8 @@ flowchart LR
 - DNS answers are as trustworthy as the configured resolver. Operators should use a validating
   resolver.
 - A passive view cannot see firmware versions. CVE matches stay "possible" until the owner confirms them.
-- The HIPAA, PCI DSS, SOC 2 and ISO/IEC 27001 mappings are our reading of each framework and have not
+- The mappings to HIPAA, PCI DSS, SOC 2, ISO/IEC 27001, NIS2, CISA CPG 2.0 and Cyber
+  Essentials are our reading of each framework and have not
   been reviewed by a Qualified Security Assessor, a CPA firm or a certification body (ADR 0016).
 
 ## Active validation (ADR 0006)

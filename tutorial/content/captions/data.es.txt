@@ -1,9 +1,0 @@
-Traé un reporte o tu propia lista. Lo que esté fuera de tus scopes se descarta.
-
-Shodan ya escaneó internet. Preguntarle no le manda nada a tus sistemas.
-
-Pregunta por una de tus direcciones a la vez. Los datos de práctica usan respuestas guardadas.
-
-En cada servicio: qué vio cada fuente y lo que solo vos sabés.
-
-Qué tan importante es, o si algo más lo protege, cambia la prioridad.

@@ -154,6 +154,12 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 1.5rem 0; }
 .topnav a { color: var(--text-2); text-decoration: none; font-size: 13.5px; }
 .topnav a:hover { color: var(--text); }
 .topnav a.button { color: var(--on-accent); }
+/* Always visible: the way into the tutorial, at the lesson of the current screen. */
+.topnav a.tutorial-link { color: var(--accent-text); background: var(--accent-soft); border-color: transparent; }
+.topnav a.tutorial-link:hover { color: var(--accent-text); border-color: var(--accent); }
+.tour-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: 20px; }
+.tour-card h2 { margin: 0 0 4px; font-size: 1.05rem; }
+.tour-card p { margin: 0; color: var(--text-2); max-width: 68ch; }
 .inline-form, form.inline { display: inline; margin: 0; }
 .local-switches { display: flex; align-items: center; gap: 8px; }
 /* Two switch buttons fit the top bar of a narrower window with their names only. */

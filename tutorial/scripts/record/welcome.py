@@ -1,47 +1,63 @@
-"""Video 1: meet Pinkward (organizations, overview, sidebar, "Act as")."""
+"""Video: meet Pinkward (the organizations, the practice company, the menu, Fix these first)."""
 
 from _shared import Beat, record
 
+SALTMARSH = "a.tile:has-text('Saltmarsh')"
+
 BEATS = [
     Beat(
-        "Pinkward runs on your computer. It comes with two practice organizations.",
-        "Pinkward corre en tu computadora. Trae dos organizaciones de práctica.",
-        [("goto", "/orgs/"), ("point", "a.tile >> nth=1")],
-        chapter=("Organizations", "Organizaciones"),
+        "Pinkward finds what your company left open on the internet, and helps you close it.",
+        "Pinkward encuentra lo que tu empresa dejó abierto en internet, y te ayuda a cerrarlo.",
+        [("goto", "/orgs/"), ("point", "header.page-head")],
+        chapter=("Meet Pinkward", "Conocé Pinkward"),
+        hold=4.8,
     ),
     Beat(
-        "Saltmarsh Logistics is made up. Its addresses are examples, so nothing real is touched.",
-        "Saltmarsh Logistics es inventada. Sus direcciones son de ejemplo: no se toca nada real.",
-        [("click", "a.tile >> nth=1")],
+        "The first page lists the organizations you look after. Two are for practice.",
+        "La primera página lista las organizaciones que cuidás. Dos son de práctica.",
+        [("point", "ul.grid")],
+    ),
+    Beat(
+        "New here? This card opens a five-minute tour of the tutorial.",
+        "¿Recién llegás? Esta tarjeta abre un tour de cinco minutos del tutorial.",
+        [("point", "aside.tour-card")],
+    ),
+    Beat(
+        "The Tutorial button is on every page. It opens the lesson for that screen.",
+        "El botón Tutorial está en cada página. Abre la lección de esa pantalla.",
+        [("point", "a.tutorial-link")],
+    ),
+    Beat(
+        "Saltmarsh Logistics is made up. It answers from recordings, so nothing real is touched.",
+        "Saltmarsh Logistics es inventada. Responde con grabaciones: no se toca nada real.",
+        [("click", SALTMARSH), ("point", "header.page-head")],
+        chapter=("A practice company", "Una empresa de práctica"),
         poster=True,
+        hold=4.8,
     ),
     Beat(
-        "The menu on the left has every section: what's exposed, tests, to-dos and reports.",
-        "El menú de la izquierda tiene todas las secciones: lo expuesto, pruebas, tareas y reportes.",
+        "The menu on the left has one screen per task, in the order you work.",
+        "El menú de la izquierda tiene una pantalla por tarea, en el orden en que trabajás.",
         [("point", "nav.sidebar")],
-        chapter=("The overview", "El resumen"),
+        chapter=("Find your way", "Cómo moverte"),
+        hold=4.8,
     ),
     Beat(
-        "These five numbers tell you how you're doing at a glance.",
-        "Estos cinco números te dicen cómo vas de un vistazo.",
+        "Home shows your week at a glance, in five numbers.",
+        "La pantalla Home muestra tu semana de un vistazo, en cinco números.",
         [("point", "ul.cards")],
     ),
     Beat(
-        "Fix first: the five problems to fix first, in order.",
-        "Fix first: los cinco problemas para arreglar primero, en orden.",
+        "Fix these first: the most urgent problems, each with a plan in plain words.",
+        "Fix these first: los problemas más urgentes, cada uno con un plan en palabras simples.",
         [("point", "main .table-wrap >> nth=0")],
+        hold=4.8,
     ),
     Beat(
-        "Some decisions need a second person. This button switches between the two admins.",
-        "Algunas decisiones necesitan a una segunda persona. Este botón cambia entre los dos administradores.",
-        [("click", "form.local-switch button")],
-        chapter=("Two administrators", "Dos administradores"),
-    ),
-    Beat(
-        "Now you are Second admin. Press it again to switch back.",
-        "Ahora sos Second admin. Apretalo de nuevo para volver.",
-        [("click", "form.local-switch button")],
-        hold=2.6,
+        "Some decisions need two people. This button lets you act as the second administrator.",
+        "Algunas decisiones necesitan a dos personas. Este botón te deja actuar como el otro administrador.",
+        [("point", "form.local-switch >> nth=0")],
+        hold=4.8,
     ),
 ]
 

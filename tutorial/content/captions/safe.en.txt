@@ -1,7 +1,0 @@
-The signed rules end with limits that no signature can change.
-
-Only your proven scopes. No overloading, no password guessing, no breaking in.
-
-Every connection is logged, and the emergency stop is always one click away.
-
-Your week: look at what changed, then work through Fix first.

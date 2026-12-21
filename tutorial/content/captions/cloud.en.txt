@@ -1,0 +1,17 @@
+Pinkward reads your Amazon cloud account to see what it puts on the internet.
+
+One row per account: open storage, open addresses and public databases.
+
+It may only read: 13 permissions, each explained in one sentence.
+
+Open an account: four numbers show what it leaves open.
+
+Each problem gets a priority and a plan, like any other.
+
+Below, all it read: storage, machines, databases and firewall rules.
+
+Check now reads the account again and compares it with last time.
+
+No key is stored. The owner creates a read-only role, lent for 15 minutes.
+
+It never changes anything, and never opens what is stored inside.

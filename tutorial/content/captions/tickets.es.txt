@@ -1,0 +1,17 @@
+Mandá cada problema adonde ya trabaja tu equipo: un gestor de tareas, o un chat.
+
+Tus integraciones: adónde manda cada una, su estado y sus tickets.
+
+Solo los administradores agregan una: GitHub, Jira, Slack, Teams o un webhook firmado.
+
+Acá es GitHub. En la práctica no sale nada: las respuestas son grabaciones.
+
+Test the connection revisa que funcione. Send now manda lo que está esperando.
+
+Sus números: tickets abiertos, cerrados, y mensajes en espera o fallidos.
+
+Cada ticket sigue a su problema: se actualiza, se cierra tras otra prueba, se reabre si vuelve.
+
+¿Lo cerraron en GitHub sin arreglarlo? Acá, el problema sigue abierto.
+
+Para practicar, hacé de GitHub con este panel.

@@ -1,4 +1,4 @@
-"""Video 6: understand what matters (points per input, KEV, EPSS, chains)."""
+"""Video: why one problem comes first (its place, the four questions, the chains)."""
 
 from _shared import Beat, finding_url, record, remember
 
@@ -8,35 +8,54 @@ SETUP, OPEN_VPN = remember(
 
 BEATS = [
     Beat(
-        "Every finding explains its place in the list. This VPN gateway is number 2.",
-        "Cada hallazgo explica su lugar en la lista. Este gateway VPN es el número 2.",
-        [OPEN_VPN, ("scroll", "text=Why it stands here"), ("point", "p.small-lead")],
+        "Every problem explains its place in the list. This one is number 1.",
+        "Cada problema explica su lugar en la lista. Este es el número 1.",
+        [OPEN_VPN, ("scroll", "text=Why it has this urgency"), ("point", "p.small-lead")],
         chapter=("Its place", "Su lugar"),
         poster=True,
+        hold=4.6,
     ),
     Beat(
         "Four questions add points, up to 7. More points, sooner to fix.",
         "Cuatro preguntas suman puntos, hasta 7. Más puntos, más urgente.",
         [("point", "table.breakdown")],
-        hold=4.4,
-        chapter=("The points", "Los puntos"),
+        chapter=("Four questions", "Cuatro preguntas"),
+        hold=4.6,
     ),
     Beat(
-        "Attackers are using its flaw right now (the KEV list): 2 points.",
-        "Los atacantes ya usan su falla (la lista KEV): 2 puntos.",
+        "Attackers already use its flaw: that alone adds 2 points.",
+        "Los atacantes ya usan su falla: eso solo suma 2 puntos.",
         [("point", "table.breakdown tbody tr >> nth=0")],
     ),
     Beat(
-        "EPSS adds no points. It only sorts findings of the same priority.",
-        "EPSS no suma puntos. Solo ordena hallazgos de la misma prioridad.",
-        [("point", ".table-wrap:has(table.breakdown) + p")],
+        "Open, easy to automate, high human impact: 7 of 7 points. Immediate.",
+        "Abierto, fácil de automatizar, alto impacto humano: 7 de 7 puntos. Immediate.",
+        [("point", "table.breakdown tr:has-text('Score')")],
+        hold=4.8,
     ),
     Beat(
-        "An admin panel on the same address makes it worse. That's an exposure chain.",
-        "Un panel de administración en la misma dirección lo empeora. Eso es una cadena de exposición.",
-        [("point", "ul.chains")],
-        hold=4,
-        chapter=("Exposure chain", "Cadena de exposición"),
+        "The chance of attack adds no points. It only sorts problems of equal priority.",
+        "La probabilidad de ataque no suma puntos. Solo ordena problemas de igual prioridad.",
+        [("point", ".table-wrap:has(table.breakdown) + p")],
+        hold=4.8,
+    ),
+    Beat(
+        "Ransomware groups use this same flaw, and that makes it worse. That is a chain.",
+        "Grupos de ransomware usan esta misma falla, y eso la empeora. Eso es una cadena.",
+        [("point", "ul.chains li >> nth=0")],
+        chapter=("Problems that feed each other", "Problemas que se potencian"),
+        hold=4.8,
+    ),
+    Beat(
+        "So does a vendor access that should have ended.",
+        "También un acceso de proveedor que ya tendría que haber terminado.",
+        [("point", "ul.chains li >> nth=1")],
+    ),
+    Beat(
+        "A chain only raises a priority, never lowers it. Two public lists update it daily.",
+        "Una cadena solo sube una prioridad, nunca la baja. Dos listas públicas la actualizan cada día.",
+        [("clear", None)],
+        hold=4.6,
     ),
 ]
 

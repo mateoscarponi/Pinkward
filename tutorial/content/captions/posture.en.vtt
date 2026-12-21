@@ -1,21 +1,29 @@
 WEBVTT
 
 1
-00:00:00.645 --> 00:00:06.900
-Posture checks the basics every company needs. It only reads public settings.
+00:00:00.591 --> 00:00:07.179
+Security settings checks the public settings that protect your mail, website and domain.
 
 2
-00:00:06.900 --> 00:00:12.342
-The score is the share of checks passed. A warning counts half.
+00:00:07.179 --> 00:00:12.737
+The score is the share of checks that pass. A warning counts half.
 
 3
-00:00:12.342 --> 00:00:17.615
-Each row: what was checked, the result, and the first thing to fix.
+00:00:12.737 --> 00:00:19.428
+One table per name: what was checked, the result, what it means and what to do.
 
 4
-00:00:17.615 --> 00:00:23.002
-Some checks are about your email, others about your websites.
+00:00:19.428 --> 00:00:25.259
+Like this one: fake mail in your name still arrives. The fix is in plain words.
 
 5
-00:00:23.002 --> 00:00:30.953
-Checks run every day. Changed something? Run them now.
+00:00:25.259 --> 00:00:32.832
+Start with what fails, like a certificate about to expire. Then the warnings.
+
+6
+00:00:32.832 --> 00:00:39.924
+It checks again every day. Changed something? Run checks now.
+
+7
+00:00:39.924 --> 00:00:43.737
+It only reads what your domain already shows to everyone.

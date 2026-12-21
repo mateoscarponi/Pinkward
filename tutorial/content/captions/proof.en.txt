@@ -1,7 +1,13 @@
-IT says Remote Desktop is closed now. Prove it.
+Your systems person reported Remote Desktop as fixed. Nothing has proven it yet.
 
-Retest checks that one service again, within your signed rules.
+Its ticket stays open meanwhile. A retest decides if the fix is real.
 
-No answer: it's Verified fixed, and the proof is saved.
+Retest this finding checks that one service again, within your signed rules.
 
-It's closed, and the problems it made worse go back down.
+No answer: it is Verified fixed. The date, level and port are saved.
+
+The problem moves to Resolved, and its deadline closes.
+
+Resolved problems keep their proof, for your report and your auditors.
+
+Had it answered, the reported fix would have gone back to open.

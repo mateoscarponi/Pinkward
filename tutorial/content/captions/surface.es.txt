@@ -1,9 +1,13 @@
-Superficie de ataque: todo lo tuyo que se ve desde internet, encontrado en registros públicos.
+Desde tu dominio verificado, Pinkward lista cada nombre y dirección pública tuya.
 
-Confirmados: nombres dentro de tus scopes probados, con sus direcciones.
+Confirmed: nombres dentro de lo que probaste, con las direcciones a las que apuntan.
 
-Los nombres fuera de tus scopes esperan acá como candidatos. Nunca se prueban.
+Los nombres fuera de lo probado esperan en To verify. Nunca se prueban.
 
-La búsqueda corre sola cada semana. Este botón la corre ahora.
+Si uno es tuyo, probalo primero. Después se revisa como el resto.
 
-Services: cada puerta abierta a internet, con su dirección y puerto.
+Cada búsqueda queda anotada con su fecha. Se repite sola cada semana.
+
+Discover again now busca en el momento. Acá, las respuestas están grabadas.
+
+Los nombres salen de registros públicos. Ninguna búsqueda toca tus máquinas.

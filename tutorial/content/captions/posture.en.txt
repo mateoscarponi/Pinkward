@@ -1,9 +1,13 @@
-Posture checks the basics every company needs. It only reads public settings.
+Security settings checks the public settings that protect your mail, website and domain.
 
-The score is the share of checks passed. A warning counts half.
+The score is the share of checks that pass. A warning counts half.
 
-Each row: what was checked, the result, and the first thing to fix.
+One table per name: what was checked, the result, what it means and what to do.
 
-Some checks are about your email, others about your websites.
+Like this one: fake mail in your name still arrives. The fix is in plain words.
 
-Checks run every day. Changed something? Run them now.
+Start with what fails, like a certificate about to expire. Then the warnings.
+
+It checks again every day. Changed something? Run checks now.
+
+It only reads what your domain already shows to everyone.

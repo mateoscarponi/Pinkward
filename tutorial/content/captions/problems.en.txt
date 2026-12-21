@@ -1,0 +1,21 @@
+Every problem found, most urgent first, each with a plan and a deadline.
+
+Filters: open, overdue, due soon, waiting for approval, accepted and resolved.
+
+Always the same order: urgency, then how likely an attack is, then age.
+
+The deadline shows the days left, or how long it is overdue.
+
+Its page says what is wrong, on which machine, and how urgent it is.
+
+How to fix it: plain steps, closing the door first. Tick each one as you go.
+
+Retest it, or prepare a notice for whoever can fix it.
+
+Done? Report it as fixed. It waits for a new check to confirm it.
+
+Tickets and chat: where this problem went in your team's tools.
+
+Administrators choose how many days each level of urgency gets.
+
+Past the deadline, it is retested. A fix nobody confirmed goes back to open.

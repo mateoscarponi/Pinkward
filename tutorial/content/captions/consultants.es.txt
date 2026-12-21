@@ -1,0 +1,13 @@
+Consultants: dejá que un experto de afuera vea tu organización, para algo y hasta una fecha.
+
+Solo lectura, o lectura y trabajo. Nunca administrador.
+
+Quién puede verla ahora: qué puede hacer cada consultor, y hasta cuándo.
+
+Cambiá o terminá un acceso cuando quieras. Cada paso queda anotado.
+
+Para dejar entrar a uno: su usuario, qué puede hacer, para qué y hasta cuándo.
+
+Elegí Read only cuando alcanza con leer.
+
+El acceso termina en su último día, y dura como mucho un año.

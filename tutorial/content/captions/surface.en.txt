@@ -1,9 +1,13 @@
-Attack surface: everything of yours the internet can see, found in public records.
+From your verified domain, Pinkward lists every public name and address of yours.
 
-Confirmed: names inside your proven scopes, with their addresses.
+Confirmed: names inside what you proved, with the addresses they point to.
 
-Names outside your scopes wait here as candidates. They are never tested.
+Names outside what you proved wait in To verify. They are never tested.
 
-The search runs by itself every week. This button runs it now.
+If one is yours, prove it first. Then it is checked like the rest.
 
-Services: every door open to the internet, with its address and port.
+Every search is listed with its date. It repeats by itself every week.
+
+Discover again now searches at once. Here, the answers are recorded.
+
+The names come from public records. No search touches your machines.

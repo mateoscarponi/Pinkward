@@ -7,33 +7,33 @@
   <meta name="referrer" content="no-referrer">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#f3f1ec">
-  <title>Learn Pinkward</title>
+  <title>Pinkward tutorial</title>
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/tutorial.css">
   <script type="module" src="assets/js/main.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
+  <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
   <header class="topbar">
-    <a class="brand" href="#/" aria-label="Learn Pinkward, home">
+    <a class="brand" href="#/" aria-label="Pinkward tutorial, start page" data-i18n-label="brandHome">
       <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16l-7-4-7 4z"/><path d="M9 9l2.2 2.2L15 7.5"/></svg>
-      <span>Pinkward</span><span class="brand-sub" data-i18n="brandSub">Learn</span>
+      <span>Pinkward</span><span class="brand-sub" data-i18n="brandSub">Tutorial</span>
     </a>
     <nav class="topnav" aria-label="Tutorial">
-      <a href="#/map" data-i18n="navMap">Map</a>
-      <a href="#/glossary" data-i18n="navGlossary">Glossary</a>
-      <a href="#/cheatsheet" data-i18n="navCheat">Cheat sheet</a>
+      <a href="#/course" data-nav="course" data-i18n="navCourse">Course</a>
+      <a href="#/glossary" data-nav="glossary" data-i18n="navGlossary">Glossary</a>
+      <a href="#/print" data-nav="print" data-i18n="navPrint">Summary</a>
       <a href="../" id="site-link" data-i18n="navSite" hidden>Pinkward site</a>
     </nav>
     <form class="search" role="search" id="search-form">
       <label class="visually-hidden" for="search-input" data-i18n="searchLabel">Search the tutorial</label>
-      <input id="search-input" type="search" autocomplete="off" placeholder="How do I accept a risk?" data-i18n-placeholder="searchPlaceholder">
+      <input id="search-input" type="search" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-results" placeholder="Search: how do I accept a risk?" data-i18n-placeholder="searchPlaceholder">
       <div class="search-results" id="search-results" role="listbox" hidden></div>
     </form>
     <div class="top-actions">
-      <button type="button" class="lang" id="lang-toggle" aria-label="Language">EN · ES</button>
-      <button type="button" class="ghost" id="settings-open" data-i18n="settings">Settings</button>
+      <button type="button" class="ghost" id="lang-toggle" lang="es" aria-label="Leer en español"><span class="long">Leer en español</span><span class="short" aria-hidden="true">ES</span></button>
+      <button type="button" class="ghost" id="settings-open" aria-label="Settings" data-i18n-label="settings"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h8M15 6h2M13 4v4M3 14h2M9 14h8M7 12v4"/></svg><span class="label" data-i18n="settings">Settings</span></button>
     </div>
   </header>
   <main id="main" tabindex="-1"></main>
@@ -43,7 +43,7 @@
       <h2 id="settings-title" data-i18n="settings">Settings</h2>
       <label for="base-url" data-i18n="baseLabel">Address of your Pinkward</label>
       <input id="base-url" type="url" spellcheck="false">
-      <p class="help" data-i18n="baseHelp">"Try it in Pinkward" buttons open this address. Run it with python manage.py runlocal.</p>
+      <p class="help" data-i18n="baseHelp">"Open in Pinkward" buttons go to this address. Start it with python manage.py runlocal.</p>
       <div class="row">
         <button type="button" class="ghost danger" id="reset-progress" data-i18n="reset">Reset my progress</button>
         <button value="save" id="settings-save" data-i18n="save">Save</button>

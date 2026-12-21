@@ -1,0 +1,13 @@
+A consultant sees every organization that let them in. Act as one here.
+
+The portfolio puts each organization side by side.
+
+An access ends soon. If the work goes on, ask that organization to extend it.
+
+Each row: open problems by urgency, late ones, fixes on time, and the score.
+
+Sort by most to do, lowest score, most late, or name.
+
+Nothing is added up: each row is read through its own access.
+
+Open a row to work inside that organization, with the access it gave you.

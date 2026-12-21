@@ -1,0 +1,17 @@
+Open services: the programs on your machines that anyone on the internet can reach.
+
+Most urgent first: where it answers, what it is, and when it was last seen.
+
+Like this database: anyone who reaches it could read or change its data.
+
+Its page shows the problems found on it, with their priority.
+
+And what the internet saw: when, and from which source.
+
+Tell Pinkward how critical it is, and its problems are sorted again.
+
+Don't leave it empty. Safety-critical equipment moves up.
+
+An administrator can record a protection already in place. That lowers the priority.
+
+A trap you set on purpose? Tick this box, and it is left out of problems.

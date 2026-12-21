@@ -1,11 +1,17 @@
-Un reporte para la dirección: el puntaje, su tendencia y los riesgos principales.
+Una página con tu puntaje de seguridad, tus riesgos principales y tu avance, lista para imprimir.
 
-El puntaje: la exposición vale 50, los chequeos básicos 30 y las alarmas 20.
+Un puntaje de 0 a 100. Solo te compara con vos mismo.
 
-Tu trabajo también cuenta como evidencia para estándares como NIST CSF y los CIS Controls.
+Tres partes: qué tan oculto estás, tus ajustes y las alarmas que funcionan.
 
-Bajá los datos, o el paquete de evidencia para tu auditor.
+Qué tan oculto empieza en 100. Cada problema abierto le resta puntos.
 
-El log de auditoría registra cada acción. Cualquier cambio se nota.
+Cómo cambió el puntaje en las últimas semanas.
 
-Las métricas cuentan arreglados y aceptados por separado. Aceptar no es arreglar.
+Fix these first, cada uno vinculado a estándares de seguridad conocidos.
+
+Exportá planillas, un archivo de datos o el paquete de evidencia para tu auditor.
+
+El paquete de evidencia es un ZIP con una huella de cada archivo: cualquier cambio se nota.
+
+Para guardar la página como PDF, usá el diálogo de impresión del navegador.

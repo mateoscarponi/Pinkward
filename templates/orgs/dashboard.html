@@ -17,6 +17,16 @@
   <p class="message message-warning" role="status">From {{ second_step_due|date:"Y-m-d" }}, {{ organization.name }} opens only to people with a second step at sign-in, and you have none yet. <a href="{% url 'mfa_index' %}">Set it up now</a>: it takes two minutes.</p>
 {% endif %}
 
+{% if organization.is_training and tutorial_url %}
+  <aside class="card tone-blue tour-card" aria-labelledby="tour-title">
+    <div>
+      <h2 id="tour-title">New here? Take the 5-minute tour</h2>
+      <p>This is a practice organization with made-up data. The tutorial shows each screen step by step, with short videos.</p>
+    </div>
+    <a class="button" href="{{ tutorial_url }}#/tour" target="_blank" rel="noopener noreferrer">Take the tour</a>
+  </aside>
+{% endif %}
+
 {% if scope_alerts %}
   <section class="message message-warning" role="status" aria-labelledby="scope-alerts-title">
     <h2 id="scope-alerts-title">We need you to confirm again that these are yours</h2>

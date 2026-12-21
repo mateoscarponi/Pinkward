@@ -1,25 +1,37 @@
 WEBVTT
 
 1
-00:00:00.663 --> 00:00:06.963
-Un reporte para la dirección: el puntaje, su tendencia y los riesgos principales.
+00:00:00.586 --> 00:00:07.469
+Una página con tu puntaje de seguridad, tus riesgos principales y tu avance, lista para imprimir.
 
 2
-00:00:06.963 --> 00:00:13.794
-El puntaje: la exposición vale 50, los chequeos básicos 30 y las alarmas 20.
+00:00:07.469 --> 00:00:12.762
+Un puntaje de 0 a 100. Solo te compara con vos mismo.
 
 3
-00:00:13.794 --> 00:00:20.331
-Tu trabajo también cuenta como evidencia para estándares como NIST CSF y los CIS Controls.
+00:00:12.762 --> 00:00:18.488
+Tres partes: qué tan oculto estás, tus ajustes y las alarmas que funcionan.
 
 4
-00:00:20.331 --> 00:00:27.160
-Bajá los datos, o el paquete de evidencia para tu auditor.
+00:00:18.488 --> 00:00:23.994
+Qué tan oculto empieza en 100. Cada problema abierto le resta puntos.
 
 5
-00:00:27.160 --> 00:00:32.749
-El log de auditoría registra cada acción. Cualquier cambio se nota.
+00:00:23.994 --> 00:00:30.665
+Cómo cambió el puntaje en las últimas semanas.
 
 6
-00:00:32.749 --> 00:00:38.763
-Las métricas cuentan arreglados y aceptados por separado. Aceptar no es arreglar.
+00:00:30.665 --> 00:00:37.567
+Fix these first, cada uno vinculado a estándares de seguridad conocidos.
+
+7
+00:00:37.567 --> 00:00:44.574
+Exportá planillas, un archivo de datos o el paquete de evidencia para tu auditor.
+
+8
+00:00:44.574 --> 00:00:50.518
+El paquete de evidencia es un ZIP con una huella de cada archivo: cualquier cambio se nota.
+
+9
+00:00:50.518 --> 00:00:54.527
+Para guardar la página como PDF, usá el diálogo de impresión del navegador.

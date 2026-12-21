@@ -1,11 +1,15 @@
-A notice is a short message to whoever runs an exposed system.
+A warning tells whoever can fix a problem about it. Two people check it first.
 
-Pick the finding and who to tell. Here, an example address.
+Pick the problem to warn about.
 
-The text is written for you: what was seen, why it matters, what to do.
+Then who can fix it, and where you found that contact. Here, an example address.
 
-Submit it. A different administrator must approve it.
+The message is written for you: short, and without attack details.
 
-As Second admin: approve it, send it back, or cancel it.
+Submit it. Whoever wrote it can't approve it.
 
-Send it. Here, the email stays on this computer. Every step is recorded.
+Another administrator approves it, or sends it back to draft.
+
+Then a person sends it. Here, the email stays on this computer.
+
+Every step is kept with its date: drafted, submitted, approved, sent.

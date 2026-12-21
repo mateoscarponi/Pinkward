@@ -1,11 +1,15 @@
-Cada búsqueda y chequeo guarda una foto con fecha. Changes las compara.
+Cada semana, Pinkward saca una foto con fecha y te dice qué cambió.
 
-Cada cambio en palabras simples, con qué hacer primero.
+Cada cambio en palabras simples, con su primer arreglo.
 
-Un certificado por vencer abre un hallazgo. Se cierra solo cuando se renueva.
+Un certificado por vencer abre un problema. Se cierra solo cuando se renueva.
+
+¿Un nombre nuevo que no esperabas? Confirmá que lo conocés, o borralo.
 
 Compará con hace 7, 30 o 90 días.
 
-Todo esto corre solo cada semana.
+Cada mirada queda guardada con su fecha.
 
-El resumen muestra los mismos cambios cada lunes.
+Corre sola cada semana. Run monitoring now vuelve a mirar en el momento.
+
+Home muestra los mismos cambios: el lunes empieza acá.

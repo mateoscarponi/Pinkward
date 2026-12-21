@@ -1,71 +1,563 @@
 {
-  "verify": {
-    "title": "Prove a domain",
-    "intro": "Saltmarsh Logistics wants Pinkward to look at example.com, and you can edit its DNS.",
-    "steps": [
-      {"type": "choice", "text": "Which proof fits best?", "options": [
-        {"text": "DNS TXT record", "correct": true, "why": "Right: you can edit DNS, and it's verified in minutes."},
-        {"text": "Attestation by a staff member", "why": "Possible, but it needs a second person. With DNS access, a record is faster."},
-        {"text": "Reverse DNS record", "why": "That proves blocks of addresses, not domains."}
-      ]},
-      {"type": "click", "capture": "scope-dns", "target": "record", "text": "You pressed Create challenge. Click the box that says what to publish.", "hint": "Look for \"Publish a TXT record with this value\"."},
-      {"type": "dns", "text": "This is a practice copy of a DNS provider's panel. Fill in the name, the type and the value.", "name": "_exposure-ownership", "value": "exposure-ownership=training-token-4f9c2a"},
-      {"type": "click", "capture": "scope-dns", "target": "check", "text": "The record is live. Click the button that asks Pinkward to look it up.", "hint": "It's just below the record."},
-      {"type": "done", "capture": "scopes", "target": "table", "text": "example.com shows Verified. The proof lasts 90 days and renews by itself, and discovery starts on its own."}
+ "verify": {
+  "title": "Prove a domain",
+  "intro": "Imagine Saltmarsh Logistics just added example.com. You can edit its [[DNS]].",
+  "steps": [
+   {
+    "type": "choice",
+    "text": "Which proof fits best?",
+    "options": [
+     {
+      "text": "{{DNS TXT record}}",
+      "why": "Right: you can edit DNS, and it is checked in minutes.",
+      "correct": true
+     },
+     {
+      "text": "{{Attestation by a staff member}}",
+      "why": "Possible, but it needs a second person. With DNS access, a record is faster."
+     },
+     {
+      "text": "{{Reverse DNS TXT record}}",
+      "why": "That one proves blocks of addresses, not domains."
+     }
     ]
-  },
-  "why": {
-    "title": "Read a priority",
-    "intro": "The VPN gateway of Saltmarsh Logistics is Immediate. Find out why, on its own page.",
-    "steps": [
-      {"type": "click", "capture": "finding-vpn-why", "target": "position", "text": "Where does the page say where this finding stands in the list?", "hint": "Just below the heading \"Why it stands here\"."},
-      {"type": "click", "capture": "finding-vpn-why", "target": "breakdown", "text": "Where can you see how many points each question adds?", "hint": "The table with Input, Value, Points and Why."},
-      {"type": "choice", "text": "The row \"Exploitation evidence\" (is it under attack?) gets 2 of 2 points. Where do they come from?", "options": [
-        {"text": "Its flaw is on the KEV list of flaws under attack.", "correct": true, "why": "Right: \"KEV adds 2\"."},
-        {"text": "Its EPSS is 0.857.", "why": "EPSS never adds points. It only sorts findings of the same priority."},
-        {"text": "Someone typed it in by hand.", "why": "No: it comes from public data."}
-      ]},
-      {"type": "click", "capture": "finding-vpn-why", "target": "chain", "text": "Which part shows another problem on the same address that makes this one worse?", "hint": "Look for \"Exposure chain\"."},
-      {"type": "done", "capture": "finding-vpn-why", "target": "breakdown", "text": "7 out of 7: under attack, open, easy to automate and very high impact for a transport company, with an admin panel on the same address. Immediate: 3 days."}
+   },
+   {
+    "type": "click",
+    "capture": "scope-dns",
+    "target": "record",
+    "text": "You pressed {{Create challenge}}. Click the box that says what to publish.",
+    "hint": "Look for {{Publish a TXT record with this value}}."
+   },
+   {
+    "type": "dns",
+    "text": "A practice copy of a DNS panel. Fill in the name, the type and the value.",
+    "name": "_exposure-ownership",
+    "value": "exposure-ownership=training-token-4f9c2a"
+   },
+   {
+    "type": "click",
+    "capture": "scope-dns",
+    "target": "check",
+    "text": "The record is live. Click the button that asks Pinkward to look it up.",
+    "hint": "{{Check now}}, just below the record."
+   },
+   {
+    "type": "done",
+    "capture": "scopes",
+    "target": "table",
+    "text": "example.com shows Verified, and discovery starts by itself. In the practice organization, skip {{Check now}}."
+   }
+  ]
+ },
+ "network": {
+  "title": "Prove a network",
+  "intro": "{{Find my networks}} lists four blocks of addresses. One of them may be yours.",
+  "steps": [
+   {
+    "type": "click",
+    "capture": "networks",
+    "target": "maybe",
+    "text": "Click the block that may be yours.",
+    "hint": "Its status says {{May be yours}}."
+   },
+   {
+    "type": "choice",
+    "text": "Which block can Pinkward add as yours?",
+    "options": [
+     {
+      "text": "2001:db8:5a17::/48",
+      "why": "Right: the registry names Saltmarsh, and two addresses lead back to your domain.",
+      "correct": true
+     },
+     {
+      "text": "203.0.113.0/24",
+      "why": "No: a hosting company shares it with many customers. It is never added."
+     },
+     {
+      "text": "Both of them",
+      "why": "No: a shared block is never added, even with one of your addresses inside."
+     }
     ]
-  },
-  "accept": {
-    "title": "Accept a risk with two people",
-    "intro": "Old-style mail (POP3) has to stay on until the move to a new mail service in January. You are Local admin.",
-    "steps": [
-      {"type": "click", "capture": "finding-vpn-aside", "target": "acceptance", "text": "On the finding's page, click the card where you ask to accept a risk.", "hint": "On the right, titled \"Risk acceptance\"."},
-      {"type": "accept", "text": "Write the reason (at least 20 characters) and pick an end date (at most a year away). This copy checks them just like Pinkward."},
-      {"type": "choice", "text": "Your request is waiting. Can you approve it yourself?", "options": [
-        {"text": "No: another administrator has to decide.", "correct": true, "why": "Right. Nobody approves their own request."},
-        {"text": "Yes, after a day.", "why": "Never."}
-      ]},
-      {"type": "click", "capture": "overview", "target": "actas", "text": "Switch to the second administrator.", "hint": "Top right: \"Act as Second admin\"."},
-      {"type": "click", "capture": "acceptance-pending", "target": "acceptance", "text": "As Second admin, find where you approve the request.", "hint": "The \"Risk acceptance\" card now shows Approve and Reject."},
-      {"type": "done", "capture": "acceptance-pending", "target": "acceptance", "text": "\"Risk accepted until …\". No deadline runs meanwhile, it never counts as fixed, and it opens again by itself the day after it ends."}
+   },
+   {
+    "type": "click",
+    "capture": "network-candidate",
+    "target": "yours",
+    "text": "Before you press anything, find what will be checked.",
+    "hint": "The card {{Is it yours?}}."
+   },
+   {
+    "type": "choice",
+    "text": "2001:db8:5a17::10 points back to vpn.example.com. Why does that prove anything?",
+    "options": [
+     {
+      "text": "Only whoever runs the block can set those names.",
+      "why": "Right: like the name on a mailbox, only the building's owner puts it there.",
+      "correct": true
+     },
+     {
+      "text": "Because the address answered a test.",
+      "why": "No: nothing was sent to this network. It all comes from public records."
+     },
+     {
+      "text": "Anyone can set them, so it proves nothing.",
+      "why": "No: the reverse names belong to whoever runs the block."
+     }
     ]
-  },
-  "retest": {
-    "title": "Retest a finding",
-    "intro": "IT says Remote Desktop is no longer open to the internet. Prove it.",
-    "steps": [
-      {"type": "click", "capture": "finding-vpn", "target": "actions", "text": "On a finding about a network service, click the button that tests it again.", "hint": "Top right: \"Retest this finding\"."},
-      {"type": "choice", "text": "What will the retest touch?", "options": [
-        {"text": "Only 192.0.2.30, port 3389, through the egress guard.", "correct": true, "why": "Right: one service, at the level your rules allow, inside the window."},
-        {"text": "Every address of the office network.", "why": "That would be a full test. A retest touches one service."},
-        {"text": "Nothing: it only reads the inventory.", "why": "It does connect, carefully."}
-      ]},
-      {"type": "probe", "text": "Here is the connection the guard allowed.", "line": ["192.0.2.30:3389", "tcp", "level 2", "No answer"]},
-      {"type": "done", "capture": "retest-fixed", "target": "head", "text": "Verified fixed: the problem is gone. The proof (date, level and what the port answered) is saved and shows in reports."}
+   },
+   {
+    "type": "done",
+    "capture": "network-candidate",
+    "target": "add",
+    "text": "An administrator presses {{Check and add}}. If all four conditions hold, it becomes a verified network."
+   }
+  ]
+ },
+ "takedown": {
+  "title": "Take down a fake domain",
+  "intro": "examp1e.test imitates example.com and has mail servers. Ask for it to be taken down.",
+  "steps": [
+   {
+    "type": "click",
+    "capture": "lookalike-detail",
+    "target": "takedown",
+    "text": "Click where you start a takedown request.",
+    "hint": "Top right: {{Prepare a takedown request}}."
+   },
+   {
+    "type": "choice",
+    "text": "Who can take a look-alike down?",
+    "options": [
+     {
+      "text": "Its registrar, or the company that hosts its site.",
+      "why": "Right: the registrar can suspend the domain, and the host can remove the site.",
+      "correct": true
+     },
+     {
+      "text": "Its owner, if you write to it.",
+      "why": "No: Pinkward never contacts the look-alike. You would warn the attacker."
+     },
+     {
+      "text": "Pinkward, all by itself.",
+      "why": "No: nothing goes out by itself. A person sends it."
+     }
     ]
-  },
-  "evidence": {
-    "title": "Check the evidence pack",
-    "intro": "Your auditor asks for proof of what was found and fixed.",
-    "steps": [
-      {"type": "click", "capture": "report", "target": "exports", "text": "On the report, click where you download the evidence pack.", "hint": "The buttons at the top right: \"Evidence pack (ZIP)\"."},
-      {"type": "files", "text": "This is what's inside the ZIP. Open the file that lists the fingerprint of every other file.", "files": ["report.html", "report.json", "findings.csv", "checks.csv", "evidence/nist-csf-2.0/ID.RA-01.json", "evidence/cis-controls-v8/control-07.json", "audit/chain.json", "manifest.json", "SHA256SUMS"], "answer": "manifest.json"},
-      {"type": "hash", "text": "A short file from the pack, and the fingerprint the manifest saved. Change one character and watch.", "content": "{\"organization\": \"Saltmarsh Logistics (training)\", \"open_findings\": 14, \"verified_fixed\": 1}"},
-      {"type": "done", "capture": "audit", "target": "status", "text": "Any change shows. The audit log's latest fingerprint is in the manifest too, so nobody can rewrite the history without it showing."}
+   },
+   {
+    "type": "click",
+    "capture": "takedown",
+    "target": "contacts",
+    "text": "Click the abuse contacts Pinkward found in public records.",
+    "hint": "The table with {{Contact}} and {{Found in}}."
+   },
+   {
+    "type": "choice",
+    "text": "The request is drafted. Can you approve it yourself?",
+    "options": [
+     {
+      "text": "No: another administrator must.",
+      "why": "Right. Two people look at everything that leaves.",
+      "correct": true
+     },
+     {
+      "text": "Yes, if it is urgent.",
+      "why": "Never. Not even when it is urgent."
+     }
     ]
-  }
+   },
+   {
+    "type": "click",
+    "capture": "home",
+    "target": "actas",
+    "text": "Switch to the second administrator.",
+    "hint": "Top right: {{Act as Second admin}}."
+   },
+   {
+    "type": "click",
+    "capture": "notice-approve",
+    "target": "actions",
+    "text": "As Second admin, click where you approve it.",
+    "hint": "{{Approve}}, beside {{Send back to draft}}."
+   },
+   {
+    "type": "done",
+    "capture": "notice-approve",
+    "target": "timeline",
+    "text": "Approved. A person still sends it by hand, and the timeline keeps every step."
+   }
+  ]
+ },
+ "why": {
+  "title": "Read a priority",
+  "intro": "The [[VPN]] gateway of Saltmarsh Logistics is Immediate. Find out why, on its own page.",
+  "steps": [
+   {
+    "type": "click",
+    "capture": "finding-vpn-why",
+    "target": "breakdown",
+    "text": "Where can you see the points each fact adds?",
+    "hint": "Under {{Why it has this urgency}}: the table with {{Points}}."
+   },
+   {
+    "type": "choice",
+    "text": "{{Exploitation evidence}} gets 2 of 2 points. Where do they come from?",
+    "options": [
+     {
+      "text": "Its flaw is on the [[KEV]] list of flaws under attack.",
+      "why": "Right: {{KEV adds 2}}.",
+      "correct": true
+     },
+     {
+      "text": "Its chance of attack ([[EPSS]]) is high.",
+      "why": "No: EPSS never adds points. It only sorts problems of the same priority."
+     },
+     {
+      "text": "Someone typed it in by hand.",
+      "why": "No: it comes from public data."
+     }
+    ]
+   },
+   {
+    "type": "click",
+    "capture": "finding-vpn-why",
+    "target": "chain",
+    "text": "Which part shows other problems that make this one worse?",
+    "hint": "Look for {{Problems that make each other worse}}."
+   },
+   {
+    "type": "done",
+    "capture": "finding-vpn-why",
+    "target": "breakdown",
+    "text": "7 out of 7: under attack, open, easy to automate, and very high impact. Immediate means 3 days."
+   }
+  ]
+ },
+ "cut": {
+  "title": "Cut an attack path",
+  "intro": "On the map, two chains run through the address 192.0.2.10.",
+  "steps": [
+   {
+    "type": "click",
+    "capture": "attack-node",
+    "target": "host",
+    "text": "Click the address that both chains run through.",
+    "hint": "In the {{Hosts}} column: 192.0.2.10."
+   },
+   {
+    "type": "chain",
+    "text": "Which single fix breaks both chains?",
+    "nodes": [
+     {
+      "id": "vpn",
+      "label": "VPN or remote-access gateway",
+      "why": "Right: it sits in both chains. Fix it, and both stop raising the others.",
+      "correct": true
+     },
+     {
+      "id": "desktop",
+      "label": "Remote Desktop (RDP)",
+      "why": "It is on another address. Both chains stay."
+     },
+     {
+      "id": "vendor",
+      "label": "Vendor access past its end date",
+      "why": "It breaks one chain. The one about the gateway's flaw stays."
+     }
+    ],
+    "chains": [
+     {
+      "name": "Ransomware groups use a flaw of it",
+      "members": [
+       "vpn"
+      ]
+     },
+     {
+      "name": "A lapsed vendor access lands on remote access or an industrial controller",
+      "members": [
+       "vendor",
+       "vpn"
+      ]
+     }
+    ]
+   },
+   {
+    "type": "done",
+    "capture": "attack-node",
+    "target": "chain",
+    "text": "A broken chain stops raising the others. One well-chosen fix lowers several problems."
+   }
+  ]
+ },
+ "accept": {
+  "title": "Accept a risk with two people",
+  "intro": "Old mail ([[POP3]]) must stay on until the move to a new service in January.",
+  "steps": [
+   {
+    "type": "choice",
+    "text": "Where do you ask to accept this risk?",
+    "options": [
+     {
+      "text": "On the problem's page, in the {{Risk acceptance}} card.",
+      "why": "Right: the request and the decision stay on the problem.",
+      "correct": true
+     },
+     {
+      "text": "In GitHub, closing its ticket as not planned.",
+      "why": "That changes nothing here. Accepting a risk takes two administrators."
+     },
+     {
+      "text": "In a warning to the mail provider.",
+      "why": "No: warnings tell others about a problem. They accept nothing."
+     }
+    ]
+   },
+   {
+    "type": "accept",
+    "text": "Write the reason, at least 20 characters. Pick an end date, at most a year away."
+   },
+   {
+    "type": "choice",
+    "text": "Your request is waiting. Can you approve it yourself?",
+    "options": [
+     {
+      "text": "No: another administrator has to decide.",
+      "why": "Right. Nobody approves their own request.",
+      "correct": true
+     },
+     {
+      "text": "Yes, after a day.",
+      "why": "Never."
+     }
+    ]
+   },
+   {
+    "type": "click",
+    "capture": "home",
+    "target": "actas",
+    "text": "Switch to the second administrator.",
+    "hint": "Top right: {{Act as Second admin}}."
+   },
+   {
+    "type": "click",
+    "capture": "acceptance-pending",
+    "target": "acceptance",
+    "text": "As Second admin, find where you approve the request.",
+    "hint": "The {{Risk acceptance}} card now shows {{Approve}} and {{Reject}}."
+   },
+   {
+    "type": "done",
+    "capture": "acceptance-pending",
+    "target": "acceptance",
+    "text": "Accepted until the date you chose. No deadline runs, and it reopens by itself the day after."
+   }
+  ]
+ },
+ "ticket": {
+  "title": "Send problems to your team",
+  "intro": "The Saltmarsh team tracks work in GitHub and chats in Slack.",
+  "steps": [
+   {
+    "type": "click",
+    "capture": "tickets",
+    "target": "add",
+    "text": "Click where you connect a new tool.",
+    "hint": "{{Add an integration}}, below the list."
+   },
+   {
+    "type": "choice",
+    "text": "The whole company reads the Slack channel. How much should it get?",
+    "options": [
+     {
+      "text": "{{Only the title, priority, deadline and a link back}}",
+      "why": "Right: the details stay in Pinkward, where access is controlled.",
+      "correct": true
+     },
+     {
+      "text": "{{Everything needed to fix it: the address, the reasons and the plan}}",
+      "why": "That suits the tracker of the people who fix. A big channel needs less."
+     }
+    ]
+   },
+   {
+    "type": "click",
+    "capture": "ticket-detail",
+    "target": "actions",
+    "text": "Before you rely on it, check that it works.",
+    "hint": "Top right: {{Test the connection}}."
+   },
+   {
+    "type": "choice",
+    "text": "Someone closes issue #101 as done in GitHub. What happens here?",
+    "options": [
+     {
+      "text": "The problem waits for a retest.",
+      "why": "Right: a closed ticket only reports a fix. The retest confirms it.",
+      "correct": true
+     },
+     {
+      "text": "The problem closes at once.",
+      "why": "No: anyone can close a ticket. Only a retest proves the fix."
+     },
+     {
+      "text": "Its risk is accepted.",
+      "why": "No: accepting a risk takes two administrators, here in Pinkward."
+     }
+    ]
+   },
+   {
+    "type": "done",
+    "capture": "ticket-pretend",
+    "target": "pretend",
+    "text": "In the practice organization, this panel plays what GitHub would send back. Try it there."
+   }
+  ]
+ },
+ "retest": {
+  "title": "Retest a problem",
+  "intro": "Your systems person says Remote Desktop is closed now. Prove it.",
+  "steps": [
+   {
+    "type": "click",
+    "capture": "finding-vpn",
+    "target": "actions",
+    "text": "On a problem about a network service, click the button that tests it again.",
+    "hint": "Top right: {{Retest this finding}}."
+   },
+   {
+    "type": "choice",
+    "text": "What will the retest touch?",
+    "options": [
+     {
+      "text": "Only 192.0.2.30, port 3389, through the [[egress guard]].",
+      "why": "Right: one service, at the level your rules allow, inside the window.",
+      "correct": true
+     },
+     {
+      "text": "Every address of the office network.",
+      "why": "That would be a full test. A retest touches one service."
+     },
+     {
+      "text": "Nothing: it only reads the list.",
+      "why": "It does connect, carefully, to that one service."
+     }
+    ]
+   },
+   {
+    "type": "probe",
+    "text": "Here is the connection the guard allowed.",
+    "line": [
+     "192.0.2.30:3389",
+     "tcp",
+     "level 2",
+     "No answer"
+    ]
+   },
+   {
+    "type": "done",
+    "capture": "retest-fixed",
+    "target": "head",
+    "text": "Verified fixed. The proof is saved with its date and level, and it shows in reports."
+   }
+  ]
+ },
+ "evidence": {
+  "title": "Check the evidence pack",
+  "intro": "Your auditor asks for proof of what was found and fixed.",
+  "steps": [
+   {
+    "type": "click",
+    "capture": "report",
+    "target": "exports",
+    "text": "On the report, click where you download the evidence pack.",
+    "hint": "The buttons at the top: {{Evidence pack (ZIP)}}."
+   },
+   {
+    "type": "files",
+    "text": "This is what's inside. Open the file that lists the fingerprint of every other file.",
+    "files": [
+     "report.html",
+     "report.json",
+     "findings.csv",
+     "posture-checks.csv",
+     "evidence/nist-csf-2.0/ID.RA-01.json",
+     "evidence/cis-controls-v8/control-07.json",
+     "evidence/hipaa/164.312-a-1.json",
+     "audit/chain.json",
+     "manifest.json",
+     "SHA256SUMS"
+    ],
+    "answer": "manifest.json",
+    "right": "Right: manifest.json lists every file with its fingerprint.",
+    "wrong": "That one is part of the content. Look for the one that lists the others."
+   },
+   {
+    "type": "hash",
+    "text": "A short file from the pack, and its saved fingerprint. Change one character and watch.",
+    "content": "{\"organization\": \"Saltmarsh Logistics (training)\", \"open_findings\": 32, \"verified_fixed\": 1}"
+   },
+   {
+    "type": "done",
+    "capture": "audit",
+    "target": "status",
+    "text": "Any change shows. Nobody can rewrite the history without it showing."
+   }
+  ]
+ },
+ "grant": {
+  "title": "Let a consultant in",
+  "intro": "An outside auditor will read your report for three months. They change nothing.",
+  "steps": [
+   {
+    "type": "click",
+    "capture": "consultants",
+    "target": "form",
+    "text": "Click where you let a consultant in.",
+    "hint": "{{Let a consultant in}}, below the list."
+   },
+   {
+    "type": "grant",
+    "text": "Fill in the form. Give the least access that lets them work.",
+    "answer": "viewer",
+    "maxDays": 365,
+    "longDays": 100,
+    "levels": [
+     {
+      "id": "viewer",
+      "label": "Read only",
+      "help": "Sees every page and changes nothing."
+     },
+     {
+      "id": "analyst",
+      "label": "Read and work",
+      "help": "Can also update problems, upload data and run allowed tests."
+     }
+    ],
+    "wrongLevel": "More than they need: an auditor only reads.",
+    "long": "The app allows it, but the work lasts three months. Shorter is safer.",
+    "ok": "Done: read only, for a purpose, until a date."
+   },
+   {
+    "type": "choice",
+    "text": "The audit ends early. What do you do?",
+    "options": [
+     {
+      "text": "Press {{Change or end}}, and end it now.",
+      "why": "Right: access stops at once, and the record keeps why.",
+      "correct": true
+     },
+     {
+      "text": "Nothing: it ends on its date.",
+      "why": "It would, but access nobody needs is a risk until then."
+     }
+    ]
+   },
+   {
+    "type": "done",
+    "capture": "consultants",
+    "target": "who",
+    "text": "Every grant, change and end goes to the activity record. So does all they change."
+   }
+  ]
+ }
 }

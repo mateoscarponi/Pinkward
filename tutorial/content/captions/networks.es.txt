@@ -1,0 +1,29 @@
+Find my networks busca bloques de direcciones de internet que pueden ser tuyos.
+
+Salen de tus propias direcciones, en registros públicos. No se les manda nada.
+
+Un bloque que comparten muchos clientes, como el de un hosting, nunca se agrega.
+
+Este puede ser tuyo. Abrilo para revisarlo.
+
+Los registros públicos muestran quién lo registró y quién lo transporta.
+
+Check and add lo prueba solo si se cumplen cuatro cosas ahora mismo.
+
+Tocá Check and add. En una organización de práctica, las respuestas están grabadas.
+
+Se cumplen las cuatro: bastante chico, no compartido, a tu nombre y nombres propios.
+
+Sus direcciones apuntan a tus propios dominios verificados. Nadie más puede hacer eso.
+
+Ahora es una red verificada. Firmá sus reglas antes de cualquier prueba.
+
+Dentro de una red verificada, Pinkward también busca servicios que nadie anotó.
+
+Golpea suave de a pocas direcciones por vez, solo dentro de tu horario firmado.
+
+Cada vuelta sigue donde terminó la anterior.
+
+Una vuelta anterior encontró un servidor que nadie había anotado.
+
+Buscá a su dueño. Después apagalo, o sumalo a tu inventario.

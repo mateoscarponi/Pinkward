@@ -1,71 +1,563 @@
 {
-  "verify": {
-    "title": "Probar un dominio",
-    "intro": "Saltmarsh Logistics quiere que Pinkward mire example.com, y vos podés editar su DNS.",
-    "steps": [
-      {"type": "choice", "text": "¿Qué prueba conviene más?", "options": [
-        {"text": "DNS TXT record", "correct": true, "why": "Exacto: podés editar el DNS y se verifica en minutos."},
-        {"text": "Atestación de alguien del staff", "why": "Se puede, pero necesita una segunda persona. Con acceso al DNS, un registro es más rápido."},
-        {"text": "Reverse DNS record", "why": "Ese prueba bloques de direcciones, no dominios."}
-      ]},
-      {"type": "click", "capture": "scope-dns", "target": "record", "text": "Apretaste Create challenge. Hacé clic en el recuadro que dice qué publicar.", "hint": "Buscá \"Publish a TXT record with this value\"."},
-      {"type": "dns", "text": "Esta es una copia de práctica del panel de un proveedor de DNS. Completá el nombre, el tipo y el valor.", "name": "_exposure-ownership", "value": "exposure-ownership=training-token-4f9c2a"},
-      {"type": "click", "capture": "scope-dns", "target": "check", "text": "El registro ya está publicado. Hacé clic en el botón que le pide a Pinkward que lo busque.", "hint": "Está justo debajo del registro."},
-      {"type": "done", "capture": "scopes", "target": "table", "text": "example.com aparece como Verified. La prueba dura 90 días y se renueva sola, y el descubrimiento arranca por su cuenta."}
+ "verify": {
+  "title": "Demostrá un dominio",
+  "intro": "Imaginá que Saltmarsh Logistics acaba de sumar example.com. Vos podés editar su [[DNS]].",
+  "steps": [
+   {
+    "type": "choice",
+    "text": "¿Qué prueba conviene más?",
+    "options": [
+     {
+      "text": "{{DNS TXT record}}",
+      "why": "Exacto: podés editar el DNS, y se revisa en minutos.",
+      "correct": true
+     },
+     {
+      "text": "{{Attestation by a staff member}}",
+      "why": "Se puede, pero necesita a otra persona. Con acceso al DNS, un registro es más rápido."
+     },
+     {
+      "text": "{{Reverse DNS TXT record}}",
+      "why": "Esa prueba sirve para bloques de direcciones, no para dominios."
+     }
     ]
-  },
-  "why": {
-    "title": "Leer una prioridad",
-    "intro": "El gateway VPN de Saltmarsh Logistics es Immediate. Averiguá por qué, en su propia página.",
-    "steps": [
-      {"type": "click", "capture": "finding-vpn-why", "target": "position", "text": "¿Dónde dice la página en qué lugar de la lista está este hallazgo?", "hint": "Justo debajo del título \"Why it stands here\"."},
-      {"type": "click", "capture": "finding-vpn-why", "target": "breakdown", "text": "¿Dónde ves cuántos puntos suma cada pregunta?", "hint": "La tabla con Input, Value, Points y Why."},
-      {"type": "choice", "text": "La fila \"Exploitation evidence\" (¿lo están atacando?) tiene 2 de 2 puntos. ¿De dónde salen?", "options": [
-        {"text": "Su falla está en la lista KEV de fallas bajo ataque.", "correct": true, "why": "Exacto: \"KEV adds 2\"."},
-        {"text": "Su EPSS es 0,857.", "why": "El EPSS nunca suma puntos. Solo ordena hallazgos de la misma prioridad."},
-        {"text": "Alguien lo cargó a mano.", "why": "No: sale de datos públicos."}
-      ]},
-      {"type": "click", "capture": "finding-vpn-why", "target": "chain", "text": "¿Qué parte muestra otro problema en la misma dirección que empeora este?", "hint": "Buscá \"Exposure chain\"."},
-      {"type": "done", "capture": "finding-vpn-why", "target": "breakdown", "text": "7 de 7: bajo ataque, abierto, fácil de automatizar e impacto muy alto para una empresa de transporte, con un panel de administración en la misma dirección. Immediate: 3 días."}
+   },
+   {
+    "type": "click",
+    "capture": "scope-dns",
+    "target": "record",
+    "text": "Apretaste {{Create challenge}}. Hacé clic en el cuadro que dice qué publicar.",
+    "hint": "Buscá {{Publish a TXT record with this value}}."
+   },
+   {
+    "type": "dns",
+    "text": "Una copia de práctica de un panel de DNS. Completá el nombre, el tipo y el valor.",
+    "name": "_exposure-ownership",
+    "value": "exposure-ownership=training-token-4f9c2a"
+   },
+   {
+    "type": "click",
+    "capture": "scope-dns",
+    "target": "check",
+    "text": "El registro ya está publicado. Hacé clic en el botón que le pide a Pinkward revisarlo.",
+    "hint": "{{Check now}}, justo debajo del registro."
+   },
+   {
+    "type": "done",
+    "capture": "scopes",
+    "target": "table",
+    "text": "example.com figura como verificado, y la búsqueda arranca sola. En la organización de práctica, no apretes {{Check now}}."
+   }
+  ]
+ },
+ "network": {
+  "title": "Demostrá una red",
+  "intro": "{{Find my networks}} muestra cuatro bloques de direcciones. Uno puede ser tuyo.",
+  "steps": [
+   {
+    "type": "click",
+    "capture": "networks",
+    "target": "maybe",
+    "text": "Hacé clic en el bloque que puede ser tuyo.",
+    "hint": "Su estado dice {{May be yours}}."
+   },
+   {
+    "type": "choice",
+    "text": "¿Qué bloque puede sumar Pinkward como tuyo?",
+    "options": [
+     {
+      "text": "2001:db8:5a17::/48",
+      "why": "Exacto: el registro nombra a Saltmarsh, y dos direcciones llevan a tu dominio.",
+      "correct": true
+     },
+     {
+      "text": "203.0.113.0/24",
+      "why": "No: una empresa de hosting lo comparte con muchos clientes. Nunca se suma."
+     },
+     {
+      "text": "Los dos",
+      "why": "No: un bloque compartido nunca se suma, aunque tenga una dirección tuya."
+     }
     ]
-  },
-  "accept": {
-    "title": "Aceptar un riesgo entre dos personas",
-    "intro": "El correo a la antigua (POP3) tiene que seguir hasta la mudanza a un servicio nuevo en enero. Sos Local admin.",
-    "steps": [
-      {"type": "click", "capture": "finding-vpn-aside", "target": "acceptance", "text": "En la página del hallazgo, hacé clic en la tarjeta donde se pide aceptar un riesgo.", "hint": "A la derecha, con el título \"Risk acceptance\"."},
-      {"type": "accept", "text": "Escribí el motivo (al menos 20 caracteres) y elegí una fecha de fin (a no más de un año). Esta copia los revisa igual que Pinkward."},
-      {"type": "choice", "text": "Tu pedido está esperando. ¿Lo podés aprobar vos?", "options": [
-        {"text": "No: tiene que decidir otro administrador.", "correct": true, "why": "Exacto. Nadie aprueba su propio pedido."},
-        {"text": "Sí, después de un día.", "why": "Nunca."}
-      ]},
-      {"type": "click", "capture": "overview", "target": "actas", "text": "Pasate al segundo administrador.", "hint": "Arriba a la derecha: \"Act as Second admin\"."},
-      {"type": "click", "capture": "acceptance-pending", "target": "acceptance", "text": "Como Second admin, encontrá dónde se aprueba el pedido.", "hint": "La tarjeta \"Risk acceptance\" ahora muestra Approve y Reject."},
-      {"type": "done", "capture": "acceptance-pending", "target": "acceptance", "text": "\"Risk accepted until …\". Mientras tanto no corre ningún plazo, nunca cuenta como arreglado y se vuelve a abrir solo el día después de que vence."}
+   },
+   {
+    "type": "click",
+    "capture": "network-candidate",
+    "target": "yours",
+    "text": "Antes de apretar nada, buscá qué se va a revisar.",
+    "hint": "La tarjeta {{Is it yours?}}."
+   },
+   {
+    "type": "choice",
+    "text": "2001:db8:5a17::10 apunta a vpn.example.com. ¿Por qué eso demuestra algo?",
+    "options": [
+     {
+      "text": "Solo quien maneja el bloque puede poner esos nombres.",
+      "why": "Exacto: como el nombre en un buzón, solo lo pone el dueño del edificio.",
+      "correct": true
+     },
+     {
+      "text": "Porque la dirección respondió una prueba.",
+      "why": "No: no se envió nada a esta red. Todo sale de registros públicos."
+     },
+     {
+      "text": "Cualquiera puede ponerlos, así que no prueba nada.",
+      "why": "No: los nombres inversos los pone quien maneja el bloque."
+     }
     ]
-  },
-  "retest": {
-    "title": "Volver a probar un hallazgo",
-    "intro": "IT dice que el Escritorio remoto ya no está abierto a internet. Demostralo.",
-    "steps": [
-      {"type": "click", "capture": "finding-vpn", "target": "actions", "text": "En un hallazgo sobre un servicio de red, hacé clic en el botón que lo vuelve a probar.", "hint": "Arriba a la derecha: \"Retest this finding\"."},
-      {"type": "choice", "text": "¿Qué va a tocar el retest?", "options": [
-        {"text": "Solo 192.0.2.30, puerto 3389, a través del egress guard.", "correct": true, "why": "Exacto: un servicio, al nivel que permiten tus reglas, dentro de la ventana."},
-        {"text": "Todas las direcciones de la red de la oficina.", "why": "Eso sería una prueba completa. Un retest toca un solo servicio."},
-        {"text": "Nada: solo lee el inventario.", "why": "Sí se conecta, con cuidado."}
-      ]},
-      {"type": "probe", "text": "Esta es la conexión que permitió el guardia.", "line": ["192.0.2.30:3389", "tcp", "nivel 2", "Sin respuesta"]},
-      {"type": "done", "capture": "retest-fixed", "target": "head", "text": "Verified fixed: el problema ya no está. La prueba (fecha, nivel y lo que respondió el puerto) queda guardada y aparece en los reportes."}
+   },
+   {
+    "type": "done",
+    "capture": "network-candidate",
+    "target": "add",
+    "text": "Un administrador aprieta {{Check and add}}. Si se cumplen las cuatro condiciones, pasa a ser una red verificada."
+   }
+  ]
+ },
+ "takedown": {
+  "title": "Da de baja un dominio falso",
+  "intro": "examp1e.test imita a example.com y tiene servidores de correo. Pedí que lo den de baja.",
+  "steps": [
+   {
+    "type": "click",
+    "capture": "lookalike-detail",
+    "target": "takedown",
+    "text": "Hacé clic donde se empieza un pedido de baja.",
+    "hint": "Arriba a la derecha: {{Prepare a takedown request}}."
+   },
+   {
+    "type": "choice",
+    "text": "¿Quién puede dar de baja un dominio parecido?",
+    "options": [
+     {
+      "text": "Su registrador, o la empresa que aloja su sitio.",
+      "why": "Exacto: el registrador puede suspender el dominio, y el hosting puede bajar el sitio.",
+      "correct": true
+     },
+     {
+      "text": "Su dueño, si le escribís.",
+      "why": "No: Pinkward nunca contacta al dominio parecido. Avisarías al atacante."
+     },
+     {
+      "text": "Pinkward, solo.",
+      "why": "No: nada sale solo. Lo envía una persona."
+     }
     ]
-  },
-  "evidence": {
-    "title": "Revisar el paquete de evidencia",
-    "intro": "Tu auditor pide pruebas de lo que se encontró y se arregló.",
-    "steps": [
-      {"type": "click", "capture": "report", "target": "exports", "text": "En el reporte, hacé clic donde se descarga el paquete de evidencia.", "hint": "Los botones de arriba a la derecha: \"Evidence pack (ZIP)\"."},
-      {"type": "files", "text": "Esto es lo que hay adentro del ZIP. Abrí el archivo que lista la huella de todos los demás.", "files": ["report.html", "report.json", "findings.csv", "checks.csv", "evidence/nist-csf-2.0/ID.RA-01.json", "evidence/cis-controls-v8/control-07.json", "audit/chain.json", "manifest.json", "SHA256SUMS"], "answer": "manifest.json"},
-      {"type": "hash", "text": "Un archivo corto del paquete y la huella que guardó el manifest. Cambiá un carácter y mirá.", "content": "{\"organization\": \"Saltmarsh Logistics (training)\", \"open_findings\": 14, \"verified_fixed\": 1}"},
-      {"type": "done", "capture": "audit", "target": "status", "text": "Cualquier cambio se nota. La última huella del log de auditoría también está en el manifest, así que nadie puede reescribir la historia sin que se vea."}
+   },
+   {
+    "type": "click",
+    "capture": "takedown",
+    "target": "contacts",
+    "text": "Hacé clic en los contactos de abuso que Pinkward encontró en registros públicos.",
+    "hint": "La tabla con {{Contact}} y {{Found in}}."
+   },
+   {
+    "type": "choice",
+    "text": "El pedido está redactado. ¿Podés aprobarlo vos?",
+    "options": [
+     {
+      "text": "No: tiene que hacerlo otro administrador.",
+      "why": "Exacto. Dos personas miran todo lo que sale.",
+      "correct": true
+     },
+     {
+      "text": "Sí, si es urgente.",
+      "why": "Nunca. Ni siquiera si es urgente."
+     }
     ]
-  }
+   },
+   {
+    "type": "click",
+    "capture": "home",
+    "target": "actas",
+    "text": "Cambiá al segundo administrador.",
+    "hint": "Arriba a la derecha: {{Act as Second admin}}."
+   },
+   {
+    "type": "click",
+    "capture": "notice-approve",
+    "target": "actions",
+    "text": "Como Second admin, hacé clic donde se aprueba.",
+    "hint": "{{Approve}}, al lado de {{Send back to draft}}."
+   },
+   {
+    "type": "done",
+    "capture": "notice-approve",
+    "target": "timeline",
+    "text": "Aprobado. Igual lo envía una persona a mano, y la línea de tiempo guarda cada paso."
+   }
+  ]
+ },
+ "why": {
+  "title": "Leé una prioridad",
+  "intro": "La puerta [[VPN]] de Saltmarsh Logistics es Inmediata. Descubrí por qué, en su propia página.",
+  "steps": [
+   {
+    "type": "click",
+    "capture": "finding-vpn-why",
+    "target": "breakdown",
+    "text": "¿Dónde ves los puntos que suma cada dato?",
+    "hint": "Bajo {{Why it has this urgency}}: la tabla con {{Points}}."
+   },
+   {
+    "type": "choice",
+    "text": "{{Exploitation evidence}} suma 2 de 2 puntos. ¿De dónde salen?",
+    "options": [
+     {
+      "text": "Su falla está en la lista [[KEV]] de fallas bajo ataque.",
+      "why": "Exacto: {{KEV adds 2}}.",
+      "correct": true
+     },
+     {
+      "text": "Su probabilidad de ataque ([[EPSS]]) es alta.",
+      "why": "No: EPSS nunca suma puntos. Solo ordena problemas de la misma prioridad."
+     },
+     {
+      "text": "Alguien lo escribió a mano.",
+      "why": "No: sale de datos públicos."
+     }
+    ]
+   },
+   {
+    "type": "click",
+    "capture": "finding-vpn-why",
+    "target": "chain",
+    "text": "¿Qué parte muestra otros problemas que empeoran a este?",
+    "hint": "Buscá {{Problems that make each other worse}}."
+   },
+   {
+    "type": "done",
+    "capture": "finding-vpn-why",
+    "target": "breakdown",
+    "text": "7 de 7: bajo ataque, abierta, fácil de automatizar y de impacto muy alto. Inmediata significa 3 días."
+   }
+  ]
+ },
+ "cut": {
+  "title": "Cortá un camino de ataque",
+  "intro": "En el mapa, dos cadenas pasan por la dirección 192.0.2.10.",
+  "steps": [
+   {
+    "type": "click",
+    "capture": "attack-node",
+    "target": "host",
+    "text": "Hacé clic en la dirección por la que pasan las dos cadenas.",
+    "hint": "En la columna {{Hosts}}: 192.0.2.10."
+   },
+   {
+    "type": "chain",
+    "text": "¿Qué único arreglo corta las dos cadenas?",
+    "nodes": [
+     {
+      "id": "vpn",
+      "label": "VPN or remote-access gateway",
+      "why": "Exacto: está en las dos cadenas. Arreglalo, y las dos dejan de subir a los demás.",
+      "correct": true
+     },
+     {
+      "id": "desktop",
+      "label": "Remote Desktop (RDP)",
+      "why": "Está en otra dirección. Las dos cadenas siguen."
+     },
+     {
+      "id": "vendor",
+      "label": "Vendor access past its end date",
+      "why": "Corta una cadena. La de la falla de la puerta sigue."
+     }
+    ],
+    "chains": [
+     {
+      "name": "Ransomware groups use a flaw of it",
+      "members": [
+       "vpn"
+      ]
+     },
+     {
+      "name": "A lapsed vendor access lands on remote access or an industrial controller",
+      "members": [
+       "vendor",
+       "vpn"
+      ]
+     }
+    ]
+   },
+   {
+    "type": "done",
+    "capture": "attack-node",
+    "target": "chain",
+    "text": "Una cadena cortada deja de subir a los demás. Un arreglo bien elegido baja varios problemas."
+   }
+  ]
+ },
+ "accept": {
+  "title": "Aceptá un riesgo entre dos",
+  "intro": "El correo viejo ([[POP3]]) tiene que seguir hasta la mudanza a otro servicio en enero.",
+  "steps": [
+   {
+    "type": "choice",
+    "text": "¿Dónde pedís aceptar este riesgo?",
+    "options": [
+     {
+      "text": "En la página del problema, en la tarjeta {{Risk acceptance}}.",
+      "why": "Exacto: el pedido y la decisión quedan en el problema.",
+      "correct": true
+     },
+     {
+      "text": "En GitHub, cerrando su ticket como no planeado.",
+      "why": "Eso no cambia nada acá. Aceptar un riesgo lleva dos administradores."
+     },
+     {
+      "text": "En un aviso al proveedor de correo.",
+      "why": "No: los avisos informan a otros de un problema. No aceptan nada."
+     }
+    ]
+   },
+   {
+    "type": "accept",
+    "text": "Escribí el motivo, de 20 caracteres o más. Elegí un fin, a un año como máximo."
+   },
+   {
+    "type": "choice",
+    "text": "Tu pedido está esperando. ¿Podés aprobarlo vos?",
+    "options": [
+     {
+      "text": "No: tiene que decidir otro administrador.",
+      "why": "Exacto. Nadie aprueba su propio pedido.",
+      "correct": true
+     },
+     {
+      "text": "Sí, después de un día.",
+      "why": "Nunca."
+     }
+    ]
+   },
+   {
+    "type": "click",
+    "capture": "home",
+    "target": "actas",
+    "text": "Cambiá al segundo administrador.",
+    "hint": "Arriba a la derecha: {{Act as Second admin}}."
+   },
+   {
+    "type": "click",
+    "capture": "acceptance-pending",
+    "target": "acceptance",
+    "text": "Como Second admin, buscá dónde se aprueba el pedido.",
+    "hint": "La tarjeta {{Risk acceptance}} ahora muestra {{Approve}} y {{Reject}}."
+   },
+   {
+    "type": "done",
+    "capture": "acceptance-pending",
+    "target": "acceptance",
+    "text": "Aceptado hasta la fecha que elegiste. No corre ningún plazo, y se reabre solo al día siguiente."
+   }
+  ]
+ },
+ "ticket": {
+  "title": "Mandá problemas a tu equipo",
+  "intro": "El equipo de Saltmarsh anota su trabajo en GitHub y conversa en Slack.",
+  "steps": [
+   {
+    "type": "click",
+    "capture": "tickets",
+    "target": "add",
+    "text": "Hacé clic donde se conecta una herramienta nueva.",
+    "hint": "{{Add an integration}}, debajo de la lista."
+   },
+   {
+    "type": "choice",
+    "text": "Toda la empresa lee el canal de Slack. ¿Cuánto debería recibir?",
+    "options": [
+     {
+      "text": "{{Only the title, priority, deadline and a link back}}",
+      "why": "Exacto: los detalles quedan en Pinkward, donde se controla quién entra.",
+      "correct": true
+     },
+     {
+      "text": "{{Everything needed to fix it: the address, the reasons and the plan}}",
+      "why": "Eso sirve para el gestor de quienes arreglan. Un canal grande necesita menos."
+     }
+    ]
+   },
+   {
+    "type": "click",
+    "capture": "ticket-detail",
+    "target": "actions",
+    "text": "Antes de confiar en ella, revisá que funcione.",
+    "hint": "Arriba a la derecha: {{Test the connection}}."
+   },
+   {
+    "type": "choice",
+    "text": "Alguien cierra el issue #101 como hecho en GitHub. ¿Qué pasa acá?",
+    "options": [
+     {
+      "text": "El problema espera una nueva prueba.",
+      "why": "Exacto: un ticket cerrado solo avisa un arreglo. La nueva prueba lo confirma.",
+      "correct": true
+     },
+     {
+      "text": "El problema se cierra enseguida.",
+      "why": "No: cualquiera puede cerrar un ticket. Solo una nueva prueba demuestra el arreglo."
+     },
+     {
+      "text": "Su riesgo queda aceptado.",
+      "why": "No: aceptar un riesgo lleva dos administradores, acá en Pinkward."
+     }
+    ]
+   },
+   {
+    "type": "done",
+    "capture": "ticket-pretend",
+    "target": "pretend",
+    "text": "En la organización de práctica, este panel simula lo que GitHub respondería. Probalo ahí."
+   }
+  ]
+ },
+ "retest": {
+  "title": "Volvé a probar un problema",
+  "intro": "Tu persona de sistemas dice que Remote Desktop ya está cerrado. Demostralo.",
+  "steps": [
+   {
+    "type": "click",
+    "capture": "finding-vpn",
+    "target": "actions",
+    "text": "En un problema de red, hacé clic en el botón que lo vuelve a probar.",
+    "hint": "Arriba a la derecha: {{Retest this finding}}."
+   },
+   {
+    "type": "choice",
+    "text": "¿Qué toca la nueva prueba?",
+    "options": [
+     {
+      "text": "Solo 192.0.2.30, puerto 3389, pasando por la [[guardia de salida]].",
+      "why": "Exacto: un servicio, al nivel que permiten tus reglas, dentro del horario.",
+      "correct": true
+     },
+     {
+      "text": "Todas las direcciones de la red de la oficina.",
+      "why": "Eso sería una prueba completa. La nueva prueba toca un solo servicio."
+     },
+     {
+      "text": "Nada: solo lee la lista.",
+      "why": "Sí se conecta, con cuidado, a ese único servicio."
+     }
+    ]
+   },
+   {
+    "type": "probe",
+    "text": "Esta es la conexión que permitió la guardia.",
+    "line": [
+     "192.0.2.30:3389",
+     "tcp",
+     "level 2",
+     "No answer"
+    ]
+   },
+   {
+    "type": "done",
+    "capture": "retest-fixed",
+    "target": "head",
+    "text": "Arreglo verificado. La prueba queda guardada con su fecha y nivel, y aparece en los informes."
+   }
+  ]
+ },
+ "evidence": {
+  "title": "Revisá el paquete de evidencia",
+  "intro": "Tu auditor pide pruebas de lo que se encontró y se arregló.",
+  "steps": [
+   {
+    "type": "click",
+    "capture": "report",
+    "target": "exports",
+    "text": "En el informe, hacé clic donde se descarga el paquete de evidencia.",
+    "hint": "Los botones de arriba: {{Evidence pack (ZIP)}}."
+   },
+   {
+    "type": "files",
+    "text": "Esto hay adentro. Abrí el archivo que lista la huella de todos los demás.",
+    "files": [
+     "report.html",
+     "report.json",
+     "findings.csv",
+     "posture-checks.csv",
+     "evidence/nist-csf-2.0/ID.RA-01.json",
+     "evidence/cis-controls-v8/control-07.json",
+     "evidence/hipaa/164.312-a-1.json",
+     "audit/chain.json",
+     "manifest.json",
+     "SHA256SUMS"
+    ],
+    "answer": "manifest.json",
+    "right": "Exacto: manifest.json lista cada archivo con su huella.",
+    "wrong": "Ese es parte del contenido. Buscá el que lista a los demás."
+   },
+   {
+    "type": "hash",
+    "text": "Un archivo corto del paquete, y su huella guardada. Cambiá un carácter y mirá.",
+    "content": "{\"organization\": \"Saltmarsh Logistics (training)\", \"open_findings\": 32, \"verified_fixed\": 1}"
+   },
+   {
+    "type": "done",
+    "capture": "audit",
+    "target": "status",
+    "text": "Cualquier cambio se nota. Nadie puede reescribir la historia sin que se note."
+   }
+  ]
+ },
+ "grant": {
+  "title": "Dejá entrar a un consultor",
+  "intro": "Un auditor externo va a leer tu informe durante tres meses. No cambia nada.",
+  "steps": [
+   {
+    "type": "click",
+    "capture": "consultants",
+    "target": "form",
+    "text": "Hacé clic donde se deja entrar a un consultor.",
+    "hint": "{{Let a consultant in}}, debajo de la lista."
+   },
+   {
+    "type": "grant",
+    "text": "Completá el formulario. Da el menor acceso que le permita trabajar.",
+    "answer": "viewer",
+    "maxDays": 365,
+    "longDays": 100,
+    "levels": [
+     {
+      "id": "viewer",
+      "label": "Read only",
+      "help": "Ve todas las páginas y no cambia nada."
+     },
+     {
+      "id": "analyst",
+      "label": "Read and work",
+      "help": "Además actualiza problemas, sube datos y corre pruebas permitidas."
+     }
+    ],
+    "wrongLevel": "Es más de lo que necesita: un auditor solo lee.",
+    "long": "La app lo permite, pero el trabajo dura tres meses. Más corto es más seguro.",
+    "ok": "Listo: solo lectura, con un motivo, hasta una fecha."
+   },
+   {
+    "type": "choice",
+    "text": "La auditoría termina antes. ¿Qué hacés?",
+    "options": [
+     {
+      "text": "Apretás {{Change or end}} y terminás el acceso ya.",
+      "why": "Exacto: el acceso se corta enseguida, y el registro guarda por qué.",
+      "correct": true
+     },
+     {
+      "text": "Nada: termina en su fecha.",
+      "why": "Terminaría, pero un acceso que nadie necesita es un riesgo hasta entonces."
+     }
+    ]
+   },
+   {
+    "type": "done",
+    "capture": "consultants",
+    "target": "who",
+    "text": "Cada permiso, cambio y fin va al registro de actividad. También todo lo que cambien."
+   }
+  ]
+ }
 }

@@ -1,25 +1,37 @@
 WEBVTT
 
 1
-00:00:00.652 --> 00:00:06.836
-A detection drill checks that your alarms ring, like a fire drill.
+00:00:00.601 --> 00:00:06.996
+A drill checks that your alarms really go off, like a fire drill.
 
 2
-00:00:06.836 --> 00:00:12.335
-The safest drill sends no traffic: just one log line for your alarms to catch.
+00:00:06.996 --> 00:00:12.754
+Three numbers: tricks caught, tricks with an alarm, and the usual time to alert.
 
 3
-00:00:12.335 --> 00:00:19.752
-When the alarm rings, confirm it. Pinkward times how long it took.
+00:00:12.754 --> 00:00:19.559
+One row per service you can drill, with the alarm rule it should trigger.
 
 4
-00:00:19.752 --> 00:00:26.713
-This table shows which attacks your alarms catch, miss or haven't tried yet.
+00:00:19.559 --> 00:00:25.376
+A synthetic log event sends no traffic: just one fake line for your alarm.
 
 5
-00:00:26.713 --> 00:00:32.725
-Ready-made alarm rules for your addresses, to load into your tools.
+00:00:25.376 --> 00:00:33.849
+Then tell Pinkward what happened: Alert received, or No alert.
 
 6
-00:00:32.725 --> 00:00:38.732
-A decoy is a fake system. Nobody should touch it, so any visit is an alarm.
+00:00:33.849 --> 00:00:41.091
+It times how long the alarm took, and counts the trick as caught.
+
+7
+00:00:41.091 --> 00:00:48.333
+This table shows which attack tricks your alarms catch, miss, or never tried.
+
+8
+00:00:48.333 --> 00:00:54.774
+Your alarm system can also confirm drills by itself, with a signed message.
+
+9
+00:00:54.774 --> 00:00:58.780
+Answer every drill. After 24 hours, no answer counts as missed.

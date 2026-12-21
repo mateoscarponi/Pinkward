@@ -1,13 +1,17 @@
-Pinkward runs on your computer. It comes with two practice organizations.
+Pinkward finds what your company left open on the internet, and helps you close it.
 
-Saltmarsh Logistics is made up. Its addresses are examples, so nothing real is touched.
+The first page lists the organizations you look after. Two are for practice.
 
-The menu on the left has every section: what's exposed, tests, to-dos and reports.
+New here? This card opens a five-minute tour of the tutorial.
 
-These five numbers tell you how you're doing at a glance.
+The Tutorial button is on every page. It opens the lesson for that screen.
 
-Fix first: the five problems to fix first, in order.
+Saltmarsh Logistics is made up. It answers from recordings, so nothing real is touched.
 
-Some decisions need a second person. This button switches between the two admins.
+The menu on the left has one screen per task, in the order you work.
 
-Now you are Second admin. Press it again to switch back.
+Home shows your week at a glance, in five numbers.
+
+Fix these first: the most urgent problems, each with a plan in plain words.
+
+Some decisions need two people. This button lets you act as the second administrator.

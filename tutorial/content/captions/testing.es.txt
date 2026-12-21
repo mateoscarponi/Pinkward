@@ -1,13 +1,23 @@
-Pruebas: Pinkward solo mira, salvo que firmes reglas que permitan más.
+Las pruebas seguras revisan tus sistemas como lo haría un atacante, sin dañarlos.
 
-Cuatro niveles, de solo mirar (0) a un intento de login (3).
+Cada red muestra el nivel que firmaste y el nivel permitido ahora.
 
-Las reglas dicen hasta dónde, cuándo, qué tan rápido y quién puede frenar.
+Cuatro niveles: desde 0, que no manda nada, hasta 3, que prueba un ingreso.
 
-Cualquier cambio obliga a firmar de nuevo. El nivel 3 además necesita un segundo administrador.
+Las reglas de cada red dicen hasta dónde, cuándo, qué tan rápido y a quién llamar.
 
-Las pruebas solo corren en el horario acordado. Fuera de él, no se manda nada.
+Estas reglas están vigentes: nivel 2, y solo dentro de este horario.
 
-La parada de emergencia frena todas las pruebas de una vez.
+Cambiar algo obliga a firmar de nuevo. El nivel 3 además necesita otro administrador.
 
-No se manda nada hasta que reanudes.
+Corré una prueba. Revisa las direcciones que ya conocés, al ritmo firmado.
+
+Cuatro números: controles enviados, frenados por la guardia, servicios abiertos y problemas.
+
+Cada control queda anotado. La guardia frena los equipos delicados antes de mandar nada.
+
+¿Algo anda mal? La parada de emergencia termina todas las pruebas de una vez.
+
+Frenado: no sale nada hasta que un administrador reanude.
+
+Reanudá las pruebas cuando vuelva a ser seguro.

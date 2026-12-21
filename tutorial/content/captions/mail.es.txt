@@ -1,0 +1,17 @@
+Cualquiera puede poner tu dominio como remitente de un correo. Los proveedores lo controlan.
+
+Cada dominio muestra su política actual, su paso y lo que necesita atención.
+
+Los proveedores mandan un informe por día. Subilos acá, hasta 20 archivos por vez.
+
+Los últimos 14 días: mensajes vistos, cuántos pasan y correo falso entregado.
+
+Seis pasos, desde solo mirar hasta rechazar el correo falso. Este dominio está en el paso 3.
+
+El próximo registro viene listo para copiar, cuando la evidencia alcanza.
+
+Tu propio servidor falla. Arreglalo primero, o se bloquea tu correo real.
+
+Nadie reconoció a estos. Marcá cada uno como tuyo o no tuyo.
+
+Pinkward nunca cambia tu DNS. Vos publicás cada registro.

@@ -1,25 +1,37 @@
 WEBVTT
 
 1
-00:00:00.663 --> 00:00:06.963
-A report for management: the score, its trend and the top risks.
+00:00:00.586 --> 00:00:07.469
+One page with your security score, your top risks and your progress, ready to print.
 
 2
-00:00:06.963 --> 00:00:13.794
-The score: exposure counts 50, basic checks 30 and alarms 20.
+00:00:07.469 --> 00:00:12.762
+A score from 0 to 100. It only compares you with yourself.
 
 3
-00:00:13.794 --> 00:00:20.331
-Your work also counts as evidence for standards like NIST CSF and the CIS Controls.
+00:00:12.762 --> 00:00:18.488
+Three parts: how hidden you are, your settings, and alarms that work.
 
 4
-00:00:20.331 --> 00:00:27.160
-Download the data, or the evidence pack for your auditor.
+00:00:18.488 --> 00:00:23.994
+How hidden starts at 100. Each open problem takes points away.
 
 5
-00:00:27.160 --> 00:00:32.749
-The audit log records every action. Any change to it shows.
+00:00:23.994 --> 00:00:30.665
+How the score moved over the last weeks.
 
 6
-00:00:32.749 --> 00:00:38.763
-Metrics count fixed and accepted apart. Accepting is not fixing.
+00:00:30.665 --> 00:00:37.567
+Fix these first, each one linked to known security standards.
+
+7
+00:00:37.567 --> 00:00:44.574
+Export spreadsheets, a data file, or the evidence pack for your auditor.
+
+8
+00:00:44.574 --> 00:00:50.518
+The evidence pack is a ZIP with a fingerprint of each file, so any change shows.
+
+9
+00:00:50.518 --> 00:00:54.527
+To save the page as a PDF, use your browser's print dialog.

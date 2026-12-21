@@ -1,0 +1,17 @@
+Send each problem where your team already works: a tracker, or a chat.
+
+Your integrations: where each one sends, its state, and its tickets.
+
+Only administrators add one: GitHub, Jira, Slack, Teams, or a signed webhook.
+
+Here it is GitHub. In practice, nothing leaves: the answers are recordings.
+
+Test the connection checks it works. Send now sends what is waiting.
+
+Its numbers: open tickets, closed ones, and messages waiting or failed.
+
+Each ticket follows its problem: updated, closed after a retest, reopened if it returns.
+
+Closed in GitHub without a fix? Here, the problem stays open.
+
+To practice, play GitHub's answer with this panel.

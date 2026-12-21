@@ -1,25 +1,33 @@
 WEBVTT
 
 1
-00:00:00.665 --> 00:00:06.908
-Every search and check saves a dated snapshot. Changes compares them.
+00:00:00.581 --> 00:00:06.690
+Every week, Pinkward takes a dated photo and tells you what changed.
 
 2
-00:00:06.908 --> 00:00:11.997
-Each change in plain words, with what to do first.
+00:00:06.690 --> 00:00:12.498
+Each change in plain words, with its first fix.
 
 3
-00:00:11.997 --> 00:00:17.494
-A certificate about to expire opens a finding. It closes itself once renewed.
+00:00:12.498 --> 00:00:18.304
+A certificate about to expire opens a problem. It closes by itself once renewed.
 
 4
-00:00:17.494 --> 00:00:23.802
-Compare with 7, 30 or 90 days ago.
+00:00:18.304 --> 00:00:23.624
+A new name you did not expect? Confirm you know it, or delete it.
 
 5
-00:00:23.802 --> 00:00:29.254
-All of this runs by itself every week.
+00:00:23.624 --> 00:00:30.729
+Compare with 7, 30 or 90 days ago.
 
 6
-00:00:29.254 --> 00:00:36.607
-The overview shows the same changes every Monday.
+00:00:30.729 --> 00:00:37.318
+Every look is saved with its date.
+
+7
+00:00:37.318 --> 00:00:43.719
+It runs by itself every week. Run monitoring now looks again at once.
+
+8
+00:00:43.719 --> 00:00:51.242
+Home shows the same changes, so Monday starts here.

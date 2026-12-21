@@ -7,6 +7,15 @@
     <p class="sub">Choose an organization to see what the internet sees of it, what to fix and its tests.</p>
   </div>
 </header>
+{% if has_training and tutorial_url %}
+  <aside class="card tone-blue tour-card" aria-labelledby="tour-title">
+    <div>
+      <h2 id="tour-title">New here? Take the 5-minute tour</h2>
+      <p>The organizations marked "(training)" hold made-up data to practise on. The tutorial shows each screen step by step, with short videos.</p>
+    </div>
+    <a class="button" href="{{ tutorial_url }}#/tour" target="_blank" rel="noopener noreferrer">Take the tour</a>
+  </aside>
+{% endif %}
 {% if memberships %}
   <ul class="grid plain">
     {% for membership in memberships %}

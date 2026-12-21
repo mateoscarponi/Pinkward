@@ -1,13 +1,23 @@
-Testing: Pinkward only looks, unless you sign rules that allow more.
+Safe tests try your own systems the way an attacker would, without harming them.
 
-Four levels, from just looking (0) to one login attempt (3).
+Each network shows the level you signed and the level allowed right now.
 
-The rules say how far, when, how fast, and who can stop it.
+Four levels: from 0, which sends nothing, to 3, which tries one login.
 
-Any change means signing again. Level 3 also needs a second admin.
+The rules of each network say how far, when, how fast, and who to call.
 
-Tests only run in the agreed hours. Outside them, nothing is sent.
+These rules are in force: level 2, and only inside these hours.
 
-The emergency stop ends every test at once.
+Changing anything means signing again. Level 3 also needs a second administrator.
 
-Nothing is sent until you resume.
+Run a test. It checks the addresses you already know, at the signed pace.
+
+Four numbers: checks sent, refused by the guard, open services and problems.
+
+Every check is logged. The guard refuses delicate equipment before sending anything.
+
+Something looks wrong? The emergency stop ends every test at once.
+
+Stopped: nothing is sent until an administrator resumes.
+
+Resume testing when it is safe again.

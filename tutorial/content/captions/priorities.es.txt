@@ -1,9 +1,15 @@
-Cada hallazgo explica su lugar en la lista. Este gateway VPN es el número 2.
+Cada problema explica su lugar en la lista. Este es el número 1.
 
 Cuatro preguntas suman puntos, hasta 7. Más puntos, más urgente.
 
-Los atacantes ya usan su falla (la lista KEV): 2 puntos.
+Los atacantes ya usan su falla: eso solo suma 2 puntos.
 
-EPSS no suma puntos. Solo ordena hallazgos de la misma prioridad.
+Abierto, fácil de automatizar, alto impacto humano: 7 de 7 puntos. Immediate.
 
-Un panel de administración en la misma dirección lo empeora. Eso es una cadena de exposición.
+La probabilidad de ataque no suma puntos. Solo ordena problemas de igual prioridad.
+
+Grupos de ransomware usan esta misma falla, y eso la empeora. Eso es una cadena.
+
+También un acceso de proveedor que ya tendría que haber terminado.
+
+Una cadena solo sube una prioridad, nunca la baja. Dos listas públicas la actualizan cada día.

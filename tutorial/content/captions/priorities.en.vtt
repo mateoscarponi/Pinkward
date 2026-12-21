@@ -1,21 +1,33 @@
 WEBVTT
 
 1
-00:00:00.685 --> 00:00:08.338
-Every finding explains its place in the list. This VPN gateway is number 2.
+00:00:00.584 --> 00:00:08.878
+Every problem explains its place in the list. This one is number 1.
 
 2
-00:00:08.338 --> 00:00:13.769
+00:00:08.878 --> 00:00:14.394
 Four questions add points, up to 7. More points, sooner to fix.
 
 3
-00:00:13.769 --> 00:00:19.195
-Attackers are using its flaw right now (the KEV list): 2 points.
+00:00:14.394 --> 00:00:19.749
+Attackers already use its flaw: that alone adds 2 points.
 
 4
-00:00:19.195 --> 00:00:24.613
-EPSS adds no points. It only sorts findings of the same priority.
+00:00:19.749 --> 00:00:25.456
+Open, easy to automate, high human impact: 7 of 7 points. Immediate.
 
 5
-00:00:24.613 --> 00:00:29.661
-An admin panel on the same address makes it worse. That's an exposure chain.
+00:00:25.456 --> 00:00:31.197
+The chance of attack adds no points. It only sorts problems of equal priority.
+
+6
+00:00:31.197 --> 00:00:36.915
+Ransomware groups use this same flaw, and that makes it worse. That is a chain.
+
+7
+00:00:36.915 --> 00:00:42.237
+So does a vendor access that should have ended.
+
+8
+00:00:42.237 --> 00:00:46.850
+A chain only raises a priority, never lowers it. Two public lists update it daily.

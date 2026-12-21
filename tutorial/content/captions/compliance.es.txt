@@ -1,0 +1,13 @@
+El reporte vincula lo que vio Pinkward con siete estándares y leyes más.
+
+Es una guía, no una certificación. Nunca dice que un control se cumple.
+
+Los problemas abiertos cuentan en contra de un control. Los arreglos confirmados, a favor.
+
+Cada estándar dice para quién es, y enlaza su fuente oficial.
+
+Cada control: su número, de qué trata en nuestras palabras, y su evidencia.
+
+Abrí esto para ver qué cuenta para cada control.
+
+Un riesgo aceptado nunca cuenta a tu favor. La última palabra la tiene un auditor.

@@ -1,0 +1,29 @@
+Find my networks looks for blocks of internet addresses that may be yours.
+
+They come from your own addresses, in public records. Nothing is sent to them.
+
+A block shared by many customers, like a hosting company's, is never added.
+
+This one may be yours. Open it to check.
+
+Public records show who registered it and who carries it.
+
+Check and add proves it only if four things hold right now.
+
+Press Check and add. In a practice organization, the answers are recorded.
+
+All four hold: small enough, not shared, registered to you, names lead home.
+
+Its addresses point back to your own verified domains. Nobody else can do that.
+
+Now it is a verified network. Sign its rules before any test.
+
+Inside a verified network, Pinkward also looks for services nobody listed.
+
+It knocks gently on a few addresses at a time, only inside your signed hours.
+
+Each run continues where the last one stopped.
+
+An earlier run found a build server that nobody had listed.
+
+Find its owner. Then turn it off, or add it to your inventory.

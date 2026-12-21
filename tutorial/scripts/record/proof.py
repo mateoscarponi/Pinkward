@@ -1,37 +1,75 @@
-"""Video 10: prove it's fixed (retest). Record it during the training window, 08:00-18:00 UTC."""
+"""Video: prove it is fixed (a retest closes a problem only when it proves the fix).
 
-from _shared import Beat, finding_url, record, remember
+Record it inside the training testing window (``preview_server.py --any-hour``). The retest
+connects to 192.0.2.30, a documentation address that never answers, so the problem is verified fixed.
+It needs a database where nobody retested that problem yet.
+"""
 
-SETUP, OPEN_RDP = remember(
-    "rdp", lambda page, base: finding_url(page, base, "Remote Desktop (RDP)")
+from _shared import ORG, Beat, chain, finding_url, record, remember
+
+FIND_RDP, OPEN_RDP = remember(
+    "rdp", lambda page, base: finding_url(page, base, "Remote Desktop (RDP)", "192.0.2.30:3389")
 )
+
+
+def _report_as_fixed(page, base):
+    """Off camera: the systems person says that it is fixed."""
+    OPEN_RDP[1](page, base)
+    form = page.locator("aside form.card").first
+    form.locator("select").first.select_option(label="Report as fixed")
+    form.locator("textarea").first.fill("Closed the port on the firewall.")
+    form.locator("button[type=submit]").first.click()
+    page.wait_for_load_state("networkidle")
+
+
+SETUP = chain(FIND_RDP, _report_as_fixed)
+RETEST = "header .actions form button"
 
 BEATS = [
     Beat(
-        "IT says Remote Desktop is closed now. Prove it.",
-        "IT dice que el Escritorio remoto ya está cerrado. Demostralo.",
+        "Your systems person reported Remote Desktop as fixed. Nothing has proven it yet.",
+        "Tu técnico informó que arregló el Escritorio remoto. Nada lo probó todavía.",
         [OPEN_RDP, ("point", "header.page-head")],
-        chapter=("The finding", "El hallazgo"),
+        chapter=("A fix to prove", "Un arreglo para probar"),
         poster=True,
     ),
     Beat(
-        "Retest checks that one service again, within your signed rules.",
-        "El retest vuelve a probar solo ese servicio, dentro de tus reglas firmadas.",
-        [("point", "header .actions form button")],
-        hold=3.6,
+        "Its ticket stays open meanwhile. A retest decides if the fix is real.",
+        "Su ticket sigue abierto mientras tanto. Un nuevo control decide si el arreglo es real.",
+        [("point", "section#tickets")],
     ),
     Beat(
-        "No answer: it's Verified fixed, and the proof is saved.",
-        "No responde: queda Verified fixed y la prueba se guarda.",
-        [("click", "header .actions form button"), ("point", ".message-success")],
-        hold=4.4,
-        chapter=("Verified fixed", "Verificado"),
+        "Retest this finding checks that one service again, within your signed rules.",
+        "Retest this finding vuelve a probar solo ese servicio, dentro de tus reglas firmadas.",
+        [("point", RETEST)],
+        chapter=("Retest", "Nuevo control"),
+        hold=3.8,
     ),
     Beat(
-        "It's closed, and the problems it made worse go back down.",
-        "Queda cerrado, y los problemas que empeoraba vuelven a bajar.",
+        "No answer: it is Verified fixed. The date, level and port are saved.",
+        "No respondió: queda Verified fixed. Se guardan la fecha, el nivel y el puerto.",
+        [("click", RETEST), ("point", ".message-success >> nth=1")],
+        chapter=("Verified fixed", "Verified fixed"),
+        hold=5.0,
+    ),
+    Beat(
+        "The problem moves to Resolved, and its deadline closes.",
+        "El problema pasa a Resolved, y su plazo se cierra.",
         [("point", "header.page-head")],
-        hold=3.4,
+    ),
+    Beat(
+        "Resolved problems keep their proof, for your report and your auditors.",
+        "Los problemas resueltos guardan su prueba, para tu informe y tus auditores.",
+        [
+            ("goto", f"{ORG}/findings/?status=resolved"),
+            ("point", "tbody tr:has-text('192.0.2.30:3389')"),
+        ],
+    ),
+    Beat(
+        "Had it answered, the reported fix would have gone back to open.",
+        "Si hubiera respondido, el arreglo informado habría vuelto a abierto.",
+        [("clear", None)],
+        hold=3.6,
     ),
 ]
 

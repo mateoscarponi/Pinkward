@@ -31,7 +31,7 @@
     {% endif %}
     <nav class="topnav" aria-label="Account">
       <ul>
-        {% if tutorial_url %}<li class="hide-sm"><a href="{{ tutorial_url }}" target="_blank" rel="noopener noreferrer" title="A hands-on tour of every screen, with training data">Learn</a></li>{% endif %}
+        {% if tutorial_url %}<li><a class="button secondary small tutorial-link" href="{{ tutorial_link }}" target="_blank" rel="noopener noreferrer" title="Open the tutorial at this screen: short lessons and videos, with training data"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M1.5 3.2C1.5 2.5 2 2 2.7 2H7v11.2H2.9c-.8 0-1.4.4-1.4 1V3.2zm13 0c0-.7-.5-1.2-1.2-1.2H9v11.2h4.1c.8 0 1.4.4 1.4 1V3.2z" fill="currentColor"/></svg>Tutorial</a></li>{% endif %}
         <li class="hide-sm"><a href="{% url 'public_stats' %}">Public statistics</a></li>
         {% if user.is_authenticated %}
           {% if is_consultant %}<li><a href="{% url 'portfolio' %}">Portfolio</a></li>{% endif %}

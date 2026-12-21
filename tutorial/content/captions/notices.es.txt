@@ -1,11 +1,15 @@
-Un aviso es un mensaje corto para quien maneja un sistema expuesto.
+Un aviso le cuenta un problema a quien puede arreglarlo. Antes lo revisan dos personas.
 
-Elegí el hallazgo y a quién avisarle. Acá, una dirección de ejemplo.
+Elegí el problema del que querés avisar.
 
-El texto ya viene escrito: qué se vio, por qué importa y qué hacer.
+Después, quién puede arreglarlo y dónde encontraste ese contacto. Acá, una dirección de ejemplo.
 
-Mandalo a aprobar. Tiene que aprobarlo otro administrador.
+El mensaje ya viene escrito: corto, y sin detalles de ataque.
 
-Como Second admin: aprobarlo, devolverlo o cancelarlo.
+Mandalo a aprobar. Quien lo escribió no puede aprobarlo.
 
-Envialo. Acá el email no sale de esta computadora. Cada paso queda registrado.
+Otro administrador lo aprueba, o lo devuelve a borrador.
+
+Después una persona lo envía. Acá, el correo no sale de esta computadora.
+
+Cada paso queda con su fecha: borrador, enviado a aprobar, aprobado, enviado.

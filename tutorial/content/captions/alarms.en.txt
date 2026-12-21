@@ -1,0 +1,11 @@
+While you fix a problem, keep watch on it. These alarm rules come ready to use.
+
+One row per kind of service you still expose.
+
+Remote Desktop: one machine of yours, and one rule for a network sensor.
+
+There are rules for network sensors, and for firewall logs if you have no sensor.
+
+Download bundle: one ZIP file, with your verified networks already filled in.
+
+Give it to whoever runs your monitoring. Closing the door is still the fix.

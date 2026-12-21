@@ -1,11 +1,17 @@
-Un simulacro de detección revisa que tus alarmas suenen, como un simulacro de incendio.
+Un simulacro revisa que tus alarmas de verdad suenen, como un simulacro de incendio.
 
-El simulacro más seguro no manda tráfico: solo una línea de log para que tus alarmas la detecten.
+Tres números: trucos detectados, trucos con alarma y el tiempo habitual hasta la alerta.
 
-Cuando suena la alarma, confirmalo. Pinkward mide cuánto tardó.
+Una fila por servicio que podés probar, con la regla de alarma que debería saltar.
 
-Esta tabla muestra qué ataques detectan tus alarmas, cuáles no y cuáles faltan probar.
+Un Synthetic log event no manda tráfico: solo una línea falsa para tu alarma.
 
-Reglas de alarma listas para tus direcciones, para cargar en tus herramientas.
+Después contale a Pinkward qué pasó: Alert received, o No alert.
 
-Un señuelo es un sistema falso. Nadie debería tocarlo, así que cualquier visita es una alarma.
+Mide cuánto tardó la alarma, y cuenta el truco como detectado.
+
+Esta tabla muestra qué trucos detectan tus alarmas, cuáles no y cuáles nunca se probaron.
+
+Tu sistema de alarmas también puede confirmar los simulacros solo, con un mensaje firmado.
+
+Respondé cada simulacro. Después de 24 horas, sin respuesta cuenta como no detectado.

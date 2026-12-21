@@ -1,0 +1,45 @@
+WEBVTT
+
+1
+00:00:00.584 --> 00:00:07.010
+Every problem found, most urgent first, each with a plan and a deadline.
+
+2
+00:00:07.010 --> 00:00:12.749
+Filters: open, overdue, due soon, waiting for approval, accepted and resolved.
+
+3
+00:00:12.749 --> 00:00:19.442
+Always the same order: urgency, then how likely an attack is, then age.
+
+4
+00:00:19.442 --> 00:00:24.754
+The deadline shows the days left, or how long it is overdue.
+
+5
+00:00:24.754 --> 00:00:32.064
+Its page says what is wrong, on which machine, and how urgent it is.
+
+6
+00:00:32.064 --> 00:00:38.942
+How to fix it: plain steps, closing the door first. Tick each one as you go.
+
+7
+00:00:38.942 --> 00:00:45.365
+Retest it, or prepare a notice for whoever can fix it.
+
+8
+00:00:45.365 --> 00:00:52.339
+Done? Report it as fixed. It waits for a new check to confirm it.
+
+9
+00:00:52.339 --> 00:00:57.888
+Tickets and chat: where this problem went in your team's tools.
+
+10
+00:00:57.888 --> 00:01:05.203
+Administrators choose how many days each level of urgency gets.
+
+11
+00:01:05.203 --> 00:01:11.328
+Past the deadline, it is retested. A fix nobody confirmed goes back to open.

@@ -1,91 +1,1079 @@
 [
-  {"term": "ACME", "def": "La forma estándar en que los sitios web renuevan sus certificados automáticamente."},
-  {"term": "bloque de direcciones", "aliases": ["address block", "CIDR", "network"], "def": "Un rango de direcciones de internet, escrito como 192.0.2.0/24 (256 direcciones). Las pruebas de red necesitan el bloque entero probado."},
-  {"term": "alias", "aliases": ["CNAME"], "def": "Un nombre DNS que apunta a otro nombre en lugar de a una dirección."},
-  {"term": "ancla", "aliases": ["anchor"], "def": "La marca que deja el log de auditoría cuando se borran eventos viejos, para que el resto se siga comprobando."},
-  {"term": "superficie de ataque", "aliases": ["attack surface"], "def": "Todo lo tuyo que internet puede alcanzar: nombres, direcciones y servicios. Como cada puerta y ventana que da a la calle."},
-  {"term": "atestación", "aliases": ["attestation"], "def": "Una prueba de propiedad de alguien del staff que lo comprobó de otra forma, aprobada por una segunda persona."},
-  {"term": "ATT&CK", "aliases": ["ATT&CK technique"], "def": "Un catálogo público de las técnicas que usan los atacantes. Pinkward le vincula hallazgos y simulacros."},
-  {"term": "log de auditoría", "aliases": ["audit log"], "def": "El registro de cada acción importante. Cada evento está unido al anterior, así que cualquier cambio se nota."},
-  {"term": "automatizable", "aliases": ["automatable"], "def": "Si un atacante podría abusar de algo con un script, sin trabajo manual."},
-  {"term": "banner", "def": "Las primeras palabras que dice un servicio cuando alguien se conecta, muchas veces su producto y versión."},
-  {"term": "BIMI", "def": "Un registro DNS opcional que muestra tu logo en algunas bandejas de entrada, cuando DMARC ya se aplica."},
-  {"term": "fuerza bruta", "aliases": ["brute force"], "def": "Adivinar contraseñas probando muchas. Pinkward nunca lo hace."},
-  {"term": "candidato", "aliases": ["candidate"], "def": "Un nombre encontrado desde tu dominio pero fuera de tus scopes probados. Se lista, nunca se revisa ni se prueba."},
-  {"term": "CERT", "aliases": ["CSIRT"], "def": "Un equipo que coordina incidentes de seguridad para un país, un sector o una empresa."},
-  {"term": "certificado", "aliases": ["certificate"], "def": "El archivo que le permite al navegador comprobar que un sitio es auténtico y cifrar la conexión. Vence."},
-  {"term": "transparencia de certificados", "aliases": ["certificate transparency", "certificate logs"], "def": "Registros públicos de cada certificado de sitios web. Muestran qué nombres usás."},
-  {"term": "CIS Controls v8", "def": "Una lista de 18 controles de seguridad del Center for Internet Security, que usan los auditores."},
-  {"term": "simulación controlada", "aliases": ["controlled simulation"], "def": "Nivel de prueba 3: un intento de login con una contraseña que das vos, y una mirada a las páginas de administración habituales."},
-  {"term": "CVE", "def": "El identificador público de una falla de seguridad conocida, como CVE-2024-21762."},
-  {"term": "alias colgado", "aliases": ["dangling alias", "subdomain takeover"], "def": "Un nombre que apunta a algo que ya no existe. Otra persona podría reclamarlo y mostrar su contenido con tu nombre."},
-  {"term": "señuelo", "aliases": ["decoy", "honeypot"], "def": "Un sistema falso adentro de tu red. Nadie tiene motivo para tocarlo, así que cualquier visita es una alarma."},
-  {"term": "denegación de servicio", "aliases": ["denial of service"], "def": "Sobrecargar un sistema hasta que deja de funcionar. Pinkward nunca lo hace."},
-  {"term": "simulacro de detección", "aliases": ["detection drill"], "def": "Un evento de prueba inofensivo que tus alarmas deberían detectar, para medir si suenan y qué tan rápido."},
-  {"term": "DKIM", "def": "Una firma en el correo que mandás, para que quien lo recibe compruebe que de verdad salió de vos."},
-  {"term": "DMARC", "def": "Un registro DNS que le dice a quien recibe qué hacer con el correo falso en tu nombre: observarlo, ponerlo en cuarentena o rechazarlo."},
-  {"term": "DNS", "def": "La guía telefónica de internet: convierte nombres como www.example.com en direcciones."},
-  {"term": "DNSSEC", "def": "Firmas en tus respuestas DNS, para que nadie pueda falsificar a dónde apuntan tus nombres."},
-  {"term": "direcciones de documentación", "aliases": ["documentation addresses"], "def": "Direcciones reservadas para ejemplos, como 192.0.2.0/24 y example.com. Ningún sistema real las usa, así que los datos de práctica no tocan nada real."},
-  {"term": "dominio", "aliases": ["domain"], "def": "Un nombre que registró tu organización, como example.com."},
-  {"term": "egress guard", "def": "El control antes de cada conexión de prueba: scope correcto, nivel correcto, ventana abierta y límite de velocidad respetado. Cada rechazo queda registrado."},
-  {"term": "parada de emergencia", "aliases": ["emergency stop"], "def": "El botón que termina todas las pruebas de la organización de una vez."},
-  {"term": "endpoint", "def": "Una dirección, un puerto y un protocolo juntos, como 192.0.2.21:6379/tcp: un servicio expuesto."},
-  {"term": "EPSS", "def": "La probabilidad de que una falla sea atacada en los próximos 30 días, publicada por FIRST. Ordena hallazgos y nunca suma puntos."},
-  {"term": "paquete de evidencia", "aliases": ["evidence pack"], "def": "Un ZIP con el reporte, la evidencia de cada punto de las listas, la cadena de auditoría y una huella de cada archivo."},
-  {"term": "exploit", "def": "Una forma de abusar de una falla. Pinkward no contiene ninguno."},
-  {"term": "exposición", "aliases": ["exposure"], "def": "Algo alcanzable desde internet que no debería estarlo, o que tiene una debilidad conocida."},
-  {"term": "cadena de exposición", "aliases": ["exposure chain"], "def": "Dos hallazgos en la misma dirección que juntos son peores, como un panel de administración al lado de una falla bajo ataque. Su prioridad sube."},
-  {"term": "hallazgo", "aliases": ["finding"], "def": "Un problema que encontró Pinkward, con una prioridad, un plan y un plazo."},
-  {"term": "huella", "aliases": ["fingerprint", "service fingerprint"], "def": "Dos sentidos. En la base de conocimiento, una entrada que reconoce un tipo de servicio. En el paquete de evidencia, el SHA-256 de un archivo."},
-  {"term": "cadena de hashes", "aliases": ["hash chain", "SHA-256 chain"], "def": "Cómo el log de auditoría une cada evento con el anterior, así que borrar o cambiar uno rompe la cadena."},
-  {"term": "HMAC", "def": "Una firma hecha con un secreto compartido. Prueba que la confirmación de un simulacro salió de tu sistema."},
-  {"term": "host name", "def": "El nombre de una máquina o servicio bajo tu dominio, como vpn.example.com."},
-  {"term": "cabeceras de seguridad HTTP", "aliases": ["HTTP security headers", "HSTS", "CSP"], "def": "Instrucciones que un sitio le da al navegador, como \"usá siempre HTTPS\" (HSTS) o \"solo corré mis propios scripts\" (CSP)."},
-  {"term": "HTTPS", "def": "La versión cifrada de la web."},
-  {"term": "impacto humano", "aliases": ["human impact"], "def": "Cuánto daño podría sufrir la gente si se abusara del sistema, de bajo a muy alto. Es mayor en agua, salud y otros sectores donde hay vidas en juego."},
-  {"term": "k-anonimato", "aliases": ["k-anonymity"], "def": "Publicar solo grupos lo bastante grandes como para que nadie quede identificado: acá, al menos diez hallazgos y tres organizaciones."},
-  {"term": "KEV", "def": "Una lista de la agencia de ciberseguridad de EE. UU. (CISA) con las fallas que los atacantes usan ahora mismo. Como una lista policial de ladrones activos en tu zona."},
-  {"term": "paquete de conocimiento", "aliases": ["knowledge pack", "pack"], "def": "Un grupo de entradas en palabras simples, una por tipo de servicio: qué es, por qué importa y cómo arreglarlo."},
-  {"term": "nivel", "aliases": ["level"], "def": "Hasta dónde puede llegar una prueba, de 0 (pasivo) a 3 (simulación controlada). Se firma para cada scope."},
-  {"term": "modo local", "aliases": ["local mode"], "def": "Pinkward corriendo solo en esta computadora, sin iniciar sesión, con dos organizaciones de práctica."},
-  {"term": "ventana de mantenimiento", "aliases": ["maintenance window"], "def": "Un horario planificado en el que se pueden probar equipos protegidos, con alguien atento."},
-  {"term": "manifest", "def": "La lista del paquete de evidencia con el tamaño y la huella de cada archivo."},
-  {"term": "MTA-STS", "def": "Una política que obliga a los servidores de correo a entregarte el correo cifrado."},
-  {"term": "MX", "def": "El registro DNS que nombra tus servidores de correo."},
-  {"term": "NIST CSF 2.0", "def": "El marco de ciberseguridad de EE. UU., con seis funciones: Govern, Identify, Protect, Detect, Respond y Recover."},
-  {"term": "aviso", "aliases": ["notice"], "def": "Un mensaje corto y específico a quien es responsable de un sistema expuesto, aprobado por dos personas."},
-  {"term": "NS", "def": "El registro DNS que nombra los servidores que responden por tu dominio. Si cambia sin que lo sepas, actuá ya."},
-  {"term": "puerto", "aliases": ["port"], "def": "Una puerta numerada en una dirección donde escucha un servicio, como el 443 para los sitios web."},
-  {"term": "puntaje de postura", "aliases": ["posture score"], "def": "La proporción de chequeos básicos aprobados. Una advertencia cuenta la mitad."},
-  {"term": "prioridad", "aliases": ["priority"], "def": "Immediate, Urgent, Planned o Monitor. Sale de cuatro preguntas que suman un puntaje sobre 7."},
-  {"term": "sonda", "aliases": ["probe"], "def": "Una conexión de una prueba, registrada con su resultado, incluidos los rechazos."},
-  {"term": "equipo protegido", "aliases": ["protected equipment"], "def": "Equipos de fábricas, edificios y medicina, y todo lo marcado como crítico para la seguridad. Nunca se prueban sin una ventana de mantenimiento."},
-  {"term": "RDAP", "def": "El registro público de quién tiene cada bloque de direcciones, y cómo contactarlo por abusos."},
-  {"term": "remediación", "aliases": ["remediation"], "def": "Arreglar un hallazgo, empezando por cerrar la abertura."},
-  {"term": "objetivo de respuesta", "aliases": ["response target", "SLA"], "def": "Cuántos días tiene cada prioridad para arreglarse: 3, 14 y 60 por defecto."},
-  {"term": "retest", "def": "Volver a probar un hallazgo para confirmar el arreglo. Si el problema ya no está, queda Verified fixed."},
-  {"term": "DNS inverso", "aliases": ["reverse DNS"], "def": "DNS para direcciones en lugar de nombres, a cargo de quien tiene el bloque de direcciones."},
-  {"term": "aceptación de riesgo", "aliases": ["risk acceptance"], "def": "Una decisión escrita de convivir con un riesgo hasta una fecha, con un motivo y la aprobación de un segundo administrador. Se vuelve a abrir sola."},
-  {"term": "reglas de enfrentamiento", "aliases": ["rules of engagement"], "def": "El permiso firmado para probar un scope: nivel, franja horaria, límite de velocidad, contacto y excepciones. Como un permiso de obra."},
-  {"term": "scope", "def": "Un dominio o una red que tu organización probó que controla. Pinkward solo junta, muestra y prueba scopes probados."},
-  {"term": "scope lock", "def": "La regla que descarta todo lo que está fuera de tus scopes probados antes de guardarlo."},
-  {"term": "security.txt", "def": "Un archivo chico en un sitio web que dice cómo reportarle un problema de seguridad a su dueño."},
-  {"term": "servicio", "aliases": ["service"], "def": "Un software que responde en un puerto, como un sitio web, una base de datos o un escritorio remoto."},
-  {"term": "SHA-256", "def": "La huella de un archivo: cambiás un carácter y cambia por completo."},
-  {"term": "Shadowserver", "def": "Una organización sin fines de lucro que escanea internet y les manda a los dueños de redes reportes gratis de lo que ve."},
-  {"term": "Shodan", "def": "Un buscador que ya escaneó internet. Pinkward le pregunta solo por tus direcciones probadas."},
-  {"term": "SIEM", "def": "El sistema donde un equipo de seguridad junta logs y alertas."},
-  {"term": "Sigma", "def": "Un formato compartido para reglas de alarma sobre logs."},
-  {"term": "SPF", "def": "Un registro DNS que lista quién puede mandar correo por tu dominio."},
-  {"term": "STIX", "def": "Un formato estándar para compartir señales de alerta con otros equipos."},
-  {"term": "Suricata", "def": "Un sensor de red gratuito que mira el tráfico y hace sonar alarmas."},
-  {"term": "syslog", "def": "La forma habitual en que los sistemas se mandan líneas de log entre sí."},
-  {"term": "ventana de pruebas", "aliases": ["testing window"], "def": "Las horas del día (UTC) en que se puede probar. Fuera de ellas no se manda nada."},
-  {"term": "TLP", "def": "Traffic Light Protocol: una etiqueta que dice cuánto se puede compartir un mensaje, de CLEAR (cualquiera) a RED (solo personas nombradas)."},
-  {"term": "TLS", "def": "El cifrado detrás de HTTPS. Las versiones viejas (1.0 y 1.1) deberían estar apagadas."},
-  {"term": "registro TXT", "aliases": ["TXT record"], "def": "Un registro DNS que guarda texto. Publicar uno prueba que controlás el dominio."},
-  {"term": "regla de dos personas", "aliases": ["two-person rule"], "def": "Algunas decisiones necesitan un segundo administrador: avisos, nivel 3, aceptación de riesgos y atestaciones."},
-  {"term": "verificado como arreglado", "aliases": ["verified fixed"], "def": "Un hallazgo que un retest o el monitoreo confirmaron que ya no está, con la prueba guardada."},
-  {"term": "webhook", "def": "Una dirección a la que tus sistemas pueden mandar mensajes automáticamente; acá, para confirmar simulacros."}
+ {
+  "term": "aceptación de riesgo",
+  "def": "Decidir convivir con un problema hasta una fecha. Una persona lo pide y otro administrador lo aprueba.",
+  "aliases": [
+   "aceptar un riesgo",
+   "risk acceptance",
+   "accept a risk"
+  ]
+ },
+ {
+  "term": "alambre trampa",
+  "def": "Una página, un archivo o una clave falsa, escondida en un lugar tuyo. Quien la usa dispara una alarma.",
+  "aliases": [
+   "alambres trampa",
+   "tripwire",
+   "tripwires"
+  ]
+ },
+ {
+  "term": "alias",
+  "def": "Un nombre que apunta a otro nombre en vez de a una dirección. Como reenviar el correo.",
+  "aliases": [
+   "CNAME"
+  ]
+ },
+ {
+  "term": "alias colgado",
+  "def": "Un [[alias]] que apunta a un servicio que ya no usás. Otra persona podría quedárselo.",
+  "aliases": [
+   "toma de subdominio",
+   "dangling alias",
+   "subdomain takeover"
+  ]
+ },
+ {
+  "term": "ancla",
+  "def": "La marca que queda al borrar entradas viejas, para que el resto siga verificable.",
+  "aliases": [
+   "anchor"
+  ]
+ },
+ {
+  "term": "arreglo verificado",
+  "def": "Una nueva prueba ya no encuentra el problema. La prueba queda guardada para los informes.",
+  "aliases": [
+   "verified fixed"
+  ]
+ },
+ {
+  "term": "AS",
+  "def": "Una red manejada por una empresa, con su propio número. Como el cartero de un grupo de direcciones.",
+  "aliases": [
+   "sistema autónomo",
+   "ASN",
+   "autonomous system",
+   "AS number"
+  ]
+ },
+ {
+  "term": "ATT&CK",
+  "def": "Un catálogo público de las técnicas que usan los atacantes. Como una guía de trucos de ladrones.",
+  "aliases": [
+   "técnica ATT&CK",
+   "MITRE ATT&CK",
+   "ATT&CK technique"
+  ]
+ },
+ {
+  "term": "automatizable",
+  "def": "Si un atacante podría abusar de esto con un programa, sin trabajo manual. Fácil de repetir a gran escala.",
+  "aliases": [
+   "automatable"
+  ]
+ },
+ {
+  "term": "autorización de ruta",
+  "def": "Un registro público de qué red puede anunciar un bloque de direcciones.",
+  "aliases": [
+   "ROA",
+   "route authorization"
+  ]
+ },
+ {
+  "term": "aviso",
+  "def": "Un mensaje al dueño de un sistema expuesto. Lo aprueban dos personas, y lo envía una persona.",
+  "aliases": [
+   "aviso de exposición",
+   "avisos",
+   "notice",
+   "warning",
+   "exposure notice",
+   "notices",
+   "warnings"
+  ]
+ },
+ {
+  "term": "AWS",
+  "def": "La nube de Amazon: computadoras y almacenamiento que alquilás por hora. Pinkward solo lee su configuración.",
+  "aliases": [
+   "Amazon Web Services",
+   "nube de Amazon",
+   "Amazon cloud"
+  ]
+ },
+ {
+  "term": "banner",
+  "def": "Las primeras palabras que dice un servicio cuando alguien se conecta. Suele decir su producto y versión."
+ },
+ {
+  "term": "base de conocimiento",
+  "def": "La lista revisada de servicios, riesgos y arreglos de Pinkward. Como el manual de un mecánico, a la vista.",
+  "aliases": [
+   "knowledge base"
+  ]
+ },
+ {
+  "term": "BGP",
+  "def": "Cómo las redes se avisan qué direcciones llevan. Como los carteles de ruta de internet.",
+  "aliases": [
+   "registro de rutas",
+   "ruteo",
+   "routing record",
+   "routing"
+  ]
+ },
+ {
+  "term": "BIMI",
+  "def": "Un registro opcional que muestra tu logo en algunos buzones. Primero necesita [[DMARC]] aplicado."
+ },
+ {
+  "term": "bloque de direcciones",
+  "def": "Un rango de direcciones de internet, escrito como 192.0.2.0/24. Como una calle con casas numeradas.",
+  "aliases": [
+   "CIDR",
+   "red",
+   "bloque",
+   "address block",
+   "network",
+   "block"
+  ]
+ },
+ {
+  "term": "borrador",
+  "def": "Un texto que preparó el asistente y que una persona revisa antes de usarlo.",
+  "aliases": [
+   "borradores",
+   "draft",
+   "drafts"
+  ]
+ },
+ {
+  "term": "bucket",
+  "def": "Una carpeta de almacenamiento en la nube. Si es pública, cualquiera puede leerla.",
+  "aliases": [
+   "balde",
+   "S3 bucket"
+  ]
+ },
+ {
+  "term": "cabeceras de seguridad",
+  "def": "Reglas cortas que un sitio le da al navegador, como usar siempre cifrado. Bloquean trucos comunes.",
+  "aliases": [
+   "encabezados de seguridad",
+   "HTTP security headers",
+   "security headers"
+  ]
+ },
+ {
+  "term": "cadena",
+  "def": "Dos problemas que juntos son peores que por separado. Como un portón abierto al lado de una escalera.",
+  "aliases": [
+   "cadena de exposición",
+   "cadenas",
+   "chain",
+   "exposure chain",
+   "chains"
+  ]
+ },
+ {
+  "term": "camino de ataque",
+  "def": "La ruta que un atacante podría seguir de un problema al siguiente. Cortala en un punto y se rompe.",
+  "aliases": [
+   "caminos de ataque",
+   "attack path",
+   "attack paths"
+  ]
+ },
+ {
+  "term": "candidato",
+  "def": "Un nombre encontrado desde tu dominio pero fuera de lo que demostraste. Se lista, nunca se revisa ni se prueba.",
+  "aliases": [
+   "para verificar",
+   "candidate",
+   "To verify"
+  ]
+ },
+ {
+  "term": "CDN",
+  "def": "Una empresa que copia sitios cerca de los visitantes para que carguen rápido. La comparten muchos clientes.",
+  "aliases": [
+   "red de distribución de contenido",
+   "content delivery network"
+  ]
+ },
+ {
+  "term": "CERT",
+  "def": "Un equipo que coordina incidentes de seguridad de un país, un sector o una empresa. Como bomberos de redes.",
+  "aliases": [
+   "CSIRT"
+  ]
+ },
+ {
+  "term": "certificado",
+  "def": "El archivo que demuestra que un sitio es genuino y cifra la conexión. Vence, como un pasaporte.",
+  "aliases": [
+   "registros de certificados",
+   "certificate",
+   "certificate logs",
+   "certificate transparency"
+  ]
+ },
+ {
+  "term": "chatbot",
+  "def": "Una ventana de chat en un sitio web que responde sola a los visitantes.",
+  "aliases": [
+   "chatbots"
+  ]
+ },
+ {
+  "term": "CIS Controls v8",
+  "def": "Una lista de 18 controles de seguridad del Center for Internet Security. La usan los auditores.",
+  "aliases": [
+   "controles CIS",
+   "CIS Controls"
+  ]
+ },
+ {
+  "term": "CISA",
+  "def": "La agencia de ciberseguridad de Estados Unidos. Mantiene la lista [[KEV]] de fallas bajo ataque."
+ },
+ {
+  "term": "clave de API",
+  "def": "Una contraseña secreta que un programa usa para hablar con otro. Cuidala como la llave de tu casa.",
+  "aliases": [
+   "API",
+   "token",
+   "API key"
+  ]
+ },
+ {
+  "term": "códigos de recuperación",
+  "def": "Códigos en papel que te dejan entrar una vez cada uno, si perdés el teléfono.",
+  "aliases": [
+   "recovery codes"
+  ]
+ },
+ {
+  "term": "constancia",
+  "def": "Prueba de que algo es tuyo, confirmada por otra vía y aprobada por otra persona.",
+  "aliases": [
+   "attestation",
+   "Attestation by a staff member"
+  ]
+ },
+ {
+  "term": "consultor",
+  "def": "Alguien de afuera a quien dejás entrar hasta una fecha. Nunca como administrador.",
+  "aliases": [
+   "consultores",
+   "consultant",
+   "consultants"
+  ]
+ },
+ {
+  "term": "control",
+  "def": "Un requisito de una norma de seguridad. Los informes muestran la evidencia a favor y en contra de cada uno."
+ },
+ {
+  "term": "CSV",
+  "def": "Un archivo de tabla simple que abre cualquier planilla. Cada línea es una fila."
+ },
+ {
+  "term": "cuarentena",
+  "def": "Un ajuste de [[DMARC]]: el correo falso va a la carpeta de spam.",
+  "aliases": [
+   "quarantine"
+  ]
+ },
+ {
+  "term": "CVE",
+  "def": "El número público de una falla de seguridad conocida, como CVE-2024-21762. Como un número de expediente."
+ },
+ {
+  "term": "Cyber Essentials",
+  "def": "Cinco temas de protección básica, del gobierno del Reino Unido."
+ },
+ {
+  "term": "denegación de servicio",
+  "def": "Inundar un servicio hasta que deje de responder. Pinkward nunca lo hace.",
+  "aliases": [
+   "denial of service"
+  ]
+ },
+ {
+  "term": "dirección IP",
+  "def": "El número de una computadora en internet, como 192.0.2.10. Como la dirección de una casa.",
+  "aliases": [
+   "dirección",
+   "IP",
+   "IP address",
+   "address"
+  ]
+ },
+ {
+  "term": "direcciones de documentación",
+  "def": "Direcciones y nombres reservados para ejemplos, como 192.0.2.0/24 y example.com. No son de nadie.",
+  "aliases": [
+   "rangos de documentación",
+   "documentation addresses",
+   "documentation ranges"
+  ]
+ },
+ {
+  "term": "DKIM",
+  "def": "Una firma en cada correo que enviás. Quien lo recibe la revisa para saber que es tuyo."
+ },
+ {
+  "term": "DMARC",
+  "def": "Tu regla para el correo falso en tu nombre: entregar, poner en cuarentena o rechazar. Además te manda informes.",
+  "aliases": [
+   "informe DMARC",
+   "política DMARC",
+   "DMARC report",
+   "DMARC policy"
+  ]
+ },
+ {
+  "term": "DNS",
+  "def": "La guía telefónica de internet: convierte nombres como example.com en direcciones.",
+  "aliases": [
+   "sistema de nombres de dominio",
+   "domain name system"
+  ]
+ },
+ {
+  "term": "DNS inverso",
+  "def": "El nombre al que apunta una dirección. Solo quien maneja el bloque puede ponerlo.",
+  "aliases": [
+   "PTR",
+   "reverse DNS"
+  ]
+ },
+ {
+  "term": "DNSSEC",
+  "def": "Firmas en las respuestas del [[DNS]], para que nadie las falsifique en el camino. Como un sobre sellado."
+ },
+ {
+  "term": "dominio",
+  "def": "Tu nombre en internet, como example.com. Lo alquilás a un [[registrador]].",
+  "aliases": [
+   "dominios",
+   "domain",
+   "domains"
+  ]
+ },
+ {
+  "term": "dominio parecido",
+  "def": "Un dominio hecho para parecerse al tuyo, como examp1e.test. Se usa para correo y sitios falsos.",
+  "aliases": [
+   "dominios parecidos",
+   "typosquatting",
+   "look-alike domain",
+   "look-alike",
+   "look-alike domains"
+  ]
+ },
+ {
+  "term": "EPSS",
+  "def": "Una estimación pública de qué tan probable es que ataquen una falla pronto. Ordena, y nunca suma puntos."
+ },
+ {
+  "term": "estadísticas públicas",
+  "def": "Totales que la plataforma comparte con todos, sin nombres ni direcciones.",
+  "aliases": [
+   "métricas",
+   "public statistics",
+   "metrics"
+  ]
+ },
+ {
+  "term": "exposición",
+  "def": "Algo tuyo que internet puede alcanzar y no debería.",
+  "aliases": [
+   "expuesto",
+   "exposure",
+   "exposed"
+  ]
+ },
+ {
+  "term": "firewall",
+  "def": "Un filtro que decide qué conexiones pueden entrar. Como un portero con una lista.",
+  "aliases": [
+   "cortafuegos"
+  ]
+ },
+ {
+  "term": "fuerza bruta",
+  "def": "Adivinar contraseñas probando muchas. Pinkward nunca lo hace.",
+  "aliases": [
+   "brute force"
+  ]
+ },
+ {
+  "term": "gestor de tickets",
+  "def": "La herramienta donde un equipo anota su trabajo, como GitHub Issues o Jira.",
+  "aliases": [
+   "ticket",
+   "tickets",
+   "issue tracker",
+   "tracker"
+  ]
+ },
+ {
+  "term": "grupo de seguridad",
+  "def": "El [[firewall]] de un servidor en la nube: una lista de quién puede conectarse.",
+  "aliases": [
+   "grupos de seguridad",
+   "security group",
+   "security groups"
+  ]
+ },
+ {
+  "term": "guardia de salida",
+  "def": "El control por el que pasa cada prueba. Solo deja pasar lo que permiten tus reglas firmadas.",
+  "aliases": [
+   "egress guard"
+  ]
+ },
+ {
+  "term": "HIPAA",
+  "def": "La ley de Estados Unidos que protege la información de salud. Los informes muestran evidencia de sus secciones de seguridad.",
+  "aliases": [
+   "HIPAA Security Rule"
+  ]
+ },
+ {
+  "term": "HMAC",
+  "def": "Un sello hecho con un secreto compartido. Si alguien cambia el mensaje, el sello se rompe.",
+  "aliases": [
+   "mensaje firmado",
+   "signed message"
+  ]
+ },
+ {
+  "term": "horario de pruebas",
+  "def": "Las horas en que tus reglas firmadas permiten pruebas, como de 08:00 a 18:00 [[UTC]].",
+  "aliases": [
+   "horario",
+   "testing window",
+   "window"
+  ]
+ },
+ {
+  "term": "HTTPS",
+  "def": "La forma cifrada en que el navegador habla con los sitios. El candado en la barra de direcciones.",
+  "aliases": [
+   "HTTP"
+  ]
+ },
+ {
+  "term": "huella digital",
+  "def": "Un código corto calculado a partir de un archivo. Cambiás un carácter y el código cambia por completo.",
+  "aliases": [
+   "hash",
+   "huella",
+   "fingerprint",
+   "SHA-256"
+  ]
+ },
+ {
+  "term": "ID externo",
+  "def": "Un código que ata tu rol de Amazon a tu organización en Pinkward. Nadie más puede usarlo.",
+  "aliases": [
+   "external ID"
+  ]
+ },
+ {
+  "term": "impacto humano",
+  "def": "Cuánto podría sufrir la gente si este sistema fallara. Agua y salud pesan más.",
+  "aliases": [
+   "human impact"
+  ]
+ },
+ {
+  "term": "integración",
+  "def": "Una conexión con una herramienta que usa tu equipo, como GitHub o Slack.",
+  "aliases": [
+   "integraciones",
+   "integration",
+   "integrations"
+  ]
+ },
+ {
+  "term": "ISO 27001",
+  "def": "Una norma internacional para gestionar la seguridad de la información. Los informes muestran evidencia de sus controles.",
+  "aliases": [
+   "ISO/IEC 27001"
+  ]
+ },
+ {
+  "term": "JSON",
+  "def": "Un formato de texto para datos que los programas leen fácil."
+ },
+ {
+  "term": "KEV",
+  "def": "La lista pública de [[CISA]] con las fallas que los atacantes usan ahora. Si está ahí, va primero.",
+  "aliases": [
+   "fallas explotadas conocidas",
+   "Known Exploited Vulnerabilities"
+  ]
+ },
+ {
+  "term": "marcador",
+  "def": "Una etiqueta como [ADDRESS-1] que tapa un dato real. Así el [[modelo de IA]] no lo ve.",
+  "aliases": [
+   "marcadores",
+   "placeholder",
+   "stand-in",
+   "stand-ins",
+   "placeholders"
+  ]
+ },
+ {
+  "term": "MFA",
+  "def": "Una segunda prueba al ingresar, como un código en tu teléfono. Una contraseña robada no alcanza.",
+  "aliases": [
+   "doble factor",
+   "segundo factor",
+   "two-factor",
+   "2FA",
+   "second sign-in factor"
+  ]
+ },
+ {
+  "term": "modelo de IA",
+  "def": "Un programa que escribe texto prediciendo palabras probables. Sirve para borradores, pero puede equivocarse.",
+  "aliases": [
+   "LLM",
+   "modelo de lenguaje",
+   "IA",
+   "AI model",
+   "language model",
+   "AI"
+  ]
+ },
+ {
+  "term": "modo local",
+  "def": "Pinkward funcionando en una computadora para practicar, con tres usuarios listos. No hace falta nada más.",
+  "aliases": [
+   "local mode"
+  ]
+ },
+ {
+  "term": "MTA-STS",
+  "def": "Una regla que pide a otros servidores de correo cifrar siempre lo que te mandan."
+ },
+ {
+  "term": "MX",
+  "def": "El registro de [[DNS]] que dice qué servidores reciben tu correo.",
+  "aliases": [
+   "servidor de correo",
+   "servidores de correo",
+   "mail server",
+   "mail servers"
+  ]
+ },
+ {
+  "term": "NIS2",
+  "def": "La ley de seguridad de la Unión Europea para organizaciones esenciales e importantes."
+ },
+ {
+  "term": "NIST CSF 2.0",
+  "def": "Un marco público de Estados Unidos que agrupa el trabajo de seguridad en seis funciones.",
+  "aliases": [
+   "NIST CSF",
+   "Cybersecurity Framework"
+  ]
+ },
+ {
+  "term": "nivel",
+  "def": "Hasta dónde puede llegar una prueba, de 0 (solo mirar) a 3 (un ingreso). Lo fijan tus reglas firmadas.",
+  "aliases": [
+   "nivel de prueba",
+   "niveles",
+   "level",
+   "test level",
+   "levels"
+  ]
+ },
+ {
+  "term": "nmap",
+  "def": "Un programa gratis que lista las puertas abiertas de las computadoras que le indiques."
+ },
+ {
+  "term": "No está en tu inventario",
+  "def": "Un servicio que solo encontró la revisión de Pinkward. Nadie lo anotó: averiguá de quién es.",
+  "aliases": [
+   "servicio sin anotar",
+   "Not in your inventory",
+   "unlisted service"
+  ]
+ },
+ {
+  "term": "NS",
+  "def": "El registro de [[DNS]] que dice qué servidores responden por tu dominio.",
+  "aliases": [
+   "servidor de nombres",
+   "servidores de nombres",
+   "name server",
+   "name servers"
+  ]
+ },
+ {
+  "term": "nube",
+  "def": "Computadoras que alquilás a un proveedor en vez de tenerlas. Como alquilar una baulera.",
+  "aliases": [
+   "cloud"
+  ]
+ },
+ {
+  "term": "nuclei",
+  "def": "Un programa gratis que busca problemas conocidos en sitios y servicios."
+ },
+ {
+  "term": "nueva prueba",
+  "def": "Volver a probar un problema después de arreglarlo. Si ya no está, figura como Verified fixed.",
+  "aliases": [
+   "nuevo control",
+   "retest",
+   "Retest this finding"
+  ]
+ },
+ {
+  "term": "paquete",
+  "def": "Un pedazo de código ya hecho que los programas bajan por su nombre.",
+  "aliases": [
+   "paquetes",
+   "package"
+  ]
+ },
+ {
+  "term": "paquete de evidencia",
+  "def": "Un archivo [[ZIP]] con el informe, los datos y sus huellas. Un auditor lo revisa por su cuenta.",
+  "aliases": [
+   "evidence pack",
+   "Evidence pack (ZIP)"
+  ]
+ },
+ {
+  "term": "parada de emergencia",
+  "def": "Un botón que frena todas las pruebas de la organización de una vez.",
+  "aliases": [
+   "botón de parada",
+   "emergency stop",
+   "stop button"
+  ]
+ },
+ {
+  "term": "pase",
+  "def": "Un código que deja a un programa leer una organización, hasta una fecha.",
+  "aliases": [
+   "pases",
+   "pass"
+  ]
+ },
+ {
+  "term": "passkey",
+  "def": "Una llave para entrar, guardada en tu teléfono o computadora. Un sitio falso no puede robarla.",
+  "aliases": [
+   "passkeys",
+   "llave de acceso"
+  ]
+ },
+ {
+  "term": "PCI DSS",
+  "def": "La norma de seguridad de la industria de tarjetas, para quien maneja tarjetas de pago."
+ },
+ {
+  "term": "PDF",
+  "def": "Un archivo de documento que se ve igual en todos lados. Imprimí el informe para guardar uno."
+ },
+ {
+  "term": "pedido de baja",
+  "def": "Un pedido a un [[registrador]] o hosting para sacar un dominio falso. Lo aprueban dos personas.",
+  "aliases": [
+   "baja",
+   "takedown request",
+   "takedown"
+  ]
+ },
+ {
+  "term": "phishing",
+  "def": "Correos o sitios falsos que engañan a la gente para sacarle contraseñas o dinero."
+ },
+ {
+  "term": "plazo",
+  "def": "Los días que tenés para arreglar un problema, según su prioridad. Immediate significa 3 días.",
+  "aliases": [
+   "objetivo de respuesta",
+   "SLA",
+   "deadline",
+   "response target"
+  ]
+ },
+ {
+  "term": "POP3",
+  "def": "Una forma vieja de bajar el correo, muchas veces sin cifrado."
+ },
+ {
+  "term": "portafolio",
+  "def": "La vista de un consultor con cada organización que lo dejó entrar, lado a lado.",
+  "aliases": [
+   "portfolio"
+  ]
+ },
+ {
+  "term": "prioridad",
+  "def": "Qué tan pronto arreglar un problema: Immediate, Urgent, Planned o Monitor. La fijan los puntos de cuatro preguntas.",
+  "aliases": [
+   "urgencia",
+   "priority",
+   "urgency"
+  ]
+ },
+ {
+  "term": "problema",
+  "def": "Algo expuesto que necesita arreglo, con prioridad, plan y plazo.",
+  "aliases": [
+   "hallazgo",
+   "problema a arreglar",
+   "problemas",
+   "finding",
+   "problem",
+   "problem to fix",
+   "findings"
+  ]
+ },
+ {
+  "term": "proveedor",
+  "def": "Una empresa de afuera que llega a tus sistemas, como el soporte técnico remoto.",
+  "aliases": [
+   "proveedores",
+   "acceso de proveedores",
+   "vendor",
+   "vendors",
+   "vendor access"
+  ]
+ },
+ {
+  "term": "proveedor compartido",
+  "def": "Una empresa de nube o hosting cuyas direcciones sirven a muchos clientes. Sus bloques nunca se suman.",
+  "aliases": [
+   "shared provider"
+  ]
+ },
+ {
+  "term": "Prowler",
+  "def": "Un programa gratis que revisa cómo está configurada una cuenta en la nube."
+ },
+ {
+  "term": "puerto",
+  "def": "Una puerta numerada en una computadora, una por servicio. Los sitios usan 443, Remote Desktop usa 3389.",
+  "aliases": [
+   "puertos",
+   "port",
+   "ports"
+  ]
+ },
+ {
+  "term": "puntaje de seguridad",
+  "def": "Un número de 0 a 100: qué tan oculto estás, tu configuración y tus alarmas.",
+  "aliases": [
+   "puntaje",
+   "security score",
+   "score"
+  ]
+ },
+ {
+  "term": "punycode",
+  "def": "Cómo se guardan los nombres con letras de otros alfabetos. Empiezan con xn--."
+ },
+ {
+  "term": "ransomware",
+  "def": "Los atacantes bloquean o copian tus archivos y piden plata."
+ },
+ {
+  "term": "RDAP",
+  "def": "El registro público que dice quién tiene un dominio o un bloque de direcciones. Como el registro de la propiedad.",
+  "aliases": [
+   "registro público",
+   "registry record",
+   "registry",
+   "WHOIS"
+  ]
+ },
+ {
+  "term": "RDP",
+  "def": "Remote Desktop: control total de una computadora Windows a distancia. Nunca lo dejes abierto a internet.",
+  "aliases": [
+   "escritorio remoto",
+   "Remote Desktop"
+  ]
+ },
+ {
+  "term": "rechazo",
+  "def": "El ajuste más estricto de [[DMARC]]: el correo falso se rechaza y nunca llega.",
+  "aliases": [
+   "reject"
+  ]
+ },
+ {
+  "term": "registrador",
+  "def": "La empresa que vendió un dominio. Puede suspenderlo.",
+  "aliases": [
+   "registrar"
+  ]
+ },
+ {
+  "term": "registro de actividad",
+  "def": "La lista de cada acción importante, quién la hizo y cuándo. Cada entrada se encadena a la anterior, así se nota si la editan.",
+  "aliases": [
+   "registro de auditoría",
+   "activity record",
+   "audit log",
+   "activity log"
+  ]
+ },
+ {
+  "term": "registro TXT",
+  "def": "Un registro de [[DNS]] que guarda texto libre. Publicar uno demuestra que controlás el dominio.",
+  "aliases": [
+   "TXT record",
+   "DNS TXT record"
+  ]
+ },
+ {
+  "term": "regla de dos personas",
+  "def": "Las acciones riesgosas necesitan que otro administrador las apruebe. Nadie aprueba su propio pedido.",
+  "aliases": [
+   "segundo administrador",
+   "dos personas",
+   "two-person rule",
+   "second administrator",
+   "two people"
+  ]
+ },
+ {
+  "term": "reglas de la prueba",
+  "def": "El documento firmado que dice qué pueden tocar las pruebas, hasta dónde y cuándo. Sin reglas, no hay pruebas.",
+  "aliases": [
+   "reglas firmadas",
+   "reglas",
+   "rules of engagement",
+   "rules",
+   "signed rules"
+  ]
+ },
+ {
+  "term": "remediación",
+  "def": "Arreglar un problema paso a paso, hasta que una nueva prueba confirme que se fue.",
+  "aliases": [
+   "arreglo",
+   "remediation",
+   "fix"
+  ]
+ },
+ {
+  "term": "remitente",
+  "def": "Un servidor que envía correo en tu nombre, tuyo o de un proveedor.",
+  "aliases": [
+   "remitentes",
+   "sender",
+   "senders"
+  ]
+ },
+ {
+  "term": "RMM",
+  "def": "Una herramienta que usan los proveedores para manejar tus computadoras a distancia. Como una llave en manos de otros.",
+  "aliases": [
+   "herramienta de soporte remoto",
+   "remote support tool",
+   "remote management"
+  ]
+ },
+ {
+  "term": "rol de IAM",
+  "def": "Un conjunto de permisos en la nube de Amazon. Pinkward usa uno que solo puede leer.",
+  "aliases": [
+   "IAM",
+   "rol",
+   "IAM role",
+   "role"
+  ]
+ },
+ {
+  "term": "scope",
+  "def": "Un dominio o una red que demostraste que es tuyo. Pinkward solo mira dentro de tus scopes.",
+  "aliases": [
+   "alcance",
+   "scopes"
+  ]
+ },
+ {
+  "term": "scope lock",
+  "def": "La regla que descarta cualquier dato fuera de tus scopes antes de guardarlo.",
+  "aliases": [
+   "candado de alcance"
+  ]
+ },
+ {
+  "term": "script",
+  "def": "Código que una página web corre en el navegador de quien la visita.",
+  "aliases": [
+   "scripts"
+  ]
+ },
+ {
+  "term": "ScubaGear",
+  "def": "Programas gratis que revisan los ajustes de Microsoft 365 o Google Workspace.",
+  "aliases": [
+   "ScubaGoggles"
+  ]
+ },
+ {
+  "term": "security.txt",
+  "def": "Un archivo chico en tu sitio que dice cómo avisar un problema de seguridad."
+ },
+ {
+  "term": "señuelo",
+  "def": "Un archivo o una cuenta falsa que nadie debería tocar. Si alguien lo toca, te enterás.",
+  "aliases": [
+   "trampa",
+   "honeypot",
+   "decoy",
+   "trap",
+   "canary"
+  ]
+ },
+ {
+  "term": "servicio",
+  "def": "Un programa que atiende en un [[puerto]], como una web o una base de datos.",
+  "aliases": [
+   "servicios",
+   "service",
+   "services",
+   "open services"
+  ]
+ },
+ {
+  "term": "Shadowserver",
+  "def": "Una organización sin fines de lucro que revisa internet. Manda informes gratis a los dueños de redes."
+ },
+ {
+  "term": "SIEM",
+  "def": "El sistema que junta tus alarmas y registros en un solo lugar."
+ },
+ {
+  "term": "Sigma",
+  "def": "Un formato común de reglas de alarma que leen muchas herramientas [[SIEM]]."
+ },
+ {
+  "term": "simulación controlada",
+  "def": "Prueba de nivel 3: un solo ingreso con una contraseña que das vos. Necesita dos administradores.",
+  "aliases": [
+   "nivel 3",
+   "controlled simulation",
+   "level 3"
+  ]
+ },
+ {
+  "term": "simulacro de alarma",
+  "def": "Un ataque falso e inofensivo que revisa que tus alarmas suenen. Como un simulacro de incendio.",
+  "aliases": [
+   "simulacro",
+   "alarm drill",
+   "drill"
+  ]
+ },
+ {
+  "term": "sistemas",
+  "def": "Las personas que manejan las computadoras y las redes de una organización.",
+  "aliases": [
+   "persona de sistemas",
+   "TI",
+   "IT",
+   "IT person",
+   "information technology"
+  ]
+ },
+ {
+  "term": "SOC 2",
+  "def": "El informe de un auditor sobre cómo un proveedor protege los datos de sus clientes."
+ },
+ {
+  "term": "sonda",
+  "def": "Una conexión cuidadosa que hace una prueba a un servicio. Cada sonda pasa por la [[guardia de salida]].",
+  "aliases": [
+   "sondas",
+   "probe",
+   "probes"
+  ]
+ },
+ {
+  "term": "SPF",
+  "def": "La lista pública de servidores que pueden enviar correo por tu dominio. Como una lista de invitados."
+ },
+ {
+  "term": "STIX",
+  "def": "Un formato estándar para compartir información de amenazas entre herramientas."
+ },
+ {
+  "term": "superficie de ataque",
+  "def": "Todo lo tuyo que internet puede alcanzar. Como cada puerta y ventana que da a la calle.",
+  "aliases": [
+   "attack surface"
+  ]
+ },
+ {
+  "term": "Suricata",
+  "def": "Un monitor de red gratuito que levanta alarmas a partir de reglas."
+ },
+ {
+  "term": "syslog",
+  "def": "La forma común en que los equipos mandan sus registros a otro sistema."
+ },
+ {
+  "term": "TLP",
+  "def": "Colores que dicen quién puede ver un mensaje. CLEAR es cualquiera, RED es solo vos.",
+  "aliases": [
+   "Traffic Light Protocol"
+  ]
+ },
+ {
+  "term": "TLS",
+  "def": "El cifrado que protege las conexiones, como el candado de los sitios."
+ },
+ {
+  "term": "UTC",
+  "def": "La hora mundial, sin zonas horarias ni horario de verano. Las pruebas la usan."
+ },
+ {
+  "term": "ventana de mantenimiento",
+  "def": "Un horario que anotás en que se puede probar una máquina delicada. Sin él, las pruebas no la tocan.",
+  "aliases": [
+   "maintenance window"
+  ]
+ },
+ {
+  "term": "VPN",
+  "def": "Un túnel privado hacia tu red desde afuera. Su puerta da a internet.",
+  "aliases": [
+   "puerta de acceso remoto",
+   "remote-access gateway"
+  ]
+ },
+ {
+  "term": "webhook",
+  "def": "Un mensaje que un sistema le manda a otro cuando pasa algo. Como un timbre.",
+  "aliases": [
+   "webhook firmado",
+   "signed webhook"
+  ]
+ },
+ {
+  "term": "ZIP",
+  "def": "Un archivo que junta muchos archivos en uno, más chico."
+ }
 ]

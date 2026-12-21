@@ -1,29 +1,49 @@
 WEBVTT
 
 1
-00:00:00.681 --> 00:00:06.859
-Testing: Pinkward only looks, unless you sign rules that allow more.
+00:00:00.586 --> 00:00:06.675
+Safe tests try your own systems the way an attacker would, without harming them.
 
 2
-00:00:06.859 --> 00:00:13.655
-Four levels, from just looking (0) to one login attempt (3).
+00:00:06.675 --> 00:00:12.012
+Each network shows the level you signed and the level allowed right now.
 
 3
-00:00:13.655 --> 00:00:18.847
-The rules say how far, when, how fast, and who can stop it.
+00:00:12.012 --> 00:00:19.619
+Four levels: from 0, which sends nothing, to 3, which tries one login.
 
 4
-00:00:18.847 --> 00:00:24.222
-Any change means signing again. Level 3 also needs a second admin.
+00:00:19.619 --> 00:00:26.453
+The rules of each network say how far, when, how fast, and who to call.
 
 5
-00:00:24.222 --> 00:00:29.863
-Tests only run in the agreed hours. Outside them, nothing is sent.
+00:00:26.453 --> 00:00:32.727
+These rules are in force: level 2, and only inside these hours.
 
 6
-00:00:29.863 --> 00:00:36.646
-The emergency stop ends every test at once.
+00:00:32.727 --> 00:00:38.947
+Changing anything means signing again. Level 3 also needs a second administrator.
 
 7
-00:00:36.646 --> 00:00:42.129
-Nothing is sent until you resume.
+00:00:38.947 --> 00:00:46.320
+Run a test. It checks the addresses you already know, at the signed pace.
+
+8
+00:00:46.320 --> 00:00:51.611
+Four numbers: checks sent, refused by the guard, open services and problems.
+
+9
+00:00:51.611 --> 00:00:57.515
+Every check is logged. The guard refuses delicate equipment before sending anything.
+
+10
+00:00:57.515 --> 00:01:04.269
+Something looks wrong? The emergency stop ends every test at once.
+
+11
+00:01:04.269 --> 00:01:09.760
+Stopped: nothing is sent until an administrator resumes.
+
+12
+00:01:09.760 --> 00:01:14.619
+Resume testing when it is safe again.

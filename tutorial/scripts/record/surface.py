@@ -1,37 +1,50 @@
-"""Video 3: see what attackers see (attack surface and services)."""
+"""Video: what the internet sees (confirmed names, names to verify, the latest searches)."""
 
 from _shared import ORG, Beat, record
 
 BEATS = [
     Beat(
-        "Attack surface: everything of yours the internet can see, found in public records.",
-        "Superficie de ataque: todo lo tuyo que se ve desde internet, encontrado en registros públicos.",
+        "From your verified domain, Pinkward lists every public name and address of yours.",
+        "Desde tu dominio verificado, Pinkward lista cada nombre y dirección pública tuya.",
         [("goto", f"{ORG}/inventory/surface/"), ("point", "header.page-head")],
-        chapter=("Attack surface", "Superficie"),
+        chapter=("What it found", "Lo que encontró"),
         poster=True,
+        hold=4.8,
     ),
     Beat(
-        "Confirmed: names inside your proven scopes, with their addresses.",
-        "Confirmados: nombres dentro de tus scopes probados, con sus direcciones.",
+        "Confirmed: names inside what you proved, with the addresses they point to.",
+        "Confirmed: nombres dentro de lo que probaste, con las direcciones a las que apuntan.",
         [("point", "main .table-wrap >> nth=0")],
-        hold=4,
+        hold=4.8,
     ),
     Beat(
-        "Names outside your scopes wait here as candidates. They are never tested.",
-        "Los nombres fuera de tus scopes esperan acá como candidatos. Nunca se prueban.",
-        [("scroll", "text=To verify"), ("point", "main .table-wrap >> nth=1")],
-        chapter=("Candidates", "Candidatos"),
+        "Names outside what you proved wait in To verify. They are never tested.",
+        "Los nombres fuera de lo probado esperan en To verify. Nunca se prueban.",
+        [("scroll", "text=To verify"), ("point", "main .table-wrap >> nth=2")],
+        chapter=("To verify", "Para verificar"),
+        hold=4.8,
     ),
     Beat(
-        "The search runs by itself every week. This button runs it now.",
-        "La búsqueda corre sola cada semana. Este botón la corre ahora.",
-        [("top", ""), ("point", "header .actions")],
+        "If one is yours, prove it first. Then it is checked like the rest.",
+        "Si uno es tuyo, probalo primero. Después se revisa como el resto.",
+        [("point", "button:has-text('Verify example.net')")],
     ),
     Beat(
-        "Services: every door open to the internet, with its address and port.",
-        "Services: cada puerta abierta a internet, con su dirección y puerto.",
-        [("goto", f"{ORG}/inventory/assets/"), ("point", "main .table-wrap")],
-        chapter=("Services", "Servicios"),
+        "Every search is listed with its date. It repeats by itself every week.",
+        "Cada búsqueda queda anotada con su fecha. Se repite sola cada semana.",
+        [("scroll", "text=Latest searches"), ("point", "main .table-wrap >> nth=-1")],
+        chapter=("Every week", "Cada semana"),
+    ),
+    Beat(
+        "Discover again now searches at once. Here, the answers are recorded.",
+        "Discover again now busca en el momento. Acá, las respuestas están grabadas.",
+        [("top", None), ("point", "header .actions button")],
+    ),
+    Beat(
+        "The names come from public records. No search touches your machines.",
+        "Los nombres salen de registros públicos. Ninguna búsqueda toca tus máquinas.",
+        [("click", "details.explain summary"), ("point", "details.explain")],
+        hold=5.0,
     ),
 ]
 

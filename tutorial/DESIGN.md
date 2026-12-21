@@ -20,31 +20,43 @@ The tutorial is part of the product, not a separate site:
 
 ## Structure
 
+The course follows the app's menu: seven groups with the menu's colours (Start here, What is exposed,
+Your name and keys, Safety checks, Fix it, Prove it, Work with others), 39 lessons in all. The main
+screens have a lesson with a video each; the smaller ones share a short lesson per group.
+
 | View | Route | Purpose |
 |------|-------|---------|
-| Start | `#/` | Hero with the real overview and a slow spotlight tour, three learning paths, all modules (a check mark once finished), a progress ring, "continue where you left off" |
-| Journey map | `#/map` | The eight stages of the product's flow (get to know it → prove it's yours → see → understand → fix → prove it's fixed → show → keep it that way); every node opens its module |
-| Module player | `#/m/<module>/<slide>` | Slides, a video, a guided simulation, "Your turn" (a task in your own copy) and a quiz; progress bar |
-| Glossary | `#/glossary` | Every term, filterable; each term links back to the slides |
-| Cheat sheet | `#/cheatsheet` | One printable page: per module, the key points and the task to try |
-| Next steps | `#/next` | From training data to your own organization |
+| Start | `#/` | What is new in the app, five learning paths (quick tour, owners, the IT person, outside advisors, the full course), "continue where you left off", progress and badges |
+| Tour | `#/tour` | Five minutes over the whole product, for a first visit |
+| Course | `#/course` | Every lesson in its group and colour, with a check mark once finished |
+| Group | `#/g/<group>` | The lessons of one group, and its module check |
+| Lesson | `#/l/<lesson>/<slide>` | Slides, a video, a simulation where one fits, "Try it in Pinkward" and a quick check |
+| Module check | `#/q/<group>` | The question of every lesson in the group, one at a time; two in three right earn its badge |
+| Glossary | `#/glossary` | Every term, filterable; each term links back to its lessons |
+| Printable summary | `#/print` | Every group and lesson on paper: what it is for, the idea to remember and the task to try |
+| Next steps | `#/next` | From the practice company to your own organization |
+
+The app's **Tutorial** button opens the lesson for the screen in front of you (`core/tutorial.py`),
+and a card on its first pages starts the tour.
 
 ## Educational tools
 
 | Tool | How it works | Why |
 |------|--------------|-----|
-| Slides | One idea each, in plain words for people who do not work in security: a title, one or two short sentences, at most one tip or warning, and the app's own labels; keyboard (← →), swipe, buttons and a progress bar | Microlearning; segmenting; less to read |
-| Videos | 30–90 s per module, recorded from the real app at 1920×1080 with a visible cursor and highlights; WebVTT captions on by default (English and Spanish), chapters, speed control, a live transcript and a downloadable one | Show before do; captions for everyone |
-| Spotlight and coach marks | A real screenshot with everything dimmed but one region, an animated outline, a numbered marker and an animated arrow; up to four numbered steps beside it, and only the current one is explained; ← → move through the steps | Signalling; one region at a time |
+| Slides | One idea each, in plain words for people who do not work in security: a title of at most six words, one or two short sentences, at most one tip or warning, and the app's own labels; keyboard (← →), swipe, buttons and a progress bar | Microlearning; segmenting; less to read |
+| First slide of a lesson | The idea in one sentence, what you touch, what you get, and the usual mistake | Advance organiser |
+| Videos | 30–90 s per lesson, recorded from the real app at 1920×1080 with a visible cursor and highlights; WebVTT captions on by default (English and Spanish), chapters, speed control, and a transcript beside the video that follows it and jumps to any line | Show before do; captions for everyone |
+| Spotlight and coach marks | A real screenshot with everything dimmed but one region, an animated outline, a numbered marker and an arrow; up to four numbered steps beside it, and only the current one is explained; ← → move through the steps | Signalling; one region at a time |
 | Hotspots | Pulsing dots on a screenshot; tapping one explains what that control does and what happens next | Exploration without risk |
-| Alternatives | Two to four cards that compare the options of one decision and say when each fits; the usual choice is marked (roles, proof methods, where names come from, fix or accept, levels 0–3, drill modes) | Decisions, not features |
-| Guided simulations | Faithful copies of five key flows (verify a domain, read why a finding is critical, accept a risk with two people, retest, check the evidence pack); each step is checked before the next opens, with hints | "We do" before "you do" |
-| Your turn | Before the quiz, every module gives one concrete task and a button that opens the matching screen of your own copy | Transfer to the real tool |
-| Colour legend | The first module explains the five colours; slides use the app's own badges, so a colour means the same thing in both | Signalling; consistency |
-| Progress | Saved in `localStorage`: slides seen, quiz scores, finished modules, last position | Motivation; resume later |
+| Alternatives | Two to four cards that compare the options of one decision and say when each fits; the usual choice is marked | Decisions, not features |
+| What if…? | Cards that turn over to show what happens after a choice: fix it or live with it, a consultant's access ending, a ticket closed by hand | Consequences before they happen |
+| Guided simulations | Faithful copies of ten key flows: verify a domain, check a whole network, a takedown request with two people, why a problem is urgent, cut an attack path, accept a risk with two people, a ticket that follows its problem, a retest, the evidence pack, let a consultant in; each step is checked before the next opens, with hints | "We do" before "you do" |
+| Try it in Pinkward | Every lesson ends with one concrete task and a button that opens the same screen in your own copy | Transfer to the real tool |
+| Colours | The groups take the colours of the app's menu, and slides use the app's own badges, so a colour means the same thing in both | Signalling; consistency |
+| Progress and badges | Saved in `localStorage`: lessons done, checks, badges, last position | Motivation; resume later |
 | Pop-up glossary | Underlined terms show a one-sentence definition on hover, focus or tap | Pre-training without interruptions |
-| Search | "How do I accept a risk?" searches modules, slides and the glossary, in the current language | Learner control |
-| Quizzes | Two questions per module, three answers each; every answer, right or wrong, explains itself | Retrieval practice |
+| Search | "How do I accept a risk?" searches lessons, slides and the glossary, in the current language | Learner control |
+| Checks | One question per lesson, with three answers, and a module check per group that asks them again one at a time; every answer, right or wrong, explains itself | Retrieval practice |
 
 ## Interaction and motion
 
@@ -57,8 +69,9 @@ Motion only shows where to look or what changed: the spotlight glides from regio
 - Every control is a native button or link; focus is always visible; the player and the
   screenshots answer to the keyboard (a simulation's screenshot accepts Enter as the accessible
   answer).
-- Text contrast meets WCAG AA on every surface of the single light colour scheme; information never
-  depends on colour alone (every badge has a word).
+- Text contrast meets WCAG AA on every surface of the single light colour scheme, and a test checks
+  every text colour against every surface; information never depends on colour alone (every badge
+  and group has a word).
 - Every screenshot has a text alternative, and the steps beside it say in words what the
   spotlight shows; every video has captions and a transcript.
 - A polite live region announces slide and step changes.
@@ -69,8 +82,9 @@ Motion only shows where to look or what changed: the spotlight glides from regio
 
 Text is data, separate from code, so editing a sentence never touches logic:
 
-- `content/<lang>/course.json`: stages, paths, modules, slides and quizzes;
+- `content/<lang>/course.json`: groups, lessons, paths, what is new, slides and checks;
 - `content/<lang>/glossary.json` and `content/<lang>/sims.json`;
+- `assets/js/ui.js`: the interface's own words, in both languages;
 - `content/captions/<video>.<lang>.vtt`, `.chapters.<lang>.vtt` and `.txt`, written by the
   recording scripts from the captions in each script;
 - `media/captures/manifest.json`: the regions of each screenshot, measured by the capture script.
@@ -93,7 +107,7 @@ check.
    `scripts/record/`) against a throwaway Pinkward (`scripts/preview_server.py`), so they can be
    made again whenever the app changes. Captions are written by hand in each script and timed by the
    recording itself.
-5. **Media committed.** A one-minute WebM (VP8) video of the app weighs 2–5 MB,
+5. **Media committed.** A one-minute WebM (VP8) video of the app weighs 1–4 MB,
    so videos, posters, captions and screenshots are all in the repository and the tutorial works
    from a fresh clone. If a video is missing, the player shows its poster and how to record it.
 6. **No narration.** Captions are on by default instead; a voice would need extra software and would

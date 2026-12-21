@@ -1,0 +1,17 @@
+The assistant explains a problem in plain words, and says where each sentence comes from.
+
+An administrator chooses who writes. The built-in writer sends nothing out.
+
+On any problem's page, below its plan: Explain this finding.
+
+Three short parts: what is going on, why this priority, and what to do.
+
+Each sentence ends with its sources, like S1 and S2.
+
+Every answer is checked first. One that fails is never shown as advice.
+
+It also says what left the platform. Here, nothing.
+
+A person decides: Mark as reviewed, or Discard. Both are recorded.
+
+A draft never changes the problem, its plan or its priority.

@@ -1,11 +1,17 @@
-A detection drill checks that your alarms ring, like a fire drill.
+A drill checks that your alarms really go off, like a fire drill.
 
-The safest drill sends no traffic: just one log line for your alarms to catch.
+Three numbers: tricks caught, tricks with an alarm, and the usual time to alert.
 
-When the alarm rings, confirm it. Pinkward times how long it took.
+One row per service you can drill, with the alarm rule it should trigger.
 
-This table shows which attacks your alarms catch, miss or haven't tried yet.
+A synthetic log event sends no traffic: just one fake line for your alarm.
 
-Ready-made alarm rules for your addresses, to load into your tools.
+Then tell Pinkward what happened: Alert received, or No alert.
 
-A decoy is a fake system. Nobody should touch it, so any visit is an alarm.
+It times how long the alarm took, and counts the trick as caught.
+
+This table shows which attack tricks your alarms catch, miss, or never tried.
+
+Your alarm system can also confirm drills by itself, with a signed message.
+
+Answer every drill. After 24 hours, no answer counts as missed.

@@ -1,13 +1,17 @@
-Pinkward corre en tu computadora. Trae dos organizaciones de práctica.
+Pinkward encuentra lo que tu empresa dejó abierto en internet, y te ayuda a cerrarlo.
 
-Saltmarsh Logistics es inventada. Sus direcciones son de ejemplo: no se toca nada real.
+La primera página lista las organizaciones que cuidás. Dos son de práctica.
 
-El menú de la izquierda tiene todas las secciones: lo expuesto, pruebas, tareas y reportes.
+¿Recién llegás? Esta tarjeta abre un tour de cinco minutos del tutorial.
 
-Estos cinco números te dicen cómo vas de un vistazo.
+El botón Tutorial está en cada página. Abre la lección de esa pantalla.
 
-Fix first: los cinco problemas para arreglar primero, en orden.
+Saltmarsh Logistics es inventada. Responde con grabaciones: no se toca nada real.
 
-Algunas decisiones necesitan a una segunda persona. Este botón cambia entre los dos administradores.
+El menú de la izquierda tiene una pantalla por tarea, en el orden en que trabajás.
 
-Ahora sos Second admin. Apretalo de nuevo para volver.
+La pantalla Home muestra tu semana de un vistazo, en cinco números.
+
+Fix these first: los problemas más urgentes, cada uno con un plan en palabras simples.
+
+Algunas decisiones necesitan a dos personas. Este botón te deja actuar como el otro administrador.

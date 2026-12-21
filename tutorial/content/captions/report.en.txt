@@ -1,11 +1,17 @@
-A report for management: the score, its trend and the top risks.
+One page with your security score, your top risks and your progress, ready to print.
 
-The score: exposure counts 50, basic checks 30 and alarms 20.
+A score from 0 to 100. It only compares you with yourself.
 
-Your work also counts as evidence for standards like NIST CSF and the CIS Controls.
+Three parts: how hidden you are, your settings, and alarms that work.
 
-Download the data, or the evidence pack for your auditor.
+How hidden starts at 100. Each open problem takes points away.
 
-The audit log records every action. Any change to it shows.
+How the score moved over the last weeks.
 
-Metrics count fixed and accepted apart. Accepting is not fixing.
+Fix these first, each one linked to known security standards.
+
+Export spreadsheets, a data file, or the evidence pack for your auditor.
+
+The evidence pack is a ZIP with a fingerprint of each file, so any change shows.
+
+To save the page as a PDF, use your browser's print dialog.

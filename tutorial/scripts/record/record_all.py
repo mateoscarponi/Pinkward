@@ -1,8 +1,8 @@
 """Record every video in course order, each one a separate browser session.
 
 Start a throwaway Pinkward with a fresh database first (``../preview_server.py``). Videos that
-change data come in the order of the course, so each one finds the state it expects. ``proof``
-needs the training testing window (08:00-18:00 UTC).
+change data come in the order of the course, so each one finds the state it expects. ``testing``,
+``networks`` and ``proof`` need the training testing window: start that server with ``--any-hour``.
 """
 
 import subprocess
@@ -11,19 +11,30 @@ from pathlib import Path
 
 ORDER = [
     "welcome",
-    "ownership",
+    "scopes",
+    "networks",
     "surface",
+    "changes",
+    "lookalikes",
+    "cloud",
+    "vendors",
+    "services",
     "posture",
-    "data",
-    "priorities",
-    "fix",
-    "notices",
+    "mail",
     "testing",
+    "drills",
+    "problems",
+    "priorities",
+    "paths",
+    "assistant",
+    "notices",
+    "alarms",
     "proof",
     "report",
-    "changes",
-    "drills",
-    "safe",
+    "compliance",
+    "consultants",
+    "portfolio",
+    "tickets",
 ]
 
 if __name__ == "__main__":

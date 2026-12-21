@@ -161,16 +161,16 @@ flowchart LR
 ## First-run tutorial
 
 [`tutorial/`](tutorial/) teaches every function to someone who has never used Pinkward and does
-not work in security: fourteen short modules that follow the product's flow, with spotlights on
+not work in security: 39 short lessons that follow the app's menu, with spotlights on
 real screenshots, captioned videos recorded from the app, guided simulations, quizzes, a glossary,
-a journey map, search and a printable cheat sheet, in English and Spanish. It uses the training
+search and a printable summary, in English and Spanish. It uses the training
 company only and works offline.
 
 ```bash
 python tutorial/serve.py           # http://127.0.0.1:8768/, next to runlocal on :8765
 ```
 
-In local mode the header's **Learn** link opens it. Screenshots and videos are made by scripts
+In local mode the header's **Tutorial** button opens it at the lesson of the current screen. Screenshots and videos are made by scripts
 against a throwaway instance, so they can be regenerated when the app changes; see
 [`tutorial/README.md`](tutorial/README.md).
 

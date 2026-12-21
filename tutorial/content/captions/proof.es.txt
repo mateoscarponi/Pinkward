@@ -1,7 +1,13 @@
-IT dice que el Escritorio remoto ya está cerrado. Demostralo.
+Tu técnico informó que arregló el Escritorio remoto. Nada lo probó todavía.
 
-El retest vuelve a probar solo ese servicio, dentro de tus reglas firmadas.
+Su ticket sigue abierto mientras tanto. Un nuevo control decide si el arreglo es real.
 
-No responde: queda Verified fixed y la prueba se guarda.
+Retest this finding vuelve a probar solo ese servicio, dentro de tus reglas firmadas.
 
-Queda cerrado, y los problemas que empeoraba vuelven a bajar.
+No respondió: queda Verified fixed. Se guardan la fecha, el nivel y el puerto.
+
+El problema pasa a Resolved, y su plazo se cierra.
+
+Los problemas resueltos guardan su prueba, para tu informe y tus auditores.
+
+Si hubiera respondido, el arreglo informado habría vuelto a abierto.

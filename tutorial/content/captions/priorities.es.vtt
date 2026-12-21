@@ -1,21 +1,33 @@
 WEBVTT
 
 1
-00:00:00.685 --> 00:00:08.338
-Cada hallazgo explica su lugar en la lista. Este gateway VPN es el número 2.
+00:00:00.584 --> 00:00:08.878
+Cada problema explica su lugar en la lista. Este es el número 1.
 
 2
-00:00:08.338 --> 00:00:13.769
+00:00:08.878 --> 00:00:14.394
 Cuatro preguntas suman puntos, hasta 7. Más puntos, más urgente.
 
 3
-00:00:13.769 --> 00:00:19.195
-Los atacantes ya usan su falla (la lista KEV): 2 puntos.
+00:00:14.394 --> 00:00:19.749
+Los atacantes ya usan su falla: eso solo suma 2 puntos.
 
 4
-00:00:19.195 --> 00:00:24.613
-EPSS no suma puntos. Solo ordena hallazgos de la misma prioridad.
+00:00:19.749 --> 00:00:25.456
+Abierto, fácil de automatizar, alto impacto humano: 7 de 7 puntos. Immediate.
 
 5
-00:00:24.613 --> 00:00:29.661
-Un panel de administración en la misma dirección lo empeora. Eso es una cadena de exposición.
+00:00:25.456 --> 00:00:31.197
+La probabilidad de ataque no suma puntos. Solo ordena problemas de igual prioridad.
+
+6
+00:00:31.197 --> 00:00:36.915
+Grupos de ransomware usan esta misma falla, y eso la empeora. Eso es una cadena.
+
+7
+00:00:36.915 --> 00:00:42.237
+También un acceso de proveedor que ya tendría que haber terminado.
+
+8
+00:00:42.237 --> 00:00:46.850
+Una cadena solo sube una prioridad, nunca la baja. Dos listas públicas la actualizan cada día.

@@ -142,6 +142,7 @@ class Command(BaseCommand):
                 from packages.training import record_training_packages
                 from pages.training import record_training_pages
                 from receipts.training import record_training_receipt
+                from reposecrets.training import record_training_secrets
                 from validation.training import record_training_sweep
                 from vendors.training import record_training_vendors
 
@@ -155,6 +156,8 @@ class Command(BaseCommand):
                     self.stdout.write("What AI assistants say: two answers, already read.")
                 if record_training_leaks(organization, user):
                     self.stdout.write("Leaked passwords: two public breaches, made-up counts.")
+                if record_training_secrets(organization, user):
+                    self.stdout.write("Keys left in code: one report of a repository.")
                 if record_training_disclosure(organization, user):
                     self.stdout.write("Reports from outside: two reports and what is promised.")
                 if record_training_declarations(organization, user):

@@ -410,6 +410,12 @@ def run_check(check: CloudCheck) -> CloudCheck:
     except Exception as exc:  # an unexpected answer must not leave the check running
         logger.exception("Cloud check %s failed", check.pk)
         return _fail(check, f"The check failed ({exc.__class__.__name__}).")
+    return store(check, snapshot)
+
+
+def store(check: CloudCheck, snapshot: Snapshot) -> CloudCheck:
+    """Bring the inventory and the findings in line with what was read."""
+    account = check.account
     found = analysis.exposures(snapshot)
     with transaction.atomic():
         counts = findings.sync(account, check, snapshot, found)

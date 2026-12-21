@@ -21,6 +21,7 @@
 #                   what a cloud account exposes (ADR 0014): a bucket anyone can write to, a port of
 #                   remote administration or a database, a database its firewall opens, and keys
 #                   that can run AI models with no spending alert
+#   tool_serious    another tool reported it (ADR 0026) and calls it critical or high
 # A host rule matches when every condition is met by an open finding on the same address; every
 # finding that met one is raised. Placeholders in "explanation": {host}.
 # The loader (knowledge/combinations.py) rejects any other key, value or placeholder.
@@ -148,7 +149,7 @@ rules:
       - {fingerprint: [change:cloud-firewall-open], critical_port: true}
     raise: {to: urgent}
     explanation: >
-      A security group lets anyone on the internet reach remote administration, a database or an
+      A cloud firewall lets anyone on the internet reach remote administration, a database or an
       industrial protocol on {host}: the ports attackers scan for and try passwords on first.
     evidence: [R13.2, R13.5]
 
@@ -222,3 +223,14 @@ rules:
       access or speaks an industrial or building protocol. Nobody watches an old vendor account,
       and whoever holds it reaches what those services control.
     evidence: [R17.1, R17.2]
+
+  - id: tool-calls-it-serious
+    name: Another tool calls it critical or high
+    scope: service
+    when:
+      - {fingerprint: [change:reported-by-tool], tool_serious: true}
+    raise: {to: urgent}
+    explanation: >
+      The tool that reported this on {host} calls it critical or high. We did not check it, so
+      look at it soon: confirm that it is real, then fix it.
+    evidence: [R41.1, R41.3]

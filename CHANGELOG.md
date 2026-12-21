@@ -35,6 +35,30 @@ All notable changes to this project are documented here. The format follows
   CISA's Cybersecurity Performance Goals 2.0 and UK Cyber Essentials v3.3. Identifiers and our own
   words only, and always guidance, not a certification.
 
+### Added (Azure, Google Cloud and office suites)
+
+- *Cloud accounts* now takes Azure subscriptions and Google Cloud projects from lists that you make
+  with the provider's own read-only commands (ADR 0026). No key and no connection. It shows public
+  addresses that are not in the inventory, doors open to everyone after all the rules are applied,
+  and Google Cloud buckets open to the internet. What the lists do not say is *not known*, and what a
+  newer list closes is not called verified.
+- *Upload data* reads the reports of ScubaGear (Microsoft 365) and ScubaGoggles (Google Workspace).
+  Only the rules and whether they are met are kept, on a domain you verified.
+
+### Added (keys left in code)
+
+- *Keys left in code*: upload the report of gitleaks, in JSON or SARIF, and follow each key until it
+  is changed at its provider and then cleaned, with plain steps for each kind. Only the rule, file,
+  line, short commit and date are kept. The key, the text around it, and the name, address and
+  message of the author are not, even when the report was made without `--redact`.
+
+### Added (files of other tools)
+
+- Scanner files: upload what nuclei, nmap or Prowler wrote on your computer (ADR 0026). Results about
+  what is not proven to be yours are counted and never stored, and so are requests, answers and
+  settings, which may hold passwords. A problem from a file says *reported by a tool*, no retest
+  marks it verified, and only a newer file of the same tool closes it.
+
 ### Added (a second step at sign-in, and single sign-on)
 
 - After the password, a code from an authenticator app, with ten recovery codes for a lost phone

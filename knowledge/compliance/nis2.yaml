@@ -51,6 +51,7 @@ controls:
       - "change:name-servers-changed"
       - "change:mail-servers-changed"
       - "change:page-tampered"
+      - "change:reported-by-tool"
       - "change:page-script-new"
   - id: 21(2)(f)
     title: Test whether the measures you took really work

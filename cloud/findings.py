@@ -20,15 +20,24 @@ from knowledge.registry import definition
 from remediation import services as remediation
 from remediation.models import Finding, PlanStep
 
-from .analysis import AI_KEYS, DATABASE, FIREWALL, STORAGE, TYPES, Exposure, reportable
+from .analysis import (
+    AI_KEYS,
+    DATABASE,
+    FIREWALL,
+    STORAGE,
+    TYPES,
+    WORDS,
+    Exposure,
+    reportable,
+)
+from .models import CloudAccount
 from .providers.base import Snapshot
 
-SOURCE = "aws"
 KEYS = {key_for(kind): kind for kind in TYPES}
 
 
 def source_label(account) -> str:
-    label = f"AWS account {account.account_id}"
+    label = f"{WORDS[account.provider]['account']} {account.account_id}"
     return f"{label} ({account.label})" if account.label else label
 
 
@@ -40,10 +49,10 @@ def _asset(account, kind: str, identifier: str, when, facts: dict, ip: str | Non
         defaults={
             "status": Asset.Status.CONFIRMED,
             "cloud_account": account,
-            "discovered_via": SOURCE,
+            "discovered_via": account.provider,
             "first_seen": when,
             "last_seen": when,
-            "last_source": SOURCE,
+            "last_source": account.provider,
             "ip": ip,
             "details": {"cloud": facts},
         },
@@ -55,7 +64,7 @@ def _asset(account, kind: str, identifier: str, when, facts: dict, ip: str | Non
         asset.cloud_account = account
         asset.status = Asset.Status.CONFIRMED
         asset.last_seen = max(asset.last_seen, when)
-        asset.last_source = SOURCE
+        asset.last_source = account.provider
         if ip and not asset.ip:
             asset.ip = ip
         asset.save(
@@ -76,7 +85,7 @@ def inventory(account, check, snapshot: Snapshot, when) -> dict[tuple[str, str],
     for storage in snapshot.storage:
         put(
             Asset.Kind.CLOUD_STORAGE,
-            f"s3://{storage.name}",
+            snapshot.storage_id(storage),
             {
                 "type": "bucket",
                 "region": storage.region,
@@ -213,7 +222,7 @@ def _reason_to_close(finding: Finding, snapshot: Snapshot) -> str | None:
     if kind == STORAGE:
         if not snapshot.read("s3", ""):
             return None
-        storage = {f"s3://{s.name}": s for s in snapshot.storage}.get(identifier)
+        storage = {snapshot.storage_id(s): s for s in snapshot.storage}.get(identifier)
         if storage is None:
             return "The bucket is no longer in the account."
         return "The bucket is no longer open to the internet." if storage.complete else None
@@ -221,12 +230,11 @@ def _reason_to_close(finding: Finding, snapshot: Snapshot) -> str | None:
         if not snapshot.read("ec2", region):
             return None
         running = any(
-            identifier in machine.addresses and machine.state == "running"
-            for machine in snapshot.machines
+            identifier in machine.addresses and machine.may_answer for machine in snapshot.machines
         )
         if not running:
             return "The address is no longer used by a running instance of the account."
-        return "No security group opens a sensitive port to anyone on this address anymore."
+        return "No firewall rule opens a sensitive port to anyone on this address anymore."
     if kind == DATABASE:
         if not snapshot.read("rds", region):
             return None
@@ -270,13 +278,15 @@ def sync(account, check, snapshot: Snapshot, exposures: list[Exposure], *, when=
             finding.status = Finding.Status.RESOLVED
             finding.resolved_at = max(when, finding.first_seen)
             finding.resolution = reason
-            finding.verified_fixed_at = finding.resolved_at
-            finding.verification = {
-                "source": "cloud",
-                "at": when.isoformat(),
-                "check": check.pk,
-                "account": account.account_id,
-            }
+            if account.access != CloudAccount.Access.FILE:
+                # A file is somebody's word (ADR 0026): only the account itself proves a fix.
+                finding.verified_fixed_at = finding.resolved_at
+                finding.verification = {
+                    "source": "cloud",
+                    "at": when.isoformat(),
+                    "check": check.pk,
+                    "account": account.account_id,
+                }
             finding.save(
                 update_fields=[
                     "status",

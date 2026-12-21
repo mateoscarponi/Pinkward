@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}Keys left in code · {{ organization.name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">What is exposed</p>
+    <h1>Keys left in your code</h1>
+    <p class="sub">Programs use keys and passwords to reach your cloud, your payments or your mail. When one is written in the code, everybody who has a copy of the code has the key too, also after somebody deletes the line. A free program finds them on your own computer. Here you follow each one until it is changed.</p>
+  </div>
+</header>
+
+<ul class="cards" aria-label="Keys in numbers">
+  <li class="tile tone-{% if open %}red{% else %}gray{% endif %}"><span class="tile-label">To change now</span><span class="stat">{{ open }}</span><span class="tile-foot">Treat each one as already copied</span></li>
+  <li class="tile tone-{% if changed %}amber{% else %}gray{% endif %}"><span class="tile-label">Changed, still in the code</span><span class="stat">{{ changed|length }}</span><span class="tile-foot">The old key opens nothing now</span></li>
+</ul>
+
+{% if not repositories %}
+  <div class="empty"><p>No report yet, so whether your code holds keys is <b>not known</b>. The steps are below; they are free.</p></div>
+{% elif not open %}
+  <p class="message">No key is waiting to be changed in the reports you uploaded. A program can miss some, and it only looked at those repositories.</p>
+{% endif %}
+
+{% for kind, items in to_change %}
+<section aria-labelledby="kind-{{ kind.key }}">
+  <h2 id="kind-{{ kind.key }}">{{ kind.label }} <span class="badge badge-fail">Change it</span></h2>
+  <ol>{% for step in kind.steps %}<li>{{ step }}</li>{% endfor %}</ol>
+  <p class="small"><a href="{{ kind.url }}" rel="noreferrer noopener" target="_blank">{{ kind.source }}</a></p>
+  <div class="table-wrap">
+    <table>
+      <caption class="visually-hidden">{{ kind.label }}: where each one is</caption>
+      <thead><tr><th scope="col">Where it is</th><th scope="col">When it was written</th>{% if can_edit %}<th scope="col">What you did</th>{% endif %}</tr></thead>
+      <tbody>
+        {% for item in items|slice:":200" %}
+          <tr>
+            {% include "reposecrets/_place.html" %}
+            {% if can_edit %}<td>
+              <form method="post" action="{% url 'reposecrets:secret_move' organization.slug item.pk %}">{% csrf_token %}
+                <button type="submit" name="step" value="changed" class="small">I changed it at the provider</button>
+                <button type="submit" name="step" value="not_a_key" class="secondary small">It is not a real key</button>
+              </form>
+            </td>{% endif %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if items|length > 200 %}<p class="section-note">Showing 200 of {{ items|length }}.</p>{% endif %}
+</section>
+{% endfor %}
+
+{% if changed %}
+<section aria-labelledby="changed-title">
+  <h2 id="changed-title">Changed: now take it out of the code</h2>
+  <p>The old key no longer works, so there is no hurry. Delete it from the file and keep the new one outside the code. You do not need to rewrite the history of the repository for a key that opens nothing: <a href="https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository" rel="noreferrer noopener" target="_blank">GitHub advises against it</a>.</p>
+  <div class="table-wrap">
+    <table>
+      <caption class="visually-hidden">Keys that were changed and are still in the code</caption>
+      <thead><tr><th scope="col">Where it is</th><th scope="col">When it was written</th><th scope="col">Changed on</th>{% if can_edit %}<th scope="col">What you did</th>{% endif %}</tr></thead>
+      <tbody>
+        {% for item in changed|slice:":200" %}
+          <tr>
+            {% include "reposecrets/_place.html" %}
+            <td class="nowrap">{{ item.changed_on|date:"Y-m-d" }}</td>
+            {% if can_edit %}<td>
+              <form method="post" action="{% url 'reposecrets:secret_move' organization.slug item.pk %}">{% csrf_token %}
+                <button type="submit" name="step" value="cleaned" class="small">It is out of the code</button>
+                <button type="submit" name="step" value="reopen" class="secondary small">Undo</button>
+              </form>
+            </td>{% endif %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if changed|length > 200 %}<p class="section-note">Showing 200 of {{ changed|length }}.</p>{% endif %}
+</section>
+{% endif %}
+
+<details class="explain"{% if not repositories %} open{% endif %}>
+  <summary>How to look, for free</summary>
+  <ol>
+    <li>Get <a href="https://github.com/gitleaks/gitleaks" rel="noreferrer noopener" target="_blank">gitleaks</a>, a free program, on the computer that has the code. The code does not leave it.</li>
+    <li>Open a terminal in the folder of the repository and run this. It looks at the whole history:
+      <pre><code>gitleaks git --redact --report-format json --report-path gitleaks.json .</code></pre></li>
+    <li>For a folder that is not a git repository, or for changes not committed yet, use this one:
+      <pre><code>gitleaks dir --redact --report-format json --report-path gitleaks.json .</code></pre></li>
+    <li>Upload the file here. <code>--redact</code> keeps the keys out of it. Then delete the file.</li>
+  </ol>
+</details>
+
+{% if can_edit %}
+<section class="card" aria-labelledby="add-title">
+  <h2 id="add-title">Upload a report</h2>
+  <form method="post" enctype="multipart/form-data" action="{% url 'reposecrets:report_add' organization.slug %}">
+    {% csrf_token %}
+    <p><label for="id_name">Which repository it is about</label>
+      <input type="text" name="name" id="id_name" maxlength="80" required aria-describedby="name-help"></p>
+    <p class="helptext" id="name-help">Write it the same way each time, so that we recognise the same keys.</p>
+    <p><label for="id_file">The report</label>
+      <input type="file" name="file" id="id_file" required aria-describedby="file-help"></p>
+    <p class="helptext" id="file-help">Up to {{ max_megabytes }} MB, in JSON or SARIF. We keep the rule, the file, the line, the commit and its date. We never keep the key, the text around it, or who wrote it.</p>
+    <button type="submit">Read the report</button>
+  </form>
+</section>
+{% endif %}
+
+{% if repositories %}
+<section aria-labelledby="repositories-title">
+  <h2 id="repositories-title">Repositories we have a report of</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Repository</th><th scope="col">Last report</th>{% if can_edit %}<th scope="col">Remove</th>{% endif %}</tr></thead>
+      <tbody>
+        {% for repository in repositories %}
+          <tr>
+            <th scope="row">{{ repository.name }}</th>
+            <td class="nowrap">{{ repository.reported_at|date:"Y-m-d" }}</td>
+            {% if can_edit %}<td><form method="post" action="{% url 'reposecrets:delete' organization.slug repository.pk %}">{% csrf_token %}<button type="submit" class="secondary" aria-label="Remove {{ repository.name }} and its keys">Remove</button></form></td>{% endif %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+{% if settled %}
+<details class="explain">
+  <summary>Done, or not a real key ({{ settled|length }})</summary>
+  <ul class="plain">
+    {% for item in settled|slice:":200" %}
+      <li><code>{{ item.path|default:"name not kept" }}</code> <span class="muted small">{{ item.repository.name }}, {{ item.rule }}: {{ item.get_state_display }}, {{ item.state_at|date:"Y-m-d" }}</span>
+        {% if can_edit %}<form method="post" class="inline" action="{% url 'reposecrets:secret_move' organization.slug item.pk %}">{% csrf_token %}<button type="submit" name="step" value="reopen" class="secondary" aria-label="Look at {{ item.path|default:item.rule }} again">Look at it again</button></form>{% endif %}</li>
+    {% endfor %}
+  </ul>
+</details>
+{% endif %}
+
+<details class="explain">
+  <summary>What this does not say</summary>
+  <ul>
+    <li>Nobody tried any key to see if it still works, and we cannot tell. If you are not sure, change it.</li>
+    <li>“Changed” is what somebody of yours told us. We did not check it.</li>
+    <li>A program recognises keys by their shape. It misses some, and some of what it finds is only an example.</li>
+    <li>These results stay on this page. They are about your code and not about something of yours on the internet, so they are not in <i>Problems to fix</i>.</li>
+  </ul>
+</details>
+{% endblock %}

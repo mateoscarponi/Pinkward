@@ -6,7 +6,7 @@
   <div>
     <p class="eyebrow">What is exposed</p>
     <h1>Cloud accounts</h1>
-    <p class="sub">What your accounts at Amazon Web Services (AWS) put on the internet, read from the accounts themselves: storage open to anyone, firewall rules that open sensitive ports to everyone, public addresses, load balancers and databases. We only read. Nothing in the account is changed, and nothing found in it is tested or looked up.</p>
+    <p class="sub">What your cloud accounts put on the internet. We read Amazon Web Services (AWS) from the account itself, and Azure and Google Cloud from lists you upload. You see storage open to anyone, firewall rules that open sensitive ports to everyone, public addresses, load balancers and databases. We only read. Nothing in the account is changed, and nothing found in it is tested or looked up.</p>
   </div>
 </header>
 
@@ -45,10 +45,10 @@
       <tbody>
         {% for account in accounts %}
           <tr>
-            <td><a class="row-link" href="{% url 'cloud:account' organization.slug account.pk %}">{{ account.label|default:"AWS account" }}</a><br><span class="muted small"><code>{{ account.account_id }}</code></span></td>
-            <td class="small">{% if account.access == "role" %}Read-only role{% else %}The platform's keys{% endif %}
-              {% if not account.enabled %}<br><span class="badge badge-neutral">Turned off</span>{% elif account.verified_at %}<br><span class="badge badge-ok">Connection tested</span>{% else %}<br><span class="badge badge-warn">Not tested yet</span>{% endif %}</td>
-            <td class="small">{% if account.regions %}{{ account.regions|join:", " }}{% else %}Every region it has turned on{% endif %}</td>
+            <td><a class="row-link" href="{% url 'cloud:account' organization.slug account.pk %}">{{ account.label|default:account.get_provider_display }}</a><br><span class="muted small"><code>{{ account.account_id }}</code></span></td>
+            <td class="small">{% if account.access == "role" %}Read-only role{% elif account.access == "file" %}Lists you upload{% else %}The platform's keys{% endif %}
+              {% if account.access == "file" %}{% elif not account.enabled %}<br><span class="badge badge-neutral">Turned off</span>{% elif account.verified_at %}<br><span class="badge badge-ok">Connection tested</span>{% else %}<br><span class="badge badge-warn">Not tested yet</span>{% endif %}</td>
+            <td class="small">{% if account.access == "file" %}What the lists show{% elif account.regions %}{{ account.regions|join:", " }}{% else %}Every region it has turned on{% endif %}</td>
             <td class="small nowrap">{% if account.is_running %}<span class="badge badge-running">Running</span>
               {% elif account.latest %}{{ account.latest.started_at|date:"Y-m-d H:i" }}<br>
                 {% if account.latest.status == "done" %}<span class="badge badge-ok">Done</span>{% elif account.latest.status == "partial" %}<span class="badge badge-warn">Done, with gaps</span>{% elif account.latest.status == "failed" %}<span class="badge badge-fail" title="{{ account.latest.error }}">Failed</span>{% else %}<span class="badge badge-monitor">Did not finish</span>{% endif %}
@@ -63,6 +63,24 @@
   </div>
 {% else %}
   <div class="empty"><p>No account connected yet.{% if can_connect and configured %} Connect one below.{% elif not can_connect %} An administrator of {{ organization.name }} can connect one.{% endif %}</p></div>
+{% endif %}
+
+{% if can_declare %}
+<section class="card" aria-labelledby="declare-title">
+  <h2 id="declare-title">Azure or Google Cloud</h2>
+  <p>For these two we do not connect to anything and ask for no key. You run a few commands that only read, on your own computer, and upload what they print. We show the public addresses that nobody told us about and the doors open to everyone.</p>
+  <form method="post" action="{% url 'cloud:declare' organization.slug %}">
+    {% csrf_token %}
+    <p><label for="provider">Where the account is</label>
+      <select id="provider" name="provider"><option value="azure">Microsoft Azure</option><option value="gcp">Google Cloud</option></select></p>
+    <p><label for="declared_id">Subscription ID (Azure) or project ID (Google Cloud)</label>
+      <input type="text" id="declared_id" name="account_id" maxlength="64" required autocomplete="off"></p>
+    <p><label for="declared_label">Name <span class="muted small">(optional)</span></label>
+      <input type="text" id="declared_label" name="label" maxlength="80"></p>
+    <p><label class="check"><input type="checkbox" name="is_ours" required> This account belongs to {{ organization.name }}, and I may upload its lists. This is written in the activity record.</label></p>
+    <button type="submit">Add the account</button>
+  </form>
+</section>
 {% endif %}
 
 {% if can_connect and configured %}

@@ -39,6 +39,7 @@ SECTIONS = (
             ("What AI assistants say", "brandaudit:overview", "brandaudit", ()),
             ("Your web pages", "pages:overview", "pages", ()),
             ("Package names", "packages:overview", "packages", ()),
+            ("Keys left in code", "reposecrets:overview", "reposecrets", ()),
             ("Leaked passwords", "leaks:overview", "leaks", ()),
             ("Cloud accounts", "cloud:overview", "cloud", ()),
             ("Vendor access", "vendors:overview", "vendors", ()),

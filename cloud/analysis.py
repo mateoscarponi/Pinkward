@@ -66,6 +66,38 @@ CRITICAL_PACKS = frozenset(
         "ai-services",
     }
 )
+# What each provider calls its things, and how to close a door in it.
+WORDS = {
+    "aws": {
+        "account": "AWS account",
+        "machine": "Instance",
+        "firewall": "security group",
+        "close": "In security group {names}, remove the inbound rules from {source} for {ports}.",
+    },
+    "azure": {
+        "account": "Azure subscription",
+        "machine": "Machine",
+        "firewall": "network security group",
+        "close": (
+            "In network security group {names}, remove the inbound rules that let {source} reach "
+            "{ports}, or accept only the addresses that need it. With two groups, closing one of "
+            "them is enough."
+        ),
+    },
+    "gcp": {
+        "account": "Google Cloud project",
+        "machine": "Instance",
+        "firewall": "firewall rule",
+        "close": (
+            "Change firewall rule {names} so that it no longer accepts {source} for {ports}, or "
+            "delete it if nobody needs it."
+        ),
+    },
+}
+BLOCK = {
+    "aws": "Turn on Block Public Access (all four settings)",
+    "gcp": "Set public access prevention to enforced",
+}
 SHOWN_PORTS = 6  # in a finding's title and text; the details keep them all
 
 
@@ -176,7 +208,10 @@ def _group_names(snapshot: Snapshot, region: str, groups) -> str:
     names = []
     for group in groups:
         name = snapshot.group_names.get(f"{region}/{group}", "")
-        names.append(f"{group} ({name})" if name else group)
+        if snapshot.provider != "aws":
+            names.append(name)  # its id is a long path that only the provider's programs use
+        else:
+            names.append(f"{group} ({name})" if name else group)
     return ", ".join(names)
 
 
@@ -198,7 +233,7 @@ def _open_ports(snapshot: Snapshot, region: str, groups, family: int):
 def machine_exposures(snapshot: Snapshot) -> list[Exposure]:
     exposures = []
     for machine in snapshot.machines:
-        if machine.state != "running":
+        if not machine.may_answer:
             continue
         for address in machine.addresses:
             if not reportable(address):
@@ -219,6 +254,8 @@ def _machine_exposure(
     named = f"{machine.name} ({machine.id})" if machine.name else machine.id
     source = "::/0" if ":" in address else "0.0.0.0/0"
     names = _group_names(snapshot, machine.region, groups)
+    words = WORDS[snapshot.provider]
+    running = " The list does not say if it is on now." if machine.state == "unknown" else ""
     return Exposure(
         type=FIREWALL,
         kind="ip",
@@ -227,13 +264,11 @@ def _machine_exposure(
         service="ec2",
         subject=f"{_labels(ports, names_only=True, shown=3)} on {machine.name or machine.id}",
         text=(
-            f"Instance {named} in {machine.region} has the public address {address}, and security "
-            f"group {names} lets anyone on the internet ({source}) reach {_labels(ports)}."
+            f"{words['machine']} {named} in {machine.region} has the public address {address}, "
+            f"and {words['firewall']} {names} lets anyone on the internet ({source}) reach "
+            f"{_labels(ports)}.{running}"
         ),
-        fix=(
-            f"In security group {names}, remove the inbound rules from {source} for "
-            f"{_rules_text(opening)}."
-        ),
+        fix=words["close"].format(names=names, source=source, ports=_rules_text(opening)),
         signals={"critical_port": any(port.critical for port in ports)},
         details={
             "instance": machine.id,
@@ -318,14 +353,14 @@ def storage_exposures(snapshot: Snapshot) -> list[Exposure]:
                 Exposure(
                     type=STORAGE,
                     kind="cloud_storage",
-                    identifier=f"s3://{storage.name}",
+                    identifier=snapshot.storage_id(storage),
                     region=storage.region,
                     service="s3",
                     subject=storage.name,
                     text=text,
                     fix=(
-                        f"Turn on Block Public Access for bucket {storage.name} (all four "
-                        "settings), unless it must serve files to the public."
+                        f"{BLOCK[snapshot.provider]} for bucket {storage.name}, unless it must "
+                        "serve files to the public."
                     ),
                     signals={"writable": storage.write},
                     details={
@@ -406,7 +441,7 @@ def idle_groups(snapshot: Snapshot) -> list[dict]:
     """Groups with sensitive ports open to anyone that no running public address uses now."""
     used = set()
     for machine in snapshot.machines:
-        if machine.state == "running":
+        if machine.may_answer:
             used.update(f"{machine.region}/{group}" for group in machine.groups)
     for database in snapshot.databases:
         if database.public:

@@ -42,6 +42,10 @@ class ScopeIndex:
         for scope, network in self._networks:
             if address.version == network.version and address in network:
                 return scope
+        return self.match_name(hostname)
+
+    def match_name(self, hostname: str) -> Scope | None:
+        """The verified domain that contains a name, if there is one."""
         if hostname:
             for scope in self._domains:
                 if scope.contains_hostname(hostname):

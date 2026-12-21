@@ -55,6 +55,7 @@ from remediation.prioritization import PRIORITY_RANK
 from remediation.views import deadline_counts, visible_findings
 from reports import services as reports
 from reports.models import ScoreSnapshot
+from reposecrets.models import FoundSecret, Repository
 from scopes.models import OwnershipProof, Scope
 from tests.test_inventory_import import verified_scope
 from tests.test_local_mode import local
@@ -248,6 +249,8 @@ def object_ids(org) -> dict:
         "answer_id": _first(BrandAnswer, organization=org),
         "research_id": _first(ResearchReport, organization=org),
         "leak_id": _first(LeakedLogins, check_of__organization=org),
+        "secret_id": _first(FoundSecret, repository__organization=org),
+        "repository_id": _first(Repository, organization=org),
         "fact_id": _first(BrandFact, organization=org),
         "page_id": _first(WatchedPage, organization=org),
         "file_id": _first(PackageFile, organization=org),

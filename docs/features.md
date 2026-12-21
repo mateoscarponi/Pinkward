@@ -78,6 +78,17 @@ decision record where there is one; [`design.md`](design.md) describes the archi
 - **Finds AI services left open.** Model servers, workflow tools, vector databases and MCP servers
   on your own addresses are recognised with plain read requests. Pinkward never sends a prompt,
   never calls a tool, and never keeps the names of your models.
+- **Follows what your other tools found.** Upload the file of nuclei, nmap or Prowler, three free
+  scanners. What is not proven to be yours is thrown away, passwords in the file are never kept,
+  and each problem says *reported by a tool*: only a newer file of that tool closes it.
+- **Follows keys left in your code.** Run gitleaks, a free program, on your computer and upload its
+  report. You see where each key is and how to change it at its provider, first of all, and clean
+  the code after. The key itself is never kept, shown or tried, not even a part of it.
+- **Looks at Azure and Google Cloud without a key.** You run a few read-only commands of the
+  provider and upload what they print. You see the public addresses nobody listed, the doors open to
+  everyone once all the rules are applied, and what cannot be known from the lists. The reports of
+  ScubaGear and ScubaGoggles, CISA's free checks of Microsoft 365 and Google Workspace, can be
+  uploaded too.
 - **Turns exposure data into a plan.** It imports the reports that ethical scanning projects
   already send to network owners (for example Shadowserver), or your own inventory. Findings are
   matched against the Known Exploited Vulnerabilities catalog of CISA (the US Cybersecurity and

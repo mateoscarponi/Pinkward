@@ -600,6 +600,8 @@ ROLE = {
     "dns_cname": "Alias target",
     "dns": "Address",
     "aws": "In your AWS account",
+    "azure": "In your Azure subscription",
+    "gcp": "In your Google Cloud project",
 }
 
 

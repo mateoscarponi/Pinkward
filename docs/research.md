@@ -790,6 +790,67 @@ See [ADR 0025](adr/0025-signed-rules-and-receipts.md).
 
 ---
 
+## 41. Files of scanners
+
+Checked on 2026-12-20 against the source code and the documentation of each tool.
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R41.1 | [nuclei 3.11.1: `output.go`](https://github.com/projectdiscovery/nuclei/blob/v3.11.1/pkg/output/output.go), [`model.go`](https://github.com/projectdiscovery/nuclei/blob/v3.11.1/pkg/model/model.go) and [README](https://github.com/projectdiscovery/nuclei) | ProjectDiscovery | 2026-08-08 | V | The fields of a result and their names; one JSON object per line with `-jsonl`; requests and answers are written unless `-omit-raw` is given. |
+| R41.2 | [nmap XML output](https://nmap.org/book/output-formats-xml-output.html) and [`nmap.dtd`](https://github.com/nmap/nmap/blob/master/docs/nmap.dtd) | Nmap | read 2026-12-20 | V | Hosts, addresses, names (`user` when somebody asked for it, `PTR` when it is a reverse name), ports with their state, and a service that is `probed` or only looked up in a table. |
+| R41.3 | [Prowler reporting](https://github.com/prowler-cloud/prowler/blob/5.55.0/docs/user-guide/cli/tutorials/reporting.mdx) and [`ocsf.py`](https://github.com/prowler-cloud/prowler/blob/master/prowler/lib/outputs/ocsf/ocsf.py) | Prowler | 2026-12-11 (5.55.0) | V | JSON-OCSF fields; `status_code` is PASS or FAIL, a muted result has the status Suppressed; the documentation's own example holds a database password inside `resources`. |
+
+**Design decisions.**
+- `D41.1` nuclei, nmap and Prowler first: free, common, and with a documented format. The rules for all of them are in [ADR 0026](adr/0026-files-of-other-tools.md).
+- `D41.2` From nuclei we keep the check, its name, severity, flaws and advice, and the path without what follows the question mark. Requests, answers, commands and extracted values are never read. Lines of severity *info* are counted and not kept.
+- `D41.3` From nmap we keep open ports and what answers. A reverse name does not make an address yours, because whoever holds the address chooses it. What scripts wrote is not read.
+- `D41.4` From Prowler we keep one line per check and account, with how many resources fail and in which regions. The names of the resources may be people's addresses, and their settings may hold passwords, so they stay in Prowler's report.
+
+## 42. Keys left in code
+
+Checked on 2026-12-20 against the source code of the tool and the pages of each provider.
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R42.1 | gitleaks 8.30.1: [README](https://github.com/gitleaks/gitleaks), [`finding.go`](https://github.com/gitleaks/gitleaks/blob/v8.30.1/report/finding.go), [`sarif.go`](https://github.com/gitleaks/gitleaks/blob/v8.30.1/report/sarif.go) and [`utils.go`](https://github.com/gitleaks/gitleaks/blob/v8.30.1/detect/utils.go) | gitleaks | 2026-03-21 | V | `gitleaks git` and `gitleaks dir` replace the older commands; `--redact` hides the whole key in the report too, and without it the report holds the key, the text around it, and the author's name, address and message. The same data is in its SARIF. |
+| R42.2 | [Remediating a leaked secret](https://docs.github.com/en/code-security/tutorials/remediate-leaked-secrets/remediating-a-leaked-secret) | GitHub | read 2026-12-20 | V | Removing the key from the code is not enough: revoking it is the most important step. |
+| R42.3 | [Removing sensitive data from a repository](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository) | GitHub | read 2026-12-20 | V | Once a key was revoked, rewriting the history is generally not needed, and it has side effects. |
+| R42.4 | How to change a key: [Amazon](https://docs.aws.amazon.com/IAM/latest/UserGuide/id-credentials-access-keys-update.html), [Google](https://docs.cloud.google.com/docs/security/compromised-credentials), [Microsoft](https://learn.microsoft.com/en-us/azure/storage/common/storage-account-keys-manage), [GitLab](https://docs.gitlab.com/user/profile/personal_access_tokens/), [npm](https://docs.npmjs.com/revoking-access-tokens/), [Slack](https://docs.slack.dev/concepts/security/), [Stripe](https://docs.stripe.com/keys-best-practices), [Let's Encrypt](https://letsencrypt.org/docs/revoking/) | Each provider | read 2026-12-20 | V | The steps on the page, by kind of key. |
+
+**Design decisions.**
+- `D42.1` The owner runs the tool on their own computer and uploads its report ([ADR 0026](adr/0026-files-of-other-tools.md)). No access to a code host is asked for.
+- `D42.2` We keep the rule, the path inside the repository, the line, ten characters of the commit and its date. Never the key, not even a part, nor the text around it, the author, the address or the message, also when the report was not redacted. A path that holds the key or an address is not kept.
+- `D42.3` The same key is recognised by a keyed fingerprint of where it is, never of the key itself.
+- `D42.4` No key is ever tried. "Changed" is what a person says, and the page says so.
+- `D42.5` First changed at the provider, then cleaned from the code. One that a newer report no longer lists is not closed: deleting the line does not stop who copied it.
+- `D42.6` It stays on its own page. A repository has no proof of ownership here, so it does not mix with the findings about verified assets.
+
+## 43. Azure, Google Cloud and office suites, from files
+
+Checked on 2026-12-20 against the documentation of each provider and tool.
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R43.1 | Azure CLI: [public addresses](https://learn.microsoft.com/en-us/cli/azure/network/public-ip), [network cards](https://learn.microsoft.com/en-us/cli/azure/network/nic), [firewalls](https://learn.microsoft.com/en-us/cli/azure/network/nsg), [storage accounts](https://learn.microsoft.com/en-us/cli/azure/storage/account) | Microsoft | read 2026-12-20 | V | The four `list` commands, and `--subscription` and `--output json`. |
+| R43.2 | [Network security groups](https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview) | Microsoft | read 2026-12-20 | V | The lowest priority number decides and the reading stops there; what no rule allows is blocked; the group of the subnet and the one of the network card must both allow. |
+| R43.3 | [Public IP addresses](https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/public-ip-addresses) | Microsoft | read 2026-12-20 | V | A Standard address is closed until a group allows traffic; Basic addresses were retired on 2025-09-30. |
+| R43.4 | [Prevent anonymous access to blobs](https://learn.microsoft.com/en-us/azure/storage/blobs/anonymous-read-access-prevent) | Microsoft | read 2026-12-20 | V | `allowBlobPublicAccess` true, or not set, lets a container be public; it does not say that one is. |
+| R43.5 | gcloud: [machines](https://docs.cloud.google.com/sdk/gcloud/reference/compute/instances/list), [firewall rules](https://docs.cloud.google.com/sdk/gcloud/reference/compute/firewall-rules/list), [addresses](https://docs.cloud.google.com/sdk/gcloud/reference/compute/addresses/list), [buckets](https://docs.cloud.google.com/sdk/gcloud/reference/storage/buckets/list), [permissions](https://docs.cloud.google.com/sdk/gcloud/reference/asset/search-all-iam-policies) | Google | read 2026-12-20 | V | The commands, `--format` to choose fields, and `--raw` for the API's own names of a bucket's fields. |
+| R43.6 | [VPC firewall rules](https://docs.cloud.google.com/firewall/docs/firewalls) | Google | read 2026-12-20 | V | The lowest number decides, and at the same number a block wins; targets by tag or service account; policies of the organization are read apart. |
+| R43.7 | [Public access prevention](https://docs.cloud.google.com/storage/docs/using-public-access-prevention) and [uniform access](https://docs.cloud.google.com/storage/docs/using-uniform-bucket-level-access) | Google | read 2026-12-20 | V | Prevention stops any public permission; without uniform access each file can have its own. |
+| R43.8 | [ScubaGear 2.0.0](https://github.com/cisagov/ScubaGear/tree/v2.0.0) with its sample report, and the [output schema](https://github.com/cisagov/ScubaGoggles/blob/v1.1.0/docs/misc/tooloutputschema.md) of ScubaGoggles 1.1.0 | CISA | read 2026-12-20 | V | The documented fields of each rule and its result; the raw settings in the same file hold people's data; the domains of the tenant are listed there. |
+
+**Design decisions.**
+- `D43.1` The owner runs the provider's own read-only commands and uploads what they print ([ADR 0026](adr/0026-files-of-other-tools.md)). No application is registered and no key is kept.
+- `D43.2` An administrator declares the account and says it belongs to the organization, and that is audited. Entries of another account are left out and counted, and then nothing closes.
+- `D43.3` What is open is computed: the rules in the provider's order, the blocks, and in Azure the two groups in line. In doubt a rule opens and a block does not close.
+- `D43.4` A list that was not uploaded, a network shared by another project, a load balancer or an Azure storage account that allows public containers is *not known*, never fine.
+- `D43.5` The command for Google's machines picks its fields, because the whole answer holds start-up scripts, where keys are common.
+- `D43.6` What a newer list no longer shows is closed, but not as verified: a list is somebody's word.
+- `D43.7` From ScubaGear and ScubaGoggles we keep the rule and whether it is met, on a verified domain of the tenant. CISA's *Shall* and *Should* are not a severity, so none is shown.
+
+---
+
 ## 44. Control of the domain and of its routes
 
 Checked on 2026-12-20 against the publishers' pages; the list was downloaded and measured.

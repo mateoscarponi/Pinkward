@@ -1347,7 +1347,7 @@ def test_a_later_complete_check_closes_what_was_fixed_and_reopens_what_returns(
     assert {subject: f.resolution for subject, f in findings.items()} == {
         INVOICES: "The bucket is no longer open to the internet.",
         "example-saltmarsh-website": "The bucket is no longer in the account.",
-        WEB: "No security group opens a sensitive port to anyone on this address anymore.",
+        WEB: "No firewall rule opens a sensitive port to anyone on this address anymore.",
         GATEWAY: "The address is no longer used by a running instance of the account.",
         "orders-db": "The database no longer has a public address.",
         "reports-db": "The database is no longer in the account.",

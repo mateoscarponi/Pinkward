@@ -84,6 +84,7 @@ INSTALLED_APPS = [
     "receipts",
     "insurance",
     "pages",
+    "reposecrets",
 ]
 
 MIDDLEWARE = [

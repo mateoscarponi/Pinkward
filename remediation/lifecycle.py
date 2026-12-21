@@ -35,7 +35,7 @@ from django.utils import timezone
 
 from core.audit import record
 from inventory.models import visible
-from knowledge.changes import is_recorded
+from knowledge.changes import is_recorded, is_reported
 
 from . import combinations, history, sla
 from .models import Finding, ResponseTargets, RiskAcceptance
@@ -227,7 +227,17 @@ def schedule_retest(finding, *, now) -> None:
             "No retest: it closes when the access is reviewed or ended in the vendor register."
         )
         return
+    if is_reported(finding.fingerprint_id):
+        finding.retest_due_at = None
+        finding.retest_note = "No retest: it closes with a newer file of the tool that reported it."
+        return
     asset = finding.asset
+    if asset.cloud_account_id is not None and asset.cloud_account.access == "file":
+        finding.retest_due_at = None
+        finding.retest_note = (
+            "No retest: it closes when newer lists of its cloud account no longer show it."
+        )
+        return
     if asset.cloud_account_id is not None:
         finding.retest_due_at = now
         finding.retest_note = "The next check of its cloud account checks it again."

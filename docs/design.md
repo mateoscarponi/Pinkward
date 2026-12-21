@@ -158,6 +158,8 @@ mixed or malicious file therefore cannot be used to store other people's data.
 |--------|--------|-------|
 | Shadowserver reports (R3.4, R3.5) | CSV | Native parser for the Accessible ICS report and other scan reports that share its core columns |
 | Owner inventory | CSV with documented columns | For operators who know their public addresses |
+| nmap (R41.2) | XML | Open ports and what answers; only a name somebody asked for counts for the scope |
+| nuclei, Prowler (R41.1, R41.3) | JSON Lines, JSON-OCSF | Kept as *reported by a tool*, never as verified ([ADR 0026](adr/0026-files-of-other-tools.md)) |
 | Own check of a verified network | Level-1 check (ADR 0011) | Pinkward connects to its own verified addresses, inside the signed rules; no outside search engine (ADR 0020) |
 
 **Asset kinds.** An asset is a network service (address, port, transport) or a named item of the
@@ -1299,3 +1301,4 @@ Valkey requires a password. Containers run as a non-root user.
 | [0023](adr/0023-second-step-and-single-sign-on.md) | A second step at sign-in and optional single sign-on |
 | [0025](adr/0025-signed-rules-and-receipts.md) | A signing key, signed rules of engagement and receipts of fixes |
 | [0027](adr/0027-declared-answers.md) | What a person declares is kept apart from what was checked |
+| [0026](adr/0026-files-of-other-tools.md) | Files of other tools |

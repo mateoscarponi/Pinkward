@@ -15,7 +15,7 @@ from orgs.access import org_member_required
 from orgs.models import Membership
 from remediation.models import Finding
 
-from . import analysis, services, tasks
+from . import analysis, files, services, tasks
 from .findings import KEYS
 from .models import CloudAccount, CloudCheck
 from .providers import aws, aws_ai
@@ -26,10 +26,22 @@ ADMIN = Membership.Role.ADMIN
 CHECKS_PER_HOUR = 6
 TESTS_PER_HOUR = 10
 SHOWN_CHECKS = 8
+FILE = CloudAccount.Access.FILE
+# Where the provider's program already runs, signed in, in the browser.
+SHELLS = {
+    CloudAccount.Provider.AZURE: ("Azure Cloud Shell", "https://shell.azure.com/"),
+    CloudAccount.Provider.GOOGLE: ("Google Cloud Shell", "https://shell.cloud.google.com/"),
+}
 
 
 def _account(request, account_id) -> CloudAccount:
     return get_object_or_404(CloudAccount, organization=request.organization, pk=account_id)
+
+
+def _connected(request, account_id) -> CloudAccount:
+    """An account the platform connects to, not one read from uploaded lists."""
+    accounts = CloudAccount.objects.exclude(access=FILE)
+    return get_object_or_404(accounts, organization=request.organization, pk=account_id)
 
 
 def _limits() -> dict:
@@ -83,9 +95,11 @@ def _overview(request, form: dict | None = None, status: int = 200):
             "access": [
                 {"value": value, "label": label, "why": options[value]}
                 for value, label in CloudAccount.Access.choices
+                if value in options
             ],
             "regions": aws.known_regions(),
             "form": form or {"access": CloudAccount.Access.ROLE, "regions": []},
+            "can_declare": request.membership.has_role(ADMIN) and not organization.is_training,
             "can_connect": request.membership.has_role(ADMIN) and not training_full,
             "training_full": training_full,
             "permissions": _permissions(),
@@ -146,7 +160,10 @@ def _read(snapshot: Snapshot | None) -> dict:
         )
     return {
         "storage": [
-            {"bucket": bucket, "exposure": exposures.get(("cloud_storage", f"s3://{bucket.name}"))}
+            {
+                "bucket": bucket,
+                "exposure": exposures.get(("cloud_storage", snapshot.storage_id(bucket))),
+            }
             for bucket in snapshot.storage
         ],
         "guardrails": snapshot.storage_guardrails,
@@ -186,6 +203,8 @@ def account_detail(request, account_id):
         )
         .order_by("-priority_rank", "-score", "pk")
     )
+    if account.access == FILE:
+        return _lists(request, account, latest, snapshot, findings)
     principal = services.platform_principal(organization)
     is_running = services.running(account).exists()
     checks = list(account.checks.select_related("started_by")[:SHOWN_CHECKS])
@@ -222,10 +241,87 @@ def account_detail(request, account_id):
     )
 
 
+def _lists(request, account, latest, snapshot, findings):
+    """An account read from uploaded lists (ADR 0026)."""
+    addresses = files.public_addresses(account, snapshot) if snapshot else []
+    shell_name, shell_url = SHELLS[account.provider]
+    return render(
+        request,
+        "cloud/lists.html",
+        {
+            "organization": request.organization,
+            "account": account,
+            "kind": analysis.WORDS[account.provider]["account"],
+            "latest": latest,
+            "snapshot": snapshot,
+            "findings": findings,
+            "addresses": addresses,
+            "unlisted": sum(not row.listed for row in addresses),
+            "idle_groups": analysis.idle_groups(snapshot) if snapshot else [],
+            "lists": files.lists_for(account),
+            "shell_name": shell_name,
+            "shell_url": shell_url,
+            "max_megabytes": files.MAX_BYTES // (1024 * 1024),
+            "can_check": request.membership.has_role(ANALYST),
+            "can_admin": request.membership.has_role(ADMIN),
+        },
+    )
+
+
+@require_POST
+@org_member_required(ADMIN)
+def declare(request):
+    try:
+        account = files.declare(
+            request.organization,
+            provider=request.POST.get("provider", ""),
+            account_id=request.POST.get("account_id", ""),
+            label=request.POST.get("label", ""),
+            is_ours=request.POST.get("is_ours") == "on",
+            user=request.user,
+            request=request,
+        )
+    except services.CloudError as exc:
+        messages.error(request, str(exc))
+        return redirect("cloud:overview", request.organization.slug)
+    messages.success(request, "Added. Now run the commands below and upload the lists.")
+    return redirect("cloud:account", request.organization.slug, account.pk)
+
+
+@require_POST
+@org_member_required(ANALYST)
+def upload(request, account_id):
+    accounts = CloudAccount.objects.filter(organization=request.organization, access=FILE)
+    account = get_object_or_404(accounts, pk=account_id)
+    # Never more than one byte past the limit is read: a larger file is refused by the reader.
+    uploads = {
+        item["id"]: request.FILES[item["id"]].read(files.MAX_BYTES + 1)
+        for item in files.lists_for(account)
+        if item["id"] in request.FILES
+    }
+    try:
+        check, refused = files.read_lists(account, uploads, user=request.user, request=request)
+    except services.CloudError as exc:
+        messages.error(request, str(exc))
+    else:
+        messages.success(
+            request,
+            f"Read. Problems opened: {check.findings_opened}. Closed: {check.findings_resolved}. "
+            "The files were not kept.",
+        )
+        if refused:
+            messages.warning(
+                request,
+                f"{refused} entries were left out, because they do not say that they belong to "
+                f"{account.account_id}. Nothing was closed.",
+            )
+    return redirect("cloud:account", request.organization.slug, account.pk)
+
+
 @require_POST
 @org_member_required(ANALYST)
 def check_now(request, account_id):
-    account = _account(request, account_id)
+    account = _connected(request, account_id)
     slug = request.organization.slug
     if not account.enabled:
         messages.error(request, "This account is turned off. An administrator can turn it on.")
@@ -252,7 +348,7 @@ def check_now(request, account_id):
 @require_POST
 @org_member_required(ADMIN)
 def test(request, account_id):
-    account = _account(request, account_id)
+    account = _connected(request, account_id)
     slug = request.organization.slug
     if not ratelimit.hit(f"cloud-test:{account.pk}", limit=TESTS_PER_HOUR, window_seconds=3600):
         messages.error(request, "Too many tests of this account this hour. Try again later.")
@@ -269,7 +365,7 @@ def test(request, account_id):
 @require_POST
 @org_member_required(ADMIN)
 def update(request, account_id):
-    account = _account(request, account_id)
+    account = _connected(request, account_id)
     try:
         services.update(
             account,

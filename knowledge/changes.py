@@ -57,11 +57,13 @@ TYPES = (
     "vendor-access-unreviewed",
     "page-tampered",
     "page-script-new",
+    "reported-by-tool",
 )
 # Types with one finding per subject on the same asset: the key ends with the subject's id, as
 # ``change:lookalike-domain:42`` (ADR 0010), ``change:dmarc-spoofing:7`` for a verified domain
 # (ADR 0012), ``change:vendor-access-expired:5`` for a vendor access (ADR 0018) or
 # ``change:page-tampered:3`` for a web page (ADR 0024).
+# ``change:reported-by-tool:81`` for one result of a scanner (ADR 0026).
 PER_SUBJECT = frozenset(
     {
         "lookalike-domain",
@@ -71,11 +73,13 @@ PER_SUBJECT = frozenset(
         "vendor-access-unreviewed",
         "page-tampered",
         "page-script-new",
+        "reported-by-tool",
     }
 )
 # Types that follow a record people keep, the vendor access register (ADR 0018): no scan, check
 # or retest can confirm them, and they close when the record changes.
 RECORDED = frozenset({"vendor-access-expired", "vendor-access-unreviewed"})
+REPORTED = "reported-by-tool"  # said by a scanner the owner ran: only its next file can close it
 PLACEHOLDERS = frozenset({"name", "before", "after", "date", "fix"})
 CSF_CODE = re.compile(r"^(GV|ID|PR|DE|RS|RC)\.[A-Z]{2}-\d{2}$")
 CHECK_ID = re.compile(r"^[a-z][a-z_]*$")
@@ -358,6 +362,12 @@ def is_recorded(key: str) -> bool:
     if not key.startswith(PREFIX):
         return False
     return key[len(PREFIX) :].partition(":")[0] in RECORDED
+
+
+def is_reported(key: str) -> bool:
+    """True for the key of a finding that another tool reported (ADR 0026): no test of ours can
+    say whether it is fixed."""
+    return key.startswith(f"{PREFIX}{REPORTED}:")
 
 
 def resolve(key: str) -> ChangeType | None:

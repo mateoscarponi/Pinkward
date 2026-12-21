@@ -34,6 +34,7 @@ controls:
       - "change:end-of-support"
       - service
       - known-vulnerability
+      - "change:reported-by-tool"
       - verified-fix
       - "check:spf"
       - "check:dkim"

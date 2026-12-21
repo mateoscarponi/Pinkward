@@ -92,7 +92,9 @@ def parse_cves(value: str | None) -> tuple[str, ...]:
 
 
 def decode_upload(data: bytes) -> io.StringIO:
-    return io.StringIO(data.decode("utf-8-sig", errors="replace"), newline="")
+    # Windows PowerShell writes UTF-16 when a command's output goes to a file.
+    encoding = "utf-16" if data.startswith((b"\xff\xfe", b"\xfe\xff")) else "utf-8-sig"
+    return io.StringIO(data.decode(encoding, errors="replace"), newline="")
 
 
 def _reader(stream: io.TextIOBase, required: set[str]) -> csv.DictReader:

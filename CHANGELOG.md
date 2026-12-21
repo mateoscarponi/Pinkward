@@ -10,9 +10,9 @@ All notable changes to this project are documented here. The format follows
 
 - The landing page is now a site of several pages that presents Pinkward as what it is: an open
   source project to help people, that nobody sells. It opens with a model of a small company at
-  night; bring the ward near something and its light shows what was left open. Other pages say what it checks, how it works, what it
-  will never do, who pays for it (nobody), how to install it and how to help, and hold the
-  repository's documents.
+  night; bring the ward near something and its light shows what was left open. Other pages say what
+  it checks, how it works, what it will never do, who pays for it (nobody), how to install it and
+  how to help, and hold the repository's documents.
 - The model is drawn by the project itself (`site/model/`): a small path tracer renders it once, and
   the page moves a light over the pictures, with real shadows. Without WebGL, JavaScript or motion
   the page still tells the same.

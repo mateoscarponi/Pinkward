@@ -120,7 +120,7 @@ function put(nx, ny, quiet) {
     write("That's the whole ground.", "You knew about two of these. Anyone could have found the other five.");
     next.textContent = "Start again";
     root.classList.add("is-done");
-    [x, y] = small.matches ? [50, 79] : [51.5, 89];
+    [x, y] = small.matches ? [50, 83] : [51.5, 89];
     wake();
   } else if (fresh) {
     write(`${fresh.name}.`, `${fresh.note}.`);

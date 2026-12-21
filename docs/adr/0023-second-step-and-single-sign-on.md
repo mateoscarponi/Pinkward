@@ -41,6 +41,16 @@ more things close the ways around it:
   recovery codes to be stored hashed (R31.1); the library derives them from the seed, so they are
   encrypted instead. A copy of the database alone reveals neither.
 
+### Passkeys
+
+- A passkey is a second step after the password, never a way in alone. Whoever has one is offered it
+  first, because it is the only step a fake page cannot steal (R31.1, R31.4).
+- A small script of the platform's own passes the browser's answer to the form. It needs a browser
+  from 2025 or later (R31.5); older ones see a sentence that says so, and codes still work.
+- A passkey belongs to the host name of the page where it was made. If the platform's address
+  changes, people sign in with a recovery code and add new ones.
+- The first passkey also creates the ten recovery codes, as the first app does.
+
 ### Sensitive changes ask again
 
 Setting up or removing a second step, making recovery codes and changing an organization's rule

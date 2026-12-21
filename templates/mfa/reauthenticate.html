@@ -11,5 +11,6 @@
     {% include "vendors/_field.html" with field=form.code %}
     <button type="submit" class="button">Continue</button>
   </form>
+  {% include "mfa/webauthn/_others.html" %}
 </section>
 {% endblock %}

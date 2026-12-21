@@ -6,6 +6,7 @@ import logging
 
 from allauth.account.adapter import DefaultAccountAdapter
 from allauth.mfa.adapter import DefaultMFAAdapter
+from allauth.mfa.models import Authenticator
 from django.conf import settings
 from django.core.exceptions import ValidationError
 
@@ -27,8 +28,9 @@ class AccountAdapter(DefaultAccountAdapter):
         """Someone with a second step confirms with it: a stolen password must not remove it."""
         methods = super().get_reauthentication_methods(user)
         if user.is_authenticated and second_step.has_second_step(user):
-            return [method for method in methods if method["id"] != "reauthenticate"]
-        return methods
+            methods = [method for method in methods if method["id"] != "reauthenticate"]
+        # The first one is offered first: a passkey, for whoever has one.
+        return sorted(methods, key=lambda method: method["id"] != "mfa_reauthenticate:webauthn")
 
 
 class SecondStepAdapter(DefaultMFAAdapter):
@@ -51,6 +53,9 @@ class SecondStepAdapter(DefaultMFAAdapter):
             raise ValidationError(
                 "This platform can no longer check your codes. Ask its operator for help."
             ) from None
+
+    def generate_authenticator_name(self, user, type) -> str:
+        return f"Passkey {Authenticator.objects.filter(user_id=user.pk, type=type).count() + 1}"
 
     def _get_user_identifier(self, user) -> str:
         return user.get_username()  # what they type to sign in; the e-mail stays out of the app

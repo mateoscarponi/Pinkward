@@ -27,6 +27,21 @@
   {% endif %}
 </section>
 
+<section class="card" aria-labelledby="passkeys-title">
+  <h2 id="passkeys-title">Passkeys {% if authenticators.webauthn %}<span class="badge badge-ok">On</span>{% else %}<span class="badge badge-neutral">Not set up</span>{% endif %}</h2>
+  <p>The safest way: your fingerprint, face or PIN on this device, or a security key you plug in. Unlike a code, nobody can trick you into giving it to a fake page.</p>
+  {% if authenticators.webauthn %}
+    <ul class="plain">
+      {% for passkey in authenticators.webauthn %}
+        <li><b>{{ passkey.name }}</b> <span class="muted small">added {{ passkey.instance.created_at|date:"Y-m-d" }}{% if passkey.instance.last_used_at %}, last used {{ passkey.instance.last_used_at|date:"Y-m-d H:i" }}{% endif %}</span>
+          <a href="{% url 'mfa_edit_webauthn' passkey.instance.pk %}" aria-label="Rename {{ passkey.name }}">Rename</a> ·
+          <a href="{% url 'mfa_remove_webauthn' passkey.instance.pk %}" aria-label="Remove {{ passkey.name }}">Remove</a></li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+  <p><a class="button{% if authenticators.webauthn %} secondary{% endif %}" href="{% url 'mfa_add_webauthn' %}">Add a passkey</a></p>
+</section>
+
 {% if authenticators.recovery_codes %}
 <section class="card" aria-labelledby="codes-title">
   <h2 id="codes-title">Recovery codes</h2>

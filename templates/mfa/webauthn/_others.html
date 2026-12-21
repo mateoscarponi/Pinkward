@@ -1,0 +1,1 @@
+{% if reauthentication_alternatives %}<p class="small">{% for other in reauthentication_alternatives %}<a href="{{ other.url }}">{{ other.description }}</a>{% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}

@@ -156,7 +156,7 @@ This is a self-review against the areas covered by OWASP ASVS 5.0, not a formal 
 
 | Area | Status |
 |------|--------|
-| Authentication | Django password hashing and validators (minimum 12 characters); rate-limited login; no self-service sign-up; second step with an authenticator app and recovery codes, which an organization can require (ADR 0023). **Gap:** no rule for the whole platform. |
+| Authentication | Django password hashing and validators (minimum 12 characters); rate-limited login; no self-service sign-up; second step with an authenticator app or a passkey, and recovery codes, which an organization can require (ADR 0023). **Gap:** no rule for the whole platform. |
 | Sessions | HttpOnly, SameSite=Lax and Secure (production) cookies; 8-hour lifetime; logout by POST only. |
 | Access control | One tenant-resolution path; role checks for viewer, analyst and administrator; two-person rule for notices, attestations and level 3 testing. |
 | Input handling and output encoding | ORM only; CSV and JSON parsed with strict validation and length limits; YAML through `safe_load`; auto-escaping enforced by test. |

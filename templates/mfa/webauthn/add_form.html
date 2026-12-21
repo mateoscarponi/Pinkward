@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load scripts %}
+{% block title %}Add a passkey · {{ platform_name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'mfa_index' %}">My sign-in</a></p>
+    <h1>Add a passkey</h1>
+    <p class="sub">Your device or a security key keeps it, and you open it with your fingerprint, face or PIN. It works only on this site, so a fake page cannot use it. We never see your fingerprint or face.</p>
+  </div>
+</header>
+<form method="post" action="{% url 'mfa_add_webauthn' %}" class="card narrow" data-passkey="create">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  {{ form.credential.errors }}
+  <div class="field">
+    <label for="{{ form.name.id_for_label }}">A name for it</label>
+    {{ form.name }}
+    <p class="helptext">So that you recognise it later, such as "Work laptop".</p>
+    {{ form.name.errors }}
+  </div>
+  <input type="hidden" name="credential">
+  <button type="button" data-passkey-start>Add the passkey</button>
+  <p class="form-errors" role="alert" data-passkey-note></p>
+</form>
+{{ js_data|json_script:"passkey-options" }}
+{% endblock %}
+{% block scripts %}{% script "js/passkeys.js" %}{% endblock %}

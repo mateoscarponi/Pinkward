@@ -16,10 +16,12 @@ services nobody listed, from Pinkward itself.
 ## Second step at sign-in
 
 Nothing to set: each person turns it on under *My sign-in*, and an organization's administrator can
-ask everyone for it under *Signing in*. Two things to know:
+ask everyone for it under *Signing in*. Three things to know:
 
 - The secrets are encrypted with `DJANGO_SECRET_KEY`. If you change it, put the old one in
   `DJANGO_SECRET_KEY_FALLBACKS` until everyone has signed in once with their second step.
+- A passkey works only at the address where it was added, over HTTPS (or on `localhost`). If you
+  move the platform to another host name, people sign in with a recovery code and add a new one.
 - With more than one web process, set `REDIS_URL` (the Docker setup does), so that a used code is
   refused by all of them.
 

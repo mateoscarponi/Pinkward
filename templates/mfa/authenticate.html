@@ -1,8 +1,14 @@
 {% extends "base.html" %}
+{% load scripts %}
 {% block title %}Second step · {{ platform_name }}{% endblock %}
 {% block content %}
 <section class="auth card">
   <h1>One more step</h1>
+  {% if js_data.request_options.publicKey.allowCredentials %}
+    {{ webauthn_form.credential.errors }}
+    {% include "mfa/webauthn/_use.html" with label="Use a passkey" %}
+    <h2>Or type a code</h2>
+  {% endif %}
   <p class="muted">Type the code your authenticator app shows now, or one of your recovery codes.</p>
   <form method="post" action="{% url 'mfa_authenticate' %}" novalidate>
     {% csrf_token %}
@@ -13,3 +19,4 @@
   <p class="small"><a href="{% url 'login' %}">Start again</a></p>
 </section>
 {% endblock %}
+{% block scripts %}{% if js_data.request_options.publicKey.allowCredentials %}{% script "js/passkeys.js" %}{% endif %}{% endblock %}

@@ -193,7 +193,8 @@ ACCOUNT_REAUTHENTICATION_TIMEOUT = 5 * 60
 # Per person: whoever is asked for a code already gave the right password. A correct one clears it.
 ACCOUNT_RATE_LIMITS = {"login_failed": "5/15m/key", "reauthenticate": "10/15m/user"}
 MFA_ADAPTER = "accounts.adapters.SecondStepAdapter"
-MFA_SUPPORTED_TYPES = ["totp", "recovery_codes"]
+MFA_SUPPORTED_TYPES = ["totp", "webauthn", "recovery_codes"]
+MFA_PASSKEY_LOGIN_ENABLED = False  # a passkey is the second step, never the only one
 MFA_ALLOW_UNVERIFIED_EMAIL = True  # nobody signs up, so there is no address to verify
 MFA_RECOVERY_CODES_SHOW_ONCE = True
 # Also take the code before and the one after: phones' clocks drift. Each still works only once.

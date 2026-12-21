@@ -295,7 +295,7 @@ details.explain > :last-child { margin-bottom: 14px; }
 details.explain ul, details.explain ol { padding-left: 1.2rem; }
 
 /* Tables --------------------------------------------------------------------------------------- */
-.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.table-wrap { position: relative; overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
 table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .table-wrap > table { border: 0; }
 th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
@@ -310,7 +310,7 @@ td code, li code { color: var(--text); }
 .row-link { color: var(--text); text-decoration: none; }
 .row-link:hover { color: var(--accent-text); }
 .table-wrap form { margin: 0; }
-.table-wrap td form button { margin: 0; }
+.table-wrap td form button, .table-wrap td form button[type="submit"]:last-child { margin: 0; }
 caption { text-align: left; }
 
 /* Badges and statuses -------------------------------------------------------------------------- */

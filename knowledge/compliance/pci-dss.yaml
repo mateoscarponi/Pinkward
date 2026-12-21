@@ -83,7 +83,7 @@ controls:
     note: Only a scan by a PCI-approved scanning vendor (ASV) counts; the platform's checks help between them.
   - id: "11.5.1"
     title: Intrusion detection or prevention watches the network
-    evidence: [drill]
+    evidence: [drill, "change:tripwire-touched"]
   - id: "11.6.1"
     title: Somebody is warned when a payment page is changed without approval
     evidence: ["change:page-script-new", "change:page-tampered"]

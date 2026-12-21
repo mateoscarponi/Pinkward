@@ -39,6 +39,7 @@ from disclosure.models import ResearchReport
 from dmarc.models import MailDomain, Report
 from drills.models import Drill
 from integrations.models import Integration
+from intel.models import Tripwire
 from inventory.management.commands.load_training_data import DEFAULT_NAMES
 from inventory.models import Asset, ImportBatch
 from leaks.models import LeakedLogins
@@ -250,6 +251,7 @@ def object_ids(org) -> dict:
         "leak_id": _first(LeakedLogins, check_of__organization=org),
         "fact_id": _first(BrandFact, organization=org),
         "page_id": _first(WatchedPage, organization=org),
+        "tripwire_id": _first(Tripwire, organization=org),
         "file_id": _first(PackageFile, organization=org),
         "name_id": _first(PackageName, file__organization=org),
         "receipt_id": _first(Receipt, organization=org),

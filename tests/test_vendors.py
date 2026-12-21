@@ -213,7 +213,7 @@ def test_the_load_reports_the_file_name(tmp_path):
 
 
 def test_register_findings_are_recorded_change_types():
-    assert {findings.EXPIRED, findings.UNREVIEWED} == RECORDED
+    assert set(findings.TYPES) <= set(RECORDED)
     kind = resolve("change:vendor-access-expired:12")
     assert kind is not None
     assert kind.recorded
@@ -495,7 +495,7 @@ def test_a_register_finding_is_never_retested(org, monkeypatch):
     lifecycle.schedule_retest(finding, now=timezone.now())
     assert finding.retest_due_at is None
     assert "vendor register" in finding.retest_note
-    with pytest.raises(ValidationError, match="vendor access register"):
+    with pytest.raises(ValidationError, match="vendor register"):
         engine.retest(finding, user=org.admin)
     probed = []
     monkeypatch.setattr(engine, "retest", lambda *args, **kwargs: probed.append(args))

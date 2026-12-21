@@ -2,7 +2,8 @@
 
 A SIEM, a sensor or a log forwarder sends its alerts here as plain syslog (RFC 5424 or the older
 RFC 3164 format, over UDP or TCP). Any message that contains ``PINKWARD-DRILL <token>`` confirms
-that drill as detected. Nothing else is stored.
+that drill as detected. A line with ``PINKWARD-DECOY <token> <address>``, from the organization's
+own web server, is a touch of a tripwire (ADR 0031). Nothing else is stored.
 
 Syslog has no authentication, so three things keep it honest:
 
@@ -22,6 +23,7 @@ from django.conf import settings
 from django.db import close_old_connections, connections
 
 from core import ratelimit
+from intel import tripwires
 
 from . import services
 from .models import Drill
@@ -52,7 +54,10 @@ def handle_message(raw: bytes, source: str, networks) -> int:
     """Confirm the drills named in one syslog message. Returns how many were confirmed."""
     if not is_allowed(source, networks):
         return 0
-    if not ratelimit.hit(f"drill-syslog:{source}", limit=600, window_seconds=60):
+    # Apart from the drills: a flood on a fake page must not hide the alert of a drill.
+    is_decoy = b"PINKWARD-DECOY " in raw[:MAX_MESSAGE]
+    bucket = "decoy-syslog" if is_decoy else "drill-syslog"
+    if not ratelimit.hit(f"{bucket}:{source}", limit=600, window_seconds=60):
         return 0
     # Receiver threads must drop stale connections, but never inside a transaction: there,
     # closing would break the caller's connection (PostgreSQL really closes it; in-memory SQLite
@@ -62,6 +67,9 @@ def handle_message(raw: bytes, source: str, networks) -> int:
         close_old_connections()
     confirmed = 0
     try:
+        if is_decoy:
+            tripwires.from_log(raw[:MAX_MESSAGE].decode("utf-8", errors="replace"))
+            return 0
         for token in services.tokens_in(raw[:MAX_MESSAGE]):
             drill = Drill.objects.filter(token=token, status=Drill.Status.LAUNCHED).first()
             if drill is not None:

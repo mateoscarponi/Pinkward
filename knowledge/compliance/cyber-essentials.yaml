@@ -86,3 +86,4 @@ unmapped:
   "change:dmarc-sender-failing": No theme names mail records.
   "change:page-tampered": No theme is about what a web page shows.
   "change:page-script-new": No theme is about what a web page shows.
+  "change:tripwire-touched": No theme is about alarms or watching the network.

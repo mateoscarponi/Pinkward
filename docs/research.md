@@ -852,6 +852,25 @@ Checked on 2026-12-20 against the publishers' pages.
 - `D48.5` *Verified*, *Declared* and *Not checked* are never mixed in one answer, and a clean look counts only when everything proven was looked at lately (ADR 0027).
 - `D48.6` No export in OSCAL for now: one page to print and one JSON file are enough to answer a questionnaire.
 
+## 49. Tripwires: fake paths, files and keys
+
+Checked on 2026-12-20.
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R49.1 | [MCP configuration token](https://docs.canarytokens.org/guide/mcp-token) | Thinkst Canary | read 2026-12-20 | V | The idea of a fake list of tools, kept in a file such as `mcp.json`, that alerts when a client connects. Only the idea: no code or text was used. |
+| R49.2 | [About secret scanning](https://docs.github.com/en/code-security/secret-scanning/introduction/about-secret-scanning) | GitHub | read 2026-12-20 | V | When a key with a partner's format is found, the partner is told so that it can cancel it. A fake key in such a format would send noise to a company that has nothing to do with it. |
+| R49.3 | [Hacking Back the AI-Hacker](https://arxiv.org/abs/2410.20911) | Pasquini, Kornaropoulos, Ateniese | 2024-10-28 | V | Read the abstract. Decoys can answer an attacker's AI agent with orders that confuse it or open its computer. It works, and it is what Pinkward refuses to do. |
+| R49.4 | [Credentials In Files (T1552.001)](https://attack.mitre.org/techniques/T1552/001/) | MITRE ATT&CK | read 2026-12-20 | V | Attackers who get in look for keys and passwords in files. Mitigations M1047 and M1022. |
+| R49.5 | [Log module](https://nginx.org/en/docs/http/ngx_http_log_module.html), [syslog](https://nginx.org/en/docs/syslog.html) and [rewrite module](https://nginx.org/en/docs/http/ngx_http_rewrite_module.html) | nginx | read 2026-12-20 | V | One page can write its own log line to a syslog server over UDP; `return 444` closes the connection with no answer. |
+
+**Design decisions.**
+- `D49.1` A tripwire leads only to the organization's own platform. The answer is one fixed refusal for every token, real or not (ADR 0031).
+- `D49.2` The fake key is of a gateway that does not exist, in no company's format (R49.2).
+- `D49.3` A touch of something public is background. A touch of something hidden is a problem that only a person closes.
+- `D49.4` No answer ever carries orders for the visitor's AI agent (R49.3). It is now a hard limit in `ETHICS.md`.
+- `D49.5` The web server sends only the token and an address, never the visitor's words (R49.5).
+
 ---
 
 ## Glossary

@@ -66,6 +66,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Tripwires, under Traps for attackers: a fake page, a fake list of tools for AI assistants or a fake
+  AI key that you hide in a place of yours, and a problem to look into when somebody uses it
+  (ADR 0031). No striking back is now a hard limit in `ETHICS.md`.
 - Your web pages: Pinkward reads the pages you choose once a day, inside your signed rules, and tells
   you when it sees signs that somebody changed them: links or spam in hidden parts, pages that
   differ for search engines, hidden orders for AI assistants (ADR 0024). It also lists their scripts,

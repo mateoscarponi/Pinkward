@@ -9,7 +9,7 @@ from django.utils import timezone
 from core.audit import record
 
 from .importers import LineError, parse_jsonl
-from .models import DecoyEvent
+from .models import DecoyEvent, TripwireTouch
 
 
 @transaction.atomic
@@ -48,7 +48,8 @@ def import_decoy_events(organization, lines, *, user=None, request=None) -> dict
 
 
 def purge_old_events() -> int:
-    """Delete decoy events older than the retention period; 0 or less keeps every event.
+    """Delete decoy events and touches of tripwires older than the retention period; 0 or less
+    keeps every one.
 
     The purge runs unattended every day, so a missing or mistyped setting must never become
     "delete all the evidence", the same rule as the audit log.
@@ -57,4 +58,5 @@ def purge_old_events() -> int:
         return 0
     cutoff = timezone.now() - timedelta(days=settings.DECOY_EVENT_RETENTION_DAYS)
     deleted, _ = DecoyEvent.objects.filter(occurred_at__lt=cutoff).delete()
-    return deleted
+    touches, _ = TripwireTouch.objects.filter(last_at__lt=cutoff).delete()
+    return deleted + touches

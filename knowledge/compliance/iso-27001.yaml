@@ -81,7 +81,7 @@ controls:
       - "change:mail-servers-changed"
   - id: A.8.16
     title: Watch networks and systems for unusual behaviour
-    evidence: [drill, "change:dmarc-spoofing", "change:page-tampered"]
+    evidence: [drill, "change:dmarc-spoofing", "change:page-tampered", "change:tripwire-touched"]
   - id: A.8.20
     title: Secure and control networks and the devices on them
     evidence: [service, "change:cloud-firewall-open"]

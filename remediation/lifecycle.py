@@ -35,7 +35,7 @@ from django.utils import timezone
 
 from core.audit import record
 from inventory.models import visible
-from knowledge.changes import is_recorded
+from knowledge.changes import how_it_closes
 
 from . import combinations, history, sla
 from .models import Finding, ResponseTargets, RiskAcceptance
@@ -220,12 +220,10 @@ def _next_window(policy, now: datetime) -> datetime:
 
 def schedule_retest(finding, *, now) -> None:
     """Plan a retest of ``finding`` (in place): when it can run, or why it cannot."""
-    if is_recorded(finding.fingerprint_id):
-        # Nothing to test: it follows what people record (ADR 0018).
+    if closes := how_it_closes(finding.fingerprint_id):
+        # Nothing to test: it follows what people record (ADR 0018, ADR 0031).
         finding.retest_due_at = None
-        finding.retest_note = (
-            "No retest: it closes when the access is reviewed or ended in the vendor register."
-        )
+        finding.retest_note = f"No retest: it closes when {closes}."
         return
     asset = finding.asset
     if asset.cloud_account_id is not None:
@@ -342,10 +340,8 @@ def run_due_retests(now=None) -> dict[str, int]:
     organizations = {}
     accounts = {}
     for finding in due:
-        if is_recorded(finding.fingerprint_id):
-            note = (
-                "No retest: it closes when the access is reviewed or ended in the vendor register."
-            )
+        if closes := how_it_closes(finding.fingerprint_id):
+            note = f"No retest: it closes when {closes}."
         elif finding.asset.cloud_account_id is not None:
             accounts[finding.asset.cloud_account_id] = finding.asset.cloud_account
             note = "Checked again by a check of its cloud account."

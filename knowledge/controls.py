@@ -90,7 +90,7 @@ def evidence_kinds() -> dict[str, str]:
     the vendor register says so."""
     from posture.checks import CHECKS
 
-    from .changes import PREFIX, RECORDED, TYPES, resolve
+    from .changes import PREFIX, TYPES, resolve
 
     kinds = dict(BASE_EVIDENCE)
     for check_id, check in CHECKS.items():
@@ -100,7 +100,7 @@ def evidence_kinds() -> dict[str, str]:
             name = _lower_first(resolve(PREFIX + type_id).name)
             kinds[f"change:{type_id}"] = (
                 f"the vendor access register shows a {name}"
-                if type_id in RECORDED
+                if type_id.startswith("vendor-access-")
                 else f"a change found by monitoring: {name}"
             )
     return kinds

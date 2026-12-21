@@ -135,6 +135,7 @@ class Command(BaseCommand):
                 from dmarc.training import record_training_reports
                 from insurance.training import record_training_declarations
                 from integrations.training import record_training_integrations
+                from intel.training import record_training_tripwires
                 from leaks.training import record_training_leaks
                 from lookalikes.training import record_training_check
                 from monitoring.training import record_training_history
@@ -163,6 +164,8 @@ class Command(BaseCommand):
                     self.stdout.write("Package names: two dependency files, already read.")
                 if record_training_pages(organization, user):
                     self.stdout.write("Your web pages: two pages, read twice a week apart.")
+                if record_training_tripwires(organization, user):
+                    self.stdout.write("Tripwires: one that robots touch and one that matters.")
                 if record_training_search(organization, user):
                     self.stdout.write("Find my networks: recorded registry and routing records.")
                 if record_training_sweep(organization):

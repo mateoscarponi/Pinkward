@@ -101,7 +101,7 @@ controls:
       - "check:headers"
   - id: 4.B
     title: Notice when something bad is going on
-    evidence: [drill]
+    evidence: [drill, "change:tripwire-touched"]
 
 unmapped:
   rules-of-engagement: Your own signed tests are not the independent experts that goal 2.C asks for.

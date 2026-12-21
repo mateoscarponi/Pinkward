@@ -97,7 +97,7 @@ attack path map's, is the platform's own and is pinned by its hash (ADR 0017).
 | `vendors` | The vendor access register: vendors, their ways in, reviews, reminders, findings for lapsed accesses, evidence files kept and never opened | 25 |
 | `consulting` | Consultants across organizations: grants that each organization gives, the portfolio, the daily close of lapsed grants | 26 |
 | `detection` | Suricata and Sigma rule generation | 5 |
-| `intel` | Decoy event import, STIX 2.1 export | 5, 16 |
+| `intel` | Decoy event import, STIX 2.1 export, tripwires ([ADR 0031](adr/0031-tripwires.md)) | 5, 16 |
 
 ## Tenancy, roles and accounts
 

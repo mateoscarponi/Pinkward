@@ -33,6 +33,11 @@ decision record where there is one; [`design.md`](design.md) describes the archi
   hidden orders for AI assistants. It lists the scripts of each page, asks who answers for them and
   why, and warns when a new one appears or an integrity hash changes, as PCI DSS asks for payment
   pages. It never contacts the sites your pages use, and it says what it cannot see.
+- **Tells you when somebody uses something fake.** Make a fake page of your site, a fake list of tools
+  for AI assistants or a fake AI key, and hide it in a place of yours. If somebody uses the hidden
+  ones, it opens a problem that a person closes with a note; robots that try public pages are shown as
+  background. Everybody gets the same short refusal, nothing they send is kept, and Pinkward never
+  strikes back ([ADR 0031](adr/0031-tripwires.md)).
 - **Looks at the names of the packages in your software.** Upload `requirements.txt`,
   `pyproject.toml`, `poetry.lock`, `uv.lock`, `package.json` or `package-lock.json` and see names
   nobody has published (made up, or private and unprotected), private names a stranger could take

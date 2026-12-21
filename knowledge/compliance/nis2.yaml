@@ -1,0 +1,97 @@
+# NIS2 (ADR 0016): which measures of Article 21(2) the platform's evidence speaks to. Reviewed as
+# data, validated at start-up and in CI.
+#
+# Identifiers are the directive's own points. Every title is our own short description, not the
+# directive's text: read the directive, and the law of your country, for what a point asks. A
+# point listed here is one a piece of evidence supports (a fix, a passed check) or works against
+# (an open finding, a failed check); the platform never says one is met.
+#
+# evidence: the kinds of evidence that count, as named in knowledge/controls.py.
+# note:     shown with the point when the evidence says less than its title suggests.
+# unmapped: the kinds of evidence this framework has no point for, and why.
+version: 1
+
+framework:
+  id: nis2
+  name: NIS2, Article 21(2)
+  edition: Directive (EU) 2022/2555, December 2022
+  owner: European Union
+  source: https://eur-lex.europa.eu/eli/dir/2022/2555/oj
+  checked: "2026-12-20"
+  about: >
+    The ten kinds of measures the directive asks of essential and important entities, in
+    proportion to their size and risk. What binds you is the law of your country and, for some
+    digital services, Regulation (EU) 2024/2690: neither is mapped here. Points (a), about
+    policies, and (c), about backups and crises, cannot be seen from outside.
+
+controls:
+  - id: 21(2)(b)
+    title: Notice incidents and deal with them
+    evidence: [drill, "change:dmarc-spoofing", "change:lookalike-domain"]
+    note: Shows whether alarms go off and what was noticed, not how your team answers.
+  - id: 21(2)(d)
+    title: Look after the risk that direct suppliers bring
+    evidence:
+      - vendor-register
+      - vendor-assurance
+      - vendor-agreement
+      - "change:vendor-access-expired"
+      - "change:vendor-access-unreviewed"
+    note: Counts only what people wrote or uploaded in the vendor register.
+  - id: 21(2)(e)
+    title: Keep systems safe from purchase to retirement, and handle their flaws
+    evidence:
+      - known-vulnerability
+      - verified-fix
+      - "change:end-of-support"
+      - "check:security_txt"
+      - "check:headers"
+      - "change:name-servers-changed"
+      - "change:mail-servers-changed"
+  - id: 21(2)(f)
+    title: Test whether the measures you took really work
+    evidence: [rules-of-engagement, drill, verified-fix]
+    note: Covers only what the platform tests from outside.
+  - id: 21(2)(g)
+    title: Keep up the everyday basics, and teach them to people
+    evidence:
+      - service
+      - data-store
+      - "change:cloud-firewall-open"
+      - "change:cloud-database-public"
+      - "check:spf"
+      - "check:spf_lookups"
+      - "check:dkim"
+      - "check:dmarc"
+      - "change:dmarc-sender-failing"
+    note: The platform sees none of the training.
+  - id: 21(2)(h)
+    title: Decide how encryption is used, and use it
+    evidence:
+      - "check:tls"
+      - "check:caa"
+      - "check:mta_sts"
+      - "check:dnssec"
+      - "change:certificate-expiring"
+  - id: 21(2)(i)
+    title: Know your systems, and who among your people may reach them
+    evidence:
+      - inventory
+      - access-service
+      - vendor-register
+      - "change:new-host"
+      - "change:not-in-inventory"
+      - "change:cloud-storage-public"
+      - "change:cloud-ai-keys"
+      - "change:vendor-access-expired"
+      - "check:dangling_cname"
+      - "check:domain_expiry"
+  - id: 21(2)(j)
+    title: Ask for a second proof at sign-in, and protect how people talk
+    evidence: [access-service, "check:mta_sts"]
+    note: The platform sees a way in from the internet; it cannot tell whether a second step is asked.
+
+unmapped:
+  "check:tls_reports": Reports about failed deliveries are not one of the measures.
+  "check:dmarc_reports": Reports about mail are not one of the measures.
+  "check:bimi": A brand logo in inboxes is not a security measure.

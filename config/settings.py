@@ -82,6 +82,7 @@ INSTALLED_APPS = [
     "packages",
     "leaks",
     "receipts",
+    "insurance",
 ]
 
 MIDDLEWARE = [

@@ -1,4 +1,4 @@
-"""HIPAA, PCI DSS, SOC 2 and ISO/IEC 27001 mappings and their report (ADR 0016)."""
+"""The mappings to frameworks beyond NIST CSF and CIS and their report (ADR 0016)."""
 
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ from scopes.models import Scope
 from tests.test_inventory_import import verified_scope
 from tests.test_validation import sign
 
-ORDER = ["hipaa", "pci-dss", "soc2", "iso-27001"]
+ORDER = ["hipaa", "pci-dss", "soc2", "iso-27001", "nis2", "cisa-cpg", "cyber-essentials"]
 
 
 def _file(name: str) -> dict:
@@ -39,7 +39,7 @@ def _file(name: str) -> dict:
 # --- The data ----------------------------------------------------------------------------------
 
 
-def test_the_four_frameworks_load_and_account_for_every_kind_of_evidence():
+def test_the_frameworks_load_and_account_for_every_kind_of_evidence():
     loaded = controls.load()
     assert [f.id for f in loaded] == ORDER
     kinds = controls.evidence_kinds()
@@ -88,6 +88,20 @@ def test_titles_are_our_own_words_not_the_frameworks_short_titles():
         "audit controls",
         "risk analysis",
         "risk management",
+        "incident handling",
+        "supply chain security",
+        "manage organizational assets",
+        "mitigate known vulnerabilities",
+        "implement the principles of least privilege",
+        "utilize strong encryption",
+        "enable email security",
+        "establish change management processes",
+        "secure internet-facing devices",
+        "identify adverse events",
+        "firewalls",
+        "secure configuration",
+        "security update management",
+        "user access control",
     }
     for framework in controls.frameworks():
         for control in framework.controls:
@@ -137,6 +151,9 @@ def test_each_framework_checks_the_shape_of_its_own_identifiers():
         ("pci-dss.yaml", "13.1.1"),
         ("soc2.yaml", "CC10.1"),
         ("soc2.yaml", "A1.2"),  # only the common criteria are mapped
+        ("nis2.yaml", "21(2)(k)"),
+        ("cisa-cpg.yaml", "3.T"),
+        ("cyber-essentials.yaml", "E.6"),
     ]:
         data = _file(name)
         data["controls"][0]["id"] = bad
@@ -216,9 +233,17 @@ def test_an_item_lists_the_controls_it_counts_for():
         "pci_dss": "4.2.1",
         "soc2": "CC6.7",
         "iso_27001": "A.8.24",
+        "nis2": "21(2)(h)",
+        "cisa_cpg": "3.K",
+        "cyber_essentials": "",
     }
     check = frameworks.for_check("security_txt")
-    assert [f["id"] for f in check["compliance"]] == ["soc2", "iso-27001"]
+    assert [f["id"] for f in check["compliance"]] == [
+        "soc2",
+        "iso-27001",
+        "nis2",
+        "cisa-cpg",
+    ]
     found = compliance.empty()
     compliance.add(found, [], {"type": "finding"}, side="met")
     assert found == compliance.empty()  # an item with no kind of evidence counts for nothing

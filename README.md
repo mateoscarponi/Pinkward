@@ -50,7 +50,7 @@ It follows one loop, from "is this ours?" to "it is fixed, and here is the proof
 | **Check** | Mail authentication (SPF, DKIM, DMARC, MTA-STS) and who sends mail in your name, TLS, web security headers, DNSSEC and dangling DNS records, each with the first fix. Graded tests (four levels, signed rules of engagement, an egress guard) on what you own. |
 | **Prioritise** | Ranks findings with CISA's Known Exploited Vulnerabilities catalog, FIRST's EPSS, exposure and human impact, in a transparent model that shows its points. Exposure chains and an attack path map show how problems connect. |
 | **Fix** | Plain-language steps, deadlines per priority, risk acceptance that needs a second administrator, tickets in GitHub, Jira, Slack or Teams kept in step both ways, and an optional assistant that cites the knowledge base for every sentence. |
-| **Prove it's fixed** | A retest marks a finding *Verified fixed* with evidence. A hash-chained activity record, evidence packs with a SHA-256 manifest, and reports mapped to NIST CSF 2.0, CIS Controls v8, HIPAA, PCI DSS, SOC 2 and ISO/IEC 27001. |
+| **Prove it's fixed** | A retest marks a finding *Verified fixed* with evidence. A hash-chained activity record, evidence packs with a SHA-256 manifest, and reports mapped to NIST CSF 2.0, CIS Controls v8, HIPAA, PCI DSS, SOC 2, ISO/IEC 27001, NIS2, CISA CPG 2.0 and UK Cyber Essentials. |
 | **Defend and coordinate** | Detection drills by ATT&CK technique, Suricata and Sigma rules, notices to third parties with two-person approval, a register of vendor remote access, and a consultant mode for the security providers who advise you. |
 
 It covers web sites, mail, remote access, databases and cloud services, and the cameras, building,
@@ -248,7 +248,7 @@ Version 0.1.0, before 1.0. Every area below is built and tested (over 1,200 test
 | Remediation assistant: cited drafts from the knowledge base, built-in, hosted or local model, redaction, checks and evals in CI | Done |
 | Cloud connector, AWS first: read-only role with an external ID, public storage, open firewall rules, public addresses and databases, verified fixes | Done |
 | Ticket and chat integrations: GitHub Issues, Jira, Slack, Teams and signed webhooks, kept in step both ways, retest before closing | Done |
-| Compliance mapping: HIPAA Security Rule, PCI DSS 4.0.1, SOC 2 and ISO/IEC 27001:2022 Annex A, guidance not certification | Done |
+| Compliance mapping: HIPAA Security Rule, PCI DSS 4.0.1, SOC 2, ISO/IEC 27001:2022 Annex A, NIS2 Article 21, CISA CPG 2.0 and UK Cyber Essentials, guidance not certification | Done |
 | Attack path map: hosts, services, problems and exposure chains as a graph, keyboard use, filters, own script pinned by its hash | Done |
 | Vendor remote access register: ways in, reviews, reminders, findings for lapsed accesses, evidence kept and never opened | Done |
 | Consultant mode: grants per organization, never administrator, until a date; portfolio; isolation tests over every organization URL | Done |

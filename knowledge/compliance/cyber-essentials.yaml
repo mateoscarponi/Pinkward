@@ -1,0 +1,83 @@
+# UK Cyber Essentials (ADR 0016): which of its themes the platform's evidence speaks to. Reviewed as
+# data, validated at start-up and in CI.
+#
+# The document does not number its requirements, only the five themes of its section E, so an
+# identifier here is that section and the theme's number. Every title is our own short description:
+# read the document, which is Crown copyright, for what a theme asks. A theme listed here is one a
+# piece of evidence supports (a fix, a passed check) or works against (an open finding, a failed
+# check); the platform never says one is met.
+#
+# evidence: the kinds of evidence that count, as named in knowledge/controls.py.
+# note:     shown with the theme when the evidence says less than its title suggests.
+# unmapped: the kinds of evidence this framework has no theme for, and why.
+version: 1
+
+framework:
+  id: cyber-essentials
+  name: UK Cyber Essentials
+  edition: Requirements for IT Infrastructure v3.3, April 2026
+  owner: National Cyber Security Centre (UK)
+  source: https://www.ncsc.gov.uk/cyberessentials/resources
+  checked: "2026-12-20"
+  about: >
+    Five themes of basic protection. The numbers are those of section E of the document, which
+    does not number each requirement. Theme 5, protection from malware, cannot be seen from
+    outside. Only a certification body can give the certificate.
+
+controls:
+  - id: E.1
+    title: Let the internet reach only what must be reachable
+    evidence:
+      - service
+      - access-service
+      - data-store
+      - "change:cloud-firewall-open"
+      - "change:cloud-database-public"
+    note: The platform cannot tell whether an open service has a written reason and an approval.
+  - id: E.2
+    title: Set systems up with nothing extra and nothing open by default
+    evidence: [service, data-store, "change:cloud-storage-public"]
+    note: Default passwords are not tested; the platform never tries to sign in.
+  - id: E.3
+    title: Run software its maker still fixes, and install serious fixes within 14 days
+    evidence: [known-vulnerability, verified-fix, "change:end-of-support"]
+    note: The 14 days run from the day the fix comes out, not from the day the platform saw the problem.
+  - id: E.4
+    title: Give accounts only to those who need them, with a second step for cloud services
+    evidence:
+      - access-service
+      - vendor-register
+      - "change:vendor-access-expired"
+      - "change:vendor-access-unreviewed"
+      - "change:cloud-ai-keys"
+    note: The platform cannot see your accounts, nor whether a second step is asked.
+
+unmapped:
+  inventory: The document says a list of systems helps with every theme, but does not make it one.
+  drill: No theme is about alarms or watching the network.
+  rules-of-engagement: No theme asks for rules for tests.
+  vendor-assurance: No theme asks for reports about suppliers.
+  vendor-agreement: No theme asks for agreements with suppliers.
+  "check:spf": No theme names mail records.
+  "check:spf_lookups": No theme names mail records.
+  "check:dkim": No theme names mail records.
+  "check:dmarc": No theme names mail records.
+  "check:dmarc_reports": No theme names mail records.
+  "check:mta_sts": No theme names mail records.
+  "check:tls_reports": No theme names mail records.
+  "check:bimi": A brand logo in inboxes is not a protection.
+  "check:caa": No theme is about certificates.
+  "check:tls": No theme is about encryption on web sites.
+  "check:dnssec": No theme asks for signed DNS answers.
+  "check:headers": No theme names the headers of a web site.
+  "check:security_txt": No theme asks for a public way to report flaws.
+  "check:domain_expiry": No theme is about the registration of domains.
+  "check:dangling_cname": No theme is about DNS records.
+  "change:new-host": A list of systems is not one of the themes.
+  "change:not-in-inventory": A list of systems is not one of the themes.
+  "change:name-servers-changed": No theme is about DNS records.
+  "change:mail-servers-changed": No theme is about DNS records.
+  "change:certificate-expiring": No theme is about certificates.
+  "change:lookalike-domain": No theme is about the names other people register.
+  "change:dmarc-spoofing": No theme is about forged mail.
+  "change:dmarc-sender-failing": No theme names mail records.

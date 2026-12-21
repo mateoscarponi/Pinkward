@@ -195,11 +195,11 @@ This is a self-review against the areas covered by OWASP ASVS 5.0, not a formal 
   signatures are checked against GitHub's and Jira's published test values, and Standard Webhooks
   signatures against the specification's definition. No test reaches GitHub, Jira, Slack or Teams:
   how a real tracker's workflow and limits behave has not been tried yet.
-- **Compliance mapping.** Every identifier in the four framework files matches its framework's
+- **Compliance mapping.** Every identifier in the framework files matches its framework's
   shape, every kind of evidence is accounted for in each file, and the report orders each
   framework's controls by state and by the explainable model's priority
   (`test_each_framework_shows_open_problems_first_by_priority`). Whether each control is the right
-  one for its evidence is our reading of the official sources (R15.1 to R15.5); no auditor has
+  one for its evidence is our reading of the official sources (R15.1 to R15.5, R48.1 to R48.3); no auditor has
   reviewed it.
 - **Attack path map.** No two nodes of a column overlap, every service sits between its problems,
   and the path through a node is the same in the server and in the script (`path_of`). Measured in
@@ -262,7 +262,7 @@ deployments to be validated.
   Jira project with its own workflow, and a Slack and a Teams channel. Jira tokens belong to the
   platform's own operator: a hosted offering for several companies would need an OAuth 2.0 app
   first (R14.3).
-- The HIPAA, PCI DSS, SOC 2 and ISO/IEC 27001 mappings (ADR 0016) are our own reading of the
+- The mappings to the seven frameworks beyond NIST CSF and CIS (ADR 0016) are our own reading of the
   official sources and have not been reviewed by a Qualified Security Assessor, a CPA firm or a
   certification body. The PCI DSS and SOC 2 documents were not downloaded (a licence agreement and
   a download stand in the way): their identifiers were checked against the publishers' other

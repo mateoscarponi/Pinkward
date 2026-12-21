@@ -125,10 +125,11 @@ def _add_monitoring_history(user) -> None:
 
 
 def _add_lookalikes(user) -> None:
-    """Give the logistics training scenario its look-alike domains and the assistants' answers,
-    once, also in a database created before they existed."""
+    """Give the logistics training scenario its look-alike domains, the assistants' answers and
+    what people wrote down, once, also in a database created before they existed."""
     from brandaudit.training import record_training_answers
     from disclosure.training import record_training_disclosure
+    from insurance.training import record_training_declarations
     from inventory.management.commands.load_training_data import DEFAULT_NAMES
     from leaks.training import record_training_leaks
     from lookalikes.training import record_training_check
@@ -141,6 +142,7 @@ def _add_lookalikes(user) -> None:
         record_training_answers(organization, user)
         record_training_disclosure(organization, user)
         record_training_leaks(organization, user)
+        record_training_declarations(organization, user)
 
 
 def _add_packages(user) -> None:

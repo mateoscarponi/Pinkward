@@ -731,6 +731,27 @@ Checked on 2026-12-20 against the publisher's pages.
 - `D37.3` No leaked password is searched, bought, kept or tried, not even to see if it still works. Nothing here feeds the login test of level 3.
 - `D37.4` The page says how many breaches were published since the last look, because one look grows old.
 
+## 48. Three more frameworks, and what insurers ask
+
+Checked on 2026-12-20 against the publishers' pages.
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R48.1 | [Directive (EU) 2022/2555](https://eur-lex.europa.eu/eli/dir/2022/2555/oj), read in the [copy of the EU Publications Office](http://publications.europa.eu/resource/celex/32022L2555) | European Union | 2022-12-14 | V | The ten points (a) to (j) of Article 21(2), and that measures are proportionate. |
+| R48.2 | [Goals](https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0) and [report](https://www.cisa.gov/sites/default/files/2025-12/CPG_Report_2.0_508c.pdf), version 2.0 | CISA | December 2025 | V | 34 goals, 1.A to 6.A, and what each one covers. Voluntary. Goal 2.C asks for outside experts; 3.S covers what faces the internet. |
+| R48.3 | [Requirements for IT Infrastructure v3.3](https://www.ncsc.gov.uk/sites/default/files/2026-11/Cyber-Essentials-Requirements-for-IT-Infrastructure-v3-3.pdf) | NCSC (UK) | April 2026 | V | Section E numbers five themes, not each requirement. Serious fixes within 14 days of release. Backups are advised, not required. Crown copyright. |
+| R48.4 | [Terms of use](https://www.cisecurity.org/terms-of-use-for-non-member-cis-products) | CIS | read 2026-12-20 | V | The CIS Controls are under CC BY-NC-ND 4.0, and the terms refuse works derived from any of their components. |
+| R48.5 | [Critical security findings](https://www.coalitioninc.com/blog/critical-security-findings) | Coalition | read 2026-12-20 | V | An insurer scans whoever applies. Management panels, Remote Desktop and its gateways, and Exchange servers must be dealt with before it covers them. |
+| R48.6 | [Cyber questions](https://developers.at-bay.com/docs/cyber-questions) | At-Bay | read 2026-12-20 | V | The form asks about a second step for mail and remote access, backups and where they are, protection of computers, mail filtering and the VPN. |
+
+**Design decisions.**
+- `D48.1` Three new files with the rules of ADR 0016: identifiers, our own words, every kind of evidence mapped or refused with a reason.
+- `D48.2` CIS Implementation Group 1 is left out: which safeguards belong to it is part of a work that does not allow derived ones.
+- `D48.3` National laws that apply NIS2, and Regulation (EU) 2024/2690, are not mapped, and the report says so.
+- `D48.4` The questions are in our own words, with no insurer's text or numbers, and in the order of R48.5: what a scan finds first, then what only people know.
+- `D48.5` *Verified*, *Declared* and *Not checked* are never mixed in one answer, and a clean look counts only when everything proven was looked at lately (ADR 0027).
+- `D48.6` No export in OSCAL for now: one page to print and one JSON file are enough to answer a questionnaire.
+
 ---
 
 ## 40. Signatures and receipts of a fix

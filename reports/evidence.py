@@ -4,8 +4,10 @@
 * ``findings.csv`` and ``posture-checks.csv``;
 * ``evidence/nist-csf-2.0/<subcategory>.json`` and ``evidence/cis-controls-v8/control-NN.json``:
   every piece of evidence for and against each outcome and control;
-* ``evidence/<framework>/<control>.json`` for HIPAA, PCI DSS, SOC 2 and ISO/IEC 27001 (ADR 0016):
-  the same for each control the platform's evidence speaks to, marked as guidance;
+* ``evidence/<framework>/<control>.json`` for each file of ``knowledge/compliance/``
+  (ADR 0016): the same for each control the platform's evidence speaks to, marked as guidance;
+* ``insurance.json``: the questions insurers ask, each one verified, declared by a person or not
+  checked (ADR 0027);
 * ``audit/chain.json``: the verification of the organization's audit chain, with its head hash;
 * ``manifest.json``: the SHA-256 and size of every file, and the audit chain's head;
 * ``SHA256SUMS``: the same hashes, for ``sha256sum -c SHA256SUMS``.
@@ -27,6 +29,7 @@ from django.template.loader import render_to_string
 from django.utils import timezone
 
 from core import audit_chain
+from insurance import services as insurance
 from knowledge import controls
 
 from . import compliance, exports, services
@@ -76,6 +79,7 @@ def build(organization) -> tuple[bytes, dict]:
         "posture-checks.csv": exports.csv_text(services.checks_export(organization)).encode(
             "utf-8"
         ),
+        "insurance.json": _json(insurance.report(organization)),
         "audit/chain.json": _json(chain),
     }
     for code, row in found["csf"].items():

@@ -1,0 +1,105 @@
+# CISA Cross-Sector Cybersecurity Performance Goals (ADR 0016): which goals the platform's evidence
+# speaks to. Reviewed as data, validated at start-up and in CI.
+#
+# Identifiers are CISA's own. Every title is our own short description, not CISA's: read the goals
+# for what each one asks. A goal listed here is one a piece of evidence supports (a fix, a passed
+# check) or works against (an open finding, a failed check); the platform never says one is met.
+#
+# evidence: the kinds of evidence that count, as named in knowledge/controls.py.
+# note:     shown with the goal when the evidence says less than its title suggests.
+# unmapped: the kinds of evidence this framework has no goal for, and why.
+version: 1
+
+framework:
+  id: cisa-cpg
+  name: CISA Cybersecurity Performance Goals
+  edition: Version 2.0, December 2025
+  owner: Cybersecurity and Infrastructure Security Agency (US)
+  source: https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0
+  checked: "2026-12-20"
+  about: >
+    A short list of 34 first steps for organizations of any size, voluntary, that CISA calls a
+    floor and not a ceiling. Nobody certifies them.
+
+controls:
+  - id: 1.D
+    title: Contracts make vendors tell you about their incidents and flaws
+    evidence: [vendor-agreement]
+    note: Counts an agreement someone uploaded; the platform does not read it.
+  - id: 1.E
+    title: Know the risk of the companies that run your systems for you
+    evidence: [vendor-register, vendor-assurance, "change:vendor-access-unreviewed"]
+    note: Counts every vendor in the register, not only those that run your systems.
+  - id: 2.A
+    title: Keep an up-to-date list of everything you have
+    evidence:
+      - inventory
+      - "change:new-host"
+      - "change:not-in-inventory"
+      - "check:dangling_cname"
+      - "check:domain_expiry"
+    note: The platform lists only what can be seen from the internet.
+  - id: 2.B
+    title: Fix the flaws that are already known, in time
+    evidence: [known-vulnerability, verified-fix, "change:end-of-support"]
+  - id: 2.D
+    title: Give outsiders an easy way to tell you about a flaw
+    evidence: ["check:security_txt"]
+  - id: 3.F
+    title: Ask for a second proof when people sign in
+    evidence: [access-service]
+    note: The platform sees a way in from the internet; it cannot tell whether a second step is asked.
+  - id: 3.H
+    title: Give each account only the access it needs, and look again often
+    evidence:
+      - vendor-register
+      - "change:vendor-access-expired"
+      - "change:vendor-access-unreviewed"
+      - "change:cloud-storage-public"
+      - "change:cloud-ai-keys"
+    note: Covers vendors and cloud accounts, not the accounts of your own people.
+  - id: 3.I
+    title: Keep parts of the network apart, so that one break-in stays small
+    evidence: [data-store, "change:cloud-database-public"]
+    note: Shows only what is wrongly reachable from the internet, not how the inside is divided.
+  - id: 3.K
+    title: Encrypt what travels and what is kept
+    evidence:
+      - "check:tls"
+      - "check:caa"
+      - "check:mta_sts"
+      - "change:certificate-expiring"
+    note: The platform cannot see how data is kept.
+  - id: 3.L
+    title: Make forged and intercepted mail harder
+    evidence:
+      - "check:spf"
+      - "check:spf_lookups"
+      - "check:dkim"
+      - "check:dmarc"
+      - "check:dmarc_reports"
+      - "check:mta_sts"
+      - "check:tls_reports"
+      - "change:dmarc-spoofing"
+      - "change:dmarc-sender-failing"
+  - id: 3.N
+    title: Plan, approve and write down changes to systems
+    evidence: ["change:name-servers-changed", "change:mail-servers-changed"]
+  - id: 3.S
+    title: Put as little as possible on the internet, and look after what stays
+    evidence:
+      - service
+      - access-service
+      - data-store
+      - "change:cloud-firewall-open"
+      - "change:cloud-database-public"
+      - "check:headers"
+  - id: 4.B
+    title: Notice when something bad is going on
+    evidence: [drill]
+
+unmapped:
+  rules-of-engagement: Your own signed tests are not the independent experts that goal 2.C asks for.
+  "change:lookalike-domain": No goal is about the names other people register.
+  "check:dnssec": No goal asks for signed DNS answers.
+  "check:bimi": A brand logo in inboxes is not a goal.

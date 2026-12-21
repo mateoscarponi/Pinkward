@@ -157,10 +157,15 @@ decision record where there is one; [`design.md`](design.md) describes the archi
   evidence behind every outcome and control, and a manifest with the SHA-256 of each file.
 - **Points to the controls your auditors ask about.** The same evidence linked to the HIPAA
   Security Rule (the US health-data rule), PCI DSS 4.0.1 (the payment card industry's standard),
-  SOC 2 (the Trust Services Criteria a CPA firm examines) and ISO/IEC 27001:2022 Annex A: for
+  SOC 2 (the Trust Services Criteria a CPA firm examines), ISO/IEC 27001:2022 Annex A, NIS2
+  Article 21 (the European directive), CISA's performance goals 2.0 and UK Cyber Essentials: for
   each control, open problems first by priority, what fixes and passed checks support, and where
   there is no evidence yet. Identifiers only, in our own words, and always marked as guidance,
   not a certification.
+- **Helps with the insurer's questions, without promising anything.** One page to print answers what
+  insurers usually ask, and says for each line whether Pinkward checked it (where and when), a named
+  person declared it, or nobody knows. It gives no score and never says you can be insured
+  ([ADR 0027](adr/0027-declared-answers.md)).
 - **Asks for more than a password.** A free authenticator app or a passkey (fingerprint, face, PIN
   or security key) gives a second step at sign-in, with recovery codes for the day you lose it. An administrator can ask everyone in the
   organization, consultants included, for it: people get days to prepare, and nobody is locked out.

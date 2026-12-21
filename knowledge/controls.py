@@ -1,10 +1,11 @@
 """Compliance frameworks beyond NIST CSF 2.0 and CIS Controls v8 (ADR 0016).
 
-HIPAA Security Rule, PCI DSS, SOC 2 (common criteria) and ISO/IEC 27001:2022 Annex A each have one
-file in ``compliance/``, reviewed as data like the rest of the knowledge base. A file names the
-framework, its edition and source, and the controls the platform's evidence speaks to: each with
-the framework's own identifier, a title in our own words (never the framework's text) and the
-kinds of evidence that count for or against it. Every kind of evidence is either used or listed
+HIPAA Security Rule, PCI DSS, SOC 2 (common criteria), ISO/IEC 27001:2022 Annex A, NIS2 Article
+21(2), CISA's performance goals and UK Cyber Essentials each have one file in ``compliance/``,
+reviewed as data like the rest of the knowledge base. A file names the framework, its edition and
+source, and the controls the platform's evidence speaks to: each with the framework's own
+identifier, a title in our own words (never the framework's text) and the kinds of evidence that
+count for or against it. Every kind of evidence is either used or listed
 as unmapped, with a reason, so a new check or change type cannot be forgotten in one framework.
 
 The platform never says a control is met: a control has open problems, is supported by fixes and
@@ -43,6 +44,12 @@ IDENTIFIERS = {
     "iso-27001": re.compile(
         r"^A\.(5\.([1-9]|[12]\d|3[0-7])|6\.[1-8]|7\.([1-9]|1[0-4])|8\.([1-9]|[12]\d|3[0-4]))$"
     ),
+    # One of the ten points of Article 21(2).
+    "nis2": re.compile(r"^21\(2\)\([a-j]\)$"),
+    # One of the 34 goals of version 2.0.
+    "cisa-cpg": re.compile(r"^(1\.[A-E]|2\.[A-E]|3\.[A-S]|4\.[AB]|5\.[AB]|6\.A)$"),
+    # One of the five themes of section E: the document does not number its requirements.
+    "cyber-essentials": re.compile(r"^E\.[1-5]$"),
 }
 
 # The kinds of evidence the platform holds, in plain words. Posture checks and surface-change

@@ -1,14 +1,28 @@
 """Video: prove it is fixed (a retest closes a problem only when it proves the fix).
 
-Record it inside the training testing window, 08:00-18:00 UTC. The retest connects to
-192.0.2.30, a documentation address that never answers, so the problem is verified fixed.
+Record it inside the training testing window (``preview_server.py --any-hour``). The retest
+connects to 192.0.2.30, a documentation address that never answers, so the problem is verified fixed.
+It needs a database where nobody retested that problem yet.
 """
 
-from _shared import ORG, Beat, finding_url, record, remember
+from _shared import ORG, Beat, chain, finding_url, record, remember
 
-SETUP, OPEN_RDP = remember(
+FIND_RDP, OPEN_RDP = remember(
     "rdp", lambda page, base: finding_url(page, base, "Remote Desktop (RDP)", "192.0.2.30:3389")
 )
+
+
+def _report_as_fixed(page, base):
+    """Off camera: the systems person says that it is fixed."""
+    OPEN_RDP[1](page, base)
+    form = page.locator("aside form.card").first
+    form.locator("select").first.select_option(label="Report as fixed")
+    form.locator("textarea").first.fill("Closed the port on the firewall.")
+    form.locator("button[type=submit]").first.click()
+    page.wait_for_load_state("networkidle")
+
+
+SETUP = chain(FIND_RDP, _report_as_fixed)
 RETEST = "header .actions form button"
 
 BEATS = [
@@ -20,8 +34,8 @@ BEATS = [
         poster=True,
     ),
     Beat(
-        "Its ticket was closed as done. A retest decides if that is true.",
-        "Su ticket se cerró como hecho. Un nuevo control decide si es cierto.",
+        "Its ticket stays open meanwhile. A retest decides if the fix is real.",
+        "Su ticket sigue abierto mientras tanto. Un nuevo control decide si el arreglo es real.",
         [("point", "section#tickets")],
     ),
     Beat(

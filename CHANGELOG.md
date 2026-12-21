@@ -6,6 +6,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed (the tutorial)
+
+- The tutorial is a new course that follows today's menu: 39 short lessons in seven groups, in
+  English and Spanish, with a five-minute tour, learning paths, a glossary, search and a page to
+  print. The main screens have a captioned video, and the newer ones a short lesson.
+- Every screenshot and video is new. They come from a throwaway copy that reaches no other computer,
+  and `--any-hour` lets them be made at any time of the day.
+- The Tutorial button opens the right lesson for the new screens too.
+
 ### Changed (the menu)
 
 - The menu has a new group, *Your name and keys*, for what others can misuse: look-alike domains, what

@@ -14,36 +14,46 @@ labels in quotes are written exactly as the app shows them.
 
 | # | Module | Colour | Lessons | Minutes |
 |---|--------|--------|---------|---------|
-| 1 | Start here | neutral | Meet Pinkward, Home, your week at a glance, The menu and its colors, Safe by design | 14 |
-| 2 | What is exposed | blue | Prove what is yours, Find my networks, What the internet sees, What changed this week, Look-alike domains, Cloud accounts, Vendor access, Open services, Upload your own data | 37 |
-| 3 | Safety checks | amber | Security settings, Mail in your name, Safe tests, Alarm drills | 18 |
-| 4 | Fix it | red | Problems to fix, Why one comes first, Attack paths, Remediation assistant, Warnings sent, Alarm rules, Traps for attackers | 31 |
-| 5 | Prove it | green | Prove it is fixed, Summary report, Standards and controls, Activity record, Numbers over time | 19 |
-| 6 | Work with others | neutral | Let a consultant in, The consultant's portfolio, Tickets and chat | 11 |
+| 1 | Start here | neutral | Meet Pinkward, Home, your week at a glance, The menu and its colors, Safe by design, Signing in and passes | 17 |
+| 2 | What is exposed | blue | Prove what is yours, Find my networks, What the internet sees, What changed this week, Cloud accounts, Vendor access, Open services, Upload your own data | 32 |
+| 3 | Your name and keys | gray | Look-alike domains, Mail in your name, Pages, code and leaked passwords | 15 |
+| 4 | Safety checks | amber | Security settings, Certificates, Safe tests, Alarm drills, Ask first, call back | 18 |
+| 5 | Fix it | red | Problems to fix, Why one comes first, Attack paths, Ransomware doors and outside reports, Remediation assistant, Warnings sent, Alarm rules, Traps for attackers | 35 |
+| 6 | Prove it | green | Prove it is fixed, Summary report, Standards and controls, Receipts, questionnaires, lasting fixes, Activity record, Numbers over time | 22 |
+| 7 | Work with others | neutral | Let a consultant in, The consultant's portfolio, Tickets and chat, Help programs | 13 |
 
 ## Paths
 
 | Path | For | Lessons | Minutes |
 |------|-----|---------|---------|
 | Quick tour | What Pinkward does, and the routine you will repeat every week. | The 5-minute tour | 5 |
-| For owners and managers | What to look at and what to decide. No setup. | 1.1, 1.2, 1.3, 1.4, 4.1, 4.2, 4.3, 5.1, 5.2, 5.3, 5.5, 6.1 | 50 |
-| For the IT person | Every screen you will set up and use, step by step. | 1.1, 1.2, 1.3, 1.4, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 3.1, 3.2, 3.3, 3.4, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 5.1, 5.2, 5.3, 5.4, 5.5, 6.1, 6.3 | 127 |
-| For outside advisors | Working for several organizations, with dated access. | 1.1, 1.3, 1.4, 6.2, 1.2, 4.1, 4.2, 4.3, 4.4, 3.3, 5.2, 5.3, 5.4, 6.1 | 60 |
-| Full course | Every screen, in the order of the menu. | 1.1, 1.2, 1.3, 1.4, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 3.1, 3.2, 3.3, 3.4, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 5.1, 5.2, 5.3, 5.4, 5.5, 6.1, 6.2, 6.3 | 130 |
+| For owners and managers | What to look at and what to decide. No setup. | 1.1, 1.2, 1.3, 1.4, 1.5, 5.1, 5.2, 5.3, 5.4, 6.1, 6.2, 6.3, 6.4, 6.6, 7.1, 4.5 | 62 |
+| For the IT person | Every screen you will set up and use, step by step. | 1.1, 1.2, 1.3, 1.4, 1.5, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 3.1, 3.2, 3.3, 4.1, 4.2, 4.3, 4.4, 4.5, 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8, 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 7.1, 7.3 | 147 |
+| For outside advisors | Working for several organizations, with dated access. | 1.1, 1.3, 1.4, 7.2, 1.2, 5.1, 5.2, 5.3, 5.4, 5.5, 4.3, 6.2, 6.3, 6.4, 6.5, 7.1 | 66 |
+| Full course | Every screen, in the order of the menu. | 1.1, 1.2, 1.3, 1.4, 1.5, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 3.1, 3.2, 3.3, 4.1, 4.2, 4.3, 4.4, 4.5, 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8, 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 7.1, 7.2, 7.3, 7.4 | 152 |
 
 ## What's new
 
-- **A clearer menu** (1.3): Four colored groups, plain names, and a Tutorial button on every page.
-- **Look-alike domains** (2.5): Domains that imitate yours, and takedown requests approved by two people.
+- **Signing in and passes** (1.5): Passkeys, codes on your phone, and a second step for everyone.
+- **Pages, code and leaked passwords** (3.3): A new group in the menu: what others can misuse in your name.
+- **Ask first, call back** (4.5): A rule for programs that touch your systems, and one for phone calls.
+- **Tripwires** (5.8): A fake page, file or key that tells you when somebody uses it.
+- **Files of your scanners** (2.8): Upload what free scanners found, for networks, websites and cloud accounts.
+- **Certificates** (4.2): Which end first, and which someone still renews by hand.
+- **Doors and outside reports** (5.4): What ransomware groups look for, and what strangers tell you.
+- **Receipts and questionnaires** (6.4): Signed proof of a fix, and answers ready for your insurer.
+- **Help programs** (7.4): Take part sharing only counts, never your problems.
+- **A clearer menu** (1.3): Five colored groups, plain names, and a Tutorial button on every page.
+- **Look-alike domains** (3.1): Domains that imitate yours, and takedown requests approved by two people.
 - **Find my networks** (2.2): Blocks that may be yours, and a gentle check of the whole network.
 - **Mail in your name** (3.2): Six steps to stop fake mail, without blocking yours.
-- **Remediation assistant** (4.4): Plain explanations that cite their sources and never invent commands.
-- **Cloud accounts** (2.6): What your Amazon cloud exposes, read without changing anything.
-- **Tickets and chat** (6.3): Problems sent to your team's tools, kept in step by themselves.
-- **Standards in the report** (5.3): HIPAA, PCI DSS, SOC 2 and ISO 27001, control by control.
-- **Attack paths** (4.3): A map of how problems connect, and what to fix first to cut the path.
-- **Vendor access** (2.7): Who from outside can get in, until when, with reminders.
-- **Consultants and portfolio** (6.1): Dated access for outside experts, and their view of every client.
+- **Remediation assistant** (5.5): Plain explanations that cite their sources and never invent commands.
+- **Cloud accounts** (2.5): What your cloud accounts expose, read without changing anything.
+- **Tickets and chat** (7.3): Problems sent to your team's tools, kept in step by themselves.
+- **Standards in the report** (6.3): HIPAA, PCI DSS, SOC 2, ISO 27001 and three more, control by control.
+- **Attack paths** (5.3): A map of how problems connect, and what to fix first to cut the path.
+- **Vendor access** (2.6): Who from outside can get in, until when, with reminders.
+- **Consultants and portfolio** (7.1): Dated access for outside experts, and their view of every client.
 
 ## 1. Start here (neutral)
 
@@ -118,7 +128,7 @@ Question: Where should you start each week? → "Fix these first" on Home.
 
 ### 1.3 The menu and its colors (4 min)
 
-Four groups, five colors, and how to play two people on one computer.
+Five groups, five colors, and how to play two people on one computer.
 
 - Try it in Pinkward: `/orgs/saltmarsh-logistics-training/`: Press "Act as Second admin" at the top, look around, then switch back.
 - Inventory: GS-4, GS-5, GS-6, GS-9, GS-10
@@ -129,13 +139,14 @@ Four groups, five colors, and how to play two people on one computer.
   - You touch: One group at a time, from top to bottom.
   - You see: Each screen keeps its group's color, so you always know where you are.
   - Usual mistake: Reading a color alone. In Pinkward, a color always comes with a word.
-- **Four groups, four colors** (spotlight)
+- **Five groups, five colors** (spotlight)
   - This tutorial follows the same order and the same colors.
-  - `menu > top` Home and Consultants: Home sums everything up. Consultants lets an outside expert in.
-  - `menu > exposed` What is exposed · blue: What the internet can see of you: domains, networks, services, cloud.
-  - `menu > checks` Safety checks · amber: Settings, mail in your name, safe tests and alarm drills.
+  - `menu > exposed` What is exposed · blue: What the internet can reach: domains, networks, cloud, vendors and services.
+  - `menu > names` Your name and keys · gray: What others can misuse: look-alikes, mail, web pages, code and leaked passwords.
+  - `menu > checks` Safety checks · amber: Settings, certificates, safe tests, alarm drills and calling back.
   - `menu > fix` Fix it · red: The problems, why each one matters, and the tools to fix them.
-  - `menu > prove` Prove it · green: Reports, the activity record and your numbers over time.
+  - `menu > prove` Prove it · green: Reports, receipts of fixes, questionnaires, the activity record and your numbers.
+  - Tip: The pages at the top decide who can see your organization.
 - **What each color means** (text)
   - Each color always means the same thing, everywhere.
   - Act now (red): Immediate priority, a failed check, a missed deadline.
@@ -193,12 +204,45 @@ The limits nobody can switch off, and the decisions that need two people.
   - Attestations: A person confirming ownership without a record.
 - **Work that runs by itself** (text)
   - Pinkward repeats its checks on a schedule, so nothing depends on memory.
-  - Every hour: Deadlines, unanswered drills, and the next slice of the whole-network check.
+  - Every hour: Deadlines, unanswered drills, web pages due, and the next slice of the network check.
   - Every day: Settings checks, attack lists, scores, cloud accounts, vendor reminders and cleanups.
   - Every week: A new photo: names, settings, look-alikes and your networks.
   - More: Whoever runs Pinkward creates accounts, sets limits, and has an admin page. Passwords and keys live only in its settings, never in the database.
 
 Question: A vendor's server looks weak. Can Pinkward test it? → No. Systems that aren't yours are never touched.
+
+### 1.5 Signing in and passes (3 min)
+
+Who can open your organization, with a second step or with a pass.
+
+- Try it in Pinkward: `/orgs/saltmarsh-logistics-training/sign-in/`: Read who is ready and who still has only a password.
+- Inventory: SI-1, SI-2, SI-3
+
+- **Signing in** (intro)
+  - Idea: Decide whether everyone needs a second step to open your organization.
+  - Like: Like a safe that needs a key and a code.
+  - You touch: "Ask for a second step", with some days for everyone to get ready.
+  - You see: Who is ready, and who still has only a password.
+  - Usual mistake: Asking everyone before you have yours. Set up yours first.
+- **How people sign in** (spotlight)
+  - These pages show your weak spots, so protect who can open them.
+  - `signin > rule` Ask everyone for it: Choose 7, 14 or 30 days. Until then, everyone sees a notice.
+  - `signin > people` Who is ready: Each person, their role, and whether they have a second step.
+  - Tip: On your own computer nobody signs in, so this does nothing here.
+  - Try it in Pinkward: `/orgs/saltmarsh-logistics-training/sign-in/`
+- **Two kinds of second step** (text)
+  - Each person sets up their own, in "My sign-in" at the top.
+  - A passkey: Your phone or computer proves it is you. A fake site cannot copy it.
+  - A code on your phone: An app shows a new code every half minute. Type it after your password.
+  - Recovery codes: Keep them on paper. They let you in if you lose your phone.
+- **Passes for programs** (spotlight)
+  - A program of yours, like a spreadsheet, can read your organization with a pass.
+  - `passes > warn` Think about who reads it: With an AI program, its maker may receive all it reads.
+  - `passes > list` Each pass: What it may read, its last day, and when it was last used.
+  - Tip: A pass only reads. It ends by itself in at most 90 days.
+  - Try it in Pinkward: `/orgs/saltmarsh-logistics-training/passes/`
+
+Question: Someone steals a password. What does the second step do? → It keeps them out: the password alone is not enough.
 
 ## 2. What is exposed (blue)
 
@@ -256,7 +300,7 @@ Blocks of addresses that may be yours, and services nobody listed.
 - Video: `media/video/networks.webm`, captions in English and Spanish
 - Practice: `network`
 - Try it in Pinkward: `/orgs/saltmarsh-logistics-training/networks/`: Open the block marked May be yours and read its four conditions.
-- Inventory: NW-1, NW-2, NW-3, NW-4, NW-5, SC-10
+- Inventory: NW-1, NW-2, NW-3, NW-4, NW-5, SC-10, NW-6
 
 - **Find my networks** (intro)
   - Idea: Pinkward looks for blocks of internet addresses that may belong to you.
@@ -285,7 +329,7 @@ Blocks of addresses that may be yours, and services nobody listed.
   - `network-candidate > add` Check and add: Only administrators can press it.
 - **Check the whole network** (spotlight)
   - Inside a verified network, Pinkward can look for services nobody listed.
-  - `rules-sweep > sweep` A gentle round: Level 1 only: it knocks on known doors, 8 addresses at a time.
+  - `rules-sweep > sweep` A gentle round: Level 1 only: it knocks on known doors, a few addresses at a time.
   - `rules-sweep > button` Check the whole network: Starts the next slice. Each run continues where the last one stopped.
   - `rules-sweep > force` Your signed rules: It only runs inside the hours you signed.
   - Tip: You find it on the safe tests page of each verified network.
@@ -294,6 +338,9 @@ Blocks of addresses that may be yours, and services nobody listed.
   - Find the owner: Ask around: who set it up, and is it still needed?
   - Remove or list it: Turn it off, or add it to your inventory.
   - It closes by itself: When your inventory, a report or a test sees it too.
+- **Who may announce your networks** (spotlight)
+  - The internet finds your addresses because a network announces them. Someone else could too.
+  - `routes > routes` Your networks and their permission: Whether a route authorization says who may announce each block, and what to ask for.
 - **Practice: prove a network** (sim): practice `network`
 
 Question: A block belongs to a big cloud company. What happens? → It is marked Shared provider and never added.
@@ -311,7 +358,7 @@ Every public name and address that belongs to you, from public records.
   - Idea: From your verified domain, Pinkward lists every public name and address that belongs to you.
   - Like: Like reading the phone book to find every number listed under your name.
   - You touch: "Discover again now", or nothing at all: it repeats every week.
-  - You see: Confirmed names, names to verify, address blocks and mail providers.
+  - You see: Confirmed names, cloud addresses, names to verify, and who handles your mail.
   - Usual mistake: Thinking it scans you. It only reads public records; nothing is sent.
 - **What it found** (spotlight)
   - Every name and address that belongs to you, with where it came from.
@@ -321,7 +368,7 @@ Every public name and address that belongs to you, from public records.
 - **Names waiting to be verified** (spotlight)
   - Some names point outside what you proved, like a hosting company.
   - `surface-candidates > candidates` To verify: They wait, never checked or tested. "Verify" adds them to your list, to prove.
-  - `surface-candidates > runs` Recent discoveries: When each search ran, and whether it finished.
+  - `surface-candidates > runs` Latest searches: When each search ran, and whether it finished.
 - **Where the names come from** (text)
   - Three kinds of public records. None of them touches your machines.
   - Certificate logs: Every website certificate is logged in public. New names show up there.
@@ -361,7 +408,144 @@ A dated photo every week, and what is new, gone or worse.
 
 Question: A website certificate ends in 20 days. What does Pinkward do? → It opens a Planned problem with how to renew it.
 
-### 2.5 Look-alike domains (5 min)
+### 2.5 Cloud accounts (4 min)
+
+What your Amazon cloud account puts on the internet, read without changing anything.
+
+- Screen: Cloud accounts
+- Video: `media/video/cloud.webm`, captions in English and Spanish
+- Try it in Pinkward: `/orgs/saltmarsh-logistics-training/cloud/`: Read the 13 permissions in plain words, then open the recorded account.
+- Inventory: CL-1, CL-2, CL-3, CL-4
+
+- **Cloud accounts** (intro)
+  - Idea: Pinkward reads your Amazon cloud account to see what it puts on the internet.
+  - Like: Like an inspector who may look around but carries no keys.
+  - You touch: "Check now" on an account. The owner connects it once, with a read-only role.
+  - You see: Public storage, open firewall rules, public addresses and databases, each with its problems.
+  - Usual mistake: Fearing it will change something. It only reads, with 13 permissions listed in plain words.
+- **What your cloud shows** (spotlight)
+  - One row per account, and exactly what Pinkward may read.
+  - `cloud > explain` We only read: Nothing in the account is changed, tested or looked up.
+  - `cloud > accounts` Each account: Regions, last check, public storage, open addresses and public databases.
+  - `cloud > reads` What the platform may read: The 13 read-only permissions, one sentence each.
+  - Tip: Azure and Google Cloud too: you upload lists, and Pinkward connects to nothing.
+- **One account up close** (spotlight)
+  - "Check now" reads the account again and compares it with last time.
+  - `cloud-account > check` Check now: In practice it reads one recorded account.
+  - `cloud-account > tiles` What it found: Public storage folders, open firewall rules, public addresses and databases.
+  - `cloud-account > problems` Its problems: Each one with a priority and a plan, like any other.
+- **Connected without a key** (text)
+  - The owner creates a role that can only read. Pinkward borrows it for 15 minutes.
+  - A read-only role: Like a visitor badge: it opens nothing, it only lets you look.
+  - A code for this account: The external ID stops anyone else from borrowing the role.
+  - No keys stored: Pinkward never keeps a password or a key of yours.
+  - Closes by itself: A problem closes when a later read no longer sees it.
+  - Tip: "Test the connection" proves the cloud refuses Pinkward without that code.
+
+Question: What can Pinkward do in your cloud account? → Only read what it exposes, with 13 permissions.
+
+### 2.6 Vendor access (4 min)
+
+Who from outside can get in, to what, and until when.
+
+- Screen: Vendor access
+- Video: `media/video/vendors.webm`, captions in English and Spanish
+- Try it in Pinkward: `/orgs/saltmarsh-logistics-training/vendors/`: Open an access in Needs attention, read why it is late, then press "Review now".
+- Inventory: VA-1, VA-2, VA-3
+
+- **Vendor access** (intro)
+  - Idea: A register of the outside companies that can get into your systems, and until when.
+  - Like: Like the list of who holds a copy of your office keys.
+  - You touch: "Add a vendor" and "Record an access". Later, "Review now" when it is due.
+  - You see: Late reviews and ended accesses become problems on the system they reach.
+  - Usual mistake: Leaving an access open after the job ends. Always set an end date.
+- **Who can get in** (spotlight)
+  - Each access says how, to which system, who answers for it and until when.
+  - `vendors > add` Add a vendor: Name the company first, then record each of its accesses.
+  - `vendors > tiles` Four numbers: Vendors, active accesses, past their end date, and late reviews.
+  - `vendors > attention` Needs attention: Past its end date, review late, or ending soon.
+- **One access up close** (spotlight)
+  - A VPN account, a remote support tool, a shared account or an API key.
+  - `vendor-access > facts` The facts: How it gets in, who answers for it, its end date and last review.
+  - `vendor-access > reaches` What it reaches: The verified systems it can get into.
+  - `vendor-access > review` Review now: Records that someone checked it is still needed.
+  - `vendor-access > problems` Its problems: Higher on remote access or industrial machines.
+- **Reminders, not surprises** (text)
+  - Two weeks before a review or end date, the person in charge gets an email.
+  - When it passes: A problem opens on the system it reaches.
+  - When it closes: Someone records a review, or ends the access.
+  - Their security reports: Kept as received, like a SOC 2 report. Never opened.
+  - Watch out: A vendor's own systems are never scanned or tested.
+
+Question: A vendor's access passed its end date. What happens? → A problem opens on the system it reaches.
+
+### 2.7 Open services (4 min)
+
+Every program the internet can reach, and how to tell Pinkward how critical it is.
+
+- Screen: Open services
+- Video: `media/video/services.webm`, captions in English and Spanish
+- Try it in Pinkward: `/orgs/saltmarsh-logistics-training/inventory/assets/`: Open the database service (Redis) and read what the internet saw.
+- Inventory: IM-3, IM-4, KP-1, KP-2, KP-3, KP-4
+
+- **Open services** (intro)
+  - Idea: The programs on your machines that anyone on the internet can reach.
+  - Like: Like a list of every door of a building that opens onto the street.
+  - You touch: A service's page, and its form "More about it".
+  - You see: What the internet saw, and its problems re-sorted by how critical it is.
+  - Usual mistake: Leaving Criticality empty. Marking safety equipment raises its priority and protects it.
+- **Every open door** (spotlight)
+  - Most urgent first. Only what is inside your proofs.
+  - `services > table` Each service: Where it answers, what it is, which device, and when it was last seen.
+  - Tip: A service Pinkward can't name shows as Unclassified.
+- **One service up close** (spotlight)
+  - Here, a database that lets anyone read or change its data.
+  - `service-redis > seen` What the internet saw: When, from which source, and a short excerpt of its greeting.
+  - `service-redis > context` More about it: Its version, how critical it is, a protection, or whether it is a trap.
+  - Tip: A protection recorded by an administrator makes the exposure controlled, and lowers the priority.
+- **Each service has its sheet** (text)
+  - The knowledge base knows each kind of service, like a mechanic's manual.
+  - What it is: Why leaving it open matters, and whether its maker still fixes it.
+  - How to fix it: Closing it to the internet always comes first.
+  - Alarms and traps: Rules to detect its misuse, and decoys that imitate it.
+  - Protected kinds: Industrial and medical machines are never tested without a maintenance window.
+
+Question: You mark a machine as Safety-critical. What changes? → Its problems rise, and tests leave it alone without a maintenance window.
+
+### 2.8 Upload your own data (3 min)
+
+Add services from a report or your own list, and what happens to each row.
+
+- Screen: Upload data
+- Try it in Pinkward: `/orgs/saltmarsh-logistics-training/inventory/imports/`: Open the latest upload and find how many rows were thrown away.
+- Inventory: IM-1, IM-2, IM-5
+
+- **Upload your own data** (intro)
+  - Idea: Add services from a report, your own list, or the file of a free scanner.
+  - Like: Like handing the inspector your floor plan, so no room is missed.
+  - You touch: Choose the kind of file, pick it, and upload it.
+  - You see: A summary: rows kept, rows thrown away, and the problems it opened.
+  - Usual mistake: Expecting rows outside your proofs to stay. They are thrown away, only counted.
+- **Upload data** (spotlight)
+  - A Shadowserver report, your own list, or the file of a scanner you ran.
+  - `upload > upload` Upload a file: Up to 10 megabytes. Tick "This file is a complete snapshot" if it lists everything.
+  - `upload > itself` Pinkward looks too: It finds services itself, with the check of the whole network.
+  - `upload > recent` Latest uploads: Rows saved, not yours (thrown away), and unreadable.
+  - More: Scanners it reads: nmap, nuclei, Prowler, ScubaGear and ScubaGoggles.
+  - More: They are free. Run them on your own computer, only on what is yours.
+- **A complete file closes old rows** (text)
+  - If the file lists everything, what is missing from it counts as closed.
+  - Each upload shows rows read, kept, thrown away and invalid, with line numbers of errors.
+  - More: Your own spreadsheet file needs: ip, port, transport, protocol, vendor, product, version.
+  - More: Optional: hostname, observed_at, country, banner and cves.
+
+Question: Your file has 10 rows, and 3 are outside your verified networks. What happens to those 3? → They are thrown away before saving, and only counted.
+
+## 3. Your name and keys (gray)
+
+What others can misuse: your name, your pages, your code and old passwords.
+
+### 3.1 Look-alike domains (5 min)
 
 Fake domains that imitate yours, how urgent each is, and how to take one down.
 
@@ -407,174 +591,6 @@ Fake domains that imitate yours, how urgent each is, and how to take one down.
 - **Practice: a takedown with two people** (sim): practice `takedown`
 
 Question: Who sends a takedown request? → A person, after a second administrator approves it.
-
-### 2.6 Cloud accounts (4 min)
-
-What your Amazon cloud account puts on the internet, read without changing anything.
-
-- Screen: Cloud accounts
-- Video: `media/video/cloud.webm`, captions in English and Spanish
-- Try it in Pinkward: `/orgs/saltmarsh-logistics-training/cloud/`: Read the 13 permissions in plain words, then open the recorded account.
-- Inventory: CL-1, CL-2, CL-3
-
-- **Cloud accounts** (intro)
-  - Idea: Pinkward reads your Amazon cloud account to see what it puts on the internet.
-  - Like: Like an inspector who may look around but carries no keys.
-  - You touch: "Check now" on an account. The owner connects it once, with a read-only role.
-  - You see: Public storage, open firewall rules, public addresses and databases, each with its problems.
-  - Usual mistake: Fearing it will change something. It only reads, with 13 permissions listed in plain words.
-- **What your cloud shows** (spotlight)
-  - One row per account, and exactly what Pinkward may read.
-  - `cloud > explain` We only read: Nothing in the account is changed, tested or looked up.
-  - `cloud > accounts` Each account: Regions, last check, public storage, open addresses and public databases.
-  - `cloud > reads` What the platform may read: The 13 read-only permissions, one sentence each.
-- **One account up close** (spotlight)
-  - "Check now" reads the account again and compares it with last time.
-  - `cloud-account > check` Check now: In practice it reads one recorded account.
-  - `cloud-account > tiles` What it found: Public storage folders, open firewall rules, public addresses and databases.
-  - `cloud-account > problems` Its problems: Each one with a priority and a plan, like any other.
-- **Connected without a key** (text)
-  - The owner creates a role that can only read. Pinkward borrows it for 15 minutes.
-  - A read-only role: Like a visitor badge: it opens nothing, it only lets you look.
-  - A code for this account: The external ID stops anyone else from borrowing the role.
-  - No keys stored: Pinkward never keeps a password or a key of yours.
-  - Closes by itself: A problem closes when a later read no longer sees it.
-  - Tip: "Test the connection" proves the cloud refuses Pinkward without that code.
-
-Question: What can Pinkward do in your cloud account? → Only read what it exposes, with 13 permissions.
-
-### 2.7 Vendor access (4 min)
-
-Who from outside can get in, to what, and until when.
-
-- Screen: Vendor access
-- Video: `media/video/vendors.webm`, captions in English and Spanish
-- Try it in Pinkward: `/orgs/saltmarsh-logistics-training/vendors/`: Open an access in Needs attention, read why it is late, then press "Review now".
-- Inventory: VA-1, VA-2, VA-3
-
-- **Vendor access** (intro)
-  - Idea: A register of the outside companies that can get into your systems, and until when.
-  - Like: Like the list of who holds a copy of your office keys.
-  - You touch: "Add a vendor" and "Record an access". Later, "Review now" when it is due.
-  - You see: Late reviews and ended accesses become problems on the system they reach.
-  - Usual mistake: Leaving an access open after the job ends. Always set an end date.
-- **Who can get in** (spotlight)
-  - Each access says how, to which system, who answers for it and until when.
-  - `vendors > add` Add a vendor: Name the company first, then record each of its accesses.
-  - `vendors > tiles` Four numbers: Vendors, active accesses, past their end date, and late reviews.
-  - `vendors > attention` Needs attention: Past its end date, review late, or ending soon.
-- **One access up close** (spotlight)
-  - A VPN account, a remote support tool, a shared account or an API key.
-  - `vendor-access > facts` The facts: How it gets in, who answers for it, its end date and last review.
-  - `vendor-access > reaches` What it reaches: The verified systems it can get into.
-  - `vendor-access > review` Review now: Records that someone checked it is still needed.
-  - `vendor-access > problems` Its problems: Higher on remote access or industrial machines.
-- **Reminders, not surprises** (text)
-  - Two weeks before a review or end date, the person in charge gets an email.
-  - When it passes: A problem opens on the system it reaches.
-  - When it closes: Someone records a review, or ends the access.
-  - Their security reports: Kept as received, like a SOC 2 report. Never opened.
-  - Watch out: A vendor's own systems are never scanned or tested.
-
-Question: A vendor's access passed its end date. What happens? → A problem opens on the system it reaches.
-
-### 2.8 Open services (4 min)
-
-Every program the internet can reach, and how to tell Pinkward how critical it is.
-
-- Screen: Open services
-- Video: `media/video/services.webm`, captions in English and Spanish
-- Try it in Pinkward: `/orgs/saltmarsh-logistics-training/inventory/assets/`: Open the database service (Redis) and read what the internet saw.
-- Inventory: IM-3, IM-4, KP-1, KP-2, KP-3
-
-- **Open services** (intro)
-  - Idea: The programs on your machines that anyone on the internet can reach.
-  - Like: Like a list of every door of a building that opens onto the street.
-  - You touch: A service's page, and its Context form.
-  - You see: What the internet saw, and its problems re-sorted by how critical it is.
-  - Usual mistake: Leaving Criticality empty. Marking safety equipment raises its priority and protects it.
-- **Every open door** (spotlight)
-  - Most urgent first. Only what is inside your proofs.
-  - `services > table` Each service: Where it answers, what it is, which device, and when it was last seen.
-  - Tip: A service Pinkward can't name shows as Unclassified.
-- **One service up close** (spotlight)
-  - Here, a database that lets anyone read or change its data.
-  - `service-redis > seen` What the internet saw: When, from which source, and a short excerpt of its greeting.
-  - `service-redis > context` Context: How critical it is, a protection you already have, or whether it is a trap.
-  - Tip: A protection recorded by an administrator makes the exposure controlled, and lowers the priority.
-- **Each service has its sheet** (text)
-  - The knowledge base knows each kind of service, like a mechanic's manual.
-  - What it is: And why leaving it open matters.
-  - How to fix it: Closing it to the internet always comes first.
-  - Alarms and traps: Rules to detect its misuse, and decoys that imitate it.
-  - Protected kinds: Industrial and medical machines are never tested without a maintenance window.
-
-Question: You mark a machine as Safety-critical. What changes? → Its problems rise, and tests leave it alone without a maintenance window.
-
-### 2.9 Upload your own data (3 min)
-
-Add services from a report or your own list, and what happens to each row.
-
-- Screen: Upload data
-- Try it in Pinkward: `/orgs/saltmarsh-logistics-training/inventory/imports/`: Open the latest upload and find how many rows were thrown away.
-- Inventory: IM-1, IM-2
-
-- **Upload your own data** (intro)
-  - Idea: Add services from a report or from your own list, in a spreadsheet file.
-  - Like: Like handing the inspector your floor plan, so no room is missed.
-  - You touch: Choose the kind of file, pick it, and upload it.
-  - You see: A summary: rows kept, rows thrown away, and the problems it opened.
-  - Usual mistake: Expecting rows outside your proofs to stay. They are thrown away, only counted.
-- **Upload data** (spotlight)
-  - Two kinds of file: a Shadowserver report, or your own inventory.
-  - `upload > upload` Upload a file: Up to 10 megabytes. Tick "This file is a complete snapshot" if it lists everything.
-  - `upload > itself` Pinkward looks too: It finds services itself, with the check of the whole network.
-  - `upload > recent` Recent imports: Kept, outside your proofs (thrown away), and invalid rows.
-- **A complete file closes old rows** (text)
-  - If the file lists everything, what is missing from it counts as closed.
-  - Each upload shows rows read, kept, thrown away and invalid, with line numbers of errors.
-  - More: Your own file needs these columns: ip, port, transport, protocol, vendor, product, version.
-  - More: Optional: hostname, observed_at, country, banner and cves.
-
-Question: Your file has 10 rows, and 3 are outside your verified networks. What happens to those 3? → They are thrown away before saving, and only counted.
-
-## 3. Safety checks (amber)
-
-Your settings, mail in your name, safe tests and alarm drills.
-
-### 3.1 Security settings (3 min)
-
-Ten public settings of your domains and websites, checked every day.
-
-- Screen: Security settings
-- Video: `media/video/posture.webm`, captions in English and Spanish
-- Try it in Pinkward: `/orgs/saltmarsh-logistics-training/posture/`: Find a check that failed and read its What to do.
-- Inventory: PO-1, PO-2, PO-3
-
-- **Security settings** (intro)
-  - Idea: Pinkward checks the public settings of your domains, like mail protection and encryption.
-  - Like: Like checking that every lock is the right kind, without trying to open it.
-  - You touch: "Run checks now", or nothing: it runs every day.
-  - You see: Each check as Pass, Needs attention or Fail, with what to do.
-  - Usual mistake: Starting with warnings. Fix the failures first; a warning counts half.
-- **Every setting, checked** (spotlight)
-  - It reads only what your domains already publish.
-  - `posture > tiles` Four numbers: The settings score, and how many checks are wrong, could be better or are fine.
-  - `posture > table` One table per name: What was checked, the result, what it means and what to do.
-  - `posture > run` Run checks now: Checks again now, instead of waiting for tomorrow.
-- **What it checks** (text)
-  - Ten settings, each explained in one plain line on the page.
-  - Your mail: Who may send in your name, signatures, and encrypted delivery.
-  - Your websites: Encryption, browser protections, and how to report a problem.
-  - Your names: Signed address book answers, and aliases that point nowhere.
-  - More: Mail: SPF, DKIM, DMARC, MTA-STS and BIMI. Websites: TLS, security headers and security.txt.
-  - More: Names: DNSSEC, and aliases that point nowhere.
-- **The settings score** (text)
-  - The share of checks that pass. A warning counts half.
-  - Information, and checks that could not run, are left out. Only names you proved count.
-  - Tip: Each row also shows which standard it supports, like NIST CSF 2.0.
-
-Question: How does a warning count in the settings score? → As half a pass.
 
 ### 3.2 Mail in your name (5 min)
 
@@ -623,7 +639,117 @@ Stop fake mail in your name, step by step, without blocking your real mail.
 
 Question: When does Pinkward propose moving to reject? → After 14 days of reports, with all your senders passing and unknown ones decided.
 
-### 3.3 Safe tests (6 min)
+### 3.3 Pages, code and leaked passwords (5 min)
+
+What others can misuse: your pages, your chatbots, your code and old passwords.
+
+- Try it in Pinkward: `/orgs/saltmarsh-logistics-training/leaked-passwords/`: Read the two leaks, and why one says to clean a computer first.
+- Inventory: EX-1, EX-2, EX-3, EX-4, EX-5, EX-6
+
+- **Pages, code and leaked passwords** (intro)
+  - Idea: Open doors are not the only risk. These six screens look at the rest.
+  - Like: Like checking for lost keys and copied signs, not only the locks.
+  - You touch: The screen that fits you. Each one says what it needs.
+  - You see: What is not yours, what leaked, and what to do about it.
+  - Usual mistake: Reading an empty list as all clear. Each page says what it cannot see.
+- **What AI assistants say** (spotlight)
+  - AI assistants sometimes make up your web address. A stranger could register it.
+  - `ai-answers > wrong` Not yours: Addresses and phone numbers in the answers that are not yours, and what to do.
+  - `ai-answers > ask` Ask and paste: Ask any assistant you use, and paste its answer here. The text is not kept.
+  - Try it in Pinkward: `/orgs/saltmarsh-logistics-training/ai-answers/`
+- **Your web pages** (spotlight)
+  - Someone who gets into a site often leaves it looking the same.
+  - `web-pages > tiles` What is new: Pinkward reads the pages you choose once a day, inside your signed hours.
+  - `web-pages > page` Each page: Its hidden links, spam and scripts. Mark each one as yours, or not.
+  - Try it in Pinkward: `/orgs/saltmarsh-logistics-training/web-pages/`
+- **Your chatbots** (spotlight)
+  - A chatbot speaks in your name to anybody. Somebody can trick it.
+  - `chatbots > list` Each chatbot: Where it is, who answers for it, and what a person checked.
+  - Tip: Pinkward never talks to a chatbot. A person fills in the answers.
+  - Try it in Pinkward: `/orgs/saltmarsh-logistics-training/web-pages/chatbots/`
+- **Package names** (spotlight)
+  - Programs are built from packages downloaded by name. A wrong name can bring in a stranger's code.
+  - `package-names > first` Names to look at: Private, made-up or mistyped names, the riskiest first, each with its fix.
+  - Tip: Upload the file that lists your packages. Your code stays with you.
+  - Try it in Pinkward: `/orgs/saltmarsh-logistics-training/package-names/`
+- **Keys left in code** (spotlight)
+  - A key written in the code belongs to everyone who has a copy.
+  - `keys-in-code > tiles` What is left to do: Keys to change now, and changed keys to take out of the code.
+  - `keys-in-code > key` Each key: Where it is, and the steps to change it with its provider.
+  - Tip: A free program finds them on your own computer. The keys never reach Pinkward.
+  - Try it in Pinkward: `/orgs/saltmarsh-logistics-training/keys-in-code/`
+- **Leaked passwords** (spotlight)
+  - When another company loses its data, your people's passwords may be in it.
+  - `leaks > tiles` Leaks to deal with: If one came from an infected computer, clean that computer first.
+  - `leaks > list` Each leak: Where it leaked, how many addresses, and what to do.
+  - Tip: You write down counts only. Pinkward never sees a password or an address.
+  - Try it in Pinkward: `/orgs/saltmarsh-logistics-training/leaked-passwords/`
+
+Question: You delete a key that was left in your code. Is it safe now? → No. Change the key first: every old copy still has it.
+
+## 4. Safety checks (amber)
+
+Your settings, certificates, safe tests, and drills for alarms and people.
+
+### 4.1 Security settings (3 min)
+
+The public settings of your domains and websites, checked every day.
+
+- Screen: Security settings
+- Video: `media/video/posture.webm`, captions in English and Spanish
+- Try it in Pinkward: `/orgs/saltmarsh-logistics-training/posture/`: Find a check that failed and read its What to do.
+- Inventory: PO-1, PO-2, PO-3
+
+- **Security settings** (intro)
+  - Idea: Pinkward checks the public settings of your domains, like mail protection and encryption.
+  - Like: Like checking that every lock is the right kind, without trying to open it.
+  - You touch: "Run checks now", or nothing: it runs every day.
+  - You see: Each check as Pass, Needs attention or Fail, with what to do.
+  - Usual mistake: Starting with warnings. Fix the failures first; a warning counts half.
+- **Every setting, checked** (spotlight)
+  - It reads only what your domains already publish.
+  - `posture > tiles` Four numbers: The settings score, and how many checks are wrong, could be better or are fine.
+  - `posture > table` One table per name: What was checked, the result, what it means and what to do.
+  - `posture > run` Run checks now: Checks again now, instead of waiting for tomorrow.
+- **What it checks** (text)
+  - Each setting is explained in one plain line on the page.
+  - Your mail: Who may send in your name, signatures, and encrypted delivery.
+  - Your websites: Encryption, browser protections, and how to report a problem.
+  - Your names: When your domain ends, whether it is locked, and aliases that point nowhere.
+  - More: Mail: SPF, DKIM, DMARC, MTA-STS and BIMI. Websites: TLS, security headers and security.txt.
+  - More: Names: DNSSEC, your name servers, and who may issue your certificates.
+- **The settings score** (text)
+  - The share of checks that pass. A warning counts half.
+  - Information, and checks that could not run, are left out. Only names you proved count.
+  - Tip: Each row also shows which standard it supports, like NIST CSF 2.0.
+
+Question: How does a warning count in the settings score? → As half a pass.
+
+### 4.2 Certificates (2 min)
+
+When each certificate ends, and which ones someone renews by hand.
+
+- Screen: Certificates
+- Try it in Pinkward: `/orgs/saltmarsh-logistics-training/posture/certificates`: Find the certificate that ends first and read what to do.
+- Inventory: PO-4
+
+- **Certificates** (intro)
+  - Idea: A certificate puts the lock next to your address. This page says when each one ends.
+  - Like: Like the expiry dates of the passports of a whole family.
+  - You touch: Nothing to press. Read the first rows: they end first.
+  - You see: Which ones look renewed by hand, and what to do.
+  - Usual mistake: Renewing by hand again. Ask your provider to make it automatic.
+- **Every certificate we know** (spotlight)
+  - From the public logs, and from what your own servers show.
+  - `certificates > tiles` Three numbers: Current ones, those that end within 30 days, and those that look renewed by hand.
+  - `certificates > shorter` Shorter every time: The longest a new one may last, from each date.
+  - `certificates > list` Your certificates: Names, who issued it, when it ends, and what to do.
+  - Tip: A company that never issued one for you shows up in "What changed".
+  - Try it in Pinkward: `/orgs/saltmarsh-logistics-training/posture/certificates`
+
+Question: Why make renewals automatic now? → Certificates will last less and less, so there will be more renewals.
+
+### 4.3 Safe tests (6 min)
 
 Test your own systems with signed rules, at agreed hours, with a stop button.
 
@@ -674,7 +800,7 @@ Test your own systems with signed rules, at agreed hours, with a stop button.
 
 Question: At 20:00 UTC you start a test, but the rules allow 08:00 to 18:00. What happens? → It is refused, and nothing is sent.
 
-### 3.4 Alarm drills (4 min)
+### 4.4 Alarm drills (4 min)
 
 Check that your alarms really go off, and how fast.
 
@@ -705,11 +831,43 @@ Check that your alarms really go off, and how fast.
 
 Question: What does a practice log line send to your systems? → Nothing. You feed the line to your alarm system yourself.
 
-## 4. Fix it (red)
+### 4.5 Ask first, call back (3 min)
+
+One rule for programs that touch your systems, and one for people on the phone.
+
+- Try it in Pinkward: `/orgs/saltmarsh-logistics-training/call-back/`: Read the four parts of the rule. Then see what the drills showed.
+- Inventory: GA-1, CB-1
+
+- **Ask first, call back** (intro)
+  - Idea: Two habits that stop costly mistakes: programs ask before touching, and people call back.
+  - Like: Like knocking before you enter, and checking who is at the door.
+  - You touch: "Ask before touching" for programs. "Call back to check" for people.
+  - You see: A clear yes or no for each network, and a rule to print.
+  - Usual mistake: Thinking the list blocks programs. It only stops those that ask.
+- **Ask before touching** (spotlight)
+  - A testing tool or an AI program can ask here: may I touch this?
+  - `gate > answer` What the answer would be: Yes or no for each network, by the rules you signed in "Safe tests".
+  - `gate > never` Never touch: Write what is always a no for other programs.
+  - Watch out: A program that does not ask is not stopped. Keep it behind a firewall.
+  - Try it in Pinkward: `/orgs/saltmarsh-logistics-training/gate/`
+- **Call back to check** (spotlight)
+  - Before you pay, reset a password or let someone in, check another way.
+  - `call-back > rule` Your rule: Who to call, when to ask for a second yes, and how long to wait.
+  - Tip: Print it and put it next to the phones.
+  - Try it in Pinkward: `/orgs/saltmarsh-logistics-training/call-back/`
+- **Practise it** (spotlight)
+  - Two people and five minutes. One reads a scene, the other answers.
+  - `call-back-drill > start` Start a drill: Everyone knows it is a drill. No message or call goes to anybody.
+  - `call-back-drill > showed` What the drills showed: How often the check was made, by area. Names are never kept.
+  - Try it in Pinkward: `/orgs/saltmarsh-logistics-training/call-back/`
+
+Question: Your boss calls: pay a new account today, in secret. What do you do? → Hang up, and call the number you already had.
+
+## 5. Fix it (red)
 
 What to fix first and why, the paths between problems, and help to fix them.
 
-### 4.1 Problems to fix (6 min)
+### 5.1 Problems to fix (6 min)
 
 Every problem, most urgent first, with a plan, a deadline and two ways out.
 
@@ -733,8 +891,10 @@ Every problem, most urgent first, with a plan, a deadline and two ways out.
 - **One problem, one plan** (spotlight)
   - Here, a VPN gateway with a flaw attackers are using now.
   - `finding-vpn > head` What and where: Its priority, the machine, and the service it affects.
-  - `finding-vpn > plan` How to fix it: Steps in plain words, closing the door first. Tick each one as you go.
-  - `finding-vpn > actions` Buttons: Retest it, explain it, or warn whoever can fix it.
+  - `finding-vpn > plan` What to do first: Attackers use this flaw, so the order matters: close, update, then change passwords.
+  - `finding-vpn > actions` Buttons: Retest it, or warn whoever can fix it.
+  - Tip: Every problem has "How to fix it": plain steps to tick as you go.
+  - More: It also asks "Was somebody already inside?" Look before you update: updating can erase the signs.
 - **On the right side** (spotlight)
   - Three cards keep track of where the problem stands.
   - `finding-vpn-aside > status` Update status: "Report as fixed" when you are done. It waits for a check to confirm.
@@ -755,9 +915,9 @@ Every problem, most urgent first, with a plan, a deadline and two ways out.
 
 Question: You ask to accept a risk. Who approves it? → Another administrator.
 
-### 4.2 Why one comes first (5 min)
+### 5.2 Why one comes first (5 min)
 
-Four questions, up to 7 points, and two public sources behind them.
+Four questions, up to 7 points, and the public lists behind them.
 
 - Screen: Problems to fix
 - Video: `media/video/priorities.webm`, captions in English and Spanish
@@ -783,16 +943,16 @@ Four questions, up to 7 points, and two public sources behind them.
   - Each problem shows why it has its priority.
   - `finding-vpn-why > breakdown` The four answers: Each question, its value, its points, and why. For example: being on KEV adds 2.
   - `finding-vpn-why > chain` Problems that make it worse: Another problem nearby can raise it. Never lower it.
-- **Two public sources** (text)
-  - They are downloaded every day, and every open problem is sorted again.
-  - A wanted poster: KEV: the list of flaws attackers are using right now.
+- **The public lists behind it** (text)
+  - Pinkward reads them every day, and sorts every open problem again.
+  - A wanted poster: KEV: flaws attackers are using right now. It is checked every two hours.
   - A weather forecast: EPSS: the chance a flaw is attacked within 30 days. It never adds points.
   - Watch out: If a source stops updating, the page says so. Priorities may then miss new attacks.
 - **Practice: read a priority** (sim): practice `why`
 
 Question: Which of these never adds points? → The chance of attack in 30 days (EPSS).
 
-### 4.3 Attack paths (5 min)
+### 5.3 Attack paths (5 min)
 
 A map of how problems connect, and which fix cuts the path.
 
@@ -820,7 +980,7 @@ A map of how problems connect, and which fix cuts the path.
   - `attack-node > host` Its machine and service: Where the problem lives.
   - `attack-node > chain` Its chains: The other problems that make it worse, and how many it raised.
 - **Problems that feed each other** (text)
-  - Thirteen rules spot pairs of problems that are worse together.
+  - Eighteen rules spot facts that are worse together.
   - Admin page plus a known flaw (red): On the same machine: Immediate.
   - Open database, public address (amber): It may answer without a password: at least Urgent.
   - Remote access near industrial control (amber): One level up.
@@ -832,7 +992,35 @@ A map of how problems connect, and which fix cuts the path.
 
 Question: You fix one problem of a chain. What happens to the others? → That chain stops raising them.
 
-### 4.4 Remediation assistant (5 min)
+### 5.4 Ransomware doors and outside reports (3 min)
+
+The ways in that ransomware groups use, and what strangers report to you.
+
+- Try it in Pinkward: `/orgs/saltmarsh-logistics-training/attack-paths/doors`: Read the first open door, then what this page cannot see.
+- Inventory: AP-4, NO-6
+
+- **Doors and outside reports** (intro)
+  - Idea: Two short lists: the doors ransomware groups use, and what outsiders told you.
+  - Like: Like a burglar's favorite windows, and a neighbor who rings to warn you.
+  - You touch: "Ransomware doors", then "Reports from outside".
+  - You see: What to close first, and who still waits for an answer.
+  - Usual mistake: Ignoring a stranger's message. Silence is why some people publish what they found.
+- **Ransomware doors** (spotlight)
+  - Your open problems, sorted by the ways in these groups use.
+  - `doors > tiles` Doors open: How many, and how many have a flaw these groups use. Start there.
+  - `doors > first` Each way in: Why groups like it, and which of your problems leave it open.
+  - Watch out: An empty page does not mean safe. Trap emails and stolen passwords don't show here.
+  - Try it in Pinkward: `/orgs/saltmarsh-logistics-training/attack-paths/doors`
+- **Reports from outside** (spotlight)
+  - Sometimes a stranger notices a problem before you do.
+  - `reports-from-outside > write` Write down a report: What they told you and when. It keeps the day you promised to answer.
+  - `reports-from-outside > list` What they told you: Each report, your system, and where it stands.
+  - Tip: Further down, it writes the security.txt file that tells people where to write.
+  - Try it in Pinkward: `/orgs/saltmarsh-logistics-training/reports-from-outside/`
+
+Question: A stranger says they found a critical flaw, and asks for money first. What do you do? → Do not pay. A real report says where and how.
+
+### 5.5 Remediation assistant (5 min)
 
 Plain explanations that cite their sources, checked before you read them.
 
@@ -857,10 +1045,9 @@ Plain explanations that cite their sources, checked before you read them.
   - `assistant-draft > checks` The checks: Every sentence cites a source. Commands and flaw numbers must appear word for word in one.
   - `assistant-draft > review` A person decides: "Mark as reviewed" or "Discard". Both go to the activity record.
 - **Who writes the drafts** (compare)
-  - An administrator chooses, among the options the operator set up.
+  - An administrator chooses. Both are free, and nothing leaves this computer.
   - Built-in (best): Fixed rules, no AI model. Works offline, and nothing leaves. When: You want zero risk of data leaving.
-  - Local model: An AI model on this computer. Nothing leaves it. When: You want smoother wording and have the computer for it.
-  - Hosted model: An AI model of another company. Names are hidden before anything leaves. When: Your organization agreed to it, twice, on the same form.
+  - Local model: A free AI model that runs on this computer, with a program called Ollama. When: You want smoother wording and have the computer for it.
 - **Settings and recent drafts** (hotspots)
   - The assistant's page, for administrators.
   - `assistant-drafts > providers` Who writes: Turn the assistant on, and choose who writes the drafts.
@@ -870,11 +1057,11 @@ Plain explanations that cite their sources, checked before you read them.
   - What if It writes a command from nowhere The check fails: commands must appear in a source. It is kept as Failed.
   - What if A sentence cites nothing Same: Failed, with the reason. Never shown as advice.
   - What if The priority changed later The page says so and offers a new draft.
-  - What if A hosted model is used Addresses and names become stand-ins like [ADDRESS-1]. The page shows the exact text sent.
+  - What if An AI model writes the draft Addresses and names become stand-ins like [ADDRESS-1]. The page shows the exact text sent.
 
 Question: The assistant writes a command that is in none of its sources. What happens? → The draft fails its check and is never shown as advice.
 
-### 4.5 Warnings sent (4 min)
+### 5.6 Warnings sent (4 min)
 
 Formal warnings to whoever can fix a problem, checked by two people.
 
@@ -907,7 +1094,7 @@ Formal warnings to whoever can fix a problem, checked by two people.
 
 Question: Who approves a warning before it is sent? → A different administrator.
 
-### 4.6 Alarm rules (3 min)
+### 5.7 Alarm rules (3 min)
 
 Ready-made alarm rules for what you still expose.
 
@@ -934,13 +1121,13 @@ Ready-made alarm rules for what you still expose.
 
 Question: You downloaded the alarm rules. Is the problem fixed? → No. They warn you if someone uses it; closing it is the fix.
 
-### 4.7 Traps for attackers (3 min)
+### 5.8 Traps for attackers (4 min)
 
 Fake systems that raise an alarm on any visit, and what you can share.
 
 - Screen: Traps for attackers
 - Try it in Pinkward: `/orgs/saltmarsh-logistics-training/decoys/`: Read how a trap works, and which services are marked as traps.
-- Inventory: DE-2
+- Inventory: DE-2, DE-4
 
 - **Traps for attackers** (intro)
   - Idea: A trap is a fake system nobody should touch: any visit is an alarm.
@@ -951,20 +1138,26 @@ Fake systems that raise an alarm on any visit, and what you can share.
 - **Traps for attackers** (hotspots)
   - The page explains traps and lists yours.
   - `decoys > intro` How a trap works: A fake system inside your network. Any touch is a strong signal.
-  - Tip: To mark a service as a trap, use the Context form on its page.
+  - Tip: To mark a trap, use the form "More about it" on the service's page.
 - **Share what you learned** (text)
   - Other defenders can block the same visitors.
   - Upload the trap's logs: Pinkward reads who touched it and when.
   - Download a shared file: In STIX format, with a TLP label and a period.
   - Only their addresses: Never your systems, never your problems.
+- **Tripwires** (spotlight)
+  - No fake system needed: hide a fake page, file or key of your own.
+  - `tripwires > list` Your tripwires: Where each one is, and whether somebody used it.
+  - `tripwires > make` Make a tripwire: Choose what it is and where it goes. You put it in place yourself.
+  - Tip: Robots try every site. Those touches show as background, not as a problem.
+  - Try it in Pinkward: `/orgs/saltmarsh-logistics-training/decoys/tripwires/`
 
 Question: What does the shared file contain? → Only the public addresses that touched your traps.
 
-## 5. Prove it (green)
+## 6. Prove it (green)
 
 Prove each fix, show your progress, and keep a record nobody can rewrite.
 
-### 5.1 Prove it is fixed (4 min)
+### 6.1 Prove it is fixed (4 min)
 
 A fix counts only when a new check proves it.
 
@@ -996,7 +1189,7 @@ A fix counts only when a new check proves it.
 
 Question: You reported a fix, but nothing confirmed it before the deadline. What happens? → It goes back to open.
 
-### 5.2 Summary report (5 min)
+### 6.2 Summary report (5 min)
 
 Your security score, top risks and progress on one page, with the evidence behind them.
 
@@ -1027,7 +1220,7 @@ Your security score, top risks and progress on one page, with the evidence behin
 - **Linked to known standards** (hotspots)
   - Each risk is linked to NIST CSF 2.0 and CIS Controls v8.
   - `report-frameworks > csf` Function by function: Gaps and outcomes met, for each part of the standard.
-  - Tip: Four more standards follow below. The next lesson explains them.
+  - Tip: Seven more standards follow below. The next lesson explains them.
 - **The evidence pack** (text)
   - A ZIP with the report, the data behind it, and a fingerprint of every file.
   - Change one letter of any file, and its fingerprint no longer matches.
@@ -1036,27 +1229,29 @@ Your security score, top risks and progress on one page, with the evidence behin
 
 Question: What does the security score compare you with? → With yourself, over time.
 
-### 5.3 Standards and controls (4 min)
+### 6.3 Standards and controls (4 min)
 
 What Pinkward saw, linked to HIPAA, PCI DSS, SOC 2 and ISO 27001.
 
 - Screen: Summary report
 - Video: `media/video/compliance.webm`, captions in English and Spanish
-- Try it in Pinkward: `/orgs/saltmarsh-logistics-training/reports/`: Scroll down to the four standards and open What counts for each control.
+- Try it in Pinkward: `/orgs/saltmarsh-logistics-training/reports/`: Scroll down to "Other frameworks and laws" and open "What counts for each control".
 - Inventory: CP-1, CP-2
 
 - **Standards and controls** (intro)
-  - Idea: The report links what Pinkward saw to the controls of four security standards.
+  - Idea: The report links what Pinkward saw to the controls of seven more standards.
   - Like: Like your auditor's checklist, with Pinkward's notes in the margin.
   - You touch: "Summary report", the section after the first two standards.
   - You see: For each control: open problems, fixes and passed checks, or no evidence yet.
   - Usual mistake: Calling it a certification. It is guidance and never says a control is met.
-- **Four standards** (text)
-  - Each one is for a different kind of organization.
+- **Seven standards** (text)
+  - Four you will hear about most, each for a different kind of organization.
   - Health care: HIPAA: the United States law that protects health information.
   - Card payments: PCI DSS: rules for anyone who stores or handles card payments.
   - Service companies: SOC 2: an auditor's report on how a company protects data.
   - Any organization: ISO 27001: the international standard for managing security.
+  - More: Also NIS2 in Europe, and Cyber Essentials in the United Kingdom.
+  - More: And a short list of first steps by CISA, for organizations of any size.
 - **Control by control** (spotlight)
   - For each standard: who it is for, its official source, and a table.
   - `report-standards > warning` Guidance, not a certification: It never says a control is met. An auditor decides that.
@@ -1071,7 +1266,39 @@ What Pinkward saw, linked to HIPAA, PCI DSS, SOC 2 and ISO 27001.
 
 Question: A control shows Risk accepted. Does it count as supported? → No. An accepted risk never counts as support.
 
-### 5.4 Activity record (3 min)
+### 6.4 Receipts, questionnaires, lasting fixes (3 min)
+
+Proof to hand over, answers for insurers, and whether your fixes last.
+
+- Try it in Pinkward: `/orgs/saltmarsh-logistics-training/insurance/`: Compare a "Verified" answer with a "Declared" one.
+- Inventory: RP-5, RP-6, ME-3
+
+- **Receipts, questionnaires, lasting fixes** (intro)
+  - Idea: Three ways to show your work to an insurer, a customer or an auditor.
+  - Like: Like the stamped receipt of a repair, instead of a photo of it.
+  - You touch: "Receipts of fixes", "Insurance and questionnaires" and "Numbers over time".
+  - You see: What was proven, what someone declared, and what nobody knows.
+  - Usual mistake: Answering yes when nobody checked. Not known is an honest answer.
+- **Receipts of fixes** (spotlight)
+  - A small signed file: one problem was tested, and was gone that day.
+  - `receipts > list` Your receipts: Which problem, when it was tested, and whether it is still fixed today.
+  - `receipts > check` Check a receipt: Whoever receives one can check here that nobody changed it.
+  - Tip: You make one from a problem that a test proved fixed.
+  - Try it in Pinkward: `/orgs/saltmarsh-logistics-training/receipts/`
+- **Insurance and questionnaires** (spotlight)
+  - What insurers and customers usually ask, already answered where Pinkward can see it.
+  - `insurance > explain` Three kinds of answer: "Verified" by Pinkward, "Declared" by a person, or "Not checked".
+  - `insurance > table` Each question: How we know, the answer, and what was looked at.
+  - Try it in Pinkward: `/orgs/saltmarsh-logistics-training/insurance/`
+- **Do the fixes last?** (spotlight)
+  - Some problems come back. This table in "Numbers over time" keeps count.
+  - `lasting > lasting` Fixed, and still fixed: How soon problems get fixed, and how many came back within 90 days.
+  - Tip: A proven fix is tested once more after a month.
+  - Try it in Pinkward: `/orgs/saltmarsh-logistics-training/metrics/`
+
+Question: What does "Verified" mean in the questionnaire? → Pinkward looked, at what the row says and on that day.
+
+### 6.5 Activity record (3 min)
 
 Every important action, in a record where any edit shows.
 
@@ -1098,35 +1325,35 @@ Every important action, in a record where any edit shows.
 
 Question: Someone edits an old event in the record. What happens? → The page shows the first event that breaks the chain.
 
-### 5.5 Numbers over time (3 min)
+### 6.6 Numbers over time (3 min)
 
 How fast you fix, how often on time, and what you accepted.
 
 - Screen: Numbers over time
-- Try it in Pinkward: `/orgs/saltmarsh-logistics-training/metrics/`: Compare Fixed with Risk accepted, and read Fixed within target.
+- Try it in Pinkward: `/orgs/saltmarsh-logistics-training/metrics/`: Compare "Fixed" with "Chose to live with it", and read "Fixed in time".
 - Inventory: ME-1, ME-2
 
 - **Numbers over time** (intro)
   - Idea: How fast you fix, how often on time, and how many risks you accepted.
   - Like: Like a fitness tracker: progress over weeks, not one day.
   - You touch: Prove it › "Numbers over time".
-  - You see: Fixed, accepted, fixed within target, and open problems by priority.
+  - You see: Fixed, accepted, fixed in time, and open problems by priority.
   - Usual mistake: Counting an accepted risk as a fix. They are always counted apart.
 - **Your numbers** (hotspots)
   - Each tile counts one thing, always the same way.
-  - `metrics > tiles` The tiles: Open and overdue, fixed, accepted, and fixed within 30 or 90 days.
+  - `metrics > tiles` The tiles: Open and late, fixed, the ones you live with, and fixed in time.
 - **Public statistics, if you want** (text)
   - Off unless you turn it on. Only counts by country, sector and kind.
   - Never addresses, names or vendors. Small groups are hidden so nobody can be singled out.
   - Tip: "Contribute to public statistics", then "Save preference".
 
-Question: Where does an accepted risk count? → Under Risk accepted, never under Fixed.
+Question: Where does an accepted risk count? → Under "Chose to live with it", never under "Fixed".
 
-## 6. Work with others (neutral)
+## 7. Work with others (neutral)
 
 Let a consultant in, see their portfolio, and send problems to your team's tools.
 
-### 6.1 Let a consultant in (4 min)
+### 7.1 Let a consultant in (4 min)
 
 Dated access for an outside expert: read only, or read and work.
 
@@ -1163,7 +1390,7 @@ Dated access for an outside expert: read only, or read and work.
 
 Question: A consultant needs to review your report. Which access fits? → Read only, with an end date.
 
-### 6.2 The consultant's portfolio (3 min)
+### 7.2 The consultant's portfolio (3 min)
 
 Every organization that let a consultant in, side by side.
 
@@ -1191,7 +1418,7 @@ Every organization that let a consultant in, side by side.
 
 Question: Does the portfolio add up problems across organizations? → No. Each row is read from that organization alone.
 
-### 6.3 Tickets and chat (4 min)
+### 7.3 Tickets and chat (4 min)
 
 Send each problem to your team's tracker or chat, kept in step by itself.
 
@@ -1215,7 +1442,7 @@ Send each problem to your team's tracker or chat, kept in step by itself.
 - **One integration up close** (spotlight)
   - In practice, nothing leaves: answers come from recordings.
   - `ticket-detail > actions` Test and send: "Test the connection" checks it works. "Send now" sends what is waiting.
-  - `ticket-detail > tiles` Its numbers: Open tickets, waiting, failed, and the limits per minute and hour.
+  - `ticket-detail > tiles` Its numbers: Open and closed tickets, and messages waiting or failed.
   - `ticket-detail > issues` Its tickets: Each ticket with its problem and its state.
 - **Play the tracker's answer** (hotspots)
   - A practice panel plays what the tracker would send back.
@@ -1231,6 +1458,29 @@ Send each problem to your team's tracker or chat, kept in step by itself.
 
 Question: Someone closes the ticket in the tracker. What happens to the problem? → It waits for a retest to confirm the fix.
 
+### 7.4 Help programs (2 min)
+
+Join a program that helps many small organizations, sharing only counts.
+
+- Screen: Help programs
+- Try it in Pinkward: `/orgs/saltmarsh-logistics-training/programs/`: Read what a program sees, and what it never sees.
+- Inventory: CN-4
+
+- **Help programs** (intro)
+  - Idea: A chamber of commerce or a university can help many small organizations at once.
+  - Like: Like a neighborhood health campaign that counts vaccines, never names patients.
+  - You touch: Type the invitation code, then "Show me the program".
+  - You see: Exactly what it would see, before you decide.
+  - Usual mistake: Thinking a program fixes things for you. For that, let a consultant in.
+- **Taking part** (spotlight)
+  - Only an administrator can say yes, and you can leave at any moment.
+  - `programs > explain` What it sees: Counts, once a month. With or without your name: you choose.
+  - `programs > joined` Your programs: Whether each one sees your name, since when, and until when.
+  - `programs > counts` Your counts today: The same counts the program gets when the month ends.
+  - Try it in Pinkward: `/orgs/saltmarsh-logistics-training/programs/`
+
+Question: What can a help program see about you? → Counts once a month, never which problems you have.
+
 ## The 5-minute tour (5 min)
 
 What Pinkward does, and the routine you will repeat every week.
@@ -1241,10 +1491,10 @@ What Pinkward does, and the routine you will repeat every week.
 - Reuses `home/glance` from 1.2
 - Reuses `scopes/intro` from 2.1
 - Reuses `surface/found` from 2.3
-- Reuses `problems/list` from 4.1
-- Reuses `priorities/four` from 4.2
-- Reuses `proof/fixed` from 5.1
-- Reuses `report/score` from 5.2
+- Reuses `problems/list` from 5.1
+- Reuses `priorities/four` from 5.2
+- Reuses `proof/fixed` from 6.1
+- Reuses `report/score` from 6.2
 - **Now choose your path** (text)
   - Pick the course that fits your job. You can switch any time.
   - Owner or manager: What to look at and what to decide. About 30 minutes.

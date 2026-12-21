@@ -27,12 +27,23 @@
     "networks",
     "surface",
     "changes",
-    "lookalikes",
     "cloud",
     "vendors",
     "services",
-    "upload",
-    "beyond"
+    "upload"
+   ]
+  },
+  {
+   "id": "names",
+   "title": "Tu nombre y tus claves",
+   "short": "Nombre y claves",
+   "tone": "gray",
+   "menu": "Your name and keys",
+   "summary": "Lo que otros pueden aprovechar: tu nombre, tus páginas, tu código y contraseñas viejas.",
+   "lessons": [
+    "lookalikes",
+    "mail",
+    "names"
    ]
   },
   {
@@ -41,13 +52,13 @@
    "short": "Chequeos",
    "tone": "amber",
    "menu": "Safety checks",
-   "summary": "Tus ajustes, el correo en tu nombre, pruebas seguras y simulacros de alarma.",
+   "summary": "Tus ajustes, certificados, pruebas seguras, y simulacros para alarmas y personas.",
    "lessons": [
     "posture",
     "certificates",
-    "mail",
     "testing",
-    "drills"
+    "drills",
+    "askfirst"
    ]
   },
   {
@@ -348,7 +359,7 @@
    "id": "menu",
    "title": "El menú y sus colores",
    "short": "Menú",
-   "summary": "Cuatro grupos, cinco colores, y cómo ser dos personas en una computadora.",
+   "summary": "Cinco grupos, cinco colores, y cómo ser dos personas en una computadora.",
    "minutes": 4,
    "covers": [
     "GS-4",
@@ -393,24 +404,24 @@
     {
      "id": "groups",
      "type": "spotlight",
-     "title": "Cuatro grupos, cuatro colores",
+     "title": "Cinco grupos, cinco colores",
      "lead": "Este tutorial sigue el mismo orden y los mismos colores.",
      "capture": "menu",
      "steps": [
       {
-       "mark": "top",
-       "title": "Las páginas de arriba",
-       "text": "{{Home}} resume todo. Las otras deciden quién puede ver tu organización."
-      },
-      {
        "mark": "exposed",
        "title": "Qué está expuesto · azul",
-       "text": "Lo que internet puede ver de vos: dominios, redes, páginas, filtraciones, nube."
+       "text": "Lo que internet puede alcanzar: dominios, redes, nube, proveedores y servicios."
+      },
+      {
+       "mark": "names",
+       "title": "Tu nombre y tus claves · gris",
+       "text": "Lo que otros pueden aprovechar: dominios parecidos, correo, páginas, código y contraseñas filtradas."
       },
       {
        "mark": "checks",
        "title": "Chequeos de seguridad · ámbar",
-       "text": "Ajustes, certificados, correo en tu nombre, pruebas seguras y simulacros de alarma."
+       "text": "Ajustes, certificados, pruebas seguras, simulacros de alarma y volver a llamar."
       },
       {
        "mark": "fix",
@@ -422,7 +433,8 @@
        "title": "Demostrarlo · verde",
        "text": "Informes, recibos de arreglos, cuestionarios, el registro de actividad y tus números."
       }
-     ]
+     ],
+     "tip": "Las páginas de arriba deciden quién puede ver tu organización."
     },
     {
      "id": "colors",
@@ -658,13 +670,14 @@
   },
   {
    "id": "signin",
-   "title": "Entrar a Pinkward",
+   "title": "Entrar y pases",
    "short": "Entrar",
-   "summary": "Un segundo paso al entrar, y quién ya lo tiene.",
-   "minutes": 2,
+   "summary": "Quién puede abrir tu organización, con un segundo paso o con un pase.",
+   "minutes": 3,
    "covers": [
     "SI-1",
-    "SI-2"
+    "SI-2",
+    "SI-3"
    ],
    "try": {
     "path": "/orgs/saltmarsh-logistics-training/sign-in/",
@@ -739,73 +752,27 @@
        "text": "Guardalos en papel. Te dejan entrar si perdés el teléfono."
       }
      ]
-    }
-   ],
-   "group": "start",
-   "screen": "Signing in"
-  },
-  {
-   "id": "tour",
-   "title": "El recorrido de 5 minutos",
-   "short": "Recorrido",
-   "summary": "Qué hace Pinkward, y la rutina que vas a repetir cada semana.",
-   "minutes": 5,
-   "covers": [],
-   "try": {
-    "path": "/orgs/saltmarsh-logistics-training/",
-    "task": "Abrí Inicio y buscá {{Fix these first}}. Ahí empieza cada semana."
-   },
-   "hidden": true,
-   "slides": [
-    {
-     "ref": "welcome/intro"
     },
     {
-     "ref": "welcome/why"
-    },
-    {
-     "ref": "menu/groups"
-    },
-    {
-     "ref": "home/glance"
-    },
-    {
-     "ref": "scopes/intro"
-    },
-    {
-     "ref": "surface/found"
-    },
-    {
-     "ref": "problems/list"
-    },
-    {
-     "ref": "priorities/four"
-    },
-    {
-     "ref": "proof/fixed"
-    },
-    {
-     "ref": "report/score"
-    },
-    {
-     "id": "next",
-     "type": "text",
-     "title": "Ahora elegí tu camino",
-     "lead": "Elegí el curso que va con tu trabajo. Podés cambiar cuando quieras.",
-     "points": [
+     "id": "passes",
+     "type": "spotlight",
+     "title": "Pases para programas",
+     "lead": "Un programa tuyo, como una planilla, puede leer tu organización con un [[pase]].",
+     "capture": "passes",
+     "path": "/orgs/saltmarsh-logistics-training/passes/",
+     "steps": [
       {
-       "label": "Dueño o gerente",
-       "text": "Qué mirar y qué decidir. Unos 30 minutos."
+       "mark": "warn",
+       "title": "Pensá quién lo lee",
+       "text": "Con un [[modelo de IA|programa de IA]], su fabricante puede recibir todo lo que lee."
       },
       {
-       "label": "Persona de sistemas",
-       "text": "Cada pantalla que vas a usar, paso a paso."
-      },
-      {
-       "label": "Asesor externo",
-       "text": "Trabajar para varias organizaciones, con acceso con fecha."
+       "mark": "list",
+       "title": "Cada pase",
+       "text": "Qué puede leer, su último día, y cuándo se usó por última vez."
       }
-     ]
+     ],
+     "tip": "Un pase solo lee. Termina solo en 90 días como máximo."
     }
    ],
    "group": "start"
@@ -983,7 +950,8 @@
     "NW-3",
     "NW-4",
     "NW-5",
-    "SC-10"
+    "SC-10",
+    "NW-6"
    ],
    "video": "networks",
    "sim": "network",
@@ -1113,7 +1081,7 @@
       {
        "mark": "sweep",
        "title": "Una ronda suave",
-       "text": "Solo nivel 1: golpea puertas conocidas, de a 8 direcciones por vez."
+       "text": "Solo nivel 1: golpea puertas conocidas, de a pocas direcciones por vez."
       },
       {
        "mark": "button",
@@ -1145,6 +1113,20 @@
       {
        "label": "Se cierra solo",
        "text": "Cuando tu inventario, un informe o una prueba también lo ve."
+      }
+     ]
+    },
+    {
+     "id": "routes",
+     "type": "spotlight",
+     "title": "Quién puede anunciar tus redes",
+     "lead": "Internet encuentra tus direcciones porque una red las anuncia. Otra también podría hacerlo.",
+     "capture": "routes",
+     "steps": [
+      {
+       "mark": "routes",
+       "title": "Tus redes y su permiso",
+       "text": "Si una [[autorización de ruta]] dice quién puede anunciar cada bloque, y qué pedir."
       }
      ]
     },
@@ -1368,184 +1350,6 @@
       }
      ],
      "tip": "Un nombre cuenta como desaparecido solo si falta en dos fotos seguidas."
-    }
-   ],
-   "group": "exposed"
-  },
-  {
-   "id": "lookalikes",
-   "title": "Dominios parecidos",
-   "short": "Dominios parecidos",
-   "summary": "Dominios falsos que imitan al tuyo, cuánto urge cada uno y cómo darlo de baja.",
-   "minutes": 5,
-   "screen": "Look-alike domains",
-   "covers": [
-    "LA-1",
-    "LA-2",
-    "LA-3",
-    "LA-4",
-    "LA-5"
-   ],
-   "video": "lookalikes",
-   "sim": "takedown",
-   "try": {
-    "path": "/orgs/saltmarsh-logistics-training/lookalikes/",
-    "task": "Abrí un dominio de Needs attention y leé cómo te imita. No mandes nada."
-   },
-   "quiz": {
-    "q": "¿Quién manda un pedido de baja?",
-    "options": [
-     {
-      "text": "Una persona, después de que un segundo administrador lo aprueba.",
-      "why": "Bien. Nunca sale solo.",
-      "correct": true
-     },
-     {
-      "text": "Pinkward, apenas encuentra el dominio.",
-      "why": "No. Nada sale sin dos personas."
-     },
-     {
-      "text": "Nadie: Pinkward bloquea el dominio sola.",
-      "why": "No. Solo el registrador o el hosting pueden suspenderlo."
-     }
-    ]
-   },
-   "slides": [
-    {
-     "id": "intro",
-     "type": "intro",
-     "title": "Dominios parecidos",
-     "idea": "Pinkward encuentra dominios hechos para parecerse al tuyo, antes de que engañen a alguien.",
-     "like": "Como un local en tu misma calle con tu logo y el nombre mal escrito.",
-     "touch": "{{Check now}} y en cada uno: {{It's ours}}, {{Mark harmless}} o un pedido de baja.",
-     "after": "Cada dominio con cómo te imita y qué tiene ya.",
-     "mistake": "Entrar al dominio para mirarlo. Pinkward nunca lo contacta, y vos tampoco deberías."
-    },
-    {
-     "id": "list",
-     "type": "spotlight",
-     "title": "Dominios que imitan al tuyo",
-     "lead": "Encontrados en registros públicos. Nunca se les manda nada.",
-     "capture": "lookalikes",
-     "steps": [
-      {
-       "mark": "explain",
-       "title": "Cómo se arman",
-       "text": "Una letra cambiada, un 1 por una l, o tu nombre más login."
-      },
-      {
-       "mark": "check",
-       "title": "Check now (revisar ahora)",
-       "text": "Busca de nuevo ahora. La revisión semanal también lo hace."
-      },
-      {
-       "mark": "tabs",
-       "title": "Cuatro pestañas",
-       "text": "Needs attention, Watching, Yours or harmless y Gone."
-      },
-      {
-       "mark": "table",
-       "title": "Qué tiene cada uno",
-       "text": "Servidores de correo, una dirección web, un certificado nuevo: cada cosa suma peligro."
-      }
-     ],
-     "more": [
-      "Las letras de otros alfabetos se guardan como [[punycode]], la forma que empieza con xn--."
-     ]
-    },
-    {
-     "id": "urgent",
-     "type": "text",
-     "title": "Qué tan urgente es",
-     "lead": "Lo que ya tiene muestra qué tan listo está para engañar.",
-     "points": [
-      {
-       "label": "Solo un sitio web",
-       "text": "Planificado: seguilo de cerca.",
-       "tone": "blue"
-      },
-      {
-       "label": "Correo, o un certificado nuevo",
-       "text": "Urgente: puede mandar correo o parecer confiable.",
-       "tone": "amber"
-      },
-      {
-       "label": "Las dos cosas",
-       "text": "Inmediato: está listo para [[phishing]].",
-       "tone": "red"
-      },
-      {
-       "label": "Nada todavía",
-       "text": "Se vigila. Dos revisiones vacías seguidas lo marcan Gone.",
-       "tone": "gray"
-      }
-     ]
-    },
-    {
-     "id": "detail",
-     "type": "spotlight",
-     "title": "Decidí sobre cada uno",
-     "lead": "Su página muestra la evidencia y tres decisiones.",
-     "capture": "lookalike-detail",
-     "steps": [
-      {
-       "mark": "imitates",
-       "title": "Cómo te imita",
-       "text": "El truco que usa, en palabras simples."
-      },
-      {
-       "mark": "has",
-       "title": "Qué tiene",
-       "text": "Dirección web, servidores de correo y la fecha de su certificado más nuevo."
-      },
-      {
-       "mark": "ours",
-       "title": "It's ours (es nuestro)",
-       "text": "Cierra el problema y deja de vigilarlo."
-      },
-      {
-       "mark": "harmless",
-       "title": "Mark harmless (inofensivo)",
-       "text": "Pide un motivo. Vuelve si el dominio se prepara para engañar."
-      },
-      {
-       "mark": "takedown",
-       "title": "Preparar un pedido de baja",
-       "text": "Redacta un pedido formal a la empresa que vendió o aloja el dominio."
-      }
-     ],
-     "tip": "Cada decisión queda en el registro de actividad."
-    },
-    {
-     "id": "takedown",
-     "type": "spotlight",
-     "title": "Un pedido de baja",
-     "lead": "Pinkward busca quién puede suspender el dominio y redacta el mensaje.",
-     "capture": "takedown",
-     "steps": [
-      {
-       "mark": "contacts",
-       "title": "Los contactos correctos",
-       "text": "Los correos de abuso del [[registrador]] y de la empresa de hosting."
-      },
-      {
-       "mark": "message",
-       "title": "Un mensaje fijo",
-       "text": "La evidencia, el certificado y los registros, con la etiqueta [[TLP]]:CLEAR."
-      },
-      {
-       "mark": "use",
-       "title": "Usar este contacto",
-       "text": "Elegí uno. Se vuelve un aviso que espera a un segundo administrador."
-      }
-     ],
-     "warn": "Nunca sale solo. Un segundo administrador aprueba y después una persona lo manda."
-    },
-    {
-     "id": "practice",
-     "type": "sim",
-     "sim": "takedown",
-     "title": "Práctica: baja aprobada entre dos"
     }
    ],
    "group": "exposed"
@@ -1998,18 +1802,366 @@
    "group": "exposed"
   },
   {
-   "id": "beyond",
-   "title": "Más lugares donde mirar",
-   "short": "Más lugares",
-   "summary": "Rutas, asistentes, páginas web, nombres de paquetes, claves en el código y contraseñas filtradas.",
+   "id": "lookalikes",
+   "title": "Dominios parecidos",
+   "short": "Dominios parecidos",
+   "summary": "Dominios falsos que imitan al tuyo, cuánto urge cada uno y cómo darlo de baja.",
+   "minutes": 5,
+   "screen": "Look-alike domains",
+   "covers": [
+    "LA-1",
+    "LA-2",
+    "LA-3",
+    "LA-4",
+    "LA-5"
+   ],
+   "video": "lookalikes",
+   "sim": "takedown",
+   "try": {
+    "path": "/orgs/saltmarsh-logistics-training/lookalikes/",
+    "task": "Abrí un dominio de Needs attention y leé cómo te imita. No mandes nada."
+   },
+   "quiz": {
+    "q": "¿Quién manda un pedido de baja?",
+    "options": [
+     {
+      "text": "Una persona, después de que un segundo administrador lo aprueba.",
+      "why": "Bien. Nunca sale solo.",
+      "correct": true
+     },
+     {
+      "text": "Pinkward, apenas encuentra el dominio.",
+      "why": "No. Nada sale sin dos personas."
+     },
+     {
+      "text": "Nadie: Pinkward bloquea el dominio sola.",
+      "why": "No. Solo el registrador o el hosting pueden suspenderlo."
+     }
+    ]
+   },
+   "slides": [
+    {
+     "id": "intro",
+     "type": "intro",
+     "title": "Dominios parecidos",
+     "idea": "Pinkward encuentra dominios hechos para parecerse al tuyo, antes de que engañen a alguien.",
+     "like": "Como un local en tu misma calle con tu logo y el nombre mal escrito.",
+     "touch": "{{Check now}} y en cada uno: {{It's ours}}, {{Mark harmless}} o un pedido de baja.",
+     "after": "Cada dominio con cómo te imita y qué tiene ya.",
+     "mistake": "Entrar al dominio para mirarlo. Pinkward nunca lo contacta, y vos tampoco deberías."
+    },
+    {
+     "id": "list",
+     "type": "spotlight",
+     "title": "Dominios que imitan al tuyo",
+     "lead": "Encontrados en registros públicos. Nunca se les manda nada.",
+     "capture": "lookalikes",
+     "steps": [
+      {
+       "mark": "explain",
+       "title": "Cómo se arman",
+       "text": "Una letra cambiada, un 1 por una l, o tu nombre más login."
+      },
+      {
+       "mark": "check",
+       "title": "Check now (revisar ahora)",
+       "text": "Busca de nuevo ahora. La revisión semanal también lo hace."
+      },
+      {
+       "mark": "tabs",
+       "title": "Cuatro pestañas",
+       "text": "Needs attention, Watching, Yours or harmless y Gone."
+      },
+      {
+       "mark": "table",
+       "title": "Qué tiene cada uno",
+       "text": "Servidores de correo, una dirección web, un certificado nuevo: cada cosa suma peligro."
+      }
+     ],
+     "more": [
+      "Las letras de otros alfabetos se guardan como [[punycode]], la forma que empieza con xn--."
+     ]
+    },
+    {
+     "id": "urgent",
+     "type": "text",
+     "title": "Qué tan urgente es",
+     "lead": "Lo que ya tiene muestra qué tan listo está para engañar.",
+     "points": [
+      {
+       "label": "Solo un sitio web",
+       "text": "Planificado: seguilo de cerca.",
+       "tone": "blue"
+      },
+      {
+       "label": "Correo, o un certificado nuevo",
+       "text": "Urgente: puede mandar correo o parecer confiable.",
+       "tone": "amber"
+      },
+      {
+       "label": "Las dos cosas",
+       "text": "Inmediato: está listo para [[phishing]].",
+       "tone": "red"
+      },
+      {
+       "label": "Nada todavía",
+       "text": "Se vigila. Dos revisiones vacías seguidas lo marcan Gone.",
+       "tone": "gray"
+      }
+     ]
+    },
+    {
+     "id": "detail",
+     "type": "spotlight",
+     "title": "Decidí sobre cada uno",
+     "lead": "Su página muestra la evidencia y tres decisiones.",
+     "capture": "lookalike-detail",
+     "steps": [
+      {
+       "mark": "imitates",
+       "title": "Cómo te imita",
+       "text": "El truco que usa, en palabras simples."
+      },
+      {
+       "mark": "has",
+       "title": "Qué tiene",
+       "text": "Dirección web, servidores de correo y la fecha de su certificado más nuevo."
+      },
+      {
+       "mark": "ours",
+       "title": "It's ours (es nuestro)",
+       "text": "Cierra el problema y deja de vigilarlo."
+      },
+      {
+       "mark": "harmless",
+       "title": "Mark harmless (inofensivo)",
+       "text": "Pide un motivo. Vuelve si el dominio se prepara para engañar."
+      },
+      {
+       "mark": "takedown",
+       "title": "Preparar un pedido de baja",
+       "text": "Redacta un pedido formal a la empresa que vendió o aloja el dominio."
+      }
+     ],
+     "tip": "Cada decisión queda en el registro de actividad."
+    },
+    {
+     "id": "takedown",
+     "type": "spotlight",
+     "title": "Un pedido de baja",
+     "lead": "Pinkward busca quién puede suspender el dominio y redacta el mensaje.",
+     "capture": "takedown",
+     "steps": [
+      {
+       "mark": "contacts",
+       "title": "Los contactos correctos",
+       "text": "Los correos de abuso del [[registrador]] y de la empresa de hosting."
+      },
+      {
+       "mark": "message",
+       "title": "Un mensaje fijo",
+       "text": "La evidencia, el certificado y los registros, con la etiqueta [[TLP]]:CLEAR."
+      },
+      {
+       "mark": "use",
+       "title": "Usar este contacto",
+       "text": "Elegí uno. Se vuelve un aviso que espera a un segundo administrador."
+      }
+     ],
+     "warn": "Nunca sale solo. Un segundo administrador aprueba y después una persona lo manda."
+    },
+    {
+     "id": "practice",
+     "type": "sim",
+     "sim": "takedown",
+     "title": "Práctica: baja aprobada entre dos"
+    }
+   ],
+   "group": "names"
+  },
+  {
+   "id": "mail",
+   "title": "Correo en tu nombre",
+   "short": "Correo",
+   "summary": "Frená el correo falso en tu nombre, paso a paso, sin bloquear tu correo real.",
+   "minutes": 5,
+   "screen": "Mail in your name",
+   "covers": [
+    "ML-1",
+    "ML-2",
+    "ML-3",
+    "ML-4",
+    "ML-5"
+   ],
+   "video": "mail",
+   "try": {
+    "path": "/orgs/saltmarsh-logistics-training/mail/",
+    "task": "Abrí example.com y buscá en cuál de los seis pasos está."
+   },
+   "quiz": {
+    "q": "¿Cuándo propone Pinkward pasar a reject?",
+    "options": [
+     {
+      "text": "Tras 14 días de informes, con tus remitentes pasando y los desconocidos decididos.",
+      "why": "Bien. Antes de eso, se podría bloquear correo real.",
+      "correct": true
+     },
+     {
+      "text": "Enseguida, el primer día.",
+      "why": "No. Espera a tener evidencia suficiente."
+     },
+     {
+      "text": "Nunca: el registro lo escribís solo.",
+      "why": "No. Propone el registro, listo para copiar."
+     }
+    ]
+   },
+   "slides": [
+    {
+     "id": "intro",
+     "type": "intro",
+     "title": "Correo en tu nombre",
+     "idea": "Cualquiera puede poner tu dominio en el remitente de un correo. Pinkward ayuda a detectar los falsos.",
+     "like": "Como el sello de lacre de una carta: quien la recibe mira el sello primero.",
+     "touch": "{{Upload}} para los informes, y después los seis pasos de cada dominio.",
+     "after": "Quién manda correo en tu nombre, quién falla, y el próximo registro a publicar.",
+     "mistake": "Saltar directo a reject. Arreglá primero tus remitentes, o se bloquea tu correo real."
+    },
+    {
+     "id": "seal",
+     "type": "text",
+     "title": "Tres controles en cada mensaje",
+     "lead": "Los proveedores de correo los corren antes de confiar en un mensaje de tu dominio.",
+     "points": [
+      {
+       "label": "La lista de invitados",
+       "text": "[[SPF]] lista los servidores que pueden mandar por vos."
+      },
+      {
+       "label": "La firma",
+       "text": "[[DKIM]] firma cada mensaje, así se notan los cambios en el camino."
+      },
+      {
+       "label": "Las instrucciones",
+       "text": "[[DMARC]] le dice a los proveedores qué hacer con los falsos, y les pide informes."
+      }
+     ],
+     "tip": "Nunca cambiamos tu [[DNS]]: cada registro lo publicás vos."
+    },
+    {
+     "id": "page",
+     "type": "spotlight",
+     "title": "Correo en tu nombre",
+     "lead": "Una tarjeta por dominio verificado, y por dónde entran los informes.",
+     "capture": "mail",
+     "steps": [
+      {
+       "mark": "explain",
+       "title": "En palabras simples",
+       "text": "Por qué cualquiera puede falsear tu remitente, y cómo lo controlan los proveedores."
+      },
+      {
+       "mark": "domains",
+       "title": "Cada dominio",
+       "text": "La política actual, en qué paso estás, y qué necesita atención."
+      },
+      {
+       "mark": "upload",
+       "title": "Upload (subir)",
+       "text": "Archivos de informes, hasta 20 por vez. Solo se guardan tus dominios verificados."
+      },
+      {
+       "mark": "mailbox",
+       "title": "Casilla de informes",
+       "text": "Apagada hasta que quien opera Pinkward conecte una. Después los informes llegan solos."
+      }
+     ]
+    },
+    {
+     "id": "domain",
+     "type": "spotlight",
+     "title": "Seis pasos para frenar falsos",
+     "lead": "Cada dominio hace el mismo camino. Pinkward propone el próximo registro cuando es seguro.",
+     "capture": "mail-domain",
+     "steps": [
+      {
+       "mark": "tiles",
+       "title": "Los últimos 14 días",
+       "text": "Mensajes vistos, cuántos pasan, y qué necesita una decisión."
+      },
+      {
+       "mark": "path",
+       "title": "Dónde estás",
+       "text": "Publicar, pedir informes, arreglar remitentes, [[cuarentena]], [[rechazo]], listo."
+      },
+      {
+       "mark": "record",
+       "title": "El próximo registro",
+       "text": "Listo para copiar, solo cuando la evidencia alcanza."
+      }
+     ],
+     "more": [
+      "Evidencia suficiente es 14 días de informes de al menos 2 proveedores. Cada remitente tuyo tiene que pasar.",
+      "Y cada remitente desconocido con 1% del correo o más necesita una decisión."
+     ]
+    },
+    {
+     "id": "senders",
+     "type": "spotlight",
+     "title": "Quién manda en tu nombre",
+     "lead": "Cada línea de los informes se agrupa en un [[remitente]].",
+     "capture": "mail-senders",
+     "steps": [
+      {
+       "mark": "failing",
+       "title": "Tuyos que fallan",
+       "text": "Tus propios servidores cuyo correo falla. Arreglalos antes de avanzar."
+      },
+      {
+       "mark": "unknown",
+       "title": "No reconocidos",
+       "text": "Nadie los conoce. Marcá cada uno como tuyo o no tuyo."
+      }
+     ],
+     "warn": "Los informes tienen direcciones de envío. Se guardan 180 días y solo los ven los miembros.",
+     "more": [
+      "Un servicio de correo conocido aparece con nombre, pero es tuyo solo si lo decís."
+     ]
+    },
+    {
+     "id": "problems",
+     "type": "text",
+     "title": "Dos problemas que puede abrir",
+     "lead": "Los dos se cierran solos cuando los informes muestran que la causa se fue.",
+     "points": [
+      {
+       "label": "Correo falso entregado",
+       "text": "Urgente mientras tu política solo mira. Se cierra tras 14 días sin falsos.",
+       "tone": "amber"
+      },
+      {
+       "label": "Tu propio correo falla",
+       "text": "Urgente cuando tu política bloquea falsos. Se cierra cuando todos tus remitentes pasan.",
+       "tone": "amber"
+      }
+     ]
+    }
+   ],
+   "group": "names"
+  },
+  {
+   "id": "names",
+   "title": "Páginas, código y contraseñas filtradas",
+   "short": "Páginas y claves",
+   "summary": "Lo que otros pueden aprovechar: tus páginas, tus chatbots, tu código y contraseñas viejas.",
    "minutes": 5,
    "covers": [
-    "NW-6",
     "EX-1",
     "EX-2",
     "EX-3",
     "EX-4",
-    "EX-5"
+    "EX-5",
+    "EX-6"
    ],
    "try": {
     "path": "/orgs/saltmarsh-logistics-training/leaked-passwords/",
@@ -2037,27 +2189,12 @@
     {
      "id": "intro",
      "type": "intro",
-     "title": "Más lugares donde mirar",
+     "title": "Páginas, código y contraseñas filtradas",
      "idea": "Las puertas abiertas no son el único riesgo. Estas seis pantallas miran el resto.",
      "like": "Como buscar llaves perdidas y carteles copiados, no solo mirar las cerraduras.",
      "touch": "La pantalla que te sirva. Cada una dice qué necesita.",
      "after": "Qué no es tuyo, qué se filtró, y qué hacer.",
      "mistake": "Leer una lista vacía como todo bien. Cada página dice qué no puede ver."
-    },
-    {
-     "id": "routes",
-     "type": "spotlight",
-     "title": "Quién puede anunciar tus redes",
-     "lead": "Internet encuentra tus direcciones porque una red las anuncia. Otra también podría hacerlo.",
-     "capture": "routes",
-     "path": "/orgs/saltmarsh-logistics-training/networks/",
-     "steps": [
-      {
-       "mark": "routes",
-       "title": "Tus redes y su permiso",
-       "text": "Si una [[autorización de ruta]] dice quién puede anunciar cada bloque, y qué pedir."
-      }
-     ]
     },
     {
      "id": "assistants",
@@ -2098,6 +2235,22 @@
        "text": "Sus enlaces ocultos, spam y [[script|scripts]]. Marcá cada uno como tuyo, o no."
       }
      ]
+    },
+    {
+     "id": "chatbots",
+     "type": "spotlight",
+     "title": "Tus chatbots",
+     "lead": "Un [[chatbot]] le habla en tu nombre a cualquiera. Alguien puede engañarlo.",
+     "capture": "chatbots",
+     "path": "/orgs/saltmarsh-logistics-training/web-pages/chatbots/",
+     "steps": [
+      {
+       "mark": "list",
+       "title": "Cada chatbot",
+       "text": "Dónde está, quién responde por él, y qué revisó una persona."
+      }
+     ],
+     "tip": "Pinkward nunca le habla a un chatbot. Las respuestas las completa una persona."
     },
     {
      "id": "packages",
@@ -2158,7 +2311,7 @@
      "tip": "Solo anotás cantidades. Pinkward nunca ve una contraseña ni una dirección."
     }
    ],
-   "group": "exposed"
+   "group": "names"
   },
   {
    "id": "posture",
@@ -2338,176 +2491,6 @@
    ],
    "group": "checks",
    "screen": "Certificates"
-  },
-  {
-   "id": "mail",
-   "title": "Correo en tu nombre",
-   "short": "Correo",
-   "summary": "Frená el correo falso en tu nombre, paso a paso, sin bloquear tu correo real.",
-   "minutes": 5,
-   "screen": "Mail in your name",
-   "covers": [
-    "ML-1",
-    "ML-2",
-    "ML-3",
-    "ML-4",
-    "ML-5"
-   ],
-   "video": "mail",
-   "try": {
-    "path": "/orgs/saltmarsh-logistics-training/mail/",
-    "task": "Abrí example.com y buscá en cuál de los seis pasos está."
-   },
-   "quiz": {
-    "q": "¿Cuándo propone Pinkward pasar a reject?",
-    "options": [
-     {
-      "text": "Tras 14 días de informes, con tus remitentes pasando y los desconocidos decididos.",
-      "why": "Bien. Antes de eso, se podría bloquear correo real.",
-      "correct": true
-     },
-     {
-      "text": "Enseguida, el primer día.",
-      "why": "No. Espera a tener evidencia suficiente."
-     },
-     {
-      "text": "Nunca: el registro lo escribís solo.",
-      "why": "No. Propone el registro, listo para copiar."
-     }
-    ]
-   },
-   "slides": [
-    {
-     "id": "intro",
-     "type": "intro",
-     "title": "Correo en tu nombre",
-     "idea": "Cualquiera puede poner tu dominio en el remitente de un correo. Pinkward ayuda a detectar los falsos.",
-     "like": "Como el sello de lacre de una carta: quien la recibe mira el sello primero.",
-     "touch": "{{Upload}} para los informes, y después los seis pasos de cada dominio.",
-     "after": "Quién manda correo en tu nombre, quién falla, y el próximo registro a publicar.",
-     "mistake": "Saltar directo a reject. Arreglá primero tus remitentes, o se bloquea tu correo real."
-    },
-    {
-     "id": "seal",
-     "type": "text",
-     "title": "Tres controles en cada mensaje",
-     "lead": "Los proveedores de correo los corren antes de confiar en un mensaje de tu dominio.",
-     "points": [
-      {
-       "label": "La lista de invitados",
-       "text": "[[SPF]] lista los servidores que pueden mandar por vos."
-      },
-      {
-       "label": "La firma",
-       "text": "[[DKIM]] firma cada mensaje, así se notan los cambios en el camino."
-      },
-      {
-       "label": "Las instrucciones",
-       "text": "[[DMARC]] le dice a los proveedores qué hacer con los falsos, y les pide informes."
-      }
-     ],
-     "tip": "Nunca cambiamos tu [[DNS]]: cada registro lo publicás vos."
-    },
-    {
-     "id": "page",
-     "type": "spotlight",
-     "title": "Correo en tu nombre",
-     "lead": "Una tarjeta por dominio verificado, y por dónde entran los informes.",
-     "capture": "mail",
-     "steps": [
-      {
-       "mark": "explain",
-       "title": "En palabras simples",
-       "text": "Por qué cualquiera puede falsear tu remitente, y cómo lo controlan los proveedores."
-      },
-      {
-       "mark": "domains",
-       "title": "Cada dominio",
-       "text": "La política actual, en qué paso estás, y qué necesita atención."
-      },
-      {
-       "mark": "upload",
-       "title": "Upload (subir)",
-       "text": "Archivos de informes, hasta 20 por vez. Solo se guardan tus dominios verificados."
-      },
-      {
-       "mark": "mailbox",
-       "title": "Casilla de informes",
-       "text": "Apagada hasta que quien opera Pinkward conecte una. Después los informes llegan solos."
-      }
-     ]
-    },
-    {
-     "id": "domain",
-     "type": "spotlight",
-     "title": "Seis pasos para frenar falsos",
-     "lead": "Cada dominio hace el mismo camino. Pinkward propone el próximo registro cuando es seguro.",
-     "capture": "mail-domain",
-     "steps": [
-      {
-       "mark": "tiles",
-       "title": "Los últimos 14 días",
-       "text": "Mensajes vistos, cuántos pasan, y qué necesita una decisión."
-      },
-      {
-       "mark": "path",
-       "title": "Dónde estás",
-       "text": "Publicar, pedir informes, arreglar remitentes, [[cuarentena]], [[rechazo]], listo."
-      },
-      {
-       "mark": "record",
-       "title": "El próximo registro",
-       "text": "Listo para copiar, solo cuando la evidencia alcanza."
-      }
-     ],
-     "more": [
-      "Evidencia suficiente es 14 días de informes de al menos 2 proveedores. Cada remitente tuyo tiene que pasar.",
-      "Y cada remitente desconocido con 1% del correo o más necesita una decisión."
-     ]
-    },
-    {
-     "id": "senders",
-     "type": "spotlight",
-     "title": "Quién manda en tu nombre",
-     "lead": "Cada línea de los informes se agrupa en un [[remitente]].",
-     "capture": "mail-senders",
-     "steps": [
-      {
-       "mark": "failing",
-       "title": "Tuyos que fallan",
-       "text": "Tus propios servidores cuyo correo falla. Arreglalos antes de avanzar."
-      },
-      {
-       "mark": "unknown",
-       "title": "No reconocidos",
-       "text": "Nadie los conoce. Marcá cada uno como tuyo o no tuyo."
-      }
-     ],
-     "warn": "Los informes tienen direcciones de envío. Se guardan 180 días y solo los ven los miembros.",
-     "more": [
-      "Un servicio de correo conocido aparece con nombre, pero es tuyo solo si lo decís."
-     ]
-    },
-    {
-     "id": "problems",
-     "type": "text",
-     "title": "Dos problemas que puede abrir",
-     "lead": "Los dos se cierran solos cuando los informes muestran que la causa se fue.",
-     "points": [
-      {
-       "label": "Correo falso entregado",
-       "text": "Urgente mientras tu política solo mira. Se cierra tras 14 días sin falsos.",
-       "tone": "amber"
-      },
-      {
-       "label": "Tu propio correo falla",
-       "text": "Urgente cuando tu política bloquea falsos. Se cierra cuando todos tus remitentes pasan.",
-       "tone": "amber"
-      }
-     ]
-    }
-   ],
-   "group": "checks"
   },
   {
    "id": "testing",
@@ -2813,6 +2796,109 @@
      ],
      "more": [
       "Tu [[SIEM]] manda el código a Pinkward, firmado con [[HMAC]]. O manda una línea de [[syslog]]."
+     ]
+    }
+   ],
+   "group": "checks"
+  },
+  {
+   "id": "askfirst",
+   "title": "Preguntar antes, volver a llamar",
+   "short": "Preguntar y llamar",
+   "summary": "Una regla para programas que tocan tus sistemas, y otra para la gente al teléfono.",
+   "minutes": 3,
+   "covers": [
+    "GA-1",
+    "CB-1"
+   ],
+   "try": {
+    "path": "/orgs/saltmarsh-logistics-training/call-back/",
+    "task": "Leé las cuatro partes de la regla. Después mirá qué mostraron los simulacros."
+   },
+   "quiz": {
+    "q": "Llama tu jefe: pagá hoy a una cuenta nueva, en secreto. ¿Qué hacés?",
+    "options": [
+     {
+      "text": "Cortar, y llamar al número que ya tenías.",
+      "why": "Bien. Una voz se puede copiar, y el apuro es motivo para revisar.",
+      "correct": true
+     },
+     {
+      "text": "Pagar: era su voz.",
+      "why": "No. Una voz, una cara o un correo se pueden copiar."
+     },
+     {
+      "text": "Llamar al número que acaba de llamar.",
+      "why": "No. Ese puede ser de quien te está engañando."
+     }
+    ]
+   },
+   "slides": [
+    {
+     "id": "intro",
+     "type": "intro",
+     "title": "Preguntar antes, volver a llamar",
+     "idea": "Dos hábitos evitan errores caros: los programas preguntan antes, las personas vuelven a llamar.",
+     "like": "Como golpear antes de entrar, y mirar quién está en la puerta.",
+     "touch": "{{Ask before touching}} para programas. {{Call back to check}} para personas.",
+     "after": "Un sí o un no claro para cada red, y una regla para imprimir.",
+     "mistake": "Creer que la lista bloquea programas. Solo frena a los que preguntan."
+    },
+    {
+     "id": "gate",
+     "type": "spotlight",
+     "title": "Preguntar antes de tocar",
+     "lead": "Una herramienta de pruebas o un [[modelo de IA|programa de IA]] puede preguntar acá: ¿puedo tocar esto?",
+     "capture": "gate",
+     "path": "/orgs/saltmarsh-logistics-training/gate/",
+     "steps": [
+      {
+       "mark": "answer",
+       "title": "Cuál sería la respuesta",
+       "text": "Sí o no para cada red, según las reglas que firmaste en {{Safe tests}}."
+      },
+      {
+       "mark": "never",
+       "title": "Nunca tocar",
+       "text": "Escribí qué es siempre un no para otros programas."
+      }
+     ],
+     "warn": "Un programa que no pregunta no se frena. Dejalo detrás de un [[firewall]]."
+    },
+    {
+     "id": "callback",
+     "type": "spotlight",
+     "title": "Volver a llamar",
+     "lead": "Antes de pagar, cambiar una contraseña o dejar entrar a alguien, revisá por otro lado.",
+     "capture": "call-back",
+     "path": "/orgs/saltmarsh-logistics-training/call-back/",
+     "steps": [
+      {
+       "mark": "rule",
+       "title": "Tu regla",
+       "text": "A quién llamar, desde qué monto hace falta otro sí, y cuánto esperar."
+      }
+     ],
+     "tip": "Imprimila y ponela al lado de los teléfonos."
+    },
+    {
+     "id": "practise",
+     "type": "spotlight",
+     "title": "Practicarlo",
+     "lead": "Dos personas y cinco minutos. Una lee una escena, la otra responde.",
+     "capture": "call-back-drill",
+     "path": "/orgs/saltmarsh-logistics-training/call-back/",
+     "steps": [
+      {
+       "mark": "start",
+       "title": "Empezar un simulacro",
+       "text": "Todos saben que es un simulacro. No sale ningún mensaje ni llamada."
+      },
+      {
+       "mark": "showed",
+       "title": "Qué mostraron los simulacros",
+       "text": "Cuántas veces se hizo la revisión, por área. Nunca se guardan nombres."
+      }
      ]
     }
    ],
@@ -3453,7 +3539,7 @@
      "id": "who",
      "type": "compare",
      "title": "Quién escribe los borradores",
-     "lead": "Un administrador elige, entre las opciones que configuró quien opera Pinkward.",
+     "lead": "Lo elige un administrador. Los dos son gratis, y nada sale de esta computadora.",
      "options": [
       {
        "title": "Incorporado",
@@ -3463,13 +3549,8 @@
       },
       {
        "title": "Modelo local",
-       "text": "Un modelo de IA en esta computadora. No sale nada de ella.",
+       "text": "Un modelo de IA gratis que corre en esta computadora, con un programa llamado Ollama.",
        "when": "Querés una redacción más fluida y tenés la computadora para eso."
-      },
-      {
-       "title": "Modelo alojado",
-       "text": "Un modelo de IA de otra empresa. Los nombres se ocultan antes de que salga algo.",
-       "when": "Tu organización lo aceptó, dos veces, en el mismo formulario."
       }
      ]
     },
@@ -3514,7 +3595,7 @@
        "tone": "amber"
       },
       {
-       "if": "Se usa un modelo alojado",
+       "if": "Un modelo de IA escribe el borrador",
        "then": "Direcciones y nombres pasan a [[marcador|marcadores]] como [ADDRESS-1]. La página muestra el texto exacto enviado.",
        "tone": "blue"
       }
@@ -3722,10 +3803,11 @@
    "title": "Trampas para atacantes",
    "short": "Trampas",
    "summary": "Sistemas falsos que dan alarma ante cualquier visita, y qué podés compartir.",
-   "minutes": 3,
+   "minutes": 4,
    "screen": "Traps for attackers",
    "covers": [
-    "DE-2"
+    "DE-2",
+    "DE-4"
    ],
    "try": {
     "path": "/orgs/saltmarsh-logistics-training/decoys/",
@@ -3794,6 +3876,27 @@
        "text": "Nunca tus sistemas, nunca tus problemas."
       }
      ]
+    },
+    {
+     "id": "tripwires",
+     "type": "spotlight",
+     "title": "Alambres trampa",
+     "lead": "Sin sistema falso: escondé una [[alambre trampa|página, archivo o clave falsa]] en un lugar tuyo.",
+     "capture": "tripwires",
+     "path": "/orgs/saltmarsh-logistics-training/decoys/tripwires/",
+     "steps": [
+      {
+       "mark": "list",
+       "title": "Tus alambres trampa",
+       "text": "Dónde está cada uno, y si alguien lo usó."
+      },
+      {
+       "mark": "make",
+       "title": "Hacer uno",
+       "text": "Elegí qué es y dónde va. Lo ponés vos en su lugar."
+      }
+     ],
+     "tip": "Los robots prueban todos los sitios. Esos toques se muestran como ruido, no como problema."
     }
    ],
    "group": "fix"
@@ -4721,7 +4824,7 @@
       {
        "mark": "tiles",
        "title": "Sus números",
-       "text": "Tickets abiertos, en espera, fallados, y los límites por minuto y hora."
+       "text": "Tickets abiertos y cerrados, y mensajes en espera o fallados."
       },
       {
        "mark": "issues",
@@ -4852,6 +4955,72 @@
    ],
    "group": "together",
    "screen": "Help programs"
+  },
+  {
+   "id": "tour",
+   "title": "El recorrido de 5 minutos",
+   "short": "Recorrido",
+   "summary": "Qué hace Pinkward, y la rutina que vas a repetir cada semana.",
+   "minutes": 5,
+   "covers": [],
+   "try": {
+    "path": "/orgs/saltmarsh-logistics-training/",
+    "task": "Abrí Inicio y buscá {{Fix these first}}. Ahí empieza cada semana."
+   },
+   "hidden": true,
+   "slides": [
+    {
+     "ref": "welcome/intro"
+    },
+    {
+     "ref": "welcome/why"
+    },
+    {
+     "ref": "menu/groups"
+    },
+    {
+     "ref": "home/glance"
+    },
+    {
+     "ref": "scopes/intro"
+    },
+    {
+     "ref": "surface/found"
+    },
+    {
+     "ref": "problems/list"
+    },
+    {
+     "ref": "priorities/four"
+    },
+    {
+     "ref": "proof/fixed"
+    },
+    {
+     "ref": "report/score"
+    },
+    {
+     "id": "next",
+     "type": "text",
+     "title": "Ahora elegí tu camino",
+     "lead": "Elegí el curso que va con tu trabajo. Podés cambiar cuando quieras.",
+     "points": [
+      {
+       "label": "Dueño o gerente",
+       "text": "Qué mirar y qué decidir. Unos 30 minutos."
+      },
+      {
+       "label": "Persona de sistemas",
+       "text": "Cada pantalla que vas a usar, paso a paso."
+      },
+      {
+       "label": "Asesor externo",
+       "text": "Trabajar para varias organizaciones, con acceso con fecha."
+      }
+     ]
+    }
+   ],
+   "group": "start"
   }
  ],
  "paths": [
@@ -4882,7 +5051,8 @@
     "compliance",
     "receipts",
     "metrics",
-    "consultants"
+    "consultants",
+    "askfirst"
    ]
   },
   {
@@ -4899,17 +5069,18 @@
     "networks",
     "surface",
     "changes",
-    "lookalikes",
     "cloud",
     "vendors",
     "services",
     "upload",
-    "beyond",
+    "lookalikes",
+    "mail",
+    "names",
     "posture",
     "certificates",
-    "mail",
     "testing",
     "drills",
+    "askfirst",
     "problems",
     "priorities",
     "paths",
@@ -4965,17 +5136,18 @@
     "networks",
     "surface",
     "changes",
-    "lookalikes",
     "cloud",
     "vendors",
     "services",
     "upload",
-    "beyond",
+    "lookalikes",
+    "mail",
+    "names",
     "posture",
     "certificates",
-    "mail",
     "testing",
     "drills",
+    "askfirst",
     "problems",
     "priorities",
     "paths",
@@ -5000,13 +5172,23 @@
  "whatsnew": [
   {
    "lesson": "signin",
-   "title": "Entrar a Pinkward",
+   "title": "Entrar y pases",
    "text": "Passkeys, códigos en tu teléfono, y un segundo paso para todos."
   },
   {
-   "lesson": "beyond",
-   "title": "Seis lugares más donde mirar",
-   "text": "Rutas, asistentes, páginas, nombres de paquetes, claves en el código y contraseñas filtradas."
+   "lesson": "names",
+   "title": "Páginas, código y contraseñas filtradas",
+   "text": "Un grupo nuevo del menú: lo que otros pueden aprovechar en tu nombre."
+  },
+  {
+   "lesson": "askfirst",
+   "title": "Preguntar antes, volver a llamar",
+   "text": "Una regla para programas que tocan tus sistemas, y otra para llamadas."
+  },
+  {
+   "lesson": "traps",
+   "title": "Alambres trampa",
+   "text": "Una página, un archivo o una clave falsa que te avisa cuando alguien la usa."
   },
   {
    "lesson": "upload",
@@ -5036,7 +5218,7 @@
   {
    "lesson": "menu",
    "title": "Un menú más claro",
-   "text": "Cuatro grupos de colores, nombres simples y un botón Tutorial en cada página."
+   "text": "Cinco grupos de colores, nombres simples y un botón Tutorial en cada página."
   },
   {
    "lesson": "lookalikes",

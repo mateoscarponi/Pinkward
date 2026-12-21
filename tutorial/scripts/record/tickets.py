@@ -60,9 +60,9 @@ BEATS = [
         hold=5.0,
     ),
     Beat(
-        "Closed as done in GitHub? Here, the problem still waits for a retest.",
-        "¿Lo cerraron como hecho en GitHub? Acá, el problema igual espera otra prueba.",
-        [("point", "main tr:has-text('#102')")],
+        "Closed in GitHub without a fix? Here, the problem stays open.",
+        "¿Lo cerraron en GitHub sin arreglarlo? Acá, el problema sigue abierto.",
+        [("point", "main tr:has-text('#119')")],
         hold=4.8,
     ),
     Beat(

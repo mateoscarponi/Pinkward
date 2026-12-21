@@ -161,7 +161,7 @@ flowchart LR
 ## First-run tutorial
 
 [`tutorial/`](tutorial/) teaches every function to someone who has never used Pinkward and does
-not work in security: fourteen short modules that follow the product's flow, with spotlights on
+not work in security: 39 short lessons that follow the app's menu, with spotlights on
 real screenshots, captioned videos recorded from the app, guided simulations, quizzes, a glossary,
 search and a printable summary, in English and Spanish. It uses the training
 company only and works offline.

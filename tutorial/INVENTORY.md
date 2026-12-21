@@ -24,15 +24,16 @@ Each entry has a stable ID (for example `SC-3`) and answers six questions:
 
 `States and messages` lists empty states, badges, warnings and errors seen in the app.
 
-The menu of an organization (`core/navigation.py`) has a top part and four groups. Each group has
+The menu of an organization (`core/navigation.py`) has a top part and five groups. Each group has
 its own colour (`docs/colors.md`), always next to its name, and the tutorial gives each module the
 colour of its group:
 
 | Group | Colour | Items |
 |-------|--------|-------|
-| (top) | none | Home, Consultants and Help programs (members only), Signing in |
-| What is exposed | blue | My domains and networks, Find my networks, What the internet sees, What changed, Look-alike domains, What AI assistants say, Your web pages, Package names, Keys left in code, Leaked passwords, Cloud accounts, Vendor access, Open services, Upload data |
-| Safety checks | amber | Security settings, Certificates, Mail in your name, Safe tests, Alarm drills |
+| (top) | none | Home, Consultants and Help programs (members only), Signing in, Passes for programs |
+| What is exposed | blue | My domains and networks, Find my networks, What the internet sees, What changed, Cloud accounts, Vendor access, Open services, Upload data |
+| Your name and keys | gray | Look-alike domains, What AI assistants say, Your web pages, Mail in your name, Package names, Keys left in code, Leaked passwords |
+| Safety checks | amber | Security settings, Certificates, Safe tests, Ask before touching, Alarm drills, Call back to check |
 | Fix it | red | Problems to fix (with the number of open problems), Attack paths, Ransomware doors, Remediation assistant, Tickets and chat, Reports from outside, Warnings sent, Alarm rules, Traps for attackers |
 | Prove it | green | Summary report, Receipts of fixes, Insurance and questionnaires, Activity record, Numbers over time |
 
@@ -123,8 +124,8 @@ posture score → Security score.
 ### GS-6 The menu
 - **Where:** left side of every organization page (table above); on small screens it stacks above
   the content.
-- **What it does:** groups the screens by what people do: see what is exposed (blue), run safety
-  checks (amber), fix it (red), prove it (green). Each group heading and the marker of the current
+- **What it does:** groups the screens by what people do: see what is exposed (blue), look after
+  their name and keys (gray), run safety checks (amber), fix it (red), prove it (green). Each group heading and the marker of the current
   screen take the group's colour, always next to its name; Problems to fix shows the number of open
   problems. A consultant does not see Consultants or Help programs.
 - **Why it matters:** it is the map of the product; the tutorial follows the same order and
@@ -645,10 +646,10 @@ network looks inside the ones you proved for services nobody listed.
 - **Where:** Safe tests › Rules and tests of a verified IPv4 network › card "Check of the whole
   network", button **Check the whole network**; an hourly job continues it while the window is
   open.
-- **What it does:** a test run, always at level 1, that connects to the knowledge base's ports (34)
+- **What it does:** a test run, always at level 1, that connects to the knowledge base's ports (44)
   on the addresses that are not in your records (known ones are skipped), reads the banner and
-  identifies web services with one request; a slice of addresses per run ("8 addresses at a time"),
-  each run continuing where the last one stopped ("Next address 9 of 254"); after the last address
+  identifies web services with one request; a slice of addresses per run ("6 addresses at a time" in practice),
+  each run continuing where the last one stopped ("Next address 7 of 254"); after the last address
   it starts again a week later. Every probe passes the egress guard (AV-7). In a training
   organization it runs only when you press the button, and it answers from recordings.
 - **Why it matters:** Pinkward looks for itself, the way an attacker would, but only inside
@@ -657,7 +658,7 @@ network looks inside the ones you proved for services nobody listed.
 - **Decision it enables:** which forgotten services to remove, or to add to the inventory.
 - **Depends on:** a verified network with rules signed at level 1 or higher (AV-3); the testing
   window.
-- **States and messages:** "Checked 8 addresses, 192.0.2.1 to 192.0.2.8: 2 open services, 2 that
+- **States and messages:** "Checked 6 addresses, 192.0.2.1 to 192.0.2.6: 2 open services, 2 that
   nobody listed."; "The testing window is closed now. The rules allow tests from 08:00 to 18:00
   UTC."
 
@@ -988,9 +989,8 @@ network looks inside the ones you proved for services nobody listed.
 ### AS-1 Assistant page and settings
 - **Where:** `/orgs/<org>/assistant/` · Fix it › Remediation assistant.
 - **What it does:** turns the assistant on for the organization and chooses who writes the drafts:
-  Built-in (offline: fixed rules, no AI model, nothing leaves), a Hosted model or a Local model
-  (Ollama, on this computer), among those the operator configured; a hosted model needs a second,
-  explicit agreement on the same form. "Recent drafts" lists each draft with its status (Draft,
+  Built-in (offline: fixed rules, no AI model, nothing leaves) or, when the operator set it up, a
+  free Local model (Ollama, on this computer). "Recent drafts" lists each draft with its status (Draft,
   Reviewed, Discarded, Failed).
 - **Why it matters:** a plain explanation and the steps for the exact product that was found,
   without inventing anything.
@@ -1184,6 +1184,14 @@ network looks inside the ones you proved for services nobody listed.
 ### DE-3 Guide
 - `docs/guides/detection-and-deception.md`: using the bundle, placing decoys, sharing indicators,
   drills.
+
+### DE-4 Tripwires
+- **Where:** `/orgs/<org>/decoys/tripwires/` · Traps for attackers › Tripwires.
+- **What it does:** makes a fake page, a fake list of tools for AI assistants or a fake AI key, which
+  the person puts in a place of their own. Whoever uses it opens a problem; on a public place, robots
+  are shown as background.
+- **Why it matters:** the simplest trap there is: no fake system to run.
+- **Depends on:** a verified domain.
 
 ## 22. Warnings sent (NO)
 
@@ -1460,8 +1468,7 @@ a week.
   `ACTIVE_TESTING_MAX_TARGETS`, `ACTIVE_TESTING_SWEEP_ADDRESSES`, `DRILL_SYSLOG_SOURCES`,
   `LOOKALIKE_MAX_CT_QUERIES`, `LOOKALIKE_MAX_DNS_CHECKS`, `DMARC_IMAP_HOST`, `DMARC_IMAP_USER`,
   `DMARC_IMAP_PASSWORD`, `CLOUD_AWS_ACCESS_KEY_ID`, `CLOUD_AWS_SECRET_ACCESS_KEY`,
-  `CLOUD_AWS_SESSION_TOKEN`, `CLOUD_AWS_KEYS_ORGANIZATION`, `ASSISTANT_HOSTED_URL`,
-  `ASSISTANT_HOSTED_MODEL`, `ASSISTANT_HOSTED_HEADERS` and its key, `ASSISTANT_OLLAMA_MODEL`, each
+  `CLOUD_AWS_SESSION_TOKEN`, `CLOUD_AWS_KEYS_ORGANIZATION`, `ASSISTANT_OLLAMA_MODEL`, each
   integration's secrets, `TUTORIAL_URL`. Keys and passwords live only in the environment, never in
   the database.
 
@@ -1486,6 +1493,28 @@ a week.
 - **What it does:** each person sets up an authenticator app, passkeys and recovery codes.
 - **Depends on:** an account.
 
+### SI-3 Passes for programs
+- **Where:** `/orgs/<org>/passes/` · Passes for programs.
+- **What it does:** an administrator makes a pass that lets one program read one organization, only
+  the parts ticked, for at most 90 days. It never changes anything. Training organizations cannot be
+  read by programs.
+- **Depends on:** administrator role.
+
+## Rules for programs and for people (GA, CB)
+
+### GA-1 Ask before touching
+- **Where:** `/orgs/<org>/gate/` · Safety checks › Ask before touching.
+- **What it does:** an AI agent or a testing tool asks whether it may touch a system. The answer
+  follows the signed rules and a list of what other programs must never touch. It stops only the
+  programs that ask, and the page says so.
+- **Depends on:** signed rules; a pass.
+
+### CB-1 Call back to check
+- **Where:** `/orgs/<org>/call-back/` · Safety checks › Call back to check.
+- **What it does:** a written rule for payments, password resets and remote help, and a drill by hand
+  to practise it. Nothing is sent to anybody and no names are kept.
+- **Depends on:** nothing.
+
 ## More places to look (EX)
 
 ### EX-1 What AI assistants say
@@ -1497,6 +1526,11 @@ a week.
 - **Where:** `/orgs/<org>/web-pages/`.
 - **What it does:** reads up to 10 chosen pages once a day, inside the signed hours, and reports new
   scripts, hidden links and spam.
+
+### EX-6 Your chatbots
+- **Where:** `/orgs/<org>/web-pages/chatbots/`, from Your web pages.
+- **What it does:** lists the chat products seen in the watched pages, who answers for each one and
+  what a person checked. Pinkward never talks to a chatbot.
 
 ### EX-3 Package names
 - **Where:** `/orgs/<org>/package-names/`.

@@ -232,18 +232,23 @@ SHOTS = [
         "menu",
         ORG + "/",
         {
-            "top": "nav.sidebar .nav-group >> nth=0",
             "exposed": "nav.sidebar .nav-group >> nth=1",
-            "checks": "nav.sidebar .nav-group >> nth=2",
-            "fix": "nav.sidebar .nav-group >> nth=3",
-            "prove": "nav.sidebar .nav-group >> nth=4",
+            "names": "nav.sidebar .nav-group >> nth=2",
+            "checks": "nav.sidebar .nav-group >> nth=3",
+            "fix": "nav.sidebar .nav-group >> nth=4",
+            "prove": "nav.sidebar .nav-group >> nth=5",
         },
-        height=1480,
+        height=1700,
     ),
     Shot(
         "signin",
         ORG + "/sign-in/",
         {"rule": "section.card:has(#change-title)", "people": ".table-wrap >> nth=0"},
+    ),
+    Shot(
+        "passes",
+        ORG + "/passes/",
+        {"warn": "main p.message >> nth=0", "list": ".table-wrap >> nth=0"},
     ),
     Shot("water-onboarding", WATER + "/", {"checklist": "ol.checklist", "tiles": "ul.cards"}),
     # What is exposed
@@ -384,6 +389,11 @@ SHOTS = [
         {"tiles": "ul.cards", "page": "section.watched-page >> nth=0"},
     ),
     Shot(
+        "chatbots",
+        ORG + "/web-pages/chatbots/",
+        {"list": ".table-wrap >> nth=0"},
+    ),
+    Shot(
         "package-names",
         ORG + "/package-names/",
         {"first": "section[aria-labelledby^='group-'] >> nth=0"},
@@ -446,6 +456,23 @@ SHOTS = [
         lambda page, base: _office_rules(page, base) + "rules",
         {"limits": "h2:has-text('5. Limits') + ul", "title": "h2:has-text('5. Limits')"},
         scroll="h2:has-text('4. Rules agreed')",
+    ),
+    Shot(
+        "gate",
+        ORG + "/gate/",
+        {"answer": ".table-wrap >> nth=0", "never": "form.narrow-form >> nth=0"},
+        height=1100,
+    ),
+    Shot("call-back", ORG + "/call-back/", {"rule": "main section >> nth=0"}, height=1100),
+    Shot(
+        "call-back-drill",
+        ORG + "/call-back/",
+        {
+            "start": "section[aria-labelledby='practise'] form.card",
+            "showed": "section[aria-labelledby='results']",
+        },
+        scroll="#practise",
+        height=1300,
     ),
     Shot("drills", ORG + "/drills/", {"tiles": "ul.cards", "launch": ".table-wrap >> nth=0"}),
     # Fix it
@@ -527,7 +554,7 @@ SHOTS = [
     Shot(
         "assistant-drafts",
         ORG + "/assistant/",
-        {"providers": "div.card:has(dl.kv)", "drafts": ".table-wrap >> nth=0"},
+        {"providers": "form.form-card", "drafts": ".table-wrap >> nth=0"},
         scroll="form.form-card",
     ),
     Shot(
@@ -551,6 +578,12 @@ SHOTS = [
     ),
     Shot("notice-new", ORG + "/notices/new", {"form": "form.card"}),
     Shot("detection", ORG + "/detection/", {"download": "header .actions", "table": ".table-wrap"}),
+    Shot(
+        "tripwires",
+        ORG + "/decoys/tripwires/",
+        {"list": ".table-wrap >> nth=0", "make": "form.form-card"},
+        height=1100,
+    ),
     Shot("decoys", ORG + "/decoys/", {"intro": "header.page-head"}),
     # Prove it
     Shot(
@@ -643,7 +676,7 @@ SHOTS = [
         _portfolio,
         {
             "banner": "header.page-head",
-            "warning": "main .message >> nth=0",
+            "warning": "main .message-warning >> nth=0",
             "sort": "nav.segmented",
             "table": ".table-wrap",
         },

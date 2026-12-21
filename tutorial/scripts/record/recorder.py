@@ -271,7 +271,7 @@ def write_tracks(video_id: str, timeline: list[tuple[Beat, float, float]]) -> No
             (CAPTIONS / name).write_text(body, encoding="utf-8", newline="\n")
 
 
-FPS = 25
+FPS = 18
 
 
 def ffmpeg() -> str:
@@ -352,7 +352,7 @@ class Screencast:
         command = [
             ffmpeg(), "-loglevel", "error", "-y",
             "-f", "image2pipe", "-framerate", str(FPS), "-c:v", "mjpeg", "-i", "pipe:0",
-            "-an", "-c:v", "libvpx", "-b:v", "800k", "-crf", "11", "-qmin", "0", "-qmax", "42",
+            "-an", "-c:v", "libvpx", "-b:v", "420k", "-crf", "14", "-qmin", "0", "-qmax", "48",
             "-deadline", "good", "-cpu-used", "1", "-auto-alt-ref", "1", "-lag-in-frames", "16",
             "-pix_fmt", "yuv420p", str(target),
         ]  # fmt: skip

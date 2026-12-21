@@ -2,7 +2,7 @@
 
 from _shared import ORG, Beat, record
 
-CHAIN = "a.node[data-key^='c-admin-panel-with-exploited-flaw']"
+CHAIN = "a.node[data-key^='c-lapsed-vendor-access-on-remote-or-industrial-host']"
 
 BEATS = [
     Beat(
@@ -38,8 +38,8 @@ BEATS = [
         hold=4.8,
     ),
     Beat(
-        "Alone, the admin panel was Planned. Next to a flaw in use, it is Immediate.",
-        "Solo, el panel de administración era Planned. Junto a una falla en uso, es Immediate.",
+        "Alone, the old vendor access was Urgent. Next to the VPN, it is Immediate.",
+        "Solo, el acceso vencido del proveedor era Urgent. Junto a la VPN, es Immediate.",
         [("point", "#details ul.paths-list")],
         hold=5.0,
     ),

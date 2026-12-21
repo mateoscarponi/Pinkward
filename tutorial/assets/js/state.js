@@ -97,12 +97,15 @@ export function firstOpen(ids) {
   return state.lessonById[id];
 }
 
-// --- Screenshots and their marked regions (percent of 1440 x 900) ---------------------------
+// --- Screenshots and their marked regions (percent of its own size) ---------------------------
 export const rectOf = (capture, mark) => state.captures[capture]?.marks?.[mark];
 export function shot(name, alt, eager = false) {
+  // A few screenshots are taller than the usual 1440 x 900: the frame takes the size of each one.
+  const { width = 1440, height = 900 } = state.captures[name] || {};
   const wrap = el("div", { class: "stage-shot" });
+  wrap.style.setProperty("aspect-ratio", `${width} / ${height}`);
   wrap.append(el("img", {
-    src: `media/captures/${name}.jpg`, alt, width: 1440, height: 900,
+    src: `media/captures/${name}.jpg`, alt, width, height,
     loading: eager ? "eager" : "lazy", decoding: "async",
   }));
   return wrap;

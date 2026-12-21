@@ -20,8 +20,9 @@ The tutorial is part of the product, not a separate site:
 
 ## Structure
 
-The course follows the app's menu: six groups with the menu's colours (Start here, What is exposed,
-Safety checks, Fix it, Prove it, Work with others) and one lesson per screen, 32 in all.
+The course follows the app's menu: seven groups with the menu's colours (Start here, What is exposed,
+Your name and keys, Safety checks, Fix it, Prove it, Work with others), 39 lessons in all. The main
+screens have a lesson with a video each; the smaller ones share a short lesson per group.
 
 | View | Route | Purpose |
 |------|-------|---------|
@@ -106,7 +107,7 @@ check.
    `scripts/record/`) against a throwaway Pinkward (`scripts/preview_server.py`), so they can be
    made again whenever the app changes. Captions are written by hand in each script and timed by the
    recording itself.
-5. **Media committed.** A one-minute WebM (VP8) video of the app weighs 2–5 MB,
+5. **Media committed.** A one-minute WebM (VP8) video of the app weighs 1–4 MB,
    so videos, posters, captions and screenshots are all in the repository and the tutorial works
    from a fresh clone. If a video is missing, the player shows its poster and how to record it.
 6. **No narration.** Captions are on by default instead; a voice would need extra software and would

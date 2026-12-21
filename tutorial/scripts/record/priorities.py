@@ -8,8 +8,8 @@ SETUP, OPEN_VPN = remember(
 
 BEATS = [
     Beat(
-        "Every problem explains its place in the list. This one is number 2.",
-        "Cada problema explica su lugar en la lista. Este es el número 2.",
+        "Every problem explains its place in the list. This one is number 1.",
+        "Cada problema explica su lugar en la lista. Este es el número 1.",
         [OPEN_VPN, ("scroll", "text=Why it has this urgency"), ("point", "p.small-lead")],
         chapter=("Its place", "Su lugar"),
         poster=True,
@@ -40,8 +40,8 @@ BEATS = [
         hold=4.8,
     ),
     Beat(
-        "An admin panel on the same machine makes things worse. That is a chain.",
-        "Un panel de administración en la misma máquina empeora todo. Eso es una cadena.",
+        "Ransomware groups use this same flaw, and that makes it worse. That is a chain.",
+        "Grupos de ransomware usan esta misma falla, y eso la empeora. Eso es una cadena.",
         [("point", "ul.chains li >> nth=0")],
         chapter=("Problems that feed each other", "Problemas que se potencian"),
         hold=4.8,

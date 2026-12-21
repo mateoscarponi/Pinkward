@@ -1,6 +1,7 @@
 """Video: safe tests (levels, signed rules, a live test, the emergency stop).
 
-Record it inside the training testing window, 08:00-18:00 UTC: outside it, the test is refused.
+Record it inside the training testing window (``preview_server.py --any-hour``):
+outside it, the test is refused.
 The test only touches documentation addresses (192.0.2.0/24), which never answer, and the video
 ends it with the emergency stop.
 """
@@ -38,8 +39,8 @@ BEATS = [
         chapter=("Signed rules", "Reglas firmadas"),
     ),
     Beat(
-        "These rules are in force: level 2, from 08:00 to 18:00 UTC.",
-        "Estas reglas están vigentes: nivel 2, de 08:00 a 18:00 UTC.",
+        "These rules are in force: level 2, and only inside these hours.",
+        "Estas reglas están vigentes: nivel 2, y solo dentro de este horario.",
         [("point", "section.card:has-text('In force')")],
     ),
     Beat(

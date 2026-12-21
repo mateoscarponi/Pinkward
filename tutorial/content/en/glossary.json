@@ -163,6 +163,13 @@
   ]
  },
  {
+  "term": "chatbot",
+  "def": "A chat window on a website that answers visitors by itself.",
+  "aliases": [
+   "chatbots"
+  ]
+ },
+ {
   "term": "CIS Controls v8",
   "def": "A list of 18 security controls that auditors use, from the Center for Internet Security.",
   "aliases": [
@@ -527,6 +534,13 @@
   ]
  },
  {
+  "term": "pass",
+  "def": "A code that lets one program read one organization, until a date.",
+  "aliases": [
+   "passes"
+  ]
+ },
+ {
   "term": "passkey",
   "def": "A sign-in key kept in your phone or computer. A fake site cannot steal it.",
   "aliases": [
@@ -803,6 +817,13 @@
  {
   "term": "TLS",
   "def": "The encryption that protects connections, such as the padlock on websites."
+ },
+ {
+  "term": "tripwire",
+  "def": "A fake page, file or key hidden in your own place. Whoever uses it sets off an alarm.",
+  "aliases": [
+   "tripwires"
+  ]
  },
  {
   "term": "two-person rule",

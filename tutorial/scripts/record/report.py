@@ -32,8 +32,8 @@ BEATS = [
         hold=4.6,
     ),
     Beat(
-        "How the score moved, day by day.",
-        "Cómo cambió el puntaje, día por día.",
+        "How the score moved over the last weeks.",
+        "Cómo cambió el puntaje en las últimas semanas.",
         [("scroll", "text=How the score moved"), ("point", "main .table-wrap >> nth=0")],
         chapter=("How it moved", "Cómo cambió"),
     ),

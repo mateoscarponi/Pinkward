@@ -7,10 +7,10 @@ FIRST = "h3[id^='framework-'] >> nth=0"
 
 BEATS = [
     Beat(
-        "The report links what Pinkward saw to four security standards.",
-        "El reporte vincula lo que vio Pinkward con cuatro estándares de seguridad.",
+        "The report links what Pinkward saw to seven more standards and laws.",
+        "El reporte vincula lo que vio Pinkward con siete estándares y leyes más.",
         [("goto", f"{ORG}/reports/"), ("scroll", TITLE), ("point", TITLE)],
-        chapter=("Four standards", "Cuatro estándares"),
+        chapter=("Seven standards", "Siete estándares"),
         poster=True,
         hold=4.6,
     ),

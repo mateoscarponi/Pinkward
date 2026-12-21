@@ -93,8 +93,8 @@ BEATS = [
         chapter=("Check the whole network", "Revisá la red completa"),
     ),
     Beat(
-        "It knocks gently on 8 addresses at a time, only inside your signed hours.",
-        "Golpea suave de a 8 direcciones por vez, solo dentro de tu horario firmado.",
+        "It knocks gently on a few addresses at a time, only inside your signed hours.",
+        "Golpea suave de a pocas direcciones por vez, solo dentro de tu horario firmado.",
         [("point", f"{SWEEP} p.muted")],
     ),
     Beat(

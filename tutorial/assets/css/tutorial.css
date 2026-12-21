@@ -46,6 +46,7 @@
 
 /* Group colours, the same as the application's menu */
 .g-neutral { --g: var(--text-2); --g-dot: var(--field-line); --g-bg: var(--surface-2); --g-line: var(--line-3); }
+.g-gray { --g: var(--gray); --g-dot: var(--gray-dot); --g-bg: var(--gray-bg); --g-line: var(--line-3); }
 .g-blue { --g: var(--blue); --g-dot: var(--blue-dot); --g-bg: var(--blue-bg); --g-line: var(--blue-line); }
 .g-amber { --g: var(--amber); --g-dot: var(--amber-dot); --g-bg: var(--amber-bg); --g-line: var(--amber-line); }
 .g-red { --g: var(--red); --g-dot: var(--red-dot); --g-bg: var(--red-bg); --g-line: var(--red-line); }
@@ -353,7 +354,7 @@ details.more p { color: var(--text-2); font-size: 0.97rem; margin: 8px 0 0; padd
 @keyframes ping { 0% { opacity: 0.9; transform: scale(0.98); } 100% { opacity: 0; transform: scale(1.06); } }
 .marker { position: absolute; transform: translate(-50%, -50%); width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font: 600 0.85rem var(--mono); display: grid; place-items: center; box-shadow: 0 0 0 3px #ffffff, 0 6px 16px rgba(31, 30, 28, 0.35); transition: left 520ms var(--ease), top 520ms var(--ease); }
 .arrow { position: absolute; width: 64px; height: 64px; pointer-events: none; transition: left 520ms var(--ease), top 520ms var(--ease); }
-.arrow.flip { transform: translateY(-120%) scaleY(-1); }
+.arrow.above { transform: translateY(-120%) scaleY(-1); }
 .arrow path { fill: none; stroke: #ffffff; stroke-width: 3.2; stroke-linecap: round; stroke-dasharray: 90; animation: draw 900ms var(--ease) both; filter: drop-shadow(0 1px 2px rgba(31, 30, 28, 0.5)); }
 @keyframes draw { from { stroke-dashoffset: 90; } to { stroke-dashoffset: 0; } }
 .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }

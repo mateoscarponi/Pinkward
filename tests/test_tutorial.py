@@ -118,6 +118,7 @@ def test_the_plain_language_rules_catch_long_sentences_and_bare_acronyms():
 
 def test_the_tutorial_never_mentions_the_search_engine_pinkward_dropped():
     # ADR 0020: Pinkward checks your networks itself and uses no outside search engine.
+    dropped = "sho" + "dan"  # tests/test_outside.py: no code file may hold the name
     for path in TUTORIAL.rglob("*"):
         if path.is_file() and path.suffix in {
             ".md",
@@ -129,7 +130,7 @@ def test_the_tutorial_never_mentions_the_search_engine_pinkward_dropped():
             ".vtt",
             ".txt",
         }:
-            assert "shodan" not in path.read_text(encoding="utf-8").lower(), path
+            assert dropped not in path.read_text(encoding="utf-8").lower(), path
 
 
 def test_the_tutorial_page_loads_nothing_from_other_sites():
@@ -146,6 +147,47 @@ def test_the_tutorial_page_loads_nothing_from_other_sites():
 
 def test_every_video_has_its_poster_captions_chapters_and_transcript():
     assert _build_docs().media_problems() == []
+
+
+def _preview_app():
+    spec = importlib.util.spec_from_file_location(
+        "preview_app", TUTORIAL / "scripts" / "preview_app.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_the_preview_only_reaches_this_computer_and_documentation_addresses():
+    allowed = _preview_app().allowed
+    assert allowed("127.0.0.1")
+    assert allowed("localhost")
+    assert allowed("192.0.2.10")
+    assert not allowed("www.example.com")
+    assert not allowed("8.8.8.8")
+
+
+def test_the_preview_refuses_a_database_it_did_not_make(monkeypatch):
+    with pytest.raises(SystemExit, match="throwaway"):
+        _preview_app().main(["127.0.0.1:8767"])
+
+
+def test_a_card_may_link_to_its_screen_in_the_app():
+    for lang in ("en", "es"):
+        course = json.loads(
+            (TUTORIAL / "content" / lang / "course.json").read_text(encoding="utf-8")
+        )
+        paths = [s["path"] for x in course["lessons"] for s in x["slides"] if "path" in s]
+        assert paths
+        assert all(path.startswith("/orgs/") for path in paths)
+
+
+def test_the_course_follows_the_menu():
+    from core import navigation
+
+    course = json.loads((TUTORIAL / "content" / "en" / "course.json").read_text(encoding="utf-8"))
+    menu = [str(group) for group, _items in navigation.SECTIONS if group]
+    assert [group["menu"] for group in course["groups"] if group.get("menu")] == menu
 
 
 def _luminance(hex_color: str) -> float:
@@ -177,5 +219,5 @@ def test_the_tutorial_text_colours_meet_wcag_aa():
     assert _contrast(colours["on-accent"], colours["accent-hover"]) >= 4.5
     # Each module keeps its menu colour, and its text colour is one of those checked above.
     groups = dict(re.findall(r"\.g-([a-z]+) \{ --g: var\(--([a-z0-9-]+)\)", css))
-    assert set(groups) == {"neutral", "blue", "amber", "red", "green"}
-    assert set(groups.values()) <= {"text-2", "blue", "amber", "red", "green"}
+    assert set(groups) == {"neutral", "blue", "gray", "amber", "red", "green"}
+    assert set(groups.values()) <= {"text-2", "blue", "gray", "amber", "red", "green"}

@@ -168,6 +168,14 @@ function textSlide(box, slide) {
   box.append(col);
 }
 
+// A tall screenshot may not fit on the page: scroll until the marked region can be seen.
+function keepInView(stage, [, y, , h]) {
+  const { top, height } = stage.getBoundingClientRect();
+  const from = top + (height * y) / 100 - 90, to = top + (height * (y + h)) / 100 + 24 - window.innerHeight;
+  const by = to > 0 ? Math.min(to, from) : Math.min(0, from);
+  if (by) window.scrollBy({ top: by, behavior: reducedMotion() ? "auto" : "smooth" });
+}
+
 function spotlightSlide(box, slide) {
   header(box, slide);
   const stage = shot(slide.capture, `${t("screenOf")} ${slide.title}`, true);
@@ -190,11 +198,11 @@ function spotlightSlide(box, slide) {
     marker.style.setProperty("left", `${r[0]}%`); marker.style.setProperty("top", `${r[1]}%`);
     const ax = Math.min(r[0] + r[2] - 1, 94), ay = Math.min(r[1] + r[3] - 2, 90);
     arrow.style.setProperty("left", `${ax}%`); arrow.style.setProperty("top", `${ay}%`);
-    arrow.classList.toggle("flip", ay > 70);
+    arrow.classList.toggle("above", ay > 70);
     arrow.querySelectorAll("path").forEach((p) => { p.style.setProperty("animation", "none"); p.getBoundingClientRect(); p.style.removeProperty("animation"); });
     list.querySelectorAll("button").forEach((b, j) => b.setAttribute("aria-current", String(j === k)));
     box.stepper.current = k;
-    if (announce) live(`${k + 1}. ${step.title}`);
+    if (announce) { live(`${k + 1}. ${step.title}`); keepInView(stage, r); }
   };
   slide.steps.forEach((s, k) => {
     const b = el("button", { type: "button" }, [el("span", { class: "num" }, String(k + 1)), el("span", {}, [el("b", {}, s.title), el("span", { class: "text" }, rich(s.text))])]);

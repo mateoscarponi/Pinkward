@@ -9,6 +9,15 @@
   ]
  },
  {
+  "term": "alambre trampa",
+  "def": "Una página, un archivo o una clave falsa, escondida en un lugar tuyo. Quien la usa dispara una alarma.",
+  "aliases": [
+   "alambres trampa",
+   "tripwire",
+   "tripwires"
+  ]
+ },
+ {
   "term": "alias",
   "def": "Un nombre que apunta a otro nombre en vez de a una dirección. Como reenviar el correo.",
   "aliases": [
@@ -209,6 +218,13 @@
    "certificate",
    "certificate logs",
    "certificate transparency"
+  ]
+ },
+ {
+  "term": "chatbot",
+  "def": "Una ventana de chat en un sitio web que responde sola a los visitantes.",
+  "aliases": [
+   "chatbots"
   ]
  },
  {
@@ -648,6 +664,14 @@
    "botón de parada",
    "emergency stop",
    "stop button"
+  ]
+ },
+ {
+  "term": "pase",
+  "def": "Un código que deja a un programa leer una organización, hasta una fecha.",
+  "aliases": [
+   "pases",
+   "pass"
   ]
  },
  {

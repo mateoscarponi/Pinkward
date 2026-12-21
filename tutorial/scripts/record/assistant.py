@@ -14,7 +14,7 @@ SETUP_REDIS, OPEN_REDIS = remember(
 
 def _draft(page, base):
     page.goto(f"{base}{ORG}/assistant/")
-    row = page.locator("tbody tr").filter(has_text="Remote Desktop (RDP)").first
+    row = page.locator("tbody tr").filter(has_text="Remote screen access").first
     return base + row.locator("a").first.get_attribute("href")
 
 

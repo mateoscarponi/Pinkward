@@ -560,7 +560,7 @@ a.tile[class*="tone-"]:hover { border-color: var(--tone-line); border-top-color:
 }
 @media (max-width: 560px) {
   .brand span { display: none; }
-  .switcher > summary { max-width: 150px; }
+  .switcher > summary { max-width: 136px; }
   .local-pill { max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .steps > li { grid-template-columns: 26px minmax(0, 1fr); }
   .steps > li > form { grid-column: 2; }

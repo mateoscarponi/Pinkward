@@ -12,7 +12,7 @@ from django.urls import reverse
 TONES = {
     "": "accent",
     "What is exposed": "blue",
-    "Your name and keys": "grey",
+    "Your name and keys": "gray",
     "Safety checks": "amber",
     "Fix it": "red",
     "Prove it": "green",

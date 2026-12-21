@@ -325,7 +325,7 @@ LOOKALIKE_PACE_SECONDS = 2.0
 # --- Network discovery (ADR 0011) -----------------------------------------------------------
 # RIPEstat lists the other prefixes of an AS that carries the organization's name. Its terms
 # forbid commercial products built on its data without the RIPE NCC's written permission: turn it
-# off when selling a service with Breakwater, or ask them. RIPEstat asks for an identifier
+# off when selling a service with Pinkward, or ask them. RIPEstat asks for an identifier
 # (``sourceapp``) above 1000 requests a day; leave it empty below that.
 NETWORK_ANNOUNCED_PREFIXES = env_bool("NETWORK_ANNOUNCED_PREFIXES", True)
 RIPESTAT_SOURCEAPP = env_str("RIPESTAT_SOURCEAPP", "")
@@ -522,7 +522,7 @@ PUBLIC_STATS_MIN_ORGANIZATIONS = env_int("PUBLIC_STATS_MIN_ORGANIZATIONS", 3)
 PLATFORM_URL = env_str("PLATFORM_URL", "")
 
 # --- Platform --------------------------------------------------------------------------------
-PLATFORM_NAME = env_str("PLATFORM_NAME", "Breakwater")
+PLATFORM_NAME = env_str("PLATFORM_NAME", "Pinkward")
 # The first-run tutorial (tutorial/, served by tutorial/serve.py). The header links to it when set;
 # in local mode it defaults to the tutorial's own port on this computer.
 TUTORIAL_URL = env_str("TUTORIAL_URL", "http://localhost:8768/" if LOCAL_MODE else "")

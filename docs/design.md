@@ -143,7 +143,7 @@ mixed or malicious file therefore cannot be used to store other people's data.
 |--------|--------|-------|
 | Shadowserver reports (R3.4, R3.5) | CSV | Native parser for the Accessible ICS report and other scan reports that share its core columns |
 | Owner inventory | CSV with documented columns | For operators who know their public addresses |
-| Own check of a verified network | Level-1 check (ADR 0011) | Breakwater connects to its own verified addresses, inside the signed rules; no outside search engine (ADR 0020) |
+| Own check of a verified network | Level-1 check (ADR 0011) | Pinkward connects to its own verified addresses, inside the signed rules; no outside search engine (ADR 0020) |
 
 **Asset kinds.** An asset is a network service (address, port, transport) or a named item of the
 attack surface: `domain`, `hostname`, `ip`, `certificate`, `email_domain`, `cloud_storage` or
@@ -523,7 +523,7 @@ that a generated Suricata or Sigma rule covers.
 
 | Mode | What happens | Needs |
 |------|--------------|-------|
-| Benign connection | One connection through the egress guard, sending a single line `BREAKWATER-DRILL <token>`; for protected equipment the connection is opened and closed without sending anything | Level 1 rules of engagement; administrator |
+| Benign connection | One connection through the egress guard, sending a single line `PINKWARD-DRILL <token>`; for protected equipment the connection is opened and closed without sending anything | Level 1 rules of engagement; administrator |
 | Synthetic log event | No traffic. A firewall log line in the fields the Sigma rule reads (`dst_ip`, `dst_port`, `action`), with the token in the message, for the owner to inject into its pipeline | Level 1 rules of engagement; analyst |
 
 The alert is confirmed by a person, or automatically: a SIEM posts `{"token": ...}` as JSON, or a
@@ -1128,18 +1128,17 @@ have buttons that play what the tracker would send back (`integrations/training.
 
 ## Landing page (`site/`)
 
-A single static page with its own CSS and about 25 KB of JavaScript, no framework and no build
-step. The hero draws an ocean of dots on a canvas: waves roll in from the open internet and break
-on the breakwater, while the company's systems light up amber when a wave reaches them and turn
-green once fixed. The rest of the page is HTML and SVG: a scroll-driven walk through the six steps,
-the platform rebuilt with a working Retest, an interactive level picker, an animated egress guard
-(SVG animation, no script), a detection-drill timeline and the architecture with moving beams.
+A single static page with its own CSS and script, no framework and no build step, set like a paper
+ledger: warm paper, ink, burgundy and brass, and square corners. The first screen shows a product
+card; the rest is HTML and SVG that can be tried by hand: a retest that ends in a seal, an
+interactive level picker, the egress guard with a working emergency stop, an alarm drill, the
+activity record as a hash chain and the architecture.
 
-Inter and IBM Plex Mono are self-hosted (SIL Open Font License 1.1, licence texts in `site/fonts/`),
-latin and latin-extended subsets, pinned by SHA-256 in `site/fonts/SHA256SUMS`. A strict CSP in a
+Newsreader, Public Sans and DM Mono are self-hosted (SIL Open Font License 1.1, licence texts in
+`site/fonts/`), pinned by SHA-256 in `site/fonts/SHA256SUMS`. A strict CSP in a
 meta tag (`default-src 'none'`, scripts, styles, images and fonts from the same origin only, no
-inline code) and no third-party requests. All data are synthetic. The page uses the light palette
-shared with the app and the tutorial (`color-scheme: light`, see `colors.md`), and
+inline code) and no third-party requests. All data are synthetic. The page has one light look
+(`color-scheme: light`; the app and the tutorial share theirs, see `colors.md`), and
 `prefers-reduced-motion` stops every animation and shows the final states. A test checks the CSP,
 the absence of inline code and third-party resources, the font hashes and licences, that every local
 link, anchor and ARIA reference resolves, that external links are HTTPS with `noopener noreferrer`,

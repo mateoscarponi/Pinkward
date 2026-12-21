@@ -2,9 +2,9 @@
   "_about": "Training data (ADR 0014): AWS's documentation account 123456789012, addresses from documentation ranges (RFC 5737, RFC 3849) and host names under example.net (RFC 2606). Nothing here is anyone's. Answers are in the shapes AWS answers with, keyed by service.Operation; bucket calls are keyed by bucket.",
   "global": {
     "sts.GetCallerIdentity": {
-      "UserId": "AROA3XFRBF23EXAMPLE:breakwater-training",
+      "UserId": "AROA3XFRBF23EXAMPLE:pinkward-training",
       "Account": "123456789012",
-      "Arn": "arn:aws:sts::123456789012:assumed-role/BreakwaterReadOnly/breakwater-training"
+      "Arn": "arn:aws:sts::123456789012:assumed-role/PinkwardReadOnly/pinkward-training"
     },
     "ec2.DescribeRegions": {
       "Regions": [

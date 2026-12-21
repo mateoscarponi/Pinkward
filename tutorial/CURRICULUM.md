@@ -13,12 +13,12 @@ glossary are underlined.
 | Path | Minutes | Modules |
 |------|---------|---------|
 | Quick tour | 5 | Quick tour |
-| For owners and managers | 30 | Meet Breakwater, Prove it's yours, Know what to fix first, Fix it on time, Prove it's fixed, Show your progress, Safe by design |
-| Full course | 55 | Meet Breakwater, Prove it's yours, See what attackers see, Check the basics, Bring in what others see, Know what to fix first, Fix it on time, Tell the right people, Test it safely, Prove it's fixed, Show your progress, Watch for changes, Check that the alarms ring, Safe by design |
+| For owners and managers | 30 | Meet Pinkward, Prove it's yours, Know what to fix first, Fix it on time, Prove it's fixed, Show your progress, Safe by design |
+| Full course | 55 | Meet Pinkward, Prove it's yours, See what attackers see, Check the basics, Bring in what others see, Know what to fix first, Fix it on time, Tell the right people, Test it safely, Prove it's fixed, Show your progress, Watch for changes, Check that the alarms ring, Safe by design |
 
 ## Stages of the journey
 
-- **Get to know it**: Meet Breakwater
+- **Get to know it**: Meet Pinkward
 - **Prove it's yours**: Prove it's yours
 - **See what attackers see**: See what attackers see, Check the basics, Bring in what others see
 - **Know what matters**: Know what to fix first
@@ -29,7 +29,7 @@ glossary are underlined.
 
 ## Quick tour (5 minutes)
 
-Breakwater in five minutes: see what attackers see, fix what matters first, prove it's fixed.
+Pinkward in five minutes: see what attackers see, fix what matters first, prove it's fixed.
 
 - Your turn: `/orgs/saltmarsh-logistics-training/`: Open the overview of Saltmarsh Logistics and find the finding at the top of Fix first.
 
@@ -44,26 +44,26 @@ Breakwater in five minutes: see what attackers see, fix what matters first, prov
 9. Reuses slide `changes/weekly`.
 **Quiz**
 
-- Before Breakwater looks at a domain, what has to happen? → You prove it's yours.
+- Before Pinkward looks at a domain, what has to happen? → You prove it's yours.
 - What turns "we fixed it" into proof? → A retest that marks it Verified fixed.
 
-## 1. Meet Breakwater (4 minutes)
+## 1. Meet Pinkward (4 minutes)
 
-What Breakwater does, what the colors mean and how to move around.
+What Pinkward does, what the colors mean and how to move around.
 
 - Video: `media/video/welcome.webm`, captions in English and Spanish.
 - Your turn: `/orgs/saltmarsh-logistics-training/`: Open the overview and read the five numbers at the top. Then press "Act as Second admin" and switch back.
 
 ### 1. See what attackers see. Fix it. Prove it. (text)
 
-- **Says:** Most break-ins start with something left open to the internet. Breakwater finds those openings in your own systems and helps you close them.
+- **Says:** Most break-ins start with something left open to the internet. Pinkward finds those openings in your own systems and helps you close them.
 - **See**: What anyone on the internet can find about you.
 - **Fix**: A plan in plain words for each problem, most urgent first.
 - **Prove**: A new check that confirms the problem is gone.
 
 ### 2. Your own copy, with practice data (text)
 
-- **Says:** In local mode, Breakwater runs only on this computer and you don't sign in. It comes with two made-up organizations to practise on.
+- **Says:** In local mode, Pinkward runs only on this computer and you don't sign in. It comes with two made-up organizations to practise on.
 - **Tip:** This course uses Saltmarsh Logistics, a fictional transport company. Its addresses are reserved for examples, so nothing you do here reaches a real system.
 
 ### 3. The overview at a glance (spotlight)
@@ -76,7 +76,7 @@ What Breakwater does, what the colors mean and how to move around.
 
 ### 4. What the colors mean (text)
 
-- **Says:** Breakwater uses five colors, and each one always means the same thing.
+- **Says:** Pinkward uses five colors, and each one always means the same thing.
 - **Act now** (red): Immediate priority, a failed check, a missed deadline.
 - **Soon** (amber): Urgent priority, a warning, a deadline coming up.
 - **Planned** (blue): Planned work, something running, information.
@@ -87,7 +87,7 @@ What Breakwater does, what the colors mean and how to move around.
 
 - **Says:** Some decisions need two people, like a cheque that needs two signatures. On this computer you play both.
 - **Act as Second admin** (overview > actas): Switches who you are. Approve what the other administrator asked for, then switch back.
-- **Watch out:** You can't approve your own request. Breakwater refuses, even here.
+- **Watch out:** You can't approve your own request. Pinkward refuses, even here.
 
 ### 6. Who can do what (compare)
 
@@ -104,7 +104,7 @@ What Breakwater does, what the colors mean and how to move around.
 
 ## 2. Prove it's yours (5 minutes)
 
-Why Breakwater only looks at what's yours, and four ways to prove it.
+Why Pinkward only looks at what's yours, and four ways to prove it.
 
 - Video: `media/video/ownership.webm`, captions in English and Spanish.
 - Guided simulation: `verify`.
@@ -112,7 +112,7 @@ Why Breakwater only looks at what's yours, and four ways to prove it.
 
 ### 1. First, prove it's yours (text)
 
-- **Says:** Breakwater only looks at domains and networks you have proven are yours, like showing the deed before anyone checks the locks.
+- **Says:** Pinkward only looks at domains and networks you have proven are yours, like showing the deed before anyone checks the locks.
 - **Text:** Each one is a scope. Anything outside your scopes is thrown away before it's saved. That protects other people, and it protects you.
 
 ### 2. The Scopes page (spotlight)
@@ -133,7 +133,7 @@ Why Breakwater only looks at what's yours, and four ways to prove it.
 
 ### 4. Prove a domain with DNS (spotlight)
 
-- **Says:** Breakwater gives you a line of text. Publish it at your DNS provider, then ask Breakwater to look.
+- **Says:** Pinkward gives you a line of text. Publish it at your DNS provider, then ask Pinkward to look.
 - **The record to publish** (scope-dns > record): Copy the value and publish it as a TXT record at the name shown. You have seven days.
 - **Check now** (scope-dns > check): Press it once the record is live. If it matches, the scope is verified for 90 days and renewed by itself.
 - **Watch out:** Publish it at the exact name shown, _exposure-ownership, not at the domain itself.
@@ -143,7 +143,7 @@ Why Breakwater only looks at what's yours, and four ways to prove it.
 
 ### 6. Names waiting for a decision (hotspots)
 
-- **Says:** Breakwater may find names outside your scopes, like a status page at a provider. They wait as candidates: listed, never tested.
+- **Says:** Pinkward may find names outside your scopes, like a status page at a provider. They wait as candidates: listed, never tested.
 - **To verify** (surface-candidates > candidates): If a name is yours, press Verify. If it belongs to a provider, leave it.
 - **Recent discoveries** (surface-candidates > runs): When each search ran and what it found. A search that didn't finish is tried again.
 
@@ -155,7 +155,7 @@ Why Breakwater only looks at what's yours, and four ways to prove it.
 **Quiz**
 
 - Your web team can upload a file, but nobody can edit DNS. Which proof fits? → HTTPS file.
-- Breakwater found a name at a hosting provider. What happens to it? → It waits as a candidate and is never tested.
+- Pinkward found a name at a hosting provider. What happens to it? → It waits as a candidate and is never tested.
 
 ## 3. See what attackers see (3 minutes)
 
@@ -188,7 +188,7 @@ The names and addresses anyone can find about you.
 **Quiz**
 
 - Does the Attack surface page scan your systems? → No, it reads public records only.
-- Your SPF record lists a mail-sending company. What does Breakwater do with it? → Lists it and never tests it.
+- Your SPF record lists a mail-sending company. What does Pinkward do with it? → Lists it and never tests it.
 
 ## 4. Check the basics (3 minutes)
 
@@ -199,7 +199,7 @@ Daily checks on your mail, websites and DNS, each with a first fix.
 
 ### 1. The Posture page (spotlight)
 
-- **Says:** Breakwater checks the basics every day. Each row says what it found and the first thing to fix.
+- **Says:** Pinkward checks the basics every day. Each row says what it found and the first thing to fix.
 - **Score and counts** (posture > tiles): The share of checks passed. A warning counts half.
 - **One row per check** (posture > table): The result, what it means in plain words and the first fix.
 - **Run checks now** (posture > run): Use it after you change a setting.
@@ -235,13 +235,13 @@ Reports you already receive, and what a search engine sees of you.
 
 ### 1. Imports (spotlight)
 
-- **Says:** Upload a report you already receive, or your own list of systems. Breakwater keeps only what's inside your scopes.
+- **Says:** Upload a report you already receive, or your own list of systems. Pinkward keeps only what's inside your scopes.
 - **Upload a file** (imports > upload): A free report from Shadowserver, or your own inventory as a CSV file.
 - **Watch out:** Tick "complete snapshot" only if the file lists everything. Anything missing from it is marked as fixed.
 
 ### 2. Only your data is kept (text)
 
-- **Says:** Breakwater works like a mail room that only opens letters addressed to you.
+- **Says:** Pinkward works like a mail room that only opens letters addressed to you.
 - **Text:** After each import, a summary shows what was kept and what was thrown away. Rows about other people's addresses are counted, never saved: that's the scope lock.
 
 ### 3. See what a search engine sees (spotlight)
@@ -252,7 +252,7 @@ Reports you already receive, and what a search engine sees of you.
 
 ### 4. Add what only you know (spotlight)
 
-- **Says:** Tell Breakwater how much a service matters to you. Priorities update when you save.
+- **Says:** Tell Pinkward how much a service matters to you. Priorities update when you save.
 - **What the internet saw** (service-redis > seen): Each time a source saw this service, and what it answered.
 - **Context** (service-redis > context): How critical it is, a protection already in place, or "this is a decoy".
 - **Watch out:** Only record a protection that really exists. The priority drops, but the risk doesn't.
@@ -264,7 +264,7 @@ Reports you already receive, and what a search engine sees of you.
 
 ## 6. Know what to fix first (5 minutes)
 
-How Breakwater decides what comes first, and how to read the reason.
+How Pinkward decides what comes first, and how to read the reason.
 
 - Video: `media/video/priorities.webm`, captions in English and Spanish.
 - Guided simulation: `why`.
@@ -288,7 +288,7 @@ How Breakwater decides what comes first, and how to read the reason.
 
 ### 3. Two public lists (text)
 
-- **Says:** Every day, Breakwater downloads two free lists that say which flaws attackers use.
+- **Says:** Every day, Pinkward downloads two free lists that say which flaws attackers use.
 - **Under attack now**: KEV, from the US cyber agency, lists flaws attackers are using today. It can add 2 points.
 - **Likely soon**: EPSS gives the chance of an attack in the next 30 days. It adds no points: it only sorts findings of the same priority.
 - **Tip:** A high EPSS is a forecast, not a sign you were hacked.
@@ -325,7 +325,7 @@ Plans, deadlines, and what to do when you can't fix something yet.
 
 - **Says:** Each finding comes with steps in plain words. The first step always closes the opening.
 - **What and where** (finding-vpn > head): The priority, the address, the status and the deadline.
-- **The steps** (finding-vpn > plan): Mark each step as done. Breakwater keeps a record.
+- **The steps** (finding-vpn > plan): Mark each step as done. Pinkward keeps a record.
 - **Retest and notices** (finding-vpn > actions): Retest this finding checks the fix. Prepare a notice writes to whoever runs the system.
 - **Tip:** Close the opening first, then patch. A patch can wait a day; an open door can't.
 
@@ -372,7 +372,7 @@ Short, approved messages to whoever can fix a system that isn't yours.
 
 ### 2. Write a notice (spotlight)
 
-- **Says:** Pick the findings and the recipient. Breakwater writes the message from a fixed template.
+- **Says:** Pick the findings and the recipient. Pinkward writes the message from a fixed template.
 - **The form** (notice-new > form): The findings, the recipient, where the contact came from and a TLP label that says how far it may be shared.
 - **Tip:** The template leaves out attack details on purpose.
 
@@ -433,7 +433,7 @@ Four careful test levels, signed rules and a stop button.
 
 ### 5. Outside the window, nothing is sent (hotspots)
 
-- **Says:** The practice company allows tests from 08:00 to 18:00 UTC. Outside those hours, Breakwater refuses and says why.
+- **Says:** The practice company allows tests from 08:00 to 18:00 UTC. Outside those hours, Pinkward refuses and says why.
 - **Allowed now** (level3-approve > meta): The level that applies right now, who signed, and whether level 3 is waiting.
 - **Approve level 3** (level3-approve > approve): The other administrator approves it with one click.
 
@@ -542,7 +542,7 @@ A weekly comparison that spots surprises and closes fixed problems by itself.
 
 **Quiz**
 
-- Your certificate expires in 12 days. What does Breakwater do? → Opens a finding that closes once you renew it.
+- Your certificate expires in 12 days. What does Pinkward do? → Opens a finding that closes once you renew it.
 - A name is missing from one search. Is it reported as gone? → Not yet: only after two searches in a row miss it.
 
 ## 13. Check that the alarms ring (4 minutes)
@@ -585,12 +585,12 @@ Harmless drills that check your alarms work, and ready-made rules.
 
 ## 14. Safe by design (3 minutes)
 
-What Breakwater will never do, what runs by itself and your weekly routine.
+What Pinkward will never do, what runs by itself and your weekly routine.
 
 - Video: `media/video/safe.webm`, captions in English and Spanish.
 - Your turn: `/orgs/saltmarsh-logistics-training/testing/scopes/1/rules`: Read section 5 of the printable rules: the limits no signature can change.
 
-### 1. What Breakwater will never do (text)
+### 1. What Pinkward will never do (text)
 
 - **Says:** These limits aren't settings. No signature can change them.
 - **Only your scopes**: No searching the internet, a country, a sector or a brand.
@@ -600,12 +600,12 @@ What Breakwater will never do, what runs by itself and your weekly routine.
 
 ### 2. What runs by itself (text)
 
-- **Says:** You don't need to press anything. Breakwater keeps its own rhythm.
+- **Says:** You don't need to press anything. Pinkward keeps its own rhythm.
 - **Every hour**: Deadlines are checked.
 - **Every 6 hours**: Ownership proofs are checked again.
 - **Every day**: Basic checks, the attack lists, the search engine and the score.
 - **Every week**: Your attack surface is compared with last week.
-- **Tip:** On this computer, the daily jobs run once when Breakwater starts.
+- **Tip:** On this computer, the daily jobs run once when Pinkward starts.
 
 ### 3. Your weekly routine (text)
 

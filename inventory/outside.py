@@ -1,6 +1,6 @@
-"""Which addresses belong to the organization, and what only Breakwater's own check has seen.
+"""Which addresses belong to the organization, and what only Pinkward's own check has seen.
 
-Breakwater finds exposed services itself (ADR 0020): the check of a whole verified network
+Pinkward finds exposed services itself (ADR 0020): the check of a whole verified network
 (ADR 0011) connects to the organization's own addresses, inside its testing window. No outside
 company or search engine is ever asked.
 
@@ -27,7 +27,7 @@ from remediation.models import Finding, PlanStep
 from .models import Observation
 
 NOT_IN_INVENTORY = key_for("not-in-inventory")
-# What Breakwater's own check sees alone is "not in your inventory" (ADR 0011, ADR 0020).
+# What Pinkward's own check sees alone is "not in your inventory" (ADR 0011, ADR 0020).
 DISCOVERY_SOURCES = ("sweep",)
 
 

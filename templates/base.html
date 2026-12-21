@@ -15,7 +15,7 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="topbar">
     <a class="brand" href="{% if user.is_authenticated %}{% url 'orgs:list' %}{% else %}{% url 'home' %}{% endif %}">
-      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path class="bm-wave" d="M2 22c3.6 0 4.4-3.6 8-3.6s4.4 3.6 8 3.6 4.4-3.6 8-3.6"/><rect class="bm-wall" x="21" y="5" width="5" height="22" rx="1.6"/></svg>
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16l-7-4-7 4z"/><path d="M9 9l2.2 2.2L15 7.5"/></svg>
       <span>{{ platform_name }}</span>
     </a>
     {% if org_menu %}

@@ -50,7 +50,7 @@ export function renderSim(box, sim, ctx) {
   }
 
   function click(step) {
-    const stage = shot(step.capture, `Breakwater screen for this step`);
+    const stage = shot(step.capture, `Pinkward screen for this step`);
     stage.classList.add("clickable");
     stage.setAttribute("tabindex", "0");
     stage.setAttribute("role", "application");
@@ -142,7 +142,7 @@ export function renderSim(box, sim, ctx) {
       });
       list.append(el("li", {}, [b]));
     });
-    left.append(el("div", { class: "replica" }, [el("span", { class: "tag" }, "breakwater-evidence.zip"), list]));
+    left.append(el("div", { class: "replica" }, [el("span", { class: "tag" }, "pinkward-evidence.zip"), list]));
   }
 
   function hash(step) {
@@ -172,7 +172,7 @@ export function renderSim(box, sim, ctx) {
   }
 
   function done(step) {
-    const stage = shot(step.capture, "Breakwater screen after the practice");
+    const stage = shot(step.capture, "Pinkward screen after the practice");
     const r = rectOf(step.capture, step.target);
     if (r) { const hole = el("div", { class: "hole" }); place(hole, r); stage.append(hole); }
     left.append(stage);

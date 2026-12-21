@@ -94,7 +94,7 @@ def _clean(
         match = aws.ROLE_ARN.fullmatch(role_arn)
         if not match:
             raise CloudError(
-                "A role ARN looks like arn:aws:iam::123456789012:role/BreakwaterReadOnly."
+                "A role ARN looks like arn:aws:iam::123456789012:role/PinkwardReadOnly."
             )
         if match.group(1) != account_id:
             raise CloudError("The role must be in the account you connect.")

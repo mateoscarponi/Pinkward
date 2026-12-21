@@ -47,11 +47,11 @@ KEYS = {
 }
 PLATFORM_IDENTITY = {
     "Account": "111122223333",
-    "Arn": "arn:aws:sts::111122223333:assumed-role/BreakwaterPlatform/i-0abc",
+    "Arn": "arn:aws:sts::111122223333:assumed-role/PinkwardPlatform/i-0abc",
 }
 ROLE_IDENTITY = {
     "Account": OTHER,
-    "Arn": f"arn:aws:sts::{OTHER}:assumed-role/ReadOnly/breakwater-1",
+    "Arn": f"arn:aws:sts::{OTHER}:assumed-role/ReadOnly/pinkward-1",
 }
 ALL = {"Type": "Group", "URI": aws.ALL_USERS}
 AUTHENTICATED = {"Type": "Group", "URI": aws.AUTHENTICATED_USERS}
@@ -296,8 +296,8 @@ def test_bodies_are_sent_whole_and_never_streamed():
 
 IDENTITY_XML = b"""<GetCallerIdentityResponse xmlns="https://sts.amazonaws.com/doc/2011-06-15/">
   <GetCallerIdentityResult>
-    <Arn>arn:aws:sts::123456789012:assumed-role/BreakwaterReadOnly/breakwater-1</Arn>
-    <UserId>EXAMPLEUSERID:breakwater-1</UserId>
+    <Arn>arn:aws:sts::123456789012:assumed-role/PinkwardReadOnly/pinkward-1</Arn>
+    <UserId>EXAMPLEUSERID:pinkward-1</UserId>
     <Account>123456789012</Account>
   </GetCallerIdentityResult>
   <ResponseMetadata><RequestId>c6104cbe-af31-11e0-8154-cbc7ccf896c7</RequestId></ResponseMetadata>
@@ -312,8 +312,8 @@ ASSUMED_XML = b"""<AssumeRoleResponse xmlns="https://sts.amazonaws.com/doc/2011-
       <Expiration>2026-12-05T10:15:00Z</Expiration>
     </Credentials>
     <AssumedRoleUser>
-      <AssumedRoleId>EXAMPLEROLEID:breakwater-1</AssumedRoleId>
-      <Arn>arn:aws:sts::210987654321:assumed-role/ReadOnly/breakwater-1</Arn>
+      <AssumedRoleId>EXAMPLEROLEID:pinkward-1</AssumedRoleId>
+      <Arn>arn:aws:sts::210987654321:assumed-role/ReadOnly/pinkward-1</Arn>
     </AssumedRoleUser>
   </AssumeRoleResult>
   <ResponseMetadata><RequestId>c6104cbe-af31-11e0-8154-cbc7ccf896c7</RequestId></ResponseMetadata>
@@ -358,7 +358,7 @@ def test_a_role_session_is_short_and_limited_to_the_reads(monkeypatch, platform)
         return _result(ASSUMED_XML) if len(sent) < 3 else _result(DENIED_XML, status=403)
 
     monkeypatch.setattr(netsafe, "https_request", https_request)
-    keys = aws.assume_role(aws.platform_keys(), OTHER_ROLE, "an-external-id", "breakwater-7")
+    keys = aws.assume_role(aws.platform_keys(), OTHER_ROLE, "an-external-id", "pinkward-7")
     assert keys == {
         "aws_access_key_id": "temporary-key-id",
         "aws_secret_access_key": "temporary-secret",
@@ -369,13 +369,13 @@ def test_a_role_session_is_short_and_limited_to_the_reads(monkeypatch, platform)
     assert params["RoleArn"] == [OTHER_ROLE]
     assert params["DurationSeconds"] == ["900"]
     assert params["ExternalId"] == ["an-external-id"]
-    assert params["RoleSessionName"] == ["breakwater-7"]
+    assert params["RoleSessionName"] == ["pinkward-7"]
     assert json.loads(params["Policy"][0]) == aws.read_policy()
     assert len(params["Policy"][0]) <= 2048  # AWS's limit for a session policy (R13.3)
-    aws.assume_role(aws.platform_keys(), OTHER_ROLE, None, "breakwater-7")
+    aws.assume_role(aws.platform_keys(), OTHER_ROLE, None, "pinkward-7")
     assert "ExternalId" not in sent[1]
     with pytest.raises(ClientError) as denied:
-        aws.assume_role(aws.platform_keys(), OTHER_ROLE, None, "breakwater-7")
+        aws.assume_role(aws.platform_keys(), OTHER_ROLE, None, "pinkward-7")
     assert aws.error_code(denied.value) == "AccessDenied"
     assert len(sent) == 3  # a refusal is not retried
 
@@ -394,7 +394,7 @@ def test_the_policies_allow_only_reads_and_trust_only_the_platform_with_the_exte
     assert trust["Action"] == "sts:AssumeRole"
     assert trust["Condition"] == {"StringEquals": {"sts:ExternalId": "abc123"}}
     assert aws.role_principal(PLATFORM_IDENTITY["Arn"]) == (
-        "arn:aws:iam::111122223333:role/BreakwaterPlatform"
+        "arn:aws:iam::111122223333:role/PinkwardPlatform"
     )
     assert aws.role_principal(aws.TRAINING_PLATFORM) == aws.TRAINING_PLATFORM
 
@@ -533,7 +533,7 @@ def test_open_rules_keep_only_rules_open_to_anyone_and_widen_missing_ports():
 
 def test_the_training_recording_reads_completely():
     snapshot = aws.read_account(aws.RecordedCaller(), ACCOUNT, training.REGIONS)
-    assert snapshot.identity.endswith("assumed-role/BreakwaterReadOnly/breakwater-training")
+    assert snapshot.identity.endswith("assumed-role/PinkwardReadOnly/pinkward-training")
     assert snapshot.regions == ["eu-west-1", "us-east-1"]
     assert not snapshot.errors
     assert not snapshot.truncated
@@ -1092,7 +1092,7 @@ def test_connecting_checks_every_field_and_makes_an_external_id(member, platform
     )
     assert re.fullmatch(r"[0-9a-f]{40}", account.external_id)
     assert account.verified_at is None
-    assert account.session_name == f"breakwater-{account.pk}"
+    assert account.session_name == f"pinkward-{account.pk}"
     assert AuditEvent.objects.filter(action="cloud.account_connected", organization=org).exists()
     with pytest.raises(services.CloudError, match="already connected"):
         _connect(org, user)
@@ -1118,7 +1118,7 @@ def test_a_training_organization_reads_only_its_recorded_account(client, trained
     assert "Connect an AWS account" in client.get(url("overview", org)).content.decode()
     again = services.verify_connection(_connect(org, user, account_id=ACCOUNT), user=user)
     assert again.verified_at is not None
-    assert again.identity.endswith("breakwater-training")
+    assert again.identity.endswith("pinkward-training")
 
 
 def test_changing_the_role_means_testing_the_connection_again(member, platform):
@@ -1247,7 +1247,7 @@ def test_the_identity_to_trust_is_read_once_an_hour(member, platform, monkeypatc
     _, org, _ = member(name="Harbour Freight")
     assert services.platform_principal(training_org) == aws.TRAINING_PLATFORM
     fake = FakeAws(monkeypatch)
-    principal = "arn:aws:iam::111122223333:role/BreakwaterPlatform"
+    principal = "arn:aws:iam::111122223333:role/PinkwardPlatform"
     assert services.platform_principal(org) == principal
     assert services.platform_principal(org) == principal
     assert fake.identity_calls == 1
@@ -1613,7 +1613,7 @@ def test_administrators_connect_test_change_check_and_remove_accounts(
     assert response.status_code == 302
     assert response.url == url("account", org, account.pk)
     detail = client.get(response.url).content.decode()
-    assert "arn:aws:iam::111122223333:role/BreakwaterPlatform" in detail
+    assert "arn:aws:iam::111122223333:role/PinkwardPlatform" in detail
     assert account.external_id in detail
     failed = client.post(url("test", org, account.pk), follow=True).content.decode()
     assert "The test failed: Paste the ARN of the role in the settings first." in failed

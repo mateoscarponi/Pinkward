@@ -1,6 +1,6 @@
-# Learn Breakwater: the first-run tutorial
+# Learn Pinkward: the first-run tutorial
 
-A hands-on tour of every screen of Breakwater for people who have never used it and do not work in
+A hands-on tour of every screen of Pinkward for people who have never used it and do not work in
 security. It runs on its own, offline, with the training company Saltmarsh Logistics: slides with
 spotlights on real screenshots, short captioned videos, guided simulations, quizzes, a glossary, a
 journey map, search, a printable cheat sheet, badges and "continue where you left off", in English
@@ -12,8 +12,8 @@ and Spanish.
 python tutorial/serve.py           # http://127.0.0.1:8768/
 ```
 
-Run Breakwater next to it (`python manage.py runlocal`, http://localhost:8765/) so the "Try it in
-Breakwater" buttons open your own copy. In local mode the application's header shows a **Learn**
+Run Pinkward next to it (`python manage.py runlocal`, http://localhost:8765/) so the "Try it in
+Pinkward" buttons open your own copy. In local mode the application's header shows a **Learn**
 link to the tutorial; elsewhere set `TUTORIAL_URL`.
 
 ## Files
@@ -37,7 +37,7 @@ python -m venv .venv-tutorial
 .venv-tutorial/Scripts/pip install --require-hashes -r tutorial/scripts/requirements.txt   # Windows
 python -m playwright install chromium ffmpeg        # or use an installed Chrome, see below
 
-python tutorial/scripts/preview_server.py           # a throwaway Breakwater on port 8767
+python tutorial/scripts/preview_server.py           # a throwaway Pinkward on port 8767
 .venv-tutorial/Scripts/python tutorial/scripts/capture/capture.py
 .venv-tutorial/Scripts/python tutorial/scripts/record/record_all.py
 python tutorial/scripts/build_docs.py               # check content, write CURRICULUM and COVERAGE

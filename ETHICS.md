@@ -1,6 +1,6 @@
 # Ethics and responsible use
 
-Breakwater helps organizations see what attackers see of them, test it safely and fix it. Every
+Pinkward helps organizations see what attackers see of them, test it safely and fix it. Every
 feature has to pass one test: **it must help the owner and give an attacker nothing they do not
 already have.** The full reasoning is in [`docs/impact.md`](docs/impact.md), and the rules for
 active testing are in [ADR 0006](docs/adr/0006-owner-authorized-active-validation.md).

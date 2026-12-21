@@ -1,6 +1,6 @@
 # Optional features and their settings
 
-Everything here is optional: Breakwater works without any of it. Each feature reads its
+Everything here is optional: Pinkward works without any of it. Each feature reads its
 secrets from the server's environment (`.env`), never from the database, and needs a restart
 after you set them. Back to the [README](../README.md#quick-start).
 
@@ -10,11 +10,11 @@ after you set them. Back to the [README](../README.md#quick-start).
 - [Ticket and chat integrations](#ticket-and-chat-integrations)
 
 No search-engine key is needed: *Find my networks* and the check of a whole network find the
-services nobody listed, from Breakwater itself.
+services nobody listed, from Pinkward itself.
 
 ## DMARC reports from a mailbox
 
-DMARC reports can be uploaded on the *Mail in your name* page. To have Breakwater read them from
+DMARC reports can be uploaded on the *Mail in your name* page. To have Pinkward read them from
 the mailbox your DMARC record sends them to, set the mailbox in the environment; it connects with
 implicit TLS on port 993, marks what it read and never deletes anything.
 

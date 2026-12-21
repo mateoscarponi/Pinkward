@@ -1,4 +1,4 @@
-"""Breakwater finds exposed services itself, with no outside search engine (ADR 0020).
+"""Pinkward finds exposed services itself, with no outside search engine (ADR 0020).
 
 ``inventory.outside.authorize`` is the rule for every address that is looked up or tested, and
 nothing in the platform asks a third-party search engine or needs a key for one.

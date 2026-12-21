@@ -5,7 +5,7 @@ section to the top and saves a 1440x900 JPEG to ``tutorial/media/captures/``. Th
 marked region is written to ``manifest.json`` as percentages of the image, so the spotlights follow
 the real layout every time the screenshots are taken again.
 
-Run against a throwaway Breakwater with a fresh database (see ``../preview_server.py``) during the
+Run against a throwaway Pinkward with a fresh database (see ``../preview_server.py``) during the
 training testing window (08:00-18:00 UTC), because two shots start a test and a retest:
 
     python tutorial/scripts/capture/capture.py --channel chrome

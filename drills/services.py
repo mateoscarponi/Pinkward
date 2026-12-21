@@ -35,7 +35,7 @@ from .models import Drill, DrillSettings
 
 EXPIRY = timedelta(hours=24)
 COVERAGE_WINDOW = timedelta(days=90)
-TOKEN = re.compile(r"BREAKWATER-DRILL ([0-9a-f]{16})")
+TOKEN = re.compile(r"PINKWARD-DRILL ([0-9a-f]{16})")
 
 
 def drill_settings(organization) -> DrillSettings:
@@ -65,7 +65,7 @@ def candidates(organization):
 
 
 def marker(drill: Drill) -> bytes:
-    return f"BREAKWATER-DRILL {drill.token}\r\n".encode("ascii")
+    return f"PINKWARD-DRILL {drill.token}\r\n".encode("ascii")
 
 
 def synthetic_event(drill: Drill) -> str:
@@ -78,7 +78,7 @@ def synthetic_event(drill: Drill) -> str:
             "dst_ip": drill.asset.ip,
             "dst_port": drill.asset.port,
             "transport": drill.asset.transport,
-            "message": f"BREAKWATER-DRILL {drill.token} benign detection drill",
+            "message": f"PINKWARD-DRILL {drill.token} benign detection drill",
         },
         sort_keys=True,
     )

@@ -29,7 +29,7 @@ fix every legitimate stream, and only then ask for quarantine and reject, which 
   `DMARC_IMAP_PASSWORD` are set in the environment, never in the database. It reads unread
   messages (at most 50 per run, each at most 10 MB), imports their attachments, marks them read
   and never deletes anything. The mailbox is the operator's, like the mail relay of the
-  notifications: a report never makes Breakwater contact anything it names.
+  notifications: a report never makes Pinkward contact anything it names.
 
 Both paths go through the same parser:
 

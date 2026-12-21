@@ -1,7 +1,7 @@
 """Inbound syslog for detection drills.
 
 A SIEM, a sensor or a log forwarder sends its alerts here as plain syslog (RFC 5424 or the older
-RFC 3164 format, over UDP or TCP). Any message that contains ``BREAKWATER-DRILL <token>`` confirms
+RFC 3164 format, over UDP or TCP). Any message that contains ``PINKWARD-DRILL <token>`` confirms
 that drill as detected. Nothing else is stored.
 
 Syslog has no authentication, so three things keep it honest:

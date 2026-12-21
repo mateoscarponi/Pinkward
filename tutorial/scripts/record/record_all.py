@@ -1,6 +1,6 @@
 """Record every video in course order, each one a separate browser session.
 
-Start a throwaway Breakwater with a fresh database first (``../preview_server.py``). Videos that
+Start a throwaway Pinkward with a fresh database first (``../preview_server.py``). Videos that
 change data come in the order of the course, so each one finds the state it expects. ``proof``
 needs the training testing window (08:00-18:00 UTC).
 """

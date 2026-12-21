@@ -51,7 +51,7 @@ class Migration(migrations.Migration):
             name='TicketLink',
             fields=[
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('task_id', models.CharField(help_text='The marker the ticket carries: BW-<reference>-<id>.', max_length=40, unique=True)),
+                ('task_id', models.CharField(help_text='The marker the ticket carries: PW-<reference>-<id>.', max_length=40, unique=True)),
                 ('remote_id', models.CharField(blank=True, help_text='Issue number or key.', max_length=80)),
                 ('remote_url', models.CharField(blank=True, max_length=500)),
                 ('state', models.CharField(choices=[('pending', 'Not sent yet'), ('open', 'Open'), ('closed', 'Closed')], default='pending', max_length=8)),

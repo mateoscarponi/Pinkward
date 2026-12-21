@@ -4,7 +4,7 @@
 > assets. The new top risk is the platform being used as an attack launcher; see
 > "Active validation" below. Earlier sections still apply.
 
-Scope: the Breakwater application, its background workers and its data. Method: STRIDE per
+Scope: the Pinkward application, its background workers and its data. Method: STRIDE per
 component, plus abuse cases (how the tool itself could be misused) and a LINDDUN-style privacy
 review. Controls reference [`design.md`](design.md) and the tests that enforce them.
 

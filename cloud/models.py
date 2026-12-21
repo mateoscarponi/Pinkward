@@ -57,7 +57,7 @@ class CloudAccount(models.Model):
     @property
     def session_name(self) -> str:
         """How the platform's sessions appear in the account's own logs (CloudTrail)."""
-        return f"breakwater-{self.pk}"
+        return f"pinkward-{self.pk}"
 
 
 class CloudCheck(models.Model):

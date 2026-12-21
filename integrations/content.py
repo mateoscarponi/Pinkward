@@ -15,7 +15,7 @@ from django.utils import timezone
 
 from remediation.models import Finding
 
-MARKER = "breakwater-task"
+MARKER = "pinkward-task"
 TITLE_LENGTH = 250  # GitHub takes 256 characters, Jira 255
 
 

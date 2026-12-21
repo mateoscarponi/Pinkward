@@ -2,7 +2,7 @@
 
 ## Audience and promise
 
-Someone who has never used Breakwater and does not work in security: a small-business owner, a
+Someone who has never used Pinkward and does not work in security: a small-business owner, a
 manager, an IT generalist. At the end they know what every function is for, when to use it and what
 to do with what it shows. The promise on the first screen: "Learn to see what attackers see, fix it
 and prove it", with nothing real touched.
@@ -15,7 +15,7 @@ The tutorial is part of the product, not a separate site:
   harbour-blue accent for what you can click, and five tones that always mean the same thing
   (red act now, amber soon, blue planned or running, grey keep an eye on it, green done);
 - Inter and IBM Plex Mono, self-hosted, copied from the landing page with their licences;
-- the Breakwater mark (the wave and the wall) and the product's own words for every button;
+- the Pinkward mark (a sealed ribbon with a check) and the product's own words for every button;
 - the real product on screen: every screenshot and video comes from the current app.
 
 ## Structure
@@ -90,7 +90,7 @@ check.
    captions, byte ranges so videos can jump to a chapter, security headers, and no directory
    listings or working files.
 4. **Reproducible media.** Screenshots and videos are made by scripts (`scripts/capture/`,
-   `scripts/record/`) against a throwaway Breakwater (`scripts/preview_server.py`), so they can be
+   `scripts/record/`) against a throwaway Pinkward (`scripts/preview_server.py`), so they can be
    made again whenever the app changes. Captions are written by hand in each script and timed by the
    recording itself.
 5. **Media committed.** A one-minute WebM (VP8) video of the app weighs 2–5 MB,

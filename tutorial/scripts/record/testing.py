@@ -8,8 +8,8 @@ SETUP, OPEN_RULES = remember(
 
 BEATS = [
     Beat(
-        "Testing: Breakwater only looks, unless you sign rules that allow more.",
-        "Pruebas: Breakwater solo mira, salvo que firmes reglas que permitan más.",
+        "Testing: Pinkward only looks, unless you sign rules that allow more.",
+        "Pruebas: Pinkward solo mira, salvo que firmes reglas que permitan más.",
         [("goto", f"{ORG}/testing/"), ("point", "main .table-wrap >> nth=0")],
         chapter=("Levels", "Niveles"),
         poster=True,

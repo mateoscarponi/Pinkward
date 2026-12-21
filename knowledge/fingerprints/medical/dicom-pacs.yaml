@@ -4,7 +4,7 @@ pack: medical
 summary: >
   PACS servers store X-ray, CT and MRI images with patient names, dates of birth and examination
   details, and speak the DICOM protocol. Hundreds of PACS servers have been found online without
-  protection, exposing millions of patient records. Breakwater never retrieves or stores any medical
+  protection, exposing millions of patient records. Pinkward never retrieves or stores any medical
   content; it only reports that the service is reachable.
 match:
   transports: [tcp]

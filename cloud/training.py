@@ -22,7 +22,7 @@ from .models import CloudAccount, CloudCheck
 from .providers import aws
 
 ACCOUNT_ID = "123456789012"
-ROLE_ARN = f"arn:aws:iam::{ACCOUNT_ID}:role/BreakwaterReadOnly"
+ROLE_ARN = f"arn:aws:iam::{ACCOUNT_ID}:role/PinkwardReadOnly"
 REGIONS = ["eu-west-1", "us-east-1"]
 LABEL = "Production"
 

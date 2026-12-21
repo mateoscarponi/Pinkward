@@ -44,7 +44,7 @@ def test_a_missed_drill_stays_missed(drill):
 
 def test_a_late_syslog_alert_is_not_counted_even_before_any_expiry(drill):
     _age(drill, 48)  # still "launched": nobody opened the page and the hourly job has not run
-    message = f"<134>1 2026-11-29T10:00:38Z sensor suricata - - - BREAKWATER-DRILL {drill.token}"
+    message = f"<134>1 2026-11-29T10:00:38Z sensor suricata - - - PINKWARD-DRILL {drill.token}"
 
     assert syslog.handle_message(message.encode(), "127.0.0.1", LOOPBACK) == 0
 
@@ -79,6 +79,6 @@ def test_the_receiver_never_closes_connections_inside_a_transaction(drill, monke
     monkeypatch.setattr(syslog, "close_old_connections", lambda: calls.append("old"))
     monkeypatch.setattr(syslog.connections, "close_all", lambda: calls.append("all"))
 
-    assert syslog.handle_message(f"BREAKWATER-DRILL {drill.token}".encode(), "127.0.0.1", LOOPBACK)
+    assert syslog.handle_message(f"PINKWARD-DRILL {drill.token}".encode(), "127.0.0.1", LOOPBACK)
 
     assert calls == []

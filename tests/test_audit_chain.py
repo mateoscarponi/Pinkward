@@ -303,7 +303,7 @@ def test_the_evidence_pack_holds_the_report_the_evidence_and_a_manifest(client, 
         assert name in files, name
 
     manifest = json.loads(files["manifest.json"])
-    assert manifest["format"] == "breakwater-evidence-pack"
+    assert manifest["format"] == "pinkward-evidence-pack"
     listed = {f["path"]: f for f in manifest["files"]}
     assert set(listed) == set(files) - {"manifest.json", "SHA256SUMS"}
     for path, entry in listed.items():

@@ -71,7 +71,7 @@ def test_network_drill_sends_one_marker_through_the_guard(setup, sockets):
     sign(scope, admin, Level.SAFE_ACTIVE, max_probes_per_minute=600)
     drill = services.launch(redis, mode=Drill.Mode.NETWORK, user=admin)
     assert drill.status == Drill.Status.LAUNCHED
-    assert sockets[0].sent == f"BREAKWATER-DRILL {drill.token}\r\n".encode()
+    assert sockets[0].sent == f"PINKWARD-DRILL {drill.token}\r\n".encode()
     assert drill.test_run.probes.filter(action="drill").exists()
     assert drill.techniques
 
@@ -149,7 +149,7 @@ def test_webhook_confirms_with_a_valid_signature_only(client, setup):
     drill = services.launch(redis, mode=Drill.Mode.EVENT, user=admin)
     secret = services.drill_settings(org).webhook_secret
     url = reverse("drill_webhook", args=[org.slug])
-    body = f"<134>Nov 28 suricata: [1:1018003:1] BREAKWATER-DRILL {drill.token}".encode()
+    body = f"<134>Nov 28 suricata: [1:1018003:1] PINKWARD-DRILL {drill.token}".encode()
     assert (
         client.post(
             url, body, content_type="text/plain", HTTP_X_SIGNATURE_256="sha256=bad"

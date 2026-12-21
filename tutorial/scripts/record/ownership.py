@@ -4,8 +4,8 @@ from _shared import ORG, Beat, record
 
 BEATS = [
     Beat(
-        "Scopes are the domains and networks that are yours. Breakwater only looks at the Verified ones.",
-        "Los scopes son los dominios y redes que son tuyos. Breakwater solo mira los que dicen Verified.",
+        "Scopes are the domains and networks that are yours. Pinkward only looks at the Verified ones.",
+        "Los scopes son los dominios y redes que son tuyos. Pinkward solo mira los que dicen Verified.",
         [("goto", f"{ORG}/scopes/"), ("point", "main .table-wrap")],
         chapter=("Scopes", "Scopes"),
         poster=True,
@@ -33,8 +33,8 @@ BEATS = [
         hold=4,
     ),
     Beat(
-        "Then press Check now. Once it's Verified, Breakwater starts looking on its own.",
-        "Después apretá Check now. Cuando queda Verified, Breakwater empieza a buscar solo.",
+        "Then press Check now. Once it's Verified, Pinkward starts looking on its own.",
+        "Después apretá Check now. Cuando queda Verified, Pinkward empieza a buscar solo.",
         [("point", "button:has-text('Check now')")],
     ),
     Beat(

@@ -216,7 +216,7 @@
       <pre><code>{{ trust_policy }}</code></pre></li>
     <li>Add a permissions policy with the reads below, and nothing else (an inline policy is enough):
       <pre><code>{{ read_policy }}</code></pre></li>
-    <li>Name the role, for example <code>BreakwaterReadOnly</code>, create it, and copy its ARN (AWS's full name for it, shown on the role's page) into the settings below.</li>
+    <li>Name the role, for example <code>PinkwardReadOnly</code>, create it, and copy its ARN (AWS's full name for it, shown on the role's page) into the settings below.</li>
     <li>Press <strong>Test the connection</strong>. We first ask AWS to let us in without the external ID: AWS must refuse. Then we come in with it and ask who we are.</li>
   </ol>
   <p class="small muted">The external ID is not a secret: it makes sure the platform reads this account only for {{ organization.name }}. In AWS's logs (CloudTrail), the platform's sessions are named <code>{{ account.session_name }}</code>.</p>
@@ -257,7 +257,7 @@
       <input type="text" id="label" name="label" value="{{ account.label }}" maxlength="80">
       {% if account.access == "role" %}
         <label for="role_arn">Role ARN</label>
-        <input type="text" id="role_arn" name="role_arn" value="{{ account.role_arn }}" maxlength="600" placeholder="arn:aws:iam::{{ account.account_id }}:role/BreakwaterReadOnly" autocomplete="off">
+        <input type="text" id="role_arn" name="role_arn" value="{{ account.role_arn }}" maxlength="600" placeholder="arn:aws:iam::{{ account.account_id }}:role/PinkwardReadOnly" autocomplete="off">
         <p class="helptext">Another role must pass the connection test again before the next check.</p>
       {% endif %}
       <label for="regions">Regions to read</label>

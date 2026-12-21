@@ -1,4 +1,4 @@
-Los scopes son los dominios y redes que son tuyos. Breakwater solo mira los que dicen Verified.
+Los scopes son los dominios y redes que son tuyos. Pinkward solo mira los que dicen Verified.
 
 Agregá un dominio o una red acá. Empieza como Not verified.
 
@@ -8,6 +8,6 @@ Elegí DNS TXT record y apretá Create challenge.
 
 Publicá este registro en tu DNS, o pedíselo a quien lo maneja.
 
-Después apretá Check now. Cuando queda Verified, Breakwater empieza a buscar solo.
+Después apretá Check now. Cuando queda Verified, Pinkward empieza a buscar solo.
 
 ¿Sin acceso al DNS? Alguien del staff puede confirmarlo, y una segunda persona lo aprueba.

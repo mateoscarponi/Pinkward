@@ -12,7 +12,7 @@ for a payment or a password in the organization's name (MITRE ATT&CK T1583.001 a
 and R11.11). MITRE's advice for detecting them is to watch for domains with a structure similar to
 your own, including under other endings.
 
-Breakwater already reads certificate transparency logs to discover an organization's own names
+Pinkward already reads certificate transparency logs to discover an organization's own names
 (ADR 0007). Most phishing sites now use HTTPS, so they need a certificate, and every publicly
 trusted certificate is logged (R11.13): the same logs show a look-alike soon after it gets one.
 MITRE also suggests tracking newly issued certificates (T1588.004, R11.11).

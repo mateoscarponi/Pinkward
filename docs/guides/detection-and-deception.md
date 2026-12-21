@@ -78,7 +78,7 @@ Rules that never fire in a test may never fire in an attack. On the *Detection d
 1. Pick a service and launch a drill. A **synthetic log event** sends no traffic: copy the JSON
    line into the log source your Sigma rule reads (for example with `logger` or your forwarder's
    test input). A **benign connection** needs level 1 rules of engagement: the platform opens one
-   connection to the service and sends `BREAKWATER-DRILL <token>`.
+   connection to the service and sends `PINKWARD-DRILL <token>`.
 2. Watch your SIEM or Suricata `eve.json` for the alert.
 3. Confirm it on the page, or let your SIEM confirm it: post the alert to the webhook shown on
    the page with an `X-Signature-256: sha256=<HMAC-SHA256 of the body>` header. Raw syslog lines
@@ -86,7 +86,7 @@ Rules that never fire in a test may never fire in an attack. On the *Detection d
    Or point the SIEM's syslog output at the drill receiver: run `python manage.py drill_syslog`
    (or `docker compose --profile drills up`), which listens on UDP and TCP port 5514, and list
    the forwarder's address in `DRILL_SYSLOG_SOURCES`. For rsyslog, for example:
-   `if $msg contains "BREAKWATER-DRILL" then @@breakwater.internal:5514`.
+   `if $msg contains "PINKWARD-DRILL" then @@pinkward.internal:5514`.
 
 The page shows coverage by ATT&CK technique and the median time to detect. A drill that is not
 confirmed within 24 hours counts as missed: fix the rule, the sensor placement or the log

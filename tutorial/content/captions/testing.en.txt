@@ -1,4 +1,4 @@
-Testing: Breakwater only looks, unless you sign rules that allow more.
+Testing: Pinkward only looks, unless you sign rules that allow more.
 
 Four levels, from just looking (0) to one login attempt (3).
 

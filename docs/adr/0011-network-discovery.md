@@ -8,7 +8,7 @@
 
 An organization usually verifies its domains first. The addresses those domains point to sit in
 address blocks, and the blocks often hold more than the organization listed: a second office
-range, an IPv6 block nobody wrote down, a build server on the next address. Until now Breakwater
+range, an IPv6 block nobody wrote down, a build server on the next address. Until now Pinkward
 showed the block that holds each address (RDAP) and left the rest to the search-engine connector
 (ADR 0009), which needs a paid account with a search engine. Most organizations will not have one.
 
@@ -22,7 +22,7 @@ check (ADR 0006), with no account anywhere.
 |--------|-----------------|------------------|
 | **RDAP** at the regional registries, found through the IANA bootstrap (R11.13) | The registered block that holds an address, and who registered it (the entity with the `registrant` role, and its handle) | Already used by discovery and notices. Registries rate-limit, so lookups are capped per search |
 | **Team Cymru IP to ASN mapping**, over DNS: `origin.asn.cymru.com`, `origin6.asn.cymru.com`, `AS<n>.asn.cymru.com` (R3.8) | The BGP prefix that routes an address, its origin AS, and the AS name | Free, no account. DNS is the interface Team Cymru recommends for individual and recurring lookups: addresses that send many single WHOIS queries are null-routed. Built from 50+ BGP peers, refreshed every 4 hours |
-| **RIPEstat Data API**, `announced-prefixes` (R3.9) | Every prefix an AS announces | No account. At most 8 requests at the same time from one address; registration with a `sourceapp` identifier is asked above 1000 requests a day (`RIPESTAT_SOURCEAPP`). Its terms (article 3.3) do not allow commercial products built on it without the RIPE NCC's written permission: an operator who sells a service with Breakwater asks for it or turns this source off (`NETWORK_ANNOUNCED_PREFIXES=false`) |
+| **RIPEstat Data API**, `announced-prefixes` (R3.9) | Every prefix an AS announces | No account. At most 8 requests at the same time from one address; registration with a `sourceapp` identifier is asked above 1000 requests a day (`RIPESTAT_SOURCEAPP`). Its terms (article 3.3) do not allow commercial products built on it without the RIPE NCC's written permission: an operator who sells a service with Pinkward asks for it or turns this source off (`NETWORK_ANNOUNCED_PREFIXES=false`) |
 
 Considered and left out: PeeringDB (it lists networks, not their prefixes), IRR route objects
 (declared by anyone, often stale: not evidence), Hurricane Electric's BGP pages (no API, and

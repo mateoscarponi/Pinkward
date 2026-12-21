@@ -144,7 +144,7 @@ class TicketLink(models.Model):
     integration = models.ForeignKey(Integration, on_delete=models.CASCADE, related_name="links")
     finding = models.ForeignKey(Finding, on_delete=models.CASCADE, related_name="ticket_links")
     task_id = models.CharField(
-        max_length=40, unique=True, help_text="The marker the ticket carries: BW-<reference>-<id>."
+        max_length=40, unique=True, help_text="The marker the ticket carries: PW-<reference>-<id>."
     )
     remote_id = models.CharField(max_length=80, blank=True, help_text="Issue number or key.")
     remote_url = models.CharField(max_length=500, blank=True)

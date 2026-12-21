@@ -1,4 +1,4 @@
-# Inventory of Breakwater
+# Inventory of Pinkward
 
 Every screen, action and concept of the platform, taken from the code (all `urls.py`, views,
 templates, the sidebar in `core/navigation.py`, management commands, the beat schedule in
@@ -38,7 +38,7 @@ The sidebar of an organization has five groups:
 
 ## 1. Getting started (GS)
 
-### GS-1 What Breakwater is
+### GS-1 What Pinkward is
 - **Where:** the whole platform; motto on the landing page: "See what attackers see, test it
   safely, fix it and prove it's fixed".
 - **What it does:** attack-surface management and owner-authorized security testing for any
@@ -231,9 +231,9 @@ The sidebar of an organization has five groups:
 - **What it does:** lists networks (CIDR) and domains with status (Verified, Not verified, Renewal
   needed, Lapsed) and "Valid until". Administrators add a scope: type (Network (CIDR) or Domain),
   value ("For example 203.0.113.0/24 or plant.example.org.") and an optional description.
-- **Why it matters:** Breakwater only collects, shows and tests what you have proven you control.
+- **Why it matters:** Pinkward only collects, shows and tests what you have proven you control.
 - **When to use it:** first thing, and whenever the organization gets a new domain or address block.
-- **Decision it enables:** what Breakwater may look at and test.
+- **Decision it enables:** what Pinkward may look at and test.
 - **Depends on:** administrator role.
 - **States and messages:** "No scopes yet."; "Scope … added. Now prove that you control it."
 
@@ -297,7 +297,7 @@ The sidebar of an organization has five groups:
   hours, job `scopes.refresh_ownership_proofs`); an attestation warns in its last 30 days. When a
   proof lapses, the scope's data are hidden and nothing new is collected or tested until a new proof
   is verified; every lapse is audited.
-- **Why it matters:** ownership can change; Breakwater stops when it is no longer sure.
+- **Why it matters:** ownership can change; Pinkward stops when it is no longer sure.
 - **When to use it:** when the warning appears.
 - **Decision it enables:** renew now or let the scope go.
 - **Depends on:** SC-2.
@@ -317,7 +317,7 @@ The sidebar of an organization has five groups:
 - **What it does:** names and addresses found from your domain but outside your verified scopes
   (for example a hosting provider or a status page) wait as candidates, with a one-click
   **Verify <scope>** that adds the scope that would promote them. They are never checked or tested.
-- **Why it matters:** you see the whole picture without Breakwater touching anything that might be
+- **Why it matters:** you see the whole picture without Pinkward touching anything that might be
   someone else's.
 - **When to use it:** after each discovery.
 - **Decision it enables:** "is this mine?" — verify it, or leave it as a third party.
@@ -377,7 +377,7 @@ The sidebar of an organization has five groups:
 
 ### MO-1 Dated photos
 - **Where:** Changes › Photos table (taken, after, names, checks, changes).
-- **What it does:** after every discovery and posture run, Breakwater keeps a photo of what it saw:
+- **What it does:** after every discovery and posture run, Pinkward keeps a photo of what it saw:
   names and where they point, mail and name servers, certificate expiry dates, every check result.
   Photos are kept 180 days (`SURFACE_SNAPSHOT_RETENTION_DAYS`), the latest always.
 - **Why it matters:** two photos compared show what changed, like before-and-after pictures.
@@ -489,7 +489,7 @@ The sidebar of an organization has five groups:
   Low, Medium, High, Safety-critical), Compensating control (recorded by an administrator, makes
   exposure "controlled"), "This is a decoy (honeypot) I operate".
 - **Why it matters:** only the owner knows that this Redis holds customer sessions; telling
-  Breakwater changes the priority.
+  Pinkward changes the priority.
 - **Decision it enables:** raise or lower the priority with facts.
 - **States and messages:** "Asset context updated and findings re-prioritised."; "Could not update
   the asset."
@@ -763,7 +763,7 @@ The sidebar of an organization has five groups:
 ### DR-2 Launch: synthetic log event or benign connection
 - **What it does:** a synthetic log event sends no traffic: it shows one firewall log line with a
   token for you to feed to your log pipeline (analysts); a benign connection sends one marker line
-  `BREAKWATER-DRILL <token>` through the egress guard (administrators). Both need rules signed at
+  `PINKWARD-DRILL <token>` through the egress guard (administrators). Both need rules signed at
   level 1 or higher.
 - **States and messages:** "Drill … launched. Did the alert arrive?"; "Only administrators can
   launch drills that send traffic."; "The drill could not run: …"
@@ -917,7 +917,7 @@ The sidebar of an organization has five groups:
 
 ## 19. Safe by design (SD)
 
-### SD-1 What Breakwater will never do
+### SD-1 What Pinkward will never do
 - **Where:** `ETHICS.md` hard limits; printable rules document section 5; ADR 0006.
 - **What it does:** nothing outside a verified scope; no Internet-wide, country-wide, sector-wide or
   vendor-wide search; no denial of service, brute force, fuzzing, state changes, data writes,

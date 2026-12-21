@@ -85,7 +85,7 @@
         {% endfor %}
       </fieldset>
       <label for="role_arn">Role ARN <span class="muted small">(for a role)</span></label>
-      <input type="text" id="role_arn" name="role_arn" value="{{ form.role_arn|default:'' }}" maxlength="600" placeholder="arn:aws:iam::123456789012:role/BreakwaterReadOnly" autocomplete="off">
+      <input type="text" id="role_arn" name="role_arn" value="{{ form.role_arn|default:'' }}" maxlength="600" placeholder="arn:aws:iam::123456789012:role/PinkwardReadOnly" autocomplete="off">
       <p class="helptext">An ARN is AWS's full name for something. Leave it empty for now: the role needs the external ID we make when you connect, and the account's page shows how to create it.</p>
       <label for="regions">Regions to read <span class="muted small">(optional)</span></label>
       <select id="regions" name="regions" multiple size="6">

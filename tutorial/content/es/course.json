@@ -10,7 +10,7 @@
     {"id": "keep", "title": "Mantenerlo así", "modules": ["changes", "drills", "safe"]}
   ],
   "paths": [
-    {"id": "tour", "title": "Tour rápido", "minutes": 5, "text": "Qué hace Breakwater y la rutina que vas a repetir cada semana.", "modules": ["tour"]},
+    {"id": "tour", "title": "Tour rápido", "minutes": 5, "text": "Qué hace Pinkward y la rutina que vas a repetir cada semana.", "modules": ["tour"]},
     {"id": "owner", "title": "Para dueños y gerentes", "minutes": 30, "text": "Qué mirar y qué decidir. Sin configurar nada.", "modules": ["welcome", "ownership", "priorities", "fix", "proof", "report", "safe"]},
     {"id": "full", "title": "Curso completo", "minutes": 55, "text": "Cada pantalla, en el orden en que la vas a usar.", "modules": ["welcome", "ownership", "surface", "posture", "data", "priorities", "fix", "notices", "testing", "proof", "report", "changes", "drills", "safe"]}
   ],
@@ -19,7 +19,7 @@
       "id": "tour",
       "title": "Tour rápido",
       "short": "Tour",
-      "summary": "Breakwater en cinco minutos: mirá lo que ve un atacante, arreglá primero lo importante y demostrá que se arregló.",
+      "summary": "Pinkward en cinco minutos: mirá lo que ve un atacante, arreglá primero lo importante y demostrá que se arregló.",
       "minutes": 5,
       "hidden": true,
       "try": {"path": "/orgs/saltmarsh-logistics-training/", "task": "Abrí la vista general de Saltmarsh Logistics y encontrá el hallazgo que está primero en Fix first."},
@@ -35,10 +35,10 @@
         {"ref": "changes/weekly"}
       ],
       "quiz": [
-        {"q": "Antes de que Breakwater mire un dominio, ¿qué tiene que pasar?", "options": [
-          {"text": "Probás que es tuyo.", "correct": true, "why": "Exacto. Breakwater solo mira lo que probaste que controlás."},
-          {"text": "Pagás un escaneo.", "why": "No. Breakwater es gratis y lo corrés vos. Necesita una prueba, no plata."},
-          {"text": "Nada: escanea todo internet.", "why": "Nunca. Buscar en todo internet es una de las cosas que Breakwater se niega a hacer."}
+        {"q": "Antes de que Pinkward mire un dominio, ¿qué tiene que pasar?", "options": [
+          {"text": "Probás que es tuyo.", "correct": true, "why": "Exacto. Pinkward solo mira lo que probaste que controlás."},
+          {"text": "Pagás un escaneo.", "why": "No. Pinkward es gratis y lo corrés vos. Necesita una prueba, no plata."},
+          {"text": "Nada: escanea todo internet.", "why": "Nunca. Buscar en todo internet es una de las cosas que Pinkward se niega a hacer."}
         ]},
         {"q": "¿Qué convierte un \"ya lo arreglamos\" en una prueba?", "options": [
           {"text": "Un retest que lo marca Verified fixed.", "correct": true, "why": "Exacto. El retest vuelve a mirar ese servicio y guarda la respuesta."},
@@ -49,26 +49,26 @@
     },
     {
       "id": "welcome",
-      "title": "Conocé Breakwater",
+      "title": "Conocé Pinkward",
       "short": "Bienvenida",
-      "summary": "Qué hace Breakwater, qué significan los colores y cómo moverte.",
+      "summary": "Qué hace Pinkward, qué significan los colores y cómo moverte.",
       "minutes": 4,
       "covers": ["GS-1", "GS-2", "GS-3", "GS-4", "GS-5", "GS-6", "GS-7", "GS-8", "GS-9", "GS-10", "OR-1", "OR-2", "OR-3", "OR-4", "OR-5"],
       "video": "welcome",
       "try": {"path": "/orgs/saltmarsh-logistics-training/", "task": "Abrí la vista general y leé los cinco números de arriba. Después apretá \"Act as Second admin\" y volvé."},
       "slides": [
-        {"id": "what", "type": "text", "title": "Mirá lo que ve un atacante. Arreglalo. Demostralo.", "lead": "La mayoría de los ataques empieza por algo que quedó abierto a internet. Breakwater encuentra esas aberturas en tus propios sistemas y te ayuda a cerrarlas.", "points": [
+        {"id": "what", "type": "text", "title": "Mirá lo que ve un atacante. Arreglalo. Demostralo.", "lead": "La mayoría de los ataques empieza por algo que quedó abierto a internet. Pinkward encuentra esas aberturas en tus propios sistemas y te ayuda a cerrarlas.", "points": [
           {"label": "Ver", "text": "Lo que cualquiera en internet puede encontrar sobre vos."},
           {"label": "Arreglar", "text": "Un plan en palabras simples para cada problema, primero lo más urgente."},
           {"label": "Demostrar", "text": "Una nueva revisión que confirma que el problema ya no está."}
         ]},
-        {"id": "local", "type": "text", "title": "Tu propia copia, con datos de práctica", "lead": "En [[local mode|modo local]], Breakwater corre solo en esta computadora y no tenés que iniciar sesión. Trae dos organizaciones inventadas para practicar.", "tip": "Este curso usa Saltmarsh Logistics, una empresa de transporte ficticia. Sus direcciones están [[documentation addresses|reservadas para ejemplos]], así que nada de lo que hagas acá llega a un sistema real."},
+        {"id": "local", "type": "text", "title": "Tu propia copia, con datos de práctica", "lead": "En [[local mode|modo local]], Pinkward corre solo en esta computadora y no tenés que iniciar sesión. Trae dos organizaciones inventadas para practicar.", "tip": "Este curso usa Saltmarsh Logistics, una empresa de transporte ficticia. Sus direcciones están [[documentation addresses|reservadas para ejemplos]], así que nada de lo que hagas acá llega a un sistema real."},
         {"id": "overview", "type": "spotlight", "title": "La vista general de un vistazo", "capture": "overview", "lead": "Es la primera página de cada organización. Importan tres lugares.", "steps": [
           {"mark": "sidebar", "title": "El menú", "text": "Todas las secciones, en el orden en que trabajás. El número al lado de Findings cuenta los problemas abiertos."},
           {"mark": "tiles", "title": "Cinco números", "text": "Hallazgos abiertos, vencidos, el puntaje de seguridad, servicios expuestos y scopes probados."},
           {"mark": "fixfirst", "title": "Fix first", "text": "Los cinco [[finding|hallazgos]] más urgentes, en el orden para resolverlos. Empezá cada semana acá."}
         ], "tip": "¿Cuidás varias organizaciones? Cambiá entre ellas con el nombre de arriba."},
-        {"id": "colors", "type": "text", "title": "Qué significan los colores", "lead": "Breakwater usa cinco colores, y cada uno significa siempre lo mismo.", "points": [
+        {"id": "colors", "type": "text", "title": "Qué significan los colores", "lead": "Pinkward usa cinco colores, y cada uno significa siempre lo mismo.", "points": [
           {"label": "Actuá ya", "tone": "red", "text": "Prioridad Immediate, un chequeo que falló, un plazo vencido."},
           {"label": "Pronto", "tone": "amber", "text": "Prioridad Urgent, una advertencia, un plazo que se acerca."},
           {"label": "Planificado", "tone": "blue", "text": "Trabajo planificado, algo en curso, información."},
@@ -77,7 +77,7 @@
         ]},
         {"id": "second", "type": "spotlight", "title": "Dos personas, una computadora", "capture": "overview", "lead": "Algunas decisiones necesitan dos personas, como un cheque que lleva dos firmas. En esta computadora hacés de las dos.", "steps": [
           {"mark": "actas", "title": "Act as Second admin", "text": "Cambia quién sos. Aprobá lo que pidió el otro administrador y después volvé."}
-        ], "warn": "No podés aprobar tu propio pedido. Breakwater se niega, incluso acá."},
+        ], "warn": "No podés aprobar tu propio pedido. Pinkward se niega, incluso acá."},
         {"id": "roles", "type": "compare", "title": "Quién puede hacer qué", "lead": "Cada persona tiene uno de tres roles. Dale a cada una el rol más chico que le sirva.", "options": [
           {"title": "Viewer", "text": "Ve todo, no cambia nada.", "when": "Solo necesitás mirar, como un gerente o un auditor."},
           {"title": "Analyst", "text": "Hace el trabajo diario: importa datos, actualiza planes, redacta avisos.", "when": "Te ocupás de los arreglos día a día."},
@@ -101,14 +101,14 @@
       "id": "ownership",
       "title": "Probá que es tuyo",
       "short": "Propiedad",
-      "summary": "Por qué Breakwater solo mira lo tuyo, y cuatro formas de probarlo.",
+      "summary": "Por qué Pinkward solo mira lo tuyo, y cuatro formas de probarlo.",
       "minutes": 5,
       "covers": ["SC-1", "SC-2", "SC-3", "SC-4", "SC-5", "SC-6", "SC-7", "SC-8", "SC-9"],
       "video": "ownership",
       "sim": "verify",
       "try": {"path": "/orgs/saltmarsh-logistics-training/scopes/", "task": "Abrí example.com, elegí \"DNS TXT record\" y apretá Create challenge. Leé el registro, pero no aprietes Check now."},
       "slides": [
-        {"id": "why", "type": "text", "title": "Primero, probá que es tuyo", "lead": "Breakwater solo mira los dominios y las redes que probaste que son tuyos, como mostrar la escritura antes de que alguien revise las cerraduras.", "body": ["Cada uno es un [[scope]]. Todo lo que queda fuera de tus scopes se descarta antes de guardarse. Eso protege a otras personas, y te protege a vos."]},
+        {"id": "why", "type": "text", "title": "Primero, probá que es tuyo", "lead": "Pinkward solo mira los dominios y las redes que probaste que son tuyos, como mostrar la escritura antes de que alguien revise las cerraduras.", "body": ["Cada uno es un [[scope]]. Todo lo que queda fuera de tus scopes se descarta antes de guardarse. Eso protege a otras personas, y te protege a vos."]},
         {"id": "list", "type": "spotlight", "title": "La página Scopes", "capture": "scopes", "lead": "Agregá acá tus dominios y redes, y después probá cada uno.", "steps": [
           {"mark": "table", "title": "Tus scopes", "text": "Cada uno muestra su estado: Verified, Not verified, Renewal needed o Lapsed."},
           {"mark": "add", "title": "Agregar un scope", "text": "Elegí Domain para un nombre como example.com, o Network (CIDR) para un bloque de direcciones."}
@@ -119,12 +119,12 @@
           {"title": "Reverse DNS record", "text": "Prueba un bloque de direcciones, que es lo que necesitan las pruebas de red.", "when": "Manejás el [[reverse DNS|DNS inverso]] de tus direcciones."},
           {"title": "Attestation", "text": "Alguien del staff lo comprueba de otra forma y una segunda persona lo aprueba. Vale un año.", "when": "Un CERT o un proveedor actúa por una organización."}
         ], "warn": "Una atestación es un juicio humano. Revisala con cuidado: un error apuntaría las pruebas a otra persona."},
-        {"id": "dns", "type": "spotlight", "title": "Probar un dominio con DNS", "capture": "scope-dns", "lead": "Breakwater te da una línea de texto. Publicala en tu proveedor de DNS y pedile a Breakwater que la busque.", "steps": [
+        {"id": "dns", "type": "spotlight", "title": "Probar un dominio con DNS", "capture": "scope-dns", "lead": "Pinkward te da una línea de texto. Publicala en tu proveedor de DNS y pedile a Pinkward que la busque.", "steps": [
           {"mark": "record", "title": "El registro a publicar", "text": "Copiá el valor y publicalo como [[TXT record|registro TXT]] en el nombre que se muestra. Tenés siete días."},
           {"mark": "check", "title": "Check now", "text": "Apretalo cuando el registro ya esté publicado. Si coincide, el scope queda verificado por 90 días y se renueva solo."}
         ], "warn": "Publicalo exactamente en el nombre que se muestra, _exposure-ownership, no en el dominio mismo."},
         {"id": "sim", "type": "sim", "sim": "verify", "title": "Práctica: probar un dominio"},
-        {"id": "candidates", "type": "hotspots", "title": "Nombres esperando una decisión", "capture": "surface-candidates", "lead": "Breakwater puede encontrar nombres fuera de tus scopes, como una página de estado en un proveedor. Quedan como [[candidate|candidatos]]: listados, nunca probados.", "hotspots": [
+        {"id": "candidates", "type": "hotspots", "title": "Nombres esperando una decisión", "capture": "surface-candidates", "lead": "Pinkward puede encontrar nombres fuera de tus scopes, como una página de estado en un proveedor. Quedan como [[candidate|candidatos]]: listados, nunca probados.", "hotspots": [
           {"mark": "candidates", "title": "Para verificar", "text": "Si un nombre es tuyo, apretá Verify. Si es de un proveedor, dejalo."},
           {"mark": "runs", "title": "Descubrimientos recientes", "text": "Cuándo corrió cada búsqueda y qué encontró. Una búsqueda que no terminó se vuelve a intentar."}
         ]},
@@ -136,7 +136,7 @@
           {"text": "DNS TXT record.", "why": "Eso necesita a alguien que pueda editar el DNS."},
           {"text": "Reverse DNS record.", "why": "Eso prueba bloques de direcciones, no un sitio web."}
         ]},
-        {"q": "Breakwater encontró un nombre en un proveedor de hosting. ¿Qué pasa con él?", "options": [
+        {"q": "Pinkward encontró un nombre en un proveedor de hosting. ¿Qué pasa con él?", "options": [
           {"text": "Queda como candidato y nunca se prueba.", "correct": true, "why": "Exacto. Solo se revisan o prueban los scopes probados."},
           {"text": "Se prueba enseguida.", "why": "Nada fuera de un scope probado se prueba nunca."},
           {"text": "Se borra.", "why": "Queda listado para que decidas."}
@@ -172,7 +172,7 @@
           {"text": "Sí, todos los puertos.", "why": "Probar puertos es una prueba activa y necesita reglas firmadas."},
           {"text": "Solo de noche.", "why": "Nunca escanea."}
         ]},
-        {"q": "Tu registro SPF menciona una empresa que envía correo. ¿Qué hace Breakwater con ella?", "options": [
+        {"q": "Tu registro SPF menciona una empresa que envía correo. ¿Qué hace Pinkward con ella?", "options": [
           {"text": "La lista y nunca la prueba.", "correct": true, "why": "Exacto. Es de otros."},
           {"text": "La prueba.", "why": "Los sistemas de otras empresas nunca se prueban."},
           {"text": "Abre un hallazgo urgente.", "why": "Usar un proveedor de correo es normal."}
@@ -189,7 +189,7 @@
       "video": "posture",
       "try": {"path": "/orgs/saltmarsh-logistics-training/posture/", "task": "Encontrá el único chequeo que falla y leé su primer arreglo."},
       "slides": [
-        {"id": "page", "type": "spotlight", "title": "La página Posture", "capture": "posture", "lead": "Breakwater revisa lo básico todos los días. Cada fila dice qué encontró y lo primero que hay que arreglar.", "steps": [
+        {"id": "page", "type": "spotlight", "title": "La página Posture", "capture": "posture", "lead": "Pinkward revisa lo básico todos los días. Cada fila dice qué encontró y lo primero que hay que arreglar.", "steps": [
           {"mark": "tiles", "title": "Puntaje y conteos", "text": "La proporción de chequeos aprobados. Una advertencia cuenta la mitad."},
           {"mark": "table", "title": "Una fila por chequeo", "text": "El resultado, qué significa en palabras simples y el primer arreglo."},
           {"mark": "run", "title": "Run checks now", "text": "Usalo después de cambiar una configuración."}
@@ -230,14 +230,14 @@
       "video": "data",
       "try": {"path": "/orgs/saltmarsh-logistics-training/inventory/imports/", "task": "Apretá Query now y leé cuántos servicios no estaban en tu inventario."},
       "slides": [
-        {"id": "imports", "type": "spotlight", "title": "Importaciones", "capture": "imports", "lead": "Subí un reporte que ya recibís, o tu propia lista de sistemas. Breakwater guarda solo lo que está dentro de tus scopes.", "steps": [
+        {"id": "imports", "type": "spotlight", "title": "Importaciones", "capture": "imports", "lead": "Subí un reporte que ya recibís, o tu propia lista de sistemas. Pinkward guarda solo lo que está dentro de tus scopes.", "steps": [
           {"mark": "upload", "title": "Subir un archivo", "text": "Un reporte gratis de [[Shadowserver]], o tu propio inventario como archivo CSV."}
         ], "warn": "Marcá \"complete snapshot\" solo si el archivo lista todo. Lo que falte se marca como arreglado."},
-        {"id": "lock", "type": "text", "title": "Solo se guardan tus datos", "lead": "Breakwater funciona como una sala de correo que solo abre las cartas dirigidas a vos.", "body": ["Después de cada importación, un resumen muestra qué se guardó y qué se descartó. Las filas sobre direcciones de otros se cuentan, nunca se guardan: eso es el [[scope lock]]."]},
+        {"id": "lock", "type": "text", "title": "Solo se guardan tus datos", "lead": "Pinkward funciona como una sala de correo que solo abre las cartas dirigidas a vos.", "body": ["Después de cada importación, un resumen muestra qué se guardó y qué se descartó. Las filas sobre direcciones de otros se cuentan, nunca se guardan: eso es el [[scope lock]]."]},
         {"id": "shodan", "type": "spotlight", "title": "Mirá lo que ve un buscador", "capture": "imports", "lead": "[[Shodan]] ya escaneó internet. Preguntarle por tus direcciones no le manda nada a tus sistemas.", "steps": [
           {"mark": "shodan", "title": "Query now", "text": "Pregunta por tus direcciones probadas, de a una, nunca una búsqueda. También corre solo todos los días."}
         ], "tip": "Un servicio que solo conoce el buscador abre un hallazgo \"Not in your inventory\"."},
-        {"id": "context", "type": "spotlight", "title": "Sumá lo que solo vos sabés", "capture": "service-redis", "lead": "Contale a Breakwater cuánto te importa un servicio. Las prioridades se actualizan al guardar.", "steps": [
+        {"id": "context", "type": "spotlight", "title": "Sumá lo que solo vos sabés", "capture": "service-redis", "lead": "Contale a Pinkward cuánto te importa un servicio. Las prioridades se actualizan al guardar.", "steps": [
           {"mark": "seen", "title": "Lo que vio internet", "text": "Cada vez que una fuente vio este servicio, y qué respondió."},
           {"mark": "context", "title": "Context", "text": "Qué tan crítico es, una protección que ya existe, o \"esto es un señuelo\"."}
         ], "warn": "Registrá solo una protección que exista de verdad. La prioridad baja, pero el riesgo no."}
@@ -259,7 +259,7 @@
       "id": "priorities",
       "title": "Sabé qué arreglar primero",
       "short": "Prioridades",
-      "summary": "Cómo decide Breakwater qué va primero, y cómo leer el motivo.",
+      "summary": "Cómo decide Pinkward qué va primero, y cómo leer el motivo.",
       "minutes": 5,
       "covers": ["KP-1", "KP-2", "KP-3", "PR-1", "PR-2", "PR-3", "PR-4", "PR-5", "PR-6"],
       "video": "priorities",
@@ -277,7 +277,7 @@
           {"label": "Planned", "tone": "blue", "text": "2 o 3 puntos. 60 días."},
           {"label": "Monitor", "tone": "gray", "text": "0 o 1 punto. Sin plazo."}
         ], "tip": "Esos son los plazos por defecto. Los podés cambiar en Response targets."},
-        {"id": "kev", "type": "text", "title": "Dos listas públicas", "lead": "Todos los días, Breakwater baja dos listas gratuitas que dicen qué fallas usan los atacantes.", "points": [
+        {"id": "kev", "type": "text", "title": "Dos listas públicas", "lead": "Todos los días, Pinkward baja dos listas gratuitas que dicen qué fallas usan los atacantes.", "points": [
           {"label": "Bajo ataque hoy", "text": "[[KEV]], de la agencia de ciberseguridad de EE. UU., lista las fallas que los atacantes usan hoy. Puede sumar 2 puntos."},
           {"label": "Probable pronto", "text": "[[EPSS]] da la probabilidad de un ataque en los próximos 30 días. No suma puntos: solo ordena hallazgos de la misma prioridad."}
         ], "tip": "Un EPSS alto es un pronóstico, no una señal de que te hackearon."},
@@ -314,7 +314,7 @@
         ]},
         {"id": "plan", "type": "spotlight", "title": "Un plan en cada hallazgo", "capture": "finding-vpn", "lead": "Cada hallazgo trae pasos en palabras simples. El primer paso siempre cierra la abertura.", "steps": [
           {"mark": "head", "title": "Qué y dónde", "text": "La prioridad, la dirección, el estado y el plazo."},
-          {"mark": "plan", "title": "Los pasos", "text": "Marcá cada paso como hecho. Breakwater lo deja registrado."},
+          {"mark": "plan", "title": "Los pasos", "text": "Marcá cada paso como hecho. Pinkward lo deja registrado."},
           {"mark": "actions", "title": "Retest y avisos", "text": "Retest this finding comprueba el arreglo. Prepare a notice le escribe a quien maneja el sistema."}
         ], "tip": "Primero cerrá la abertura, después aplicá el parche. Un parche puede esperar un día; una puerta abierta, no."},
         {"id": "deadlines", "type": "spotlight", "title": "Estado, plazo y excepciones", "capture": "finding-vpn-aside", "lead": "Tres tarjetas a la derecha de cada hallazgo.", "steps": [
@@ -356,7 +356,7 @@
       "try": {"path": "/orgs/saltmarsh-logistics-training/notices/new", "task": "Empezá un aviso para el hallazgo de RDP, escribí security@example.com como destinatario, mandalo a aprobación y aprobalo como Second admin."},
       "slides": [
         {"id": "why", "type": "text", "title": "Cuando el arreglo no depende de vos", "lead": "A veces el sistema lo maneja otro: un proveedor, o una organización que cuidás. Un [[notice|aviso]] le cuenta qué viste y qué hacer.", "tip": "Escribile a un contacto oficial, como el [[security.txt]] del sitio o el contacto de abuso en [[RDAP]]. Prepare a notice lo encuentra por vos."},
-        {"id": "form", "type": "spotlight", "title": "Escribir un aviso", "capture": "notice-new", "lead": "Elegí los hallazgos y el destinatario. Breakwater escribe el mensaje con una plantilla fija.", "steps": [
+        {"id": "form", "type": "spotlight", "title": "Escribir un aviso", "capture": "notice-new", "lead": "Elegí los hallazgos y el destinatario. Pinkward escribe el mensaje con una plantilla fija.", "steps": [
           {"mark": "form", "title": "El formulario", "text": "Los hallazgos, el destinatario, de dónde salió el contacto y una etiqueta [[TLP]] que dice cuánto se puede compartir."}
         ], "tip": "La plantilla deja afuera los detalles de ataque a propósito."},
         {"id": "flow", "type": "hotspots", "title": "Dos personas aprueban cada aviso", "capture": "notice-approve", "lead": "Un aviso sale de tu organización, así que un segundo administrador lo aprueba antes de enviarlo.", "hotspots": [
@@ -408,7 +408,7 @@
           {"label": "Cuándo", "text": "Las pruebas no están frenadas y la ventana está abierta."},
           {"label": "Cómo", "text": "Dentro del límite de velocidad. Los equipos protegidos necesitan una ventana de mantenimiento."}
         ], "tip": "Un rechazo no es un error. Es el guardia haciendo su trabajo, y queda en el registro de sondas."},
-        {"id": "window", "type": "hotspots", "title": "Fuera de la ventana, no se manda nada", "capture": "level3-approve", "lead": "La empresa de práctica permite pruebas de 08:00 a 18:00 UTC. Fuera de ese horario, Breakwater se niega y dice por qué.", "hotspots": [
+        {"id": "window", "type": "hotspots", "title": "Fuera de la ventana, no se manda nada", "capture": "level3-approve", "lead": "La empresa de práctica permite pruebas de 08:00 a 18:00 UTC. Fuera de ese horario, Pinkward se niega y dice por qué.", "hotspots": [
           {"mark": "meta", "title": "Permitido ahora", "text": "El nivel que aplica ahora mismo, quién firmó y si el nivel 3 está esperando."},
           {"mark": "approve", "title": "Aprobar el nivel 3", "text": "El otro administrador lo aprueba con un clic."}
         ]}
@@ -523,9 +523,9 @@
         ]}
       ],
       "quiz": [
-        {"q": "Tu certificado vence en 12 días. ¿Qué hace Breakwater?", "options": [
+        {"q": "Tu certificado vence en 12 días. ¿Qué hace Pinkward?", "options": [
           {"text": "Abre un hallazgo que se cierra cuando lo renovás.", "correct": true, "why": "Exacto. Avisa con 30 días de anticipación."},
-          {"text": "Lo renueva por vos.", "why": "Breakwater nunca cambia tus sistemas."},
+          {"text": "Lo renueva por vos.", "why": "Pinkward nunca cambia tus sistemas."},
           {"text": "Nada hasta que vence.", "why": "Avisa con 30 días de anticipación."}
         ]},
         {"q": "Falta un nombre en una búsqueda. ¿Se informa como desaparecido?", "options": [
@@ -578,24 +578,24 @@
       "id": "safe",
       "title": "Seguro por diseño",
       "short": "Seguridad y rutina",
-      "summary": "Lo que Breakwater nunca va a hacer, lo que corre solo y tu rutina semanal.",
+      "summary": "Lo que Pinkward nunca va a hacer, lo que corre solo y tu rutina semanal.",
       "minutes": 3,
       "covers": ["SD-1", "SD-2", "OP-1", "OP-2", "OP-3", "OP-4", "OP-5"],
       "video": "safe",
       "try": {"path": "/orgs/saltmarsh-logistics-training/testing/scopes/1/rules", "task": "Leé la sección 5 de las reglas imprimibles: los límites que ninguna firma puede cambiar."},
       "slides": [
-        {"id": "never", "type": "text", "title": "Lo que Breakwater nunca va a hacer", "lead": "Estos límites no son opciones. Ninguna firma los puede cambiar.", "points": [
+        {"id": "never", "type": "text", "title": "Lo que Pinkward nunca va a hacer", "lead": "Estos límites no son opciones. Ninguna firma los puede cambiar.", "points": [
           {"label": "Solo tus scopes", "text": "Nada de buscar en internet, en un país, en un sector o en una marca."},
           {"label": "Sin daño", "text": "Sin [[denial of service|denegación de servicio]], sin adivinar contraseñas ([[brute force|fuerza bruta]]), sin ataques y sin cambios en tus sistemas."},
           {"label": "Nunca solo", "text": "Las pruebas de nivel 3 y los avisos siempre necesitan una segunda persona."},
           {"label": "Sin listas de expuestos", "text": "Sin datos de pacientes y sin listas públicas de sistemas expuestos."}
         ]},
-        {"id": "jobs", "type": "text", "title": "Lo que corre solo", "lead": "No tenés que apretar nada. Breakwater lleva su propio ritmo.", "points": [
+        {"id": "jobs", "type": "text", "title": "Lo que corre solo", "lead": "No tenés que apretar nada. Pinkward lleva su propio ritmo.", "points": [
           {"label": "Cada hora", "text": "Se revisan los plazos."},
           {"label": "Cada 6 horas", "text": "Se vuelven a comprobar las pruebas de propiedad."},
           {"label": "Cada día", "text": "Los chequeos básicos, las listas de ataques, el buscador y el puntaje."},
           {"label": "Cada semana", "text": "Tu superficie de ataque se compara con la semana anterior."}
-        ], "tip": "En esta computadora, los trabajos diarios corren una vez cuando arranca Breakwater."},
+        ], "tip": "En esta computadora, los trabajos diarios corren una vez cuando arranca Pinkward."},
         {"id": "routine", "type": "text", "title": "Tu rutina semanal", "lead": "Diez minutos por semana te mantienen adelante.", "points": [
           {"label": "Lunes", "text": "Vista general: What changed y Fix first. Después Findings › Overdue."},
           {"label": "Después de un arreglo", "text": "Apretá Retest this finding."},

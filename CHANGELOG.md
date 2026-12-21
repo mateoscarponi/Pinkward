@@ -13,16 +13,23 @@ All notable changes to this project are documented here. The format follows
   got no usable reply cannot verify a fix either. A finding that comes back, for any reason, loses
   its old *Verified fixed* date.
 
+### Changed (name)
+
+- The project is called Pinkward everywhere: the application, the tutorial, the documentation, the
+  drill marker (`PINKWARD-DRILL <token>`), the marker in tickets (`pinkward-task: PW-…`), the
+  evidence pack format, the suggested AWS role name and the default `User-Agent`. An instance that
+  was already running has to update its drill rules and forwarders to the new marker.
+
 ### Changed (landing page)
 
 - The landing page was rebuilt section by section: a first screen with a product card, a band on
-  what Breakwater never does, a tour of the main screens drawn in HTML, a demo that explains each
+  what Pinkward never does, a tour of the main screens drawn in HTML, a demo that explains each
   step, one tab per kind of reader, public figures with dated sources, a section on where to check
   every claim in the repository, questions with an honest comparison against kinds of tools, and
   three ways to start with the install shown one command at a time.
 - Repository references on the page stay plain text until the public address is known.
 - The landing page explains with motion that plays once and ends in the state the page already
-  shows: a made-up company and the map from its domain, a scanner next to Breakwater on the safety
+  shows: a made-up company and the map from its domain, a scanner next to Pinkward on the safety
   band, the ownership proof and the fence in How it works, and two more tour questions (open
   services, and which networks are yours). A *Pause motion* switch in the header, or the system's
   reduced-motion setting, shows every final state at once.
@@ -41,14 +48,14 @@ All notable changes to this project are documented here. The format follows
 
 - The search-engine connector of ADR 0009, with its settings (`SHODAN_API_KEY` and the
   `SEARCH_ENGINE_*` values), its section and *Query now* button on the Imports page, its daily
-  task, its recordings and its stored lookups. Breakwater no longer sends the organization's
+  task, its recordings and its stored lookups. Pinkward no longer sends the organization's
   addresses to another company, and no key is needed ([ADR 0020](docs/adr/0020-no-outside-search-engine.md)).
 - A migration removes what a search engine had said: its imports, observations and the findings
   only it had opened. The audit log is untouched.
 
 ### Changed (outside search engine)
 
-- *Not in your inventory* now comes only from Breakwater's own check of a verified network. The
+- *Not in your inventory* now comes only from Pinkward's own check of a verified network. The
   address rule moved to `inventory.outside.authorize`, and a test fails if the code names a
   search-engine company again.
 
@@ -307,7 +314,7 @@ All notable changes to this project are documented here. The format follows
 ### Added (network discovery without accounts)
 
 - A *Find my networks* page under *What is exposed*. From the organization's own addresses (inside
-  its verified networks, or pointed to by its verified domains), Breakwater reads public registry
+  its verified networks, or pointed to by its verified domains), Pinkward reads public registry
   records (RDAP) and routing records (Team Cymru's IP to ASN mapping over DNS, and RIPEstat's list
   of the prefixes an AS announces when that AS carries the organization's name) and lists the
   address blocks that may be its own, with their holder, their AS and the organization's addresses
@@ -351,7 +358,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Added (look-alike domains)
 
-- A *Look-alike domains* page under *What is exposed*. Breakwater looks in the public certificate
+- A *Look-alike domains* page under *What is exposed*. Pinkward looks in the public certificate
   logs for domains registered to look like the organization's verified ones: a letter missing,
   doubled or swapped, a neighbouring key, another vowel, a hyphen, look-alike characters (`1` for
   `l`, `rn` for `m`), letters of other alphabets (punycode), the name with a word such as `login`,
@@ -606,7 +613,7 @@ All notable changes to this project are documented here. The format follows
   detail. On PostgreSQL, writing it to the address column crashed, so the refusal was neither
   logged nor raised as a denial.
 - Test probes and every other outbound request identify themselves as `<PLATFORM_NAME>/0.2`
-  (Breakwater by default), so owners recognise their own tests in their logs.
+  (Pinkward by default), so owners recognise their own tests in their logs.
 - ADR 0006 describes level 3 as implemented: one login attempt with a credential the owner
   supplies, never a list of vendor defaults, which ETHICS.md rules out. The threat model and the
   validation report no longer claim that the platform sends no test traffic.
@@ -658,7 +665,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed (broader scope)
 
-- Breakwater now covers any organization: attack-surface management and owner-authorized security
+- Pinkward now covers any organization: attack-surface management and owner-authorized security
   testing. ADR 0006 supersedes ADR 0002 and defines testing levels 0 to 3 and their guardrails.
 - `ETHICS.md` hard limits rewritten around verified scopes and safe testing.
 - The knowledge base is organized in packs (`web`, `email`, `remote-access`, `data-stores`,

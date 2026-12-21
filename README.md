@@ -2,9 +2,6 @@
 
 **See what attackers see, test it safely, fix it and prove it's fixed.**
 
-*Formerly called Breakwater. The screens of the application and the recorded tutorial still show
-the old name while they are being renamed.*
-
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 ![Python 3.12 | 3.13](https://img.shields.io/badge/python-3.12%20%7C%203.13-blue.svg)
 ![Django 5.2 LTS](https://img.shields.io/badge/django-5.2%20LTS-0c4b33.svg)

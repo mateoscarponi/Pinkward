@@ -1,7 +1,7 @@
 {
   "verify": {
     "title": "Probar un dominio",
-    "intro": "Saltmarsh Logistics quiere que Breakwater mire example.com, y vos podés editar su DNS.",
+    "intro": "Saltmarsh Logistics quiere que Pinkward mire example.com, y vos podés editar su DNS.",
     "steps": [
       {"type": "choice", "text": "¿Qué prueba conviene más?", "options": [
         {"text": "DNS TXT record", "correct": true, "why": "Exacto: podés editar el DNS y se verifica en minutos."},
@@ -10,7 +10,7 @@
       ]},
       {"type": "click", "capture": "scope-dns", "target": "record", "text": "Apretaste Create challenge. Hacé clic en el recuadro que dice qué publicar.", "hint": "Buscá \"Publish a TXT record with this value\"."},
       {"type": "dns", "text": "Esta es una copia de práctica del panel de un proveedor de DNS. Completá el nombre, el tipo y el valor.", "name": "_exposure-ownership", "value": "exposure-ownership=training-token-4f9c2a"},
-      {"type": "click", "capture": "scope-dns", "target": "check", "text": "El registro ya está publicado. Hacé clic en el botón que le pide a Breakwater que lo busque.", "hint": "Está justo debajo del registro."},
+      {"type": "click", "capture": "scope-dns", "target": "check", "text": "El registro ya está publicado. Hacé clic en el botón que le pide a Pinkward que lo busque.", "hint": "Está justo debajo del registro."},
       {"type": "done", "capture": "scopes", "target": "table", "text": "example.com aparece como Verified. La prueba dura 90 días y se renueva sola, y el descubrimiento arranca por su cuenta."}
     ]
   },
@@ -34,7 +34,7 @@
     "intro": "El correo a la antigua (POP3) tiene que seguir hasta la mudanza a un servicio nuevo en enero. Sos Local admin.",
     "steps": [
       {"type": "click", "capture": "finding-vpn-aside", "target": "acceptance", "text": "En la página del hallazgo, hacé clic en la tarjeta donde se pide aceptar un riesgo.", "hint": "A la derecha, con el título \"Risk acceptance\"."},
-      {"type": "accept", "text": "Escribí el motivo (al menos 20 caracteres) y elegí una fecha de fin (a no más de un año). Esta copia los revisa igual que Breakwater."},
+      {"type": "accept", "text": "Escribí el motivo (al menos 20 caracteres) y elegí una fecha de fin (a no más de un año). Esta copia los revisa igual que Pinkward."},
       {"type": "choice", "text": "Tu pedido está esperando. ¿Lo podés aprobar vos?", "options": [
         {"text": "No: tiene que decidir otro administrador.", "correct": true, "why": "Exacto. Nadie aprueba su propio pedido."},
         {"text": "Sí, después de un día.", "why": "Nunca."}

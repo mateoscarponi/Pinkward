@@ -1,11 +1,11 @@
-// Learn Breakwater: router, views and the module player. No dependencies, no network beyond this
+// Learn Pinkward: router, views and the module player. No dependencies, no network beyond this
 // origin. Content comes from content/<lang>/*.json; screenshots and their regions from
 // media/captures/manifest.json.
 import { UI } from "./ui.js";
 import { renderSim } from "./sims.js";
 import { el, rich, clear, setGlossary, hidePop, slug } from "./dom.js";
 
-const STORE_KEY = "breakwater-tutorial-v1";
+const STORE_KEY = "pinkward-tutorial-v1";
 const state = {
   lang: "en", course: null, glossary: [], sims: {}, captures: {}, byId: {},
   store: { seen: {}, quiz: {}, completed: {}, last: "", base: "http://localhost:8765", lang: "en" },
@@ -28,7 +28,7 @@ async function loadContent(lang) {
   document.documentElement.lang = lang;
   document.querySelectorAll("[data-i18n]").forEach((n) => { n.textContent = t(n.dataset.i18n); });
   document.querySelectorAll("[data-i18n-placeholder]").forEach((n) => { n.placeholder = t(n.dataset.i18nPlaceholder); });
-  document.title = lang === "es" ? "Aprender Breakwater" : "Learn Breakwater";
+  document.title = lang === "es" ? "Aprender Pinkward" : "Learn Pinkward";
 }
 
 // --- Slides of a module: inserted video, resolved tour references, "your turn" and quiz at the end
@@ -343,7 +343,7 @@ function videoSlide(box, slide) {
   const chapters = el("ol", { class: "chapters" });
   const transcript = el("div", { class: "transcript", tabindex: "0", "aria-label": t("transcript") });
   const more = el("details", { class: "more" }, [el("summary", {}, t("readTranscript")), transcript,
-    el("p", { class: "small" }, [el("a", { href: `${base}.${lang}.txt`, download: `breakwater-${id}-${lang}.txt` }, `${t("download")} ↓`)])]);
+    el("p", { class: "small" }, [el("a", { href: `${base}.${lang}.txt`, download: `pinkward-${id}-${lang}.txt` }, `${t("download")} ↓`)])]);
   right.append(el("h3", {}, t("jumpTo")), chapters, more);
   wrap.append(video, right);
   box.append(wrap);
@@ -375,7 +375,7 @@ function simSlide(box, slide) {
   renderSim(box, sim, { t, captures: state.captures, shot, rectOf, lang: state.lang });
 }
 
-// "Your turn": the module's task in the learner's own copy of Breakwater.
+// "Your turn": the module's task in the learner's own copy of Pinkward.
 function trySlide(box, slide, mod) {
   const url = state.store.base.replace(/\/$/, "") + mod.try.path;
   box.append(el("div", { class: "text-slide try-slide" }, [
@@ -479,13 +479,13 @@ function renderCheat(main) {
 function renderNext(main) {
   main.append(el("h1", {}, t("nextTitle")), el("p", { class: "muted" }, t("nextLead")));
   const steps = state.lang === "es" ? [
-    ["Agregá tu dominio", "En Scopes, agregá el dominio de tu empresa y demostrá que es tuyo con un registro DNS. Breakwater empieza a mirar solo."],
+    ["Agregá tu dominio", "En Scopes, agregá el dominio de tu empresa y demostrá que es tuyo con un registro DNS. Pinkward empieza a mirar solo."],
     ["Traé lo que ya tenés", "Importá tu lista de equipos o un reporte gratis de Shadowserver. ¿Tenés una clave de Shodan? Ponela en el archivo .env y reiniciá."],
     ["Permití pruebas seguras", "Firmá las reglas de cada red: el nivel más bajo que te sirva, un horario con alguien presente y quién puede frenar todo."],
     ["Fijá tus plazos", "Revisá cuántos días tiene cada prioridad (3, 14 y 60 por defecto) y ajustalos a lo que tu equipo puede cumplir."],
     ["Hacelo un hábito", "Cada lunes: Qué cambió y Fix first. Cada mes: el reporte y el paquete de evidencia."],
   ] : [
-    ["Add your own domain", "On Scopes, add your company's domain and prove it's yours with a DNS record. Breakwater starts looking by itself."],
+    ["Add your own domain", "On Scopes, add your company's domain and prove it's yours with a DNS record. Pinkward starts looking by itself."],
     ["Bring in what you already have", "Import your list of systems, or a free report from Shadowserver. Have a Shodan key? Put it in the .env file and restart."],
     ["Allow safe tests", "Sign the rules for each network: the lowest level you need, hours when someone is around, and who can stop everything."],
     ["Set your deadlines", "Check how many days each priority gets (3, 14 and 60 by default) and adjust them to what your team can do."],

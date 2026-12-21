@@ -4,7 +4,7 @@ from django.db import migrations, models
 
 
 def forget_search_engine(apps, schema_editor):
-    """Breakwater no longer asks an outside search engine (ADR 0020): what one said is removed.
+    """Pinkward no longer asks an outside search engine (ADR 0020): what one said is removed.
 
     The findings only it had opened go, then its observations and imports. Assets stay: the
     organization's own sources may know them too.

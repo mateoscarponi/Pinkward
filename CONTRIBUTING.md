@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for helping. Contributions from people who run, secure or study the systems Breakwater
+Thank you for helping. Contributions from people who run, secure or study the systems Pinkward
 looks at (web sites, mail, remote access, cloud accounts, and the building, factory and medical
 equipment that is often forgotten) are especially valuable.
 

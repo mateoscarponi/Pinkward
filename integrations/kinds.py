@@ -144,7 +144,7 @@ class GitHub(Kind):
                         {
                             "title": task.title,
                             "body": content.markdown(task),
-                            "labels": ["breakwater"],
+                            "labels": ["pinkward"],
                         },
                     ).json()
                     or {}
@@ -280,7 +280,7 @@ class Jira(Kind):
                     "issuetype": {"name": integration.issue_type or "Task"},
                     "summary": task.title,
                     "description": content.adf(task),
-                    "labels": ["breakwater", self.label(link)],
+                    "labels": ["pinkward", self.label(link)],
                 }
                 key = (
                     self.call(integration, "POST", "/issue", {"fields": fields}).json() or {}
@@ -441,7 +441,7 @@ class Teams(Chat):
 def _test_task(integration) -> content.Task:
     threshold = integration.get_min_priority_display()
     return content.Task(
-        task_id=f"BW-{integration.reference}-TEST",
+        task_id=f"PW-{integration.reference}-TEST",
         title=f"This channel receives the findings of {integration.organization.name} that are "
         f"{threshold} or more urgent.",
         priority=threshold,

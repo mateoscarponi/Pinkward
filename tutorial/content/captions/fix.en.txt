@@ -2,7 +2,7 @@ Findings is your to-do list. Start with the overdue ones.
 
 Each finding comes with a step-by-step plan. The first step always closes the opening.
 
-Report as fixed: Breakwater checks it again before closing it.
+Report as fixed: Pinkward checks it again before closing it.
 
 The deadline: the day it was first seen, plus the days its priority allows.
 

@@ -1,6 +1,6 @@
 """Shared helpers for the capture and recording scripts.
 
-They drive a throwaway Breakwater (``preview_server.py``, port 8767 by default) with the training
+They drive a throwaway Pinkward (``preview_server.py``, port 8767 by default) with the training
 organization Saltmarsh Logistics. They never use the actions that would contact a real domain:
 "Prepare a notice", "Check now" on a proof, rules of engagement for ``example.com`` or a level 3
 simulation. Tests and retests only touch documentation addresses, which never answer.
@@ -22,7 +22,7 @@ VIEWPORT = {"width": 1440, "height": 900}
 def arguments(description: str) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument(
-        "--base-url", default=os.environ.get("BREAKWATER_URL", "http://127.0.0.1:8767")
+        "--base-url", default=os.environ.get("PINKWARD_URL", "http://127.0.0.1:8767")
     )
     parser.add_argument(
         "--channel",

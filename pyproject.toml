@@ -1,5 +1,5 @@
 [project]
-name = "breakwater"
+name = "pinkward"
 version = "0.1.0"
 description = "Open-source attack surface management that only looks at what you prove is yours."
 readme = "README.md"

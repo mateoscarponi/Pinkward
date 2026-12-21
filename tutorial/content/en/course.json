@@ -10,7 +10,7 @@
     {"id": "keep", "title": "Keep it that way", "modules": ["changes", "drills", "safe"]}
   ],
   "paths": [
-    {"id": "tour", "title": "Quick tour", "minutes": 5, "text": "What Breakwater does and the routine you'll repeat every week.", "modules": ["tour"]},
+    {"id": "tour", "title": "Quick tour", "minutes": 5, "text": "What Pinkward does and the routine you'll repeat every week.", "modules": ["tour"]},
     {"id": "owner", "title": "For owners and managers", "minutes": 30, "text": "What to look at and what to decide. No setup.", "modules": ["welcome", "ownership", "priorities", "fix", "proof", "report", "safe"]},
     {"id": "full", "title": "Full course", "minutes": 55, "text": "Every screen, in the order you'll use them.", "modules": ["welcome", "ownership", "surface", "posture", "data", "priorities", "fix", "notices", "testing", "proof", "report", "changes", "drills", "safe"]}
   ],
@@ -19,7 +19,7 @@
       "id": "tour",
       "title": "Quick tour",
       "short": "Tour",
-      "summary": "Breakwater in five minutes: see what attackers see, fix what matters first, prove it's fixed.",
+      "summary": "Pinkward in five minutes: see what attackers see, fix what matters first, prove it's fixed.",
       "minutes": 5,
       "hidden": true,
       "try": {"path": "/orgs/saltmarsh-logistics-training/", "task": "Open the overview of Saltmarsh Logistics and find the finding at the top of Fix first."},
@@ -35,10 +35,10 @@
         {"ref": "changes/weekly"}
       ],
       "quiz": [
-        {"q": "Before Breakwater looks at a domain, what has to happen?", "options": [
-          {"text": "You prove it's yours.", "correct": true, "why": "Right. Breakwater only looks at what you have proven you control."},
-          {"text": "You pay for a scan.", "why": "No. Breakwater is free and you run it yourself. It needs proof, not money."},
-          {"text": "Nothing: it scans the whole internet.", "why": "Never. Searching the internet is one of the things Breakwater refuses to do."}
+        {"q": "Before Pinkward looks at a domain, what has to happen?", "options": [
+          {"text": "You prove it's yours.", "correct": true, "why": "Right. Pinkward only looks at what you have proven you control."},
+          {"text": "You pay for a scan.", "why": "No. Pinkward is free and you run it yourself. It needs proof, not money."},
+          {"text": "Nothing: it scans the whole internet.", "why": "Never. Searching the internet is one of the things Pinkward refuses to do."}
         ]},
         {"q": "What turns \"we fixed it\" into proof?", "options": [
           {"text": "A retest that marks it Verified fixed.", "correct": true, "why": "Right. The retest checks that one service again and keeps the answer."},
@@ -49,26 +49,26 @@
     },
     {
       "id": "welcome",
-      "title": "Meet Breakwater",
+      "title": "Meet Pinkward",
       "short": "Welcome",
-      "summary": "What Breakwater does, what the colors mean and how to move around.",
+      "summary": "What Pinkward does, what the colors mean and how to move around.",
       "minutes": 4,
       "covers": ["GS-1", "GS-2", "GS-3", "GS-4", "GS-5", "GS-6", "GS-7", "GS-8", "GS-9", "GS-10", "OR-1", "OR-2", "OR-3", "OR-4", "OR-5"],
       "video": "welcome",
       "try": {"path": "/orgs/saltmarsh-logistics-training/", "task": "Open the overview and read the five numbers at the top. Then press \"Act as Second admin\" and switch back."},
       "slides": [
-        {"id": "what", "type": "text", "title": "See what attackers see. Fix it. Prove it.", "lead": "Most break-ins start with something left open to the internet. Breakwater finds those openings in your own systems and helps you close them.", "points": [
+        {"id": "what", "type": "text", "title": "See what attackers see. Fix it. Prove it.", "lead": "Most break-ins start with something left open to the internet. Pinkward finds those openings in your own systems and helps you close them.", "points": [
           {"label": "See", "text": "What anyone on the internet can find about you."},
           {"label": "Fix", "text": "A plan in plain words for each problem, most urgent first."},
           {"label": "Prove", "text": "A new check that confirms the problem is gone."}
         ]},
-        {"id": "local", "type": "text", "title": "Your own copy, with practice data", "lead": "In [[local mode]], Breakwater runs only on this computer and you don't sign in. It comes with two made-up organizations to practise on.", "tip": "This course uses Saltmarsh Logistics, a fictional transport company. Its addresses are [[documentation addresses|reserved for examples]], so nothing you do here reaches a real system."},
+        {"id": "local", "type": "text", "title": "Your own copy, with practice data", "lead": "In [[local mode]], Pinkward runs only on this computer and you don't sign in. It comes with two made-up organizations to practise on.", "tip": "This course uses Saltmarsh Logistics, a fictional transport company. Its addresses are [[documentation addresses|reserved for examples]], so nothing you do here reaches a real system."},
         {"id": "overview", "type": "spotlight", "title": "The overview at a glance", "capture": "overview", "lead": "The first page of every organization. Three places matter.", "steps": [
           {"mark": "sidebar", "title": "The menu", "text": "Every section, in the order you work. The number next to Findings counts the open problems."},
           {"mark": "tiles", "title": "Five numbers", "text": "Open findings, overdue ones, the security score, exposed services and proven scopes."},
           {"mark": "fixfirst", "title": "Fix first", "text": "The five most urgent [[finding|findings]], in the order to tackle them. Start every week here."}
         ], "tip": "Looking after several organizations? Switch between them with the name at the top."},
-        {"id": "colors", "type": "text", "title": "What the colors mean", "lead": "Breakwater uses five colors, and each one always means the same thing.", "points": [
+        {"id": "colors", "type": "text", "title": "What the colors mean", "lead": "Pinkward uses five colors, and each one always means the same thing.", "points": [
           {"label": "Act now", "tone": "red", "text": "Immediate priority, a failed check, a missed deadline."},
           {"label": "Soon", "tone": "amber", "text": "Urgent priority, a warning, a deadline coming up."},
           {"label": "Planned", "tone": "blue", "text": "Planned work, something running, information."},
@@ -77,7 +77,7 @@
         ]},
         {"id": "second", "type": "spotlight", "title": "Two people, one computer", "capture": "overview", "lead": "Some decisions need two people, like a cheque that needs two signatures. On this computer you play both.", "steps": [
           {"mark": "actas", "title": "Act as Second admin", "text": "Switches who you are. Approve what the other administrator asked for, then switch back."}
-        ], "warn": "You can't approve your own request. Breakwater refuses, even here."},
+        ], "warn": "You can't approve your own request. Pinkward refuses, even here."},
         {"id": "roles", "type": "compare", "title": "Who can do what", "lead": "Each person gets one of three roles. Give everyone the smallest role that fits.", "options": [
           {"title": "Viewer", "text": "Sees everything, changes nothing.", "when": "You only need to look, like a manager or an auditor."},
           {"title": "Analyst", "text": "Does the daily work: imports data, updates plans, drafts notices.", "when": "You handle the fixes day to day."},
@@ -101,14 +101,14 @@
       "id": "ownership",
       "title": "Prove it's yours",
       "short": "Ownership",
-      "summary": "Why Breakwater only looks at what's yours, and four ways to prove it.",
+      "summary": "Why Pinkward only looks at what's yours, and four ways to prove it.",
       "minutes": 5,
       "covers": ["SC-1", "SC-2", "SC-3", "SC-4", "SC-5", "SC-6", "SC-7", "SC-8", "SC-9"],
       "video": "ownership",
       "sim": "verify",
       "try": {"path": "/orgs/saltmarsh-logistics-training/scopes/", "task": "Open example.com, choose \"DNS TXT record\" and press Create challenge. Read the record, but don't press Check now."},
       "slides": [
-        {"id": "why", "type": "text", "title": "First, prove it's yours", "lead": "Breakwater only looks at domains and networks you have proven are yours, like showing the deed before anyone checks the locks.", "body": ["Each one is a [[scope]]. Anything outside your scopes is thrown away before it's saved. That protects other people, and it protects you."]},
+        {"id": "why", "type": "text", "title": "First, prove it's yours", "lead": "Pinkward only looks at domains and networks you have proven are yours, like showing the deed before anyone checks the locks.", "body": ["Each one is a [[scope]]. Anything outside your scopes is thrown away before it's saved. That protects other people, and it protects you."]},
         {"id": "list", "type": "spotlight", "title": "The Scopes page", "capture": "scopes", "lead": "Add your domains and networks here, then prove each one.", "steps": [
           {"mark": "table", "title": "Your scopes", "text": "Each one shows its status: Verified, Not verified, Renewal needed or Lapsed."},
           {"mark": "add", "title": "Add a scope", "text": "Choose Domain for a name like example.com, or Network (CIDR) for a block of addresses."}
@@ -119,12 +119,12 @@
           {"title": "Reverse DNS record", "text": "Proves a block of addresses, which network tests need.", "when": "You manage the [[reverse DNS]] of your addresses."},
           {"title": "Attestation", "text": "A staff member checks it another way and a second person approves. Valid for a year.", "when": "A CERT or a provider acts for an organization."}
         ], "warn": "An attestation is a human judgement. Check it carefully: a mistake would point tests at someone else."},
-        {"id": "dns", "type": "spotlight", "title": "Prove a domain with DNS", "capture": "scope-dns", "lead": "Breakwater gives you a line of text. Publish it at your DNS provider, then ask Breakwater to look.", "steps": [
+        {"id": "dns", "type": "spotlight", "title": "Prove a domain with DNS", "capture": "scope-dns", "lead": "Pinkward gives you a line of text. Publish it at your DNS provider, then ask Pinkward to look.", "steps": [
           {"mark": "record", "title": "The record to publish", "text": "Copy the value and publish it as a [[TXT record]] at the name shown. You have seven days."},
           {"mark": "check", "title": "Check now", "text": "Press it once the record is live. If it matches, the scope is verified for 90 days and renewed by itself."}
         ], "warn": "Publish it at the exact name shown, _exposure-ownership, not at the domain itself."},
         {"id": "sim", "type": "sim", "sim": "verify", "title": "Practice: prove a domain"},
-        {"id": "candidates", "type": "hotspots", "title": "Names waiting for a decision", "capture": "surface-candidates", "lead": "Breakwater may find names outside your scopes, like a status page at a provider. They wait as [[candidate|candidates]]: listed, never tested.", "hotspots": [
+        {"id": "candidates", "type": "hotspots", "title": "Names waiting for a decision", "capture": "surface-candidates", "lead": "Pinkward may find names outside your scopes, like a status page at a provider. They wait as [[candidate|candidates]]: listed, never tested.", "hotspots": [
           {"mark": "candidates", "title": "To verify", "text": "If a name is yours, press Verify. If it belongs to a provider, leave it."},
           {"mark": "runs", "title": "Recent discoveries", "text": "When each search ran and what it found. A search that didn't finish is tried again."}
         ]},
@@ -136,7 +136,7 @@
           {"text": "DNS TXT record.", "why": "That needs someone who can edit DNS."},
           {"text": "Reverse DNS record.", "why": "That proves blocks of addresses, not a website."}
         ]},
-        {"q": "Breakwater found a name at a hosting provider. What happens to it?", "options": [
+        {"q": "Pinkward found a name at a hosting provider. What happens to it?", "options": [
           {"text": "It waits as a candidate and is never tested.", "correct": true, "why": "Right. Only proven scopes are checked or tested."},
           {"text": "It's tested right away.", "why": "Nothing outside a proven scope is ever tested."},
           {"text": "It's deleted.", "why": "It stays listed so you can decide."}
@@ -172,7 +172,7 @@
           {"text": "Yes, every port.", "why": "Port tests are active testing and need signed rules."},
           {"text": "Only at night.", "why": "It never scans."}
         ]},
-        {"q": "Your SPF record lists a mail-sending company. What does Breakwater do with it?", "options": [
+        {"q": "Your SPF record lists a mail-sending company. What does Pinkward do with it?", "options": [
           {"text": "Lists it and never tests it.", "correct": true, "why": "Right. It belongs to someone else."},
           {"text": "Tests it.", "why": "Other companies' systems are never tested."},
           {"text": "Opens an urgent finding.", "why": "Using a mail provider is normal."}
@@ -189,7 +189,7 @@
       "video": "posture",
       "try": {"path": "/orgs/saltmarsh-logistics-training/posture/", "task": "Find the one failing check and read its first fix."},
       "slides": [
-        {"id": "page", "type": "spotlight", "title": "The Posture page", "capture": "posture", "lead": "Breakwater checks the basics every day. Each row says what it found and the first thing to fix.", "steps": [
+        {"id": "page", "type": "spotlight", "title": "The Posture page", "capture": "posture", "lead": "Pinkward checks the basics every day. Each row says what it found and the first thing to fix.", "steps": [
           {"mark": "tiles", "title": "Score and counts", "text": "The share of checks passed. A warning counts half."},
           {"mark": "table", "title": "One row per check", "text": "The result, what it means in plain words and the first fix."},
           {"mark": "run", "title": "Run checks now", "text": "Use it after you change a setting."}
@@ -230,14 +230,14 @@
       "video": "data",
       "try": {"path": "/orgs/saltmarsh-logistics-training/inventory/imports/", "task": "Press Query now and read how many services weren't in your inventory."},
       "slides": [
-        {"id": "imports", "type": "spotlight", "title": "Imports", "capture": "imports", "lead": "Upload a report you already receive, or your own list of systems. Breakwater keeps only what's inside your scopes.", "steps": [
+        {"id": "imports", "type": "spotlight", "title": "Imports", "capture": "imports", "lead": "Upload a report you already receive, or your own list of systems. Pinkward keeps only what's inside your scopes.", "steps": [
           {"mark": "upload", "title": "Upload a file", "text": "A free report from [[Shadowserver]], or your own inventory as a CSV file."}
         ], "warn": "Tick \"complete snapshot\" only if the file lists everything. Anything missing from it is marked as fixed."},
-        {"id": "lock", "type": "text", "title": "Only your data is kept", "lead": "Breakwater works like a mail room that only opens letters addressed to you.", "body": ["After each import, a summary shows what was kept and what was thrown away. Rows about other people's addresses are counted, never saved: that's the [[scope lock]]."]},
+        {"id": "lock", "type": "text", "title": "Only your data is kept", "lead": "Pinkward works like a mail room that only opens letters addressed to you.", "body": ["After each import, a summary shows what was kept and what was thrown away. Rows about other people's addresses are counted, never saved: that's the [[scope lock]]."]},
         {"id": "shodan", "type": "spotlight", "title": "See what a search engine sees", "capture": "imports", "lead": "[[Shodan]] has already scanned the internet. Asking it about your addresses sends nothing to your systems.", "steps": [
           {"mark": "shodan", "title": "Query now", "text": "Asks about your proven addresses, one at a time, never a search. It also runs every day by itself."}
         ], "tip": "A service only the search engine knows about opens a \"Not in your inventory\" finding."},
-        {"id": "context", "type": "spotlight", "title": "Add what only you know", "capture": "service-redis", "lead": "Tell Breakwater how much a service matters to you. Priorities update when you save.", "steps": [
+        {"id": "context", "type": "spotlight", "title": "Add what only you know", "capture": "service-redis", "lead": "Tell Pinkward how much a service matters to you. Priorities update when you save.", "steps": [
           {"mark": "seen", "title": "What the internet saw", "text": "Each time a source saw this service, and what it answered."},
           {"mark": "context", "title": "Context", "text": "How critical it is, a protection already in place, or \"this is a decoy\"."}
         ], "warn": "Only record a protection that really exists. The priority drops, but the risk doesn't."}
@@ -259,7 +259,7 @@
       "id": "priorities",
       "title": "Know what to fix first",
       "short": "Priorities",
-      "summary": "How Breakwater decides what comes first, and how to read the reason.",
+      "summary": "How Pinkward decides what comes first, and how to read the reason.",
       "minutes": 5,
       "covers": ["KP-1", "KP-2", "KP-3", "PR-1", "PR-2", "PR-3", "PR-4", "PR-5", "PR-6"],
       "video": "priorities",
@@ -277,7 +277,7 @@
           {"label": "Planned", "tone": "blue", "text": "2 or 3 points. 60 days."},
           {"label": "Monitor", "tone": "gray", "text": "0 or 1 point. No deadline."}
         ], "tip": "Those are the default deadlines. You can change them in Response targets."},
-        {"id": "kev", "type": "text", "title": "Two public lists", "lead": "Every day, Breakwater downloads two free lists that say which flaws attackers use.", "points": [
+        {"id": "kev", "type": "text", "title": "Two public lists", "lead": "Every day, Pinkward downloads two free lists that say which flaws attackers use.", "points": [
           {"label": "Under attack now", "text": "[[KEV]], from the US cyber agency, lists flaws attackers are using today. It can add 2 points."},
           {"label": "Likely soon", "text": "[[EPSS]] gives the chance of an attack in the next 30 days. It adds no points: it only sorts findings of the same priority."}
         ], "tip": "A high EPSS is a forecast, not a sign you were hacked."},
@@ -314,7 +314,7 @@
         ]},
         {"id": "plan", "type": "spotlight", "title": "A plan on every finding", "capture": "finding-vpn", "lead": "Each finding comes with steps in plain words. The first step always closes the opening.", "steps": [
           {"mark": "head", "title": "What and where", "text": "The priority, the address, the status and the deadline."},
-          {"mark": "plan", "title": "The steps", "text": "Mark each step as done. Breakwater keeps a record."},
+          {"mark": "plan", "title": "The steps", "text": "Mark each step as done. Pinkward keeps a record."},
           {"mark": "actions", "title": "Retest and notices", "text": "Retest this finding checks the fix. Prepare a notice writes to whoever runs the system."}
         ], "tip": "Close the opening first, then patch. A patch can wait a day; an open door can't."},
         {"id": "deadlines", "type": "spotlight", "title": "Status, deadline and exceptions", "capture": "finding-vpn-aside", "lead": "Three cards on the right of every finding.", "steps": [
@@ -356,7 +356,7 @@
       "try": {"path": "/orgs/saltmarsh-logistics-training/notices/new", "task": "Start a notice for the RDP finding, type security@example.com as the recipient, submit it, then approve it as Second admin."},
       "slides": [
         {"id": "why", "type": "text", "title": "When the fix isn't yours", "lead": "Sometimes someone else runs the system: a provider, or an organization you look after. A [[notice]] tells them what you saw and what to do.", "tip": "Write to an official contact, such as the site's [[security.txt]] or the abuse contact in [[RDAP]]. Prepare a notice finds it for you."},
-        {"id": "form", "type": "spotlight", "title": "Write a notice", "capture": "notice-new", "lead": "Pick the findings and the recipient. Breakwater writes the message from a fixed template.", "steps": [
+        {"id": "form", "type": "spotlight", "title": "Write a notice", "capture": "notice-new", "lead": "Pick the findings and the recipient. Pinkward writes the message from a fixed template.", "steps": [
           {"mark": "form", "title": "The form", "text": "The findings, the recipient, where the contact came from and a [[TLP]] label that says how far it may be shared."}
         ], "tip": "The template leaves out attack details on purpose."},
         {"id": "flow", "type": "hotspots", "title": "Two people approve every notice", "capture": "notice-approve", "lead": "A notice leaves your organization, so a second administrator approves it before it's sent.", "hotspots": [
@@ -408,7 +408,7 @@
           {"label": "When", "text": "Testing isn't stopped and the window is open."},
           {"label": "How", "text": "Within the speed limit. Protected equipment needs a maintenance window."}
         ], "tip": "A refusal isn't an error. It's the guard doing its job, and it's in the probe log."},
-        {"id": "window", "type": "hotspots", "title": "Outside the window, nothing is sent", "capture": "level3-approve", "lead": "The practice company allows tests from 08:00 to 18:00 UTC. Outside those hours, Breakwater refuses and says why.", "hotspots": [
+        {"id": "window", "type": "hotspots", "title": "Outside the window, nothing is sent", "capture": "level3-approve", "lead": "The practice company allows tests from 08:00 to 18:00 UTC. Outside those hours, Pinkward refuses and says why.", "hotspots": [
           {"mark": "meta", "title": "Allowed now", "text": "The level that applies right now, who signed, and whether level 3 is waiting."},
           {"mark": "approve", "title": "Approve level 3", "text": "The other administrator approves it with one click."}
         ]}
@@ -523,9 +523,9 @@
         ]}
       ],
       "quiz": [
-        {"q": "Your certificate expires in 12 days. What does Breakwater do?", "options": [
+        {"q": "Your certificate expires in 12 days. What does Pinkward do?", "options": [
           {"text": "Opens a finding that closes once you renew it.", "correct": true, "why": "Right. It warns 30 days ahead."},
-          {"text": "Renews it for you.", "why": "Breakwater never changes your systems."},
+          {"text": "Renews it for you.", "why": "Pinkward never changes your systems."},
           {"text": "Nothing until it expires.", "why": "It warns 30 days ahead."}
         ]},
         {"q": "A name is missing from one search. Is it reported as gone?", "options": [
@@ -578,24 +578,24 @@
       "id": "safe",
       "title": "Safe by design",
       "short": "Safety and routine",
-      "summary": "What Breakwater will never do, what runs by itself and your weekly routine.",
+      "summary": "What Pinkward will never do, what runs by itself and your weekly routine.",
       "minutes": 3,
       "covers": ["SD-1", "SD-2", "OP-1", "OP-2", "OP-3", "OP-4", "OP-5"],
       "video": "safe",
       "try": {"path": "/orgs/saltmarsh-logistics-training/testing/scopes/1/rules", "task": "Read section 5 of the printable rules: the limits no signature can change."},
       "slides": [
-        {"id": "never", "type": "text", "title": "What Breakwater will never do", "lead": "These limits aren't settings. No signature can change them.", "points": [
+        {"id": "never", "type": "text", "title": "What Pinkward will never do", "lead": "These limits aren't settings. No signature can change them.", "points": [
           {"label": "Only your scopes", "text": "No searching the internet, a country, a sector or a brand."},
           {"label": "No harm", "text": "No [[denial of service]], no password guessing ([[brute force]]), no attacks and no changes to your systems."},
           {"label": "Never alone", "text": "Level 3 tests and notices always need a second person."},
           {"label": "No exposure lists", "text": "No patient data and no public lists of exposed systems."}
         ]},
-        {"id": "jobs", "type": "text", "title": "What runs by itself", "lead": "You don't need to press anything. Breakwater keeps its own rhythm.", "points": [
+        {"id": "jobs", "type": "text", "title": "What runs by itself", "lead": "You don't need to press anything. Pinkward keeps its own rhythm.", "points": [
           {"label": "Every hour", "text": "Deadlines are checked."},
           {"label": "Every 6 hours", "text": "Ownership proofs are checked again."},
           {"label": "Every day", "text": "Basic checks, the attack lists, the search engine and the score."},
           {"label": "Every week", "text": "Your attack surface is compared with last week."}
-        ], "tip": "On this computer, the daily jobs run once when Breakwater starts."},
+        ], "tip": "On this computer, the daily jobs run once when Pinkward starts."},
         {"id": "routine", "type": "text", "title": "Your weekly routine", "lead": "Ten minutes a week keeps you ahead.", "points": [
           {"label": "Monday", "text": "Overview: What changed and Fix first. Then Findings › Overdue."},
           {"label": "After a fix", "text": "Press Retest this finding."},

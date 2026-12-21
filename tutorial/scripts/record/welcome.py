@@ -1,11 +1,11 @@
-"""Video 1: meet Breakwater (organizations, overview, sidebar, "Act as")."""
+"""Video 1: meet Pinkward (organizations, overview, sidebar, "Act as")."""
 
 from _shared import Beat, record
 
 BEATS = [
     Beat(
-        "Breakwater runs on your computer. It comes with two practice organizations.",
-        "Breakwater corre en tu computadora. Trae dos organizaciones de práctica.",
+        "Pinkward runs on your computer. It comes with two practice organizations.",
+        "Pinkward corre en tu computadora. Trae dos organizaciones de práctica.",
         [("goto", "/orgs/"), ("point", "a.tile >> nth=1")],
         chapter=("Organizations", "Organizaciones"),
     ),

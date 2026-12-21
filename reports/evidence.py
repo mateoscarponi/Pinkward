@@ -31,7 +31,7 @@ from knowledge import controls
 
 from . import compliance, exports, services
 
-FORMAT = "breakwater-evidence-pack"
+FORMAT = "pinkward-evidence-pack"
 VERSION = 1
 GUIDANCE = (
     "Guidance, not a certification: the platform's evidence linked to this control's identifier. "

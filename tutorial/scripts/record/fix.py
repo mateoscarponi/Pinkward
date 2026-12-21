@@ -44,8 +44,8 @@ BEATS = [
         chapter=("The plan", "El plan"),
     ),
     Beat(
-        "Report as fixed: Breakwater checks it again before closing it.",
-        "Report as fixed: Breakwater lo vuelve a revisar antes de cerrarlo.",
+        "Report as fixed: Pinkward checks it again before closing it.",
+        "Report as fixed: Pinkward lo vuelve a revisar antes de cerrarlo.",
         [("scroll", "aside"), ("point", "aside form.card")],
     ),
     Beat(

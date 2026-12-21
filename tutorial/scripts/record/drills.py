@@ -17,8 +17,8 @@ BEATS = [
         hold=3.6,
     ),
     Beat(
-        "When the alarm rings, confirm it. Breakwater times how long it took.",
-        "Cuando suena la alarma, confirmalo. Breakwater mide cuánto tardó.",
+        "When the alarm rings, confirm it. Pinkward times how long it took.",
+        "Cuando suena la alarma, confirmalo. Pinkward mide cuánto tardó.",
         [("click", "button:has-text('Alert received')"), ("point", "ul.cards")],
         chapter=("Coverage", "Cobertura"),
     ),

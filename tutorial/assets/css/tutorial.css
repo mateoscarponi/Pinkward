@@ -1,4 +1,4 @@
-/* Learn Breakwater: the first-run tutorial.
+/* Learn Pinkward: the first-run tutorial.
    Same identity as the application and the landing page (docs/colors.md): warm paper, graphite
    text, harbour blue for what you can click and where to look, and the application's five meaning
    colours. Inter and IBM Plex Mono, self-hosted (SIL Open Font License 1.1, see ../fonts/). No inline
@@ -76,9 +76,7 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 /* Top bar */
 .topbar { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 18px; padding: 10px 22px; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line-2); }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-weight: 680; }
-.brand-mark { width: 26px; height: 26px; }
-.bm-wave { fill: none; stroke: var(--blue-dot); stroke-width: 2.4; stroke-linecap: round; }
-.bm-wall { fill: var(--text); }
+.brand-mark { width: 26px; height: 26px; fill: none; stroke: #7a1f2b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .brand-sub { font-weight: 500; color: var(--text-2); border-left: 1px solid var(--line-2); padding-left: 10px; }
 .topnav { display: flex; gap: 4px; }
 .topnav a { white-space: nowrap; color: var(--text-2); text-decoration: none; padding: 6px 10px; border-radius: 7px; font-size: 0.92rem; }

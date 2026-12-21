@@ -2,7 +2,7 @@ Un simulacro de detección revisa que tus alarmas suenen, como un simulacro de i
 
 El simulacro más seguro no manda tráfico: solo una línea de log para que tus alarmas la detecten.
 
-Cuando suena la alarma, confirmalo. Breakwater mide cuánto tardó.
+Cuando suena la alarma, confirmalo. Pinkward mide cuánto tardó.
 
 Esta tabla muestra qué ataques detectan tus alarmas, cuáles no y cuáles faltan probar.
 

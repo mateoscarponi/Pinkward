@@ -21,7 +21,7 @@
 
    Calm mode
    - On with prefers-reduced-motion, or with the page's "Pause motion" switch in the header
-     (saved in localStorage as "bw-calm"). <html> gets the class "fx-calm": fx.css turns every
+     (saved in localStorage as "pw-calm"). <html> gets the class "fx-calm": fx.css turns every
      animation and transition off, every effect is finished, play never runs, and FX.calm() is
      true. FX.onCalm(fn) calls fn(isCalm) whenever it changes. */
 var FX = (function () {
@@ -29,7 +29,7 @@ var FX = (function () {
 
   var doc = document;
   var html = doc.documentElement;
-  var KEY = "bw-calm";
+  var KEY = "pw-calm";
   var mq = window.matchMedia("(prefers-reduced-motion: reduce)");
   var list = [];
   var byName = {};

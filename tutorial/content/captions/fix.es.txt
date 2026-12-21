@@ -2,7 +2,7 @@ Findings es tu lista de tareas. Empezá por los vencidos.
 
 Cada hallazgo trae un plan paso a paso. El primer paso siempre cierra lo que quedó abierto.
 
-Report as fixed: Breakwater lo vuelve a revisar antes de cerrarlo.
+Report as fixed: Pinkward lo vuelve a revisar antes de cerrarlo.
 
 El plazo: el día en que se vio por primera vez, más los días que da su prioridad.
 

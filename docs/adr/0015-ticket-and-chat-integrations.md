@@ -5,7 +5,7 @@
 
 ## Context
 
-Breakwater's remediation plan, deadlines and retests live in the platform, but the people who fix
+Pinkward's remediation plan, deadlines and retests live in the platform, but the people who fix
 things work in GitHub Issues, Jira, Slack or Microsoft Teams. A finding that nobody sees in their
 own tool waits, and a ticket closed in a tracker says nothing about whether the problem is gone.
 Teams need each remediation task where they work, kept in step with its finding in both
@@ -27,7 +27,7 @@ of detail (everything needed to fix, or only the title, priority and deadline):
 | Signed webhook | Sends one event per change, signed as Standard Webhooks describe (R14.6) | A signed JSON message with `done`, `wont_fix` or `open` |
 
 Each finding at or above the threshold becomes one task with a stable marker,
-`BW-<reference>-<finding>`, written into the ticket (an HTML comment in GitHub, a label in Jira,
+`PW-<reference>-<finding>`, written into the ticket (an HTML comment in GitHub, a label in Jira,
 the event's `task` field in a webhook).
 
 ### 2. Secrets in the environment only

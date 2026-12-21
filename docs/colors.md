@@ -1,12 +1,12 @@
 # Colours
 
-Breakwater has one light look, shared by the application (`static/css/app.css`), the tutorial
+Pinkward has one light look, shared by the application (`static/css/app.css`), the tutorial
 (`tutorial/assets/css/tutorial.css`) and the landing page (`site/css/site.css`). Most of the screen
 is warm paper and dark graphite text. Colour appears only where it means something, and it always
 means the same thing.
 
 The values come from ten 50–900 palettes (Paper, Stone, Slate, Graphite, Indigo, Sky, Coral,
-Amber, Sage and Crimson). Breakwater uses Paper and Graphite for surfaces, Graphite and Slate for
+Amber, Sage and Crimson). Pinkward uses Paper and Graphite for surfaces, Graphite and Slate for
 text, Sky for action, and Crimson, Amber, Sky, Slate and Sage for meaning. Stone, Indigo and Coral
 are left out: next to the paper they would add a second accent or a louder red.
 
@@ -40,7 +40,7 @@ There is one accent. Nothing else on a page is blue unless it is clickable, sele
 
 ## Meaning: five tones
 
-Every status in Breakwater uses one of five tones. Each tone has a dark text colour, a dot that
+Every status in Pinkward uses one of five tones. Each tone has a dark text colour, a dot that
 carries the hue, and a pale background. A badge always has a word as well, so the colour is never
 the only signal.
 

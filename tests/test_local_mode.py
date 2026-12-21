@@ -235,7 +235,7 @@ def test_runlocal_serves_the_tutorial_on_this_computer(settings):
     assert local_mode.start_tutorial() is not None
     with urllib.request.urlopen(f"http://127.0.0.1:{port}/", timeout=5) as response:
         assert response.status == 200
-        assert b"Breakwater" in response.read()
+        assert b"Pinkward" in response.read()
     # A port already in use (the tutorial running on its own) is left alone.
     assert local_mode.start_tutorial() is None
 

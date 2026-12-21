@@ -55,7 +55,7 @@ def test_sources_default_to_loopback_and_ignore_bad_entries(settings):
 def test_messages_confirm_launched_drills_once(drill):
     rfc5424 = (
         f"<134>1 2026-11-29T10:00:38Z sensor suricata - - - [1:1018003:1] alert "
-        f"BREAKWATER-DRILL {drill.token}"
+        f"PINKWARD-DRILL {drill.token}"
     ).encode()
     assert syslog.handle_message(rfc5424, "203.0.113.5", LOOPBACK) == 0  # source not allowed
     drill.refresh_from_db()
@@ -66,7 +66,7 @@ def test_messages_confirm_launched_drills_once(drill):
     assert drill.detection_source == Drill.Source.SYSLOG
     assert syslog.handle_message(rfc5424, "127.0.0.1", LOOPBACK) == 0  # only once
     assert (
-        syslog.handle_message(b"<134>BREAKWATER-DRILL 0123456789abcdef", "127.0.0.1", LOOPBACK) == 0
+        syslog.handle_message(b"<134>PINKWARD-DRILL 0123456789abcdef", "127.0.0.1", LOOPBACK) == 0
     )
 
 
@@ -74,8 +74,7 @@ def test_messages_confirm_launched_drills_once(drill):
 def test_rate_limit_per_source(drill, monkeypatch):
     monkeypatch.setattr(syslog.ratelimit, "hit", lambda *a, **k: False)
     assert (
-        syslog.handle_message(f"BREAKWATER-DRILL {drill.token}".encode(), "127.0.0.1", LOOPBACK)
-        == 0
+        syslog.handle_message(f"PINKWARD-DRILL {drill.token}".encode(), "127.0.0.1", LOOPBACK) == 0
     )
 
 
@@ -118,12 +117,10 @@ def test_udp_and_tcp_receivers_confirm_drills(drill):
         udp_port = udp.get_extra_info("sockname")[1]
         tcp_port = tcp.sockets[0].getsockname()[1]
         sender = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        sender.sendto(
-            f"<134>alert BREAKWATER-DRILL {drill.token}".encode(), ("127.0.0.1", udp_port)
-        )
+        sender.sendto(f"<134>alert PINKWARD-DRILL {drill.token}".encode(), ("127.0.0.1", udp_port))
         sender.close()
         _, writer = await asyncio.open_connection("127.0.0.1", tcp_port)
-        message = f"<134>1 - sensor suricata - - - BREAKWATER-DRILL {second.token}".encode()
+        message = f"<134>1 - sensor suricata - - - PINKWARD-DRILL {second.token}".encode()
         writer.write(str(len(message)).encode() + b" " + message)
         await writer.drain()
         for _ in range(100):

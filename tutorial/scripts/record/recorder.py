@@ -12,7 +12,7 @@ starts and ends, and writes, next to the video:
 * ``media/video/<id>.webm`` and the poster ``media/video/<id>.jpg``.
 
 The pages never show anything personal: the browser has no profile, and the recorded window is the
-page only (no address bar or tabs). Breakwater must be a throwaway copy (``preview_server.py``).
+page only (no address bar or tabs). Pinkward must be a throwaway copy (``preview_server.py``).
 """
 
 from __future__ import annotations
@@ -37,17 +37,17 @@ VIDEO = TUTORIAL / "media" / "video"
 OVERLAY = """
 (() => {
   const install = () => {
-    if (document.getElementById('bw-cursor')) return;
-    const c = document.createElement('div'); c.id = 'bw-cursor';
+    if (document.getElementById('pw-cursor')) return;
+    const c = document.createElement('div'); c.id = 'pw-cursor';
     Object.assign(c.style, {position:'fixed', left:'0px', top:'0px', width:'22px', height:'22px',
       marginLeft:'-4px', marginTop:'-2px', zIndex:2147483647, pointerEvents:'none',
       transition:'transform 80ms ease'});
     c.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 2l7 19 2.6-7.4L20 11z" fill="#fff" stroke="#1f1e1c" stroke-width="1.6" stroke-linejoin="round"/></svg>';
-    const ring = document.createElement('div'); ring.id = 'bw-ring';
+    const ring = document.createElement('div'); ring.id = 'pw-ring';
     Object.assign(ring.style, {position:'fixed', width:'34px', height:'34px', borderRadius:'50%',
       border:'3px solid #3071a1', zIndex:2147483646, pointerEvents:'none', opacity:'0',
       transform:'translate(-50%,-50%) scale(.4)', transition:'opacity 400ms, transform 400ms'});
-    const box = document.createElement('div'); box.id = 'bw-box';
+    const box = document.createElement('div'); box.id = 'pw-box';
     Object.assign(box.style, {position:'fixed', zIndex:2147483645, pointerEvents:'none', opacity:'0',
       border:'3px solid #3071a1', borderRadius:'12px', boxShadow:'0 0 0 9999px rgba(31,30,28,.30)',
       transition:'all 450ms cubic-bezier(.2,.7,.2,1)'});
@@ -88,7 +88,7 @@ class Player:
             return
         if highlight:
             self.page.evaluate(
-                """([x, y, w, h]) => { const b = document.getElementById('bw-box'); if (!b) return;
+                """([x, y, w, h]) => { const b = document.getElementById('pw-box'); if (!b) return;
                 Object.assign(b.style, {left: (x-8)+'px', top: (y-8)+'px', width: (w+16)+'px',
                 height: (h+16)+'px', opacity: '1'}); }""",
                 [box["x"], box["y"], box["width"], box["height"]],
@@ -113,7 +113,7 @@ class Player:
         # A page that is navigating has no box to hide.
         with contextlib.suppress(Exception):
             self.page.evaluate(
-                "() => { const b = document.getElementById('bw-box'); if (b) b.style.opacity = '0'; }"
+                "() => { const b = document.getElementById('pw-box'); if (b) b.style.opacity = '0'; }"
             )
 
     def run(self, verb, arg):
@@ -204,7 +204,7 @@ def record(video_id: str, beats: list[Beat], *, setup=None) -> int:
 
     args = arguments(f"Record the {video_id} video")
     VIDEO.mkdir(parents=True, exist_ok=True)
-    workdir = Path(tempfile.mkdtemp(prefix="bw-record-"))
+    workdir = Path(tempfile.mkdtemp(prefix="pw-record-"))
     try:
         with sync_playwright() as playwright:
             browser = launch(playwright, args)

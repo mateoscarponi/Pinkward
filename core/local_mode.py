@@ -361,7 +361,7 @@ def start_tutorial(stdout=None) -> threading.Thread | None:
     path = settings.BASE_DIR / "tutorial" / "serve.py"
     if not path.is_file():
         return None
-    spec = importlib.util.spec_from_file_location("breakwater_tutorial_serve", path)
+    spec = importlib.util.spec_from_file_location("pinkward_tutorial_serve", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     handler = partial(module.Handler, directory=str(path.parent))

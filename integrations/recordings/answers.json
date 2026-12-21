@@ -23,7 +23,7 @@
         "title": "{title}",
         "state": "open",
         "state_reason": null,
-        "labels": [{"name": "breakwater", "color": "ededed"}],
+        "labels": [{"name": "pinkward", "color": "ededed"}],
         "comments": 0,
         "html_url": "https://github.com/{repository}/issues/{number}",
         "created_at": "{now}",

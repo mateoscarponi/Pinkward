@@ -1,4 +1,4 @@
-Scopes are the domains and networks that are yours. Breakwater only looks at the Verified ones.
+Scopes are the domains and networks that are yours. Pinkward only looks at the Verified ones.
 
 Add a domain or a network here. It starts as Not verified.
 
@@ -8,6 +8,6 @@ Choose DNS TXT record and press Create challenge.
 
 Publish this record in your DNS, or ask whoever manages it.
 
-Then press Check now. Once it's Verified, Breakwater starts looking on its own.
+Then press Check now. Once it's Verified, Pinkward starts looking on its own.
 
 No DNS access? Someone on staff can vouch for it, and a second person approves.

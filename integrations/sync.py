@@ -75,7 +75,7 @@ def ready(integration) -> bool:
 
 
 def task_id(integration, finding) -> str:
-    return f"BW-{integration.reference}-{finding.pk}"
+    return f"PW-{integration.reference}-{finding.pk}"
 
 
 def facts(finding) -> dict:

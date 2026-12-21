@@ -1,4 +1,4 @@
-"""Run a throwaway Breakwater on its own database, for recordings and walkthroughs.
+"""Run a throwaway Pinkward on its own database, for recordings and walkthroughs.
 
 Recording the tutorial's videos clicks real buttons: it accepts risks, retests findings and signs
 rules of engagement. This script keeps that away from the database you use every day. It starts
@@ -6,7 +6,7 @@ rules of engagement. This script keeps that away from the database you use every
 database of its own:
 
 * by default a new, empty one, which ``runlocal`` fills with both training scenarios, exactly what
-  a person sees the first time they run Breakwater;
+  a person sees the first time they run Pinkward;
 * with ``--from-db``, a consistent copy of an existing database (SQLite's backup API, so a server
   that is running on the original does not matter). The original is only read.
 
@@ -17,7 +17,7 @@ recording scripts never use the actions that would contact a real domain.
 Usage (from the repository root, with the project's virtual environment):
 
     python tutorial/scripts/preview_server.py
-    python tutorial/scripts/preview_server.py --from-db db.sqlite3 --workdir /tmp/bw-preview
+    python tutorial/scripts/preview_server.py --from-db db.sqlite3 --workdir /tmp/pw-preview
 """
 
 from __future__ import annotations
@@ -58,7 +58,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--workdir", type=Path, help="folder for the copy (default: a new one)")
     args = parser.parse_args(argv)
 
-    workdir = args.workdir or Path(tempfile.mkdtemp(prefix="breakwater-preview-"))
+    workdir = args.workdir or Path(tempfile.mkdtemp(prefix="pinkward-preview-"))
     database = fresh_database(workdir, args.from_db)
     env = dict(os.environ)
     env["DATABASE_URL"] = "sqlite:///" + quote(database.resolve().as_posix())

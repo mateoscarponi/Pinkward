@@ -1,6 +1,6 @@
 """Optional external engine for level 2 checks.
 
-Breakwater never downloads it. An operator who wants it installs a release, then sets
+Pinkward never downloads it. An operator who wants it installs a release, then sets
 ``NUCLEI_BINARY``, ``NUCLEI_VERSION`` and ``NUCLEI_SHA256``. Before every run the binary is hashed
 and refused if it does not match, and it must report the pinned version. Only targets the egress
 guard has just authorized are passed, templates with intrusive, denial-of-service, fuzzing,

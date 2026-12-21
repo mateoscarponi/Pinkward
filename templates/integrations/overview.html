@@ -85,7 +85,7 @@
     </div>
     <h3>For a signed webhook</h3>
     <label for="url">Address</label>
-    <input type="url" id="url" name="url" value="{{ form.url|default:'' }}" maxlength="500" placeholder="https://hooks.example.com/breakwater" autocomplete="off">
+    <input type="url" id="url" name="url" value="{{ form.url|default:'' }}" maxlength="500" placeholder="https://hooks.example.com/pinkward" autocomplete="off">
     <p class="helptext">An https:// address inside a domain {{ organization.name }} verified{% if domains %} ({{ domains|join:", " }}){% endif %}{% if extra_hosts %}, or one of the hosts your operator allows ({{ extra_hosts|join:", " }}){% endif %}. Slack and Teams addresses are secrets: they go in the server's environment after you add the integration, not here.</p>
 
     <div class="grid-2">

@@ -51,7 +51,7 @@ MAX_ITEMS = 2000
 PAGE_SIZE = 100
 RECORDINGS = Path(__file__).resolve().parent.parent / "recordings" / "aws"
 # AWS's documentation account: the training organization's platform identity.
-TRAINING_PLATFORM = "arn:aws:iam::111122223333:user/breakwater"
+TRAINING_PLATFORM = "arn:aws:iam::111122223333:user/pinkward"
 
 # Every call the connector makes, with the IAM action that allows it (ADR 0014, R13.4).
 ACTIONS = {

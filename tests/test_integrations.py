@@ -46,7 +46,7 @@ TEAMS_URL = (
     f"https://{TEAMS_HOST}:443/powerautomate/automations/direct/workflows/abc/triggers/manual"
     "/paths/invoke?api-version=1"
 )
-WEBHOOK_URL = "https://hooks.example.com/breakwater"
+WEBHOOK_URL = "https://hooks.example.com/pinkward"
 
 
 # --- A tracker behind the guard ----------------------------------------------------------------
@@ -449,26 +449,26 @@ def test_problems_say_what_is_missing(org, env):
 
 
 def test_a_full_ticket_explains_the_fix_and_a_brief_one_only_points_to_it(org, settings):
-    settings.PLATFORM_URL = "https://breakwater.example.com/"
+    settings.PLATFORM_URL = "https://pinkward.example.com/"
     finding = make_finding(org, IMMEDIATE, title="Redis or Valkey key-value store")
     link = TicketLink.objects.create(
-        integration=make(org), finding=finding, task_id="BW-TEST-1", state=TicketLink.State.OPEN
+        integration=make(org), finding=finding, task_id="PW-TEST-1", state=TicketLink.State.OPEN
     )
     task = content.task_for(link)
     assert task.title.startswith("[Immediate] Redis or Valkey key-value store on 198.51.100.20:")
     page = reverse("remediation:detail", args=[org.slug, finding.pk])
-    assert task.link == f"https://breakwater.example.com{page}"
+    assert task.link == f"https://pinkward.example.com{page}"
     text = content.markdown(task)
     assert "**Why:** Anyone on the internet can reach it. It holds sessions." in text
     assert "- [ ] Close the port" in text
     assert "(vpn.example.com)" in text
-    assert text.endswith("<!-- breakwater-task: BW-TEST-1 -->")
+    assert text.endswith("<!-- pinkward-task: PW-TEST-1 -->")
     document = content.adf(task)
     assert document["type"] == "doc"
     assert any(node["type"] == "bulletList" for node in document["content"])
-    assert document["content"][-1]["content"][0]["text"] == "breakwater-task: BW-TEST-1"
+    assert document["content"][-1]["content"][0]["text"] == "pinkward-task: PW-TEST-1"
     brief = TicketLink.objects.create(
-        integration=make(org, "slack"), finding=finding, task_id="BW-TEST-2"
+        integration=make(org, "slack"), finding=finding, task_id="PW-TEST-2"
     )
     short = content.task_for(brief)
     assert short.title == "[Immediate] Redis or Valkey key-value store"
@@ -476,14 +476,14 @@ def test_a_full_ticket_explains_the_fix_and_a_brief_one_only_points_to_it(org, s
     settings.PLATFORM_URL = ""
     assert content.task_for(link).link == ""
     long = make_finding(org, IMMEDIATE, title="x" * 200)
-    long_link = TicketLink.objects.create(integration=make(org), finding=long, task_id="BW-T-3")
+    long_link = TicketLink.objects.create(integration=make(org), finding=long, task_id="PW-T-3")
     assert len(content.task_for(long_link).title) == content.TITLE_LENGTH
 
 
 def test_chat_messages_escape_what_they_quote(org):
     finding = make_finding(org, IMMEDIATE, title="Panel <admin> & more")
     link = TicketLink.objects.create(
-        integration=make(org, "slack"), finding=finding, task_id="BW-TEST-1"
+        integration=make(org, "slack"), finding=finding, task_id="PW-TEST-1"
     )
     task = content.task_for(link)
     message = content.slack(task, action="open")
@@ -498,7 +498,7 @@ def test_chat_messages_escape_what_they_quote(org):
     assert content.headline("reopen", "still_present") == "Reopened"
     event = content.event(link, action="close", reason="verified")
     assert event["type"] == "task.closed"
-    assert event["data"]["task"] == "BW-TEST-1"
+    assert event["data"]["task"] == "PW-TEST-1"
     assert "where" not in event["data"]  # a brief integration
     assert content.statuses()["mitigated"]
 
@@ -517,9 +517,9 @@ def test_github_issues_follow_their_findings(org, env, tracker):
     assert create["path"] == f"/repos/{REPOSITORY}/issues"
     assert create["headers"]["Authorization"] == "Bearer github_pat_test"
     assert create["headers"]["X-GitHub-Api-Version"] == kinds.GITHUB_VERSION
-    assert create["json"]["labels"] == ["breakwater"]
+    assert create["json"]["labels"] == ["pinkward"]
     link = TicketLink.objects.get(integration=integration, finding=urgent)
-    assert create["json"]["body"].endswith(f"<!-- breakwater-task: {link.task_id} -->")
+    assert create["json"]["body"].endswith(f"<!-- pinkward-task: {link.task_id} -->")
     assert (link.state, link.remote_id) == (TicketLink.State.OPEN, "1")
     # The address of the issue is built by the platform, never taken from the answer.
     assert link.remote_url == f"https://github.com/{REPOSITORY}/issues/1"
@@ -602,7 +602,7 @@ def test_jira_issues_move_through_the_workflow(org, env, tracker):
     assert fields["issuetype"] == {"name": "Bug"}
     assert fields["description"]["type"] == "doc"
     link = TicketLink.objects.get(integration=integration)
-    assert fields["labels"] == ["breakwater", link.task_id.lower()]
+    assert fields["labels"] == ["pinkward", link.task_id.lower()]
     auth = base64.b64decode(create["headers"]["Authorization"].removeprefix("Basic ")).decode()
     assert auth == "ops@example.com:jira-token"
     assert (link.remote_id, link.remote_url) == (
@@ -704,7 +704,7 @@ def test_new_findings_come_a_few_at_a_time_and_one_can_be_sent_by_hand(
     assert sync.reconcile(integration)["new"] == 1
     assert sync.reconcile(integration)["new"] == 0
     link = services.send_finding(integration, planned, user=org.user)
-    assert link.task_id == f"BW-{integration.reference}-{planned.pk}"
+    assert link.task_id == f"PW-{integration.reference}-{planned.pk}"
     with pytest.raises(services.IntegrationError, match="already in"):
         services.send_finding(integration, planned, user=org.user)
     other = make_finding(org, PLANNED, status=Finding.Status.RESOLVED)
@@ -1335,7 +1335,7 @@ def test_pages_show_the_setup_but_never_a_secret(client, org, env, tracker, memb
 def test_an_administrator_adds_tests_changes_and_removes_an_integration(
     client, org, env, tracker, settings
 ):
-    settings.PLATFORM_URL = "https://breakwater.example.com"
+    settings.PLATFORM_URL = "https://pinkward.example.com"
     client.force_login(org.user)
     bad = client.post(
         reverse("integrations:add", args=[org.slug]),
@@ -1352,7 +1352,7 @@ def test_an_administrator_adds_tests_changes_and_removes_an_integration(
     detail = reverse("integrations:detail", args=[org.slug, integration.pk])
     page = client.get(detail).content.decode()
     assert "Missing in the environment" in page
-    assert f"https://breakwater.example.com/hooks/integrations/{integration.reference}" in page
+    assert f"https://pinkward.example.com/hooks/integrations/{integration.reference}" in page
     assert "whsec_" in page  # a suggested secret, made for this visit
     tested = client.post(reverse("integrations:test", args=[org.slug, integration.pk]), follow=True)
     assert b"The test failed: Missing in the environment" in tested.content
@@ -1504,7 +1504,7 @@ def test_training_integrations_answer_from_recordings_and_never_send(practice, n
     with pytest.raises(ValueError, match="Only a training integration"):
         training.simulate(elsewhere, "ping", by="x")
     pending = TicketLink.objects.create(
-        integration=github, finding=make_finding(practice), task_id="BW-P"
+        integration=github, finding=make_finding(practice), task_id="PW-P"
     )
     with pytest.raises(ValueError, match="not been sent"):
         training.simulate(github, "done", by="x", link=pending)

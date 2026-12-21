@@ -1,7 +1,7 @@
 {
   "verify": {
     "title": "Prove a domain",
-    "intro": "Saltmarsh Logistics wants Breakwater to look at example.com, and you can edit its DNS.",
+    "intro": "Saltmarsh Logistics wants Pinkward to look at example.com, and you can edit its DNS.",
     "steps": [
       {"type": "choice", "text": "Which proof fits best?", "options": [
         {"text": "DNS TXT record", "correct": true, "why": "Right: you can edit DNS, and it's verified in minutes."},
@@ -10,7 +10,7 @@
       ]},
       {"type": "click", "capture": "scope-dns", "target": "record", "text": "You pressed Create challenge. Click the box that says what to publish.", "hint": "Look for \"Publish a TXT record with this value\"."},
       {"type": "dns", "text": "This is a practice copy of a DNS provider's panel. Fill in the name, the type and the value.", "name": "_exposure-ownership", "value": "exposure-ownership=training-token-4f9c2a"},
-      {"type": "click", "capture": "scope-dns", "target": "check", "text": "The record is live. Click the button that asks Breakwater to look it up.", "hint": "It's just below the record."},
+      {"type": "click", "capture": "scope-dns", "target": "check", "text": "The record is live. Click the button that asks Pinkward to look it up.", "hint": "It's just below the record."},
       {"type": "done", "capture": "scopes", "target": "table", "text": "example.com shows Verified. The proof lasts 90 days and renews by itself, and discovery starts on its own."}
     ]
   },
@@ -34,7 +34,7 @@
     "intro": "Old-style mail (POP3) has to stay on until the move to a new mail service in January. You are Local admin.",
     "steps": [
       {"type": "click", "capture": "finding-vpn-aside", "target": "acceptance", "text": "On the finding's page, click the card where you ask to accept a risk.", "hint": "On the right, titled \"Risk acceptance\"."},
-      {"type": "accept", "text": "Write the reason (at least 20 characters) and pick an end date (at most a year away). This copy checks them just like Breakwater."},
+      {"type": "accept", "text": "Write the reason (at least 20 characters) and pick an end date (at most a year away). This copy checks them just like Pinkward."},
       {"type": "choice", "text": "Your request is waiting. Can you approve it yourself?", "options": [
         {"text": "No: another administrator has to decide.", "correct": true, "why": "Right. Nobody approves their own request."},
         {"text": "Yes, after a day.", "why": "Never."}

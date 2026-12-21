@@ -1,4 +1,4 @@
-# What Breakwater does, in detail
+# What Pinkward does, in detail
 
 The [README](../README.md) gives the short version. Each feature below links to its design or
 decision record where there is one; [`design.md`](design.md) describes the architecture.
@@ -8,7 +8,7 @@ decision record where there is one; [`design.md`](design.md) describes the archi
   name system), a file on its HTTPS web site, a reverse-DNS record, public registry and reverse-DNS
   records that already name you, or an attestation by your CERT.
   Everyone else sees aggregates.
-- **Maps your surface in minutes.** Type your domain, publish one DNS TXT record, and Breakwater
+- **Maps your surface in minutes.** Type your domain, publish one DNS TXT record, and Pinkward
   starts by itself: it lists your host names, mail servers, aliases and address blocks from
   certificate logs, DNS (including your SPF mail policy) and registry records. Anything outside
   your verified scopes waits as a candidate until you prove it is yours.
@@ -30,7 +30,7 @@ decision record where there is one; [`design.md`](design.md) describes the archi
   (the name each address points back to) leads to your verified domains. Then, inside your signed
   rules, a level-1 check walks the addresses nobody listed, a slice at a time, and marks every
   service it finds there as *Not in your inventory*.
-- **Needs no outside search engine.** Breakwater finds what is exposed with its own check, so no
+- **Needs no outside search engine.** Pinkward finds what is exposed with its own check, so no
   key, account or third party is needed, and your addresses are never sent to another company
   ([ADR 0020](adr/0020-no-outside-search-engine.md)).
 - **Checks the basics every company needs.** Mail authentication (SPF, DKIM, DMARC, MTA-STS),
@@ -38,7 +38,7 @@ decision record where there is one; [`design.md`](design.md) describes the archi
   plain-language result and the first fix.
 - **Shows who sends mail in your name.** DMARC is the DNS record that tells mail receivers what
   to do with mail that claims to come from your domain but fails its checks, and where to send a
-  daily report about it. Upload those reports (or let Breakwater read the mailbox they arrive in)
+  daily report about it. Upload those reports (or let Pinkward read the mailbox they arrive in)
   and it lists every server and service that sent mail as you: yours and passing, yours but
   failing, forwarded by a mailing list, or forging you. Then it walks you from `p=none` (watch
   only) to `p=reject` (refuse forged mail), and proposes the next record only once the reports

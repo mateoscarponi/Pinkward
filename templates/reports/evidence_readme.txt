@@ -1,5 +1,5 @@
 Evidence pack: {{ organization.name }}
-Generated {{ generated|date:"Y-m-d H:i" }} UTC by {{ platform_name|default:"Breakwater" }}.
+Generated {{ generated|date:"Y-m-d H:i" }} UTC by {{ platform_name|default:"Pinkward" }}.
 
 What is inside
 --------------

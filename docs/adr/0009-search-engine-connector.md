@@ -5,7 +5,7 @@
 
 ## Context
 
-Breakwater sees an organization's surface from the inside: its own inventory, the reports it
+Pinkward sees an organization's surface from the inside: its own inventory, the reports it
 already receives, discovery from public records, and tests it authorizes. An attacker starts from
 the outside, with search engines that scan the whole internet and index every service they find
 (R3.7). The exposure that hurts is usually the one nobody listed: a forgotten test server, an

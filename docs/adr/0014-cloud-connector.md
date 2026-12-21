@@ -5,7 +5,7 @@
 
 ## Context
 
-Breakwater finds what an organization exposes from public records, its own uploads and the
+Pinkward finds what an organization exposes from public records, its own uploads and the
 tests it authorizes. Much of today's exposure lives in a cloud account instead, where no outside
 view sees the reason for it: a storage bucket whose policy lets anyone read it, a firewall rule
 (an AWS *security group*) that lets the whole internet reach SSH or a database, a database created

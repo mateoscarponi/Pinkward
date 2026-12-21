@@ -1,9 +1,0 @@
-Attack surface: everything of yours the internet can see, found in public records.
-
-Confirmed: names inside your proven scopes, with their addresses.
-
-Names outside your scopes wait here as candidates. They are never tested.
-
-The search runs by itself every week. This button runs it now.
-
-Services: every door open to the internet, with its address and port.

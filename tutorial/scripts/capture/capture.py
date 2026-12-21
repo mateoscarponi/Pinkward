@@ -1,14 +1,20 @@
 """Take the screenshots the tutorial's spotlights and hotspots are drawn on.
 
 Each shot opens a page of the training organization, optionally does something first, scrolls a
-section to the top and saves a 1440x900 JPEG to ``tutorial/media/captures/``. The position of each
-marked region is written to ``manifest.json`` as percentages of the image, so the spotlights follow
-the real layout every time the screenshots are taken again.
+section to the top and saves a 1440x900 JPEG (taller where a shot says so) to
+``tutorial/media/captures/``. The position of each marked region is written to ``manifest.json``
+as percentages of the image, so the spotlights follow the real layout every time the screenshots
+are taken again.
 
-Run against a throwaway Pinkward with a fresh database (see ``../preview_server.py``) during the
-training testing window (08:00-18:00 UTC), because two shots start a test and a retest:
+Run against a throwaway Pinkward with a fresh database (see ``../preview_server.py``). Two shots
+start a test and a retest: start that server with ``--any-hour``, or run them between 08:00 and
+18:00 UTC.
 
     python tutorial/scripts/capture/capture.py --channel chrome
+    python tutorial/scripts/capture/capture.py --channel chrome --only test-run retest-fixed
+
+Nothing here contacts a real system: the training organization answers from recordings, the
+takedown contacts are made-up registry answers, and tests only touch documentation addresses.
 """
 
 from __future__ import annotations
@@ -16,6 +22,7 @@ from __future__ import annotations
 import json
 import sys
 from dataclasses import dataclass, field
+from datetime import date, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -23,6 +30,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from common import ORG, VIEWPORT, WATER, act_as, arguments, finding_url, launch, scope_url
 
 OUT = Path(__file__).resolve().parents[2] / "media" / "captures"
+CHAIN = "a.node[data-key^='c-lapsed-vendor-access-on-remote-or-industrial-host']"
 
 
 @dataclass
@@ -33,6 +41,7 @@ class Shot:
     scroll: str = ""
     before: object = None  # callable(page, base)
     after_load: object = None  # callable(page) run on the final page before the screenshot
+    height: int = 0  # a taller screenshot than the viewport, for long menus
 
 
 def _vpn(page, base):
@@ -47,9 +56,29 @@ def _office_rules(page, base):
     return scope_url(page, base, "192.0.2.0/24", "testing")
 
 
+def _link(path: str, text: str):
+    """The URL of the first link on ``path`` whose text holds ``text`` (ids differ per database)."""
+
+    def find(page, base):
+        page.goto(base + path)
+        href = page.locator("main a", has_text=text).first.get_attribute("href")
+        return base + href
+
+    return find
+
+
+def _after(heading: str) -> str:
+    """The first table under a section heading, whatever tables the page shows before it."""
+    return f".panel-head:has-text('{heading}') ~ .table-wrap >> nth=0"
+
+
 def _open_details(page):
     for summary in page.locator("details.explain summary").all():
         summary.click()
+
+
+def _open_first_details(page):
+    page.locator("details.explain summary").first.click()
 
 
 def _dns_challenge(page, base):
@@ -72,9 +101,33 @@ def _redis_asset(page, base):
     return base + page.locator("a.row-link", has_text="6379").first.get_attribute("href")
 
 
+def _chain_node(page, base):
+    """The attack path map with the chain "a lapsed vendor access" of the VPN gateway chosen."""
+    page.goto(f"{base}{ORG}/attack-paths/")
+    node = page.locator(CHAIN).first
+    return f"{base}{ORG}/attack-paths/?node={node.get_attribute('data-key')}"
+
+
+def _draft(page, base):
+    page.goto(f"{base}{ORG}/assistant/")
+    row = page.locator("tbody tr").filter(has_text="Remote screen access").first
+    return base + row.locator("a").first.get_attribute("href")
+
+
+def _portfolio(page, base):
+    act_as(page, "Consultant")
+    return f"{base}/portfolio/"
+
+
+def _back_to_admin(page):
+    act_as(page, "Local admin")
+
+
 def _draft_notice(page, base):
     page.goto(f"{base}{ORG}/notices/new")
-    page.locator("label", has_text="Remote Desktop (RDP) on").locator("input").check()
+    page.locator("label", has_text="Remote Desktop (RDP) on 192.0.2.30").locator(
+        "input"
+    ).first.check()
     page.fill("#id_recipient_email", "security@example.com")
     page.select_option("#id_contact_source", "manual")
     page.fill("#id_contact_detail", "Training scenario: reserved example address.")
@@ -87,6 +140,7 @@ def _draft_notice(page, base):
 
 
 def _notice(page, base):
+    act_as(page, "Local admin")
     page.goto(f"{base}{ORG}/notices/")
     links = page.locator("main a", has_text="EXP-")
     if not links.count():
@@ -104,7 +158,7 @@ def _accept_request(page, base):
             "#id_reason",
             "Old mail clients still need POP3 until the move to the new mail service in January.",
         )
-        page.fill("#id_expires_on", "2027-01-31")
+        page.fill("#id_expires_on", (date.today() + timedelta(days=45)).isoformat())
         page.get_by_role("button", name="Ask to accept the risk").click()
         page.wait_for_load_state()
     act_as(page, "Second admin")
@@ -135,34 +189,100 @@ def _level3(page, base):
     return url
 
 
+def _takedown(page, base):
+    act_as(page, "Local admin")
+    url = _link(ORG + "/lookalikes/", "examp1e")(page, base)
+    return url.rstrip("/") + "/takedown"
+
+
 SHOTS = [
-    Shot("organizations", "/orgs/", {"tile": "a.tile >> nth=1", "header": "header.topbar"}),
+    # Start
     Shot(
-        "overview",
+        "organizations",
+        "/orgs/",
+        {
+            "tile": "a.tile >> nth=1",
+            "tour": ".tour-card",
+            "tutorial": "a.tutorial-link",
+            "header": "header.topbar",
+        },
+    ),
+    Shot(
+        "home",
         ORG + "/",
         {
             "sidebar": "nav.sidebar",
             "switcher": "details.switcher",
-            "actas": "form.local-switch",
+            "actas": "li.local-switches",
+            "tutorial": "a.tutorial-link",
+            "tour": ".tour-card",
             "tiles": "ul.cards",
             "score": "ul.cards li >> nth=2",
-            "fixfirst": ".table-wrap >> nth=0",
             "actions": "header.page-head .actions",
+            "fixfirst": ".table-wrap >> nth=0",
         },
     ),
     Shot(
-        "overview-changes",
+        "home-changes",
         ORG + "/",
         {"changes": "ul.changes", "testing": ".grid-2 section >> nth=0"},
         scroll="#changes-title",
     ),
+    Shot(
+        "menu",
+        ORG + "/",
+        {
+            "top": "nav.sidebar .nav-group >> nth=0",
+            "exposed": "nav.sidebar .nav-group >> nth=1",
+            "checks": "nav.sidebar .nav-group >> nth=2",
+            "fix": "nav.sidebar .nav-group >> nth=3",
+            "prove": "nav.sidebar .nav-group >> nth=4",
+        },
+        height=1480,
+    ),
+    Shot(
+        "signin",
+        ORG + "/sign-in/",
+        {"rule": "section.card:has(#change-title)", "people": ".table-wrap >> nth=0"},
+    ),
     Shot("water-onboarding", WATER + "/", {"checklist": "ol.checklist", "tiles": "ul.cards"}),
+    # What is exposed
     Shot("scopes", ORG + "/scopes/", {"table": ".table-wrap", "add": "form.card"}),
     Shot(
         "scope-dns",
         lambda page, base: scope_url(page, base, "example.com"),
         {"record": "section.card >> nth=0", "check": "text=Check now", "start": "form.narrow"},
         before=_dns_challenge,
+    ),
+    Shot(
+        "networks",
+        ORG + "/networks/",
+        {
+            "search": "header .actions",
+            "explain": "details.explain",
+            "table": ".table-wrap >> nth=0",
+            "maybe": "tbody tr:has-text('May be yours')",
+        },
+    ),
+    Shot(
+        "network-candidate",
+        _link(ORG + "/networks/", "2001:db8:5a17"),
+        {
+            "add": "header .actions",
+            "records": "section.card >> nth=0",
+            "yours": "section.card >> nth=1",
+            "why": "section.card >> nth=2",
+        },
+    ),
+    Shot(
+        "rules-sweep",
+        _office_rules,
+        {
+            "sweep": "section.card:has-text('Check of the whole network')",
+            "button": "button:has-text('Check the whole network')",
+            "force": "section.card:has-text('In force')",
+        },
+        scroll="section.card:has-text('In force')",
     ),
     Shot(
         "surface",
@@ -172,8 +292,8 @@ SHOTS = [
     Shot(
         "surface-candidates",
         ORG + "/inventory/surface/",
-        {"candidates": ".table-wrap >> nth=1", "runs": ".table-wrap >> nth=2"},
-        scroll="text=To verify",
+        {"candidates": _after("To verify"), "runs": _after("Latest searches")},
+        scroll=".panel-head:has-text('To verify')",
     ),
     Shot(
         "changes",
@@ -181,14 +301,54 @@ SHOTS = [
         {"run": "header .actions", "period": "nav.segmented", "list": "ul.changes"},
     ),
     Shot(
-        "posture",
-        ORG + "/posture/",
-        {"tiles": "ul.cards", "table": ".table-wrap >> nth=0", "run": "header .actions"},
+        "lookalikes",
+        ORG + "/lookalikes/",
+        {
+            "check": "header .actions",
+            "explain": "details.explain",
+            "tabs": "nav.segmented",
+            "table": ".table-wrap >> nth=0",
+        },
     ),
     Shot(
-        "imports",
-        ORG + "/inventory/imports/",
-        {"upload": "form.card", "shodan": "section.search-card"},
+        "lookalike-detail",
+        _link(ORG + "/lookalikes/", "examp1e"),
+        {
+            "takedown": "header .actions",
+            "imitates": "section.card >> nth=0",
+            "has": "section.card >> nth=1",
+            "ours": "section.card:has-text('Is it yours?')",
+            "harmless": "section.card:has-text('Is it harmless?')",
+        },
+    ),
+    Shot(
+        "cloud",
+        ORG + "/cloud/",
+        {
+            "explain": "details.explain",
+            "accounts": ".table-wrap >> nth=0",
+            "reads": "ul.check-list",
+        },
+    ),
+    Shot(
+        "cloud-account",
+        _link(ORG + "/cloud/", "Production"),
+        {"check": "header .actions", "tiles": "ul.cards", "problems": ".table-wrap >> nth=0"},
+    ),
+    Shot(
+        "vendors",
+        ORG + "/vendors/",
+        {"add": "header .actions", "tiles": "ul.cards", "attention": ".table-wrap >> nth=0"},
+    ),
+    Shot(
+        "vendor-access",
+        _link(ORG + "/vendors/", "Harborlight IT Services"),
+        {
+            "review": "header .actions",
+            "facts": ".detail-grid .card >> nth=0",
+            "reaches": ".table-wrap >> nth=0",
+            "problems": ".table-wrap >> nth=1",
+        },
     ),
     Shot("services", ORG + "/inventory/assets/", {"table": ".table-wrap"}),
     Shot(
@@ -198,40 +358,77 @@ SHOTS = [
         scroll="text=What the internet saw",
     ),
     Shot(
-        "findings",
-        ORG + "/findings/",
-        {"filters": "nav.filter-bar", "table": ".table-wrap", "deadline": "td.nowrap >> nth=0"},
-    ),
-    Shot(
-        "finding-vpn",
-        _vpn,
-        {"head": "header.page-head", "actions": "header .actions", "plan": "ol.steps"},
-    ),
-    Shot(
-        "finding-vpn-why",
-        _vpn,
+        "upload",
+        ORG + "/inventory/imports/",
         {
-            "position": "p.small-lead",
-            "breakdown": "table.breakdown",
-            "chain": "ul.chains",
+            "upload": "form.card",
+            "itself": "section.card:has-text('What the internet sees')",
+            "recent": ".table-wrap >> nth=0",
         },
-        scroll="text=Why it stands here",
+        height=1300,
     ),
     Shot(
-        "finding-vpn-aside",
-        _vpn,
+        "routes",
+        ORG + "/networks/",
+        {"routes": _after("Who may announce your networks")},
+        scroll=".panel-head:has-text('Who may announce')",
+    ),
+    Shot(
+        "ai-answers",
+        ORG + "/ai-answers/",
+        {"wrong": "section[aria-labelledby='wrong-title']", "ask": "section.card:has(#ask-title)"},
+    ),
+    Shot(
+        "web-pages",
+        ORG + "/web-pages/",
+        {"tiles": "ul.cards", "page": "section.watched-page >> nth=0"},
+    ),
+    Shot(
+        "package-names",
+        ORG + "/package-names/",
+        {"first": "section[aria-labelledby^='group-'] >> nth=0"},
+    ),
+    Shot(
+        "keys-in-code",
+        ORG + "/keys-in-code/",
+        {"tiles": "ul.cards", "key": "section[aria-labelledby^='kind-'] >> nth=0"},
+    ),
+    Shot(
+        "leaks",
+        ORG + "/leaked-passwords/",
+        {"tiles": "ul.cards", "list": ".table-wrap >> nth=0"},
+    ),
+    # Safety checks
+    Shot(
+        "posture",
+        ORG + "/posture/",
+        {"tiles": "ul.cards", "table": ".table-wrap >> nth=0", "run": "header .actions"},
+    ),
+    Shot(
+        "certificates",
+        ORG + "/posture/certificates",
+        {"tiles": "ul.cards", "shorter": _after("less and less"), "list": _after("Your cert")},
+    ),
+    Shot(
+        "mail",
+        ORG + "/mail/",
         {
-            "status": "aside form.card",
-            "deadline": "#deadline-title >> xpath=..",
-            "acceptance": "#acceptance-title >> xpath=..",
+            "explain": "details.explain",
+            "domains": ".table-wrap >> nth=0",
+            "upload": "form.form-card",
+            "mailbox": "div.card:has-text('Your operator can connect')",
         },
-        scroll="aside",
     ),
-    Shot("finding-redis-chain", _redis, {"chain": "ul.chains"}, scroll="text=Exposure chain"),
     Shot(
-        "targets",
-        ORG + "/findings/targets",
-        {"form": "form.card", "rules": ".grid-2 section >> nth=1"},
+        "mail-domain",
+        _link(ORG + "/mail/", "example.com"),
+        {"tiles": "ul.cards", "path": "ol.steps", "record": "section.card >> nth=1"},
+    ),
+    Shot(
+        "mail-senders",
+        _link(ORG + "/mail/", "example.com"),
+        {"failing": ".table-wrap >> nth=0", "unknown": ".table-wrap >> nth=1"},
+        scroll="#senders",
     ),
     Shot(
         "testing",
@@ -247,11 +444,115 @@ SHOTS = [
     Shot(
         "rules-document",
         lambda page, base: _office_rules(page, base) + "rules",
-        {"limits": "text=5. Limits"},
+        {"limits": "h2:has-text('5. Limits') + ul", "title": "h2:has-text('5. Limits')"},
+        scroll="h2:has-text('4. Rules agreed')",
     ),
     Shot("drills", ORG + "/drills/", {"tiles": "ul.cards", "launch": ".table-wrap >> nth=0"}),
+    # Fix it
+    Shot(
+        "findings",
+        ORG + "/findings/",
+        {"filters": "nav.filter-bar", "table": ".table-wrap", "deadline": "td.nowrap >> nth=0"},
+    ),
+    Shot(
+        "finding-vpn",
+        _vpn,
+        {
+            "head": "header.page-head",
+            "actions": "header .actions",
+            "plan": "section.card:has(#playbook-title)",
+        },
+    ),
+    Shot(
+        "finding-vpn-why",
+        _vpn,
+        {"breakdown": "table.breakdown", "chain": "ul.chains"},
+        scroll="text=Why it has this urgency",
+    ),
+    Shot(
+        "finding-vpn-aside",
+        _vpn,
+        {
+            "status": "aside form.card",
+            "deadline": "aside section.card:has-text('Deadline')",
+            "tickets": "#tickets",
+        },
+        scroll="aside",
+    ),
+    Shot("finding-redis-chain", _redis, {"chain": "ul.chains"}, scroll="ul.chains"),
+    Shot(
+        "finding-explain",
+        _redis,
+        {"assistant": "#assistant", "explain": "#assistant button"},
+        scroll="#assistant",
+    ),
+    Shot(
+        "targets",
+        ORG + "/findings/targets",
+        {"form": "form.card", "rules": ".grid-2 section >> nth=1"},
+    ),
+    Shot(
+        "attack-paths",
+        ORG + "/attack-paths/",
+        {
+            "explain": "details.explain",
+            "filters": "form.paths-filters",
+            "map": ".paths-frame",
+        },
+    ),
+    Shot(
+        "attack-node",
+        _chain_node,
+        {
+            "chain": CHAIN,
+            "host": "a.node[aria-label*='Host 192.0.2.10']",
+            "map": ".paths-frame",
+        },
+        scroll="form.paths-filters",
+    ),
+    Shot(
+        "attack-details",
+        _chain_node,
+        {"details": "#details"},
+        scroll="#details",
+    ),
+    Shot(
+        "assistant",
+        ORG + "/assistant/",
+        {
+            "explain": "details.explain",
+            "settings": "form.form-card",
+        },
+    ),
+    Shot(
+        "assistant-drafts",
+        ORG + "/assistant/",
+        {"providers": "div.card:has(dl.kv)", "drafts": ".table-wrap >> nth=0"},
+        scroll="form.form-card",
+    ),
+    Shot(
+        "assistant-draft",
+        _draft,
+        {
+            "answer": ".assistant-answer",
+            "review": "section.card:has-text('Mark as reviewed')",
+            "checks": "section.card:has-text('Checks')",
+        },
+    ),
+    Shot(
+        "doors",
+        ORG + "/attack-paths/doors",
+        {"tiles": "ul.cards", "first": "section[aria-labelledby^='door-'] >> nth=0"},
+    ),
+    Shot(
+        "reports-from-outside",
+        ORG + "/reports-from-outside/",
+        {"write": "header .actions", "list": ".table-wrap >> nth=0"},
+    ),
+    Shot("notice-new", ORG + "/notices/new", {"form": "form.card"}),
     Shot("detection", ORG + "/detection/", {"download": "header .actions", "table": ".table-wrap"}),
     Shot("decoys", ORG + "/decoys/", {"intro": "header.page-head"}),
+    # Prove it
     Shot(
         "report",
         ORG + "/reports/",
@@ -263,10 +564,96 @@ SHOTS = [
         {"csf": ".table-wrap >> nth=2"},
         scroll="text=NIST Cybersecurity Framework 2.0",
     ),
+    Shot(
+        "report-standards",
+        ORG + "/reports/",
+        {
+            "warning": "#compliance-title ~ p.message",
+            "legend": "#compliance-title ~ p.help >> nth=0",
+            "first": "h3[id^='framework-'] >> nth=0",
+        },
+        scroll="#compliance-title",
+    ),
     Shot("audit", ORG + "/reports/audit", {"status": "main section >> nth=0"}),
     Shot("metrics", ORG + "/metrics/", {"tiles": "ul.cards"}),
-    Shot("notice-new", ORG + "/notices/new", {"form": "form.card"}),
+    Shot(
+        "receipts",
+        ORG + "/receipts/",
+        {"check": "header .actions", "list": ".table-wrap >> nth=0"},
+    ),
+    Shot(
+        "insurance",
+        ORG + "/insurance/",
+        {"explain": "header.page-head ~ p.message", "table": ".table-wrap >> nth=0"},
+    ),
+    Shot(
+        "lasting",
+        ORG + "/metrics/",
+        {"lasting": "section[aria-labelledby='lasting']"},
+        scroll="#lasting",
+    ),
+    # Work with others
+    Shot(
+        "programs",
+        ORG + "/programs/",
+        {
+            "explain": "details.explain",
+            "joined": _after("Programs you take part in"),
+            "counts": _after("Your counts today"),
+        },
+        height=1100,
+    ),
+    Shot(
+        "consultants",
+        ORG + "/consultants/",
+        {
+            "explain": "details.explain",
+            "who": ".table-wrap >> nth=0",
+            "form": "form.form-card",
+        },
+    ),
+    Shot(
+        "consultants-form",
+        ORG + "/consultants/",
+        {"form": "form.form-card"},
+        scroll="form.form-card",
+    ),
+    Shot(
+        "tickets",
+        ORG + "/tickets/",
+        {
+            "explain": "details.explain",
+            "integrations": ".table-wrap >> nth=0",
+            "add": "form.form-card",
+        },
+    ),
+    Shot(
+        "ticket-detail",
+        _link(ORG + "/tickets/", "Infrastructure issues"),
+        {"actions": "header .actions", "tiles": "ul.cards", "issues": ".table-wrap >> nth=0"},
+    ),
+    Shot(
+        "ticket-pretend",
+        _link(ORG + "/tickets/", "Infrastructure issues"),
+        {"pretend": "form.form-card >> nth=0"},
+        scroll="text=Pretend you work in GitHub",
+    ),
+    Shot(
+        "portfolio",
+        _portfolio,
+        {
+            "banner": "header.page-head",
+            "warning": "main .message >> nth=0",
+            "sort": "nav.segmented",
+            "table": ".table-wrap",
+        },
+    ),
     # The shots below change the throwaway database; they come last.
+    Shot(
+        "takedown",
+        _takedown,
+        {"contacts": ".table-wrap", "message": "main p.message", "use": "text=Use >> nth=0"},
+    ),
     Shot(
         "notice-approve",
         _notice,
@@ -275,8 +662,8 @@ SHOTS = [
     Shot(
         "acceptance-pending",
         _accept_request,
-        {"acceptance": "#acceptance-title >> xpath=.."},
-        scroll="aside",
+        {"acceptance": "aside section.card:has-text('Risk acceptance')"},
+        scroll="aside section.card:has-text('Risk acceptance')",
     ),
     Shot(
         "level3-approve",
@@ -300,7 +687,7 @@ def rect(page, selector: str):
     box = locator.bounding_box()
     if not box:
         return None
-    width, height = VIEWPORT["width"], VIEWPORT["height"]
+    width, height = page.viewport_size["width"], page.viewport_size["height"]
     x0, y0 = max(box["x"], 0), max(box["y"], 0)
     x1, y1 = min(box["x"] + box["width"], width), min(box["y"] + box["height"], height)
     if x1 <= x0 or y1 <= y0:
@@ -320,6 +707,10 @@ def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     manifest_path = OUT / "manifest.json"
     manifest = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
+    if not args.only:  # a full run forgets the shots that no longer exist
+        manifest = {
+            name: value for name, value in manifest.items() if name in {s.name for s in SHOTS}
+        }
     with sync_playwright() as playwright:
         browser = launch(playwright, args)
         context = browser.new_context(viewport=VIEWPORT, color_scheme="light")
@@ -327,6 +718,8 @@ def main() -> int:
         for shot in SHOTS:
             if args.only and shot.name not in args.only:
                 continue
+            size = dict(VIEWPORT, height=shot.height or VIEWPORT["height"])
+            page.set_viewport_size(size)
             if shot.before:
                 shot.before(page, args.base_url)
             url = shot.url(page, args.base_url) if callable(shot.url) else args.base_url + shot.url
@@ -345,15 +738,19 @@ def main() -> int:
             page.screenshot(path=str(OUT / f"{shot.name}.jpg"), type="jpeg", quality=82)
             marks = {key: rect(page, selector) for key, selector in shot.marks.items()}
             manifest[shot.name] = {
-                "width": VIEWPORT["width"],
-                "height": VIEWPORT["height"],
+                "width": size["width"],
+                "height": size["height"],
                 "marks": {key: value for key, value in marks.items() if value},
             }
+            if shot.name == "portfolio":
+                _back_to_admin(page)
             missing = [key for key, value in marks.items() if not value]
             print(
                 f"{shot.name}: {len(marks) - len(missing)} marks"
                 + (f", missing {missing}" if missing else "")
             )
+            # Written after every shot, so a failure later keeps the shots already taken.
+            manifest_path.write_text(json.dumps(manifest, indent=1, sort_keys=True) + "\n")
         browser.close()
     manifest_path.write_text(json.dumps(manifest, indent=1, sort_keys=True) + "\n")
     return 0

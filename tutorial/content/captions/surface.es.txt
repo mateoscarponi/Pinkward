@@ -1,9 +1,0 @@
-Superficie de ataque: todo lo tuyo que se ve desde internet, encontrado en registros públicos.
-
-Confirmados: nombres dentro de tus scopes probados, con sus direcciones.
-
-Los nombres fuera de tus scopes esperan acá como candidatos. Nunca se prueban.
-
-La búsqueda corre sola cada semana. Este botón la corre ahora.
-
-Services: cada puerta abierta a internet, con su dirección y puerto.

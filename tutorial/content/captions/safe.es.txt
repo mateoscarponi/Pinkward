@@ -1,7 +1,0 @@
-Las reglas firmadas terminan con límites que ninguna firma puede cambiar.
-
-Solo tus scopes probados. Nada de saturar, adivinar contraseñas ni forzar la entrada.
-
-Cada conexión queda registrada, y la parada de emergencia está siempre a un clic.
-
-Tu semana: mirá qué cambió y después avanzá con Fix first.

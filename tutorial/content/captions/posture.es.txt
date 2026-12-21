@@ -1,9 +1,0 @@
-Posture revisa lo básico que toda empresa necesita. Solo lee configuraciones públicas.
-
-El puntaje es la parte de chequeos aprobados. Una advertencia cuenta la mitad.
-
-Cada fila: qué se revisó, el resultado y lo primero que hay que arreglar.
-
-Algunos chequeos son de tu correo, otros de tus sitios web.
-
-Los chequeos corren todos los días. ¿Cambiaste algo? Correlos ahora.

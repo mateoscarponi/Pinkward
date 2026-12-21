@@ -1,10 +1,11 @@
-# Learn Pinkward: the first-run tutorial
+# Learn Pinkward: the tutorial
 
-A hands-on tour of every screen of Pinkward for people who have never used it and do not work in
-security. It runs on its own, offline, with the training company Saltmarsh Logistics: slides with
-spotlights on real screenshots, short captioned videos, guided simulations, quizzes, a glossary, a
-journey map, search, a printable cheat sheet, badges and "continue where you left off", in English
-and Spanish.
+A hands-on course on every screen of Pinkward for people who have never used it and do not work in
+security. It runs on its own, offline, with the practice company Saltmarsh Logistics: 32 short
+lessons in the six groups of the app's menu, each with slides that spotlight real screenshots, a
+captioned video, a guided simulation where one fits, a "Try it in Pinkward" button and a short
+check. It also has a five-minute tour, learning paths, a glossary, search, a printable summary,
+progress that survives a reload, and English and Spanish.
 
 ## Open it
 
@@ -12,17 +13,33 @@ and Spanish.
 python tutorial/serve.py           # http://127.0.0.1:8768/
 ```
 
-Run Pinkward next to it (`python manage.py runlocal`, http://localhost:8765/) so the "Try it in
-Pinkward" buttons open your own copy. In local mode the application's header shows a **Learn**
-link to the tutorial; elsewhere set `TUTORIAL_URL`.
+Run Pinkward next to it (`python manage.py runlocal`, http://localhost:8765/). In local mode every
+page of the app has a **Tutorial** button in its header that opens the lesson for that screen
+(`core/tutorial.py`), and the first pages show a card that starts the five-minute tour. Elsewhere,
+set `TUTORIAL_URL` to wherever the tutorial is served. The "Try it in Pinkward" buttons open the
+same screen in your own copy.
+
+## What is inside
+
+| Route | View |
+|-------|------|
+| `#/` | Start: what is new, the learning paths, "continue where you left off" and progress |
+| `#/tour` | The five-minute tour |
+| `#/course` | Every lesson, in the six groups and colours of the app's menu |
+| `#/g/<group>` | One group, and its module check |
+| `#/l/<lesson>/<slide>` | A lesson: slides, video, simulation, "Try it in Pinkward", check |
+| `#/q/<group>` | The module check of a group |
+| `#/glossary` | Every term, searchable; terms in the lessons open a short definition |
+| `#/print` | A printable summary of every lesson |
+| `#/next` | What to do next with your own organization |
 
 ## Files
 
 | Path | Contents |
 |------|----------|
 | `index.html`, `assets/` | The page, its styles, scripts and fonts (no third-party code) |
-| `content/en/`, `content/es/` | Course, glossary and simulations as JSON: edit text here |
-| `content/captions/` | Captions, chapters and transcripts of every video |
+| `content/en/`, `content/es/` | Course, glossary and simulations as JSON: edit text here (the interface's own words are in `assets/js/ui.js`) |
+| `content/captions/` | Captions, chapters and transcripts of every video, in both languages |
 | `media/captures/` | Screenshots and the regions the spotlights use (`manifest.json`) |
 | `media/video/` | Videos (WebM) and their posters |
 | `scripts/` | Preview server, capture and recording scripts, documentation builder |
@@ -39,16 +56,22 @@ python -m playwright install chromium ffmpeg        # or use an installed Chrome
 
 python tutorial/scripts/preview_server.py           # a throwaway Pinkward on port 8767
 .venv-tutorial/Scripts/python tutorial/scripts/capture/capture.py
-.venv-tutorial/Scripts/python tutorial/scripts/record/record_all.py
+.venv-tutorial/Scripts/python tutorial/scripts/record/record_all.py            # or name a few videos
 python tutorial/scripts/build_docs.py               # check content, write CURRICULUM and COVERAGE
 ```
 
+The recorder needs Playwright's ffmpeg (`python -m playwright install ffmpeg`) to encode the videos.
 Set `PLAYWRIGHT_CHANNEL=chrome` (or `msedge`) to record with an installed browser instead of
-Playwright's Chromium. Screenshots and videos use the app's light theme. The preview server starts
-from a new database every time: restart it between the screenshots and the videos, so each run
-finds the state it expects. Screenshots and videos that start a test or a retest need the training
-testing window, 08:00–18:00 UTC. The scripts
-only use the training organization and never press anything that would contact a real domain.
+Playwright's Chromium. Screenshots and videos use the app's light theme at 1920×1080. The preview
+server starts from a new database every time, or from a copy of yours with `--from-db`, and never
+touches the original: restart it between the screenshots and the videos, so each run finds the
+state it expects. Videos that start a test or a retest need the training testing window,
+08:00–18:00 UTC.
 
-Each video weighs 2–5 MB (about 50 MB in all); they are kept in the repository with their
-posters, captions and transcripts. A video that has not been recorded yet shows its poster and how to record it.
+The scripts only use the practice organizations, whose discovery, checks, contact lookups, cloud
+account, assistant and integrations answer from recordings or documentation addresses. They never
+press anything that would reach a real domain or address, and a warning they send goes to a
+reserved example address printed on the preview server's console.
+
+Each video weighs 2–5 MB; they are kept in the repository with their posters, captions and
+transcripts. A video that has not been recorded yet shows its poster and how to record it.

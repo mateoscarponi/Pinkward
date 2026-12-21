@@ -1,7 +1,0 @@
-IT dice que el Escritorio remoto ya está cerrado. Demostralo.
-
-El retest vuelve a probar solo ese servicio, dentro de tus reglas firmadas.
-
-No responde: queda Verified fixed y la prueba se guarda.
-
-Queda cerrado, y los problemas que empeoraba vuelven a bajar.

@@ -45,6 +45,8 @@ def organization_list(request):
             "memberships": memberships,
             "grants": grants,
             "is_consultant": consultant_for(request.user) is not None,
+            "has_training": any(m.organization.is_training for m in memberships)
+            or any(g.organization.is_training for g in grants),
         },
     )
 

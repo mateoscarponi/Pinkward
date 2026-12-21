@@ -1,47 +1,66 @@
-"""Video 11: show management and auditors (report, frameworks, evidence pack, audit log)."""
+"""Video: the summary report (the score and its parts, how it moved, the exports).
+
+The script points at the export buttons without downloading anything.
+"""
 
 from _shared import ORG, Beat, record
 
 BEATS = [
     Beat(
-        "A report for management: the score, its trend and the top risks.",
-        "Un reporte para la dirección: el puntaje, su tendencia y los riesgos principales.",
-        [("goto", f"{ORG}/reports/"), ("point", "main section >> nth=0")],
-        chapter=("The report", "El reporte"),
+        "One page with your security score, your top risks and your progress, ready to print.",
+        "Una página con tu puntaje de seguridad, tus riesgos principales y tu avance, lista para imprimir.",
+        [("goto", f"{ORG}/reports/"), ("point", "header.page-head")],
+        chapter=("Your security score", "Tu puntaje de seguridad"),
         poster=True,
+        hold=5.0,
     ),
     Beat(
-        "The score: exposure counts 50, basic checks 30 and alarms 20.",
-        "El puntaje: la exposición vale 50, los chequeos básicos 30 y las alarmas 20.",
+        "A score from 0 to 100. It only compares you with yourself.",
+        "Un puntaje de 0 a 100. Solo te compara con vos mismo.",
+        [("point", ".report-score")],
+    ),
+    Beat(
+        "Three parts: how hidden you are, your settings, and alarms that work.",
+        "Tres partes: qué tan oculto estás, tus ajustes y las alarmas que funcionan.",
+        [("point", "main ul.cards >> nth=0")],
+        hold=4.8,
+    ),
+    Beat(
+        "How hidden starts at 100. Each open problem takes points away.",
+        "Qué tan oculto empieza en 100. Cada problema abierto le resta puntos.",
+        [("point", "main ul.cards + p.help >> nth=0")],
+        hold=4.6,
+    ),
+    Beat(
+        "How the score moved, day by day.",
+        "Cómo cambió el puntaje, día por día.",
         [("scroll", "text=How the score moved"), ("point", "main .table-wrap >> nth=0")],
+        chapter=("How it moved", "Cómo cambió"),
     ),
     Beat(
-        "Your work also counts as evidence for standards like NIST CSF and the CIS Controls.",
-        "Tu trabajo también cuenta como evidencia para estándares como NIST CSF y los CIS Controls.",
-        [
-            ("scroll", "text=NIST Cybersecurity Framework 2.0"),
-            ("point", "main .table-wrap >> nth=2"),
-        ],
-        hold=4,
-        chapter=("Standards", "Estándares"),
+        "Fix these first, each one linked to known security standards.",
+        "Fix these first, cada uno vinculado a estándares de seguridad conocidos.",
+        [("scroll", "text=Fix these first"), ("point", "main .table-wrap >> nth=1")],
+        hold=4.6,
     ),
     Beat(
-        "Download the data, or the evidence pack for your auditor.",
-        "Bajá los datos, o el paquete de evidencia para tu auditor.",
-        [("top", ""), ("point", "header .actions")],
-        chapter=("Evidence pack", "Paquete de evidencia"),
+        "Export spreadsheets, a data file, or the evidence pack for your auditor.",
+        "Exportá planillas, un archivo de datos o el paquete de evidencia para tu auditor.",
+        [("top", None), ("point", "header.page-head .actions")],
+        chapter=("Files for auditors", "Archivos para auditores"),
+        hold=4.8,
     ),
     Beat(
-        "The audit log records every action. Any change to it shows.",
-        "El log de auditoría registra cada acción. Cualquier cambio se nota.",
-        [("goto", f"{ORG}/reports/audit"), ("point", "main section >> nth=0")],
-        hold=4,
-        chapter=("Audit log", "Auditoría"),
+        "The evidence pack is a ZIP with a fingerprint of each file, so any change shows.",
+        "El paquete de evidencia es un ZIP con una huella de cada archivo: cualquier cambio se nota.",
+        [("point", "header.page-head .actions a:has-text('Evidence pack')")],
+        hold=5.0,
     ),
     Beat(
-        "Metrics count fixed and accepted apart. Accepting is not fixing.",
-        "Las métricas cuentan arreglados y aceptados por separado. Aceptar no es arreglar.",
-        [("goto", f"{ORG}/metrics/"), ("point", "ul.cards")],
+        "To save the page as a PDF, use your browser's print dialog.",
+        "Para guardar la página como PDF, usá el diálogo de impresión del navegador.",
+        [("clear", None)],
+        hold=4.0,
     ),
 ]
 

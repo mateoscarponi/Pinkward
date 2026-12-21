@@ -2,8 +2,8 @@
 
 Recording the tutorial's videos clicks real buttons: it accepts risks, retests findings and signs
 rules of engagement. This script keeps that away from the database you use every day. It starts
-``manage.py runlocal`` on a loopback port (8767 by default) with ``DATABASE_URL`` pointing at a
-database of its own:
+``runlocal`` (through ``preview_app.py``) on a loopback port (8767 by default) with
+``DATABASE_URL`` pointing at a database of its own:
 
 * by default a new, empty one, which ``runlocal`` fills with both training scenarios, exactly what
   a person sees the first time they run Pinkward;
@@ -11,19 +11,25 @@ database of its own:
   that is running on the original does not matter). The original is only read.
 
 Every start begins from a fresh copy, so each recording sees the same state. Training
-organizations answer discovery, posture checks and search-engine lookups from recordings; the
-recording scripts never use the actions that would contact a real domain.
+organizations answer discovery, posture checks, network checks and safe-test probes from
+recordings or documentation addresses; the recording scripts never use the actions that would
+contact a real domain, and the preview refuses any connection that would leave this computer.
+
+Tests and retests need the training rules' window, 08:00 to 18:00 UTC. ``--any-hour`` signs those
+rules again, only in the throwaway database, so that they allow tests at the current hour.
 
 Usage (from the repository root, with the project's virtual environment):
 
     python tutorial/scripts/preview_server.py
-    python tutorial/scripts/preview_server.py --from-db db.sqlite3 --workdir /tmp/pw-preview
+    python tutorial/scripts/preview_server.py --any-hour
+    python tutorial/scripts/preview_server.py --from-db db.sqlite3 --workdir /tmp/bw-preview
 """
 
 from __future__ import annotations
 
 import argparse
 import os
+import secrets
 import shutil
 import sqlite3
 import subprocess
@@ -56,6 +62,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--port", type=int, default=8767, help="loopback port (default 8767)")
     parser.add_argument("--from-db", type=Path, help="copy this database instead of a new one")
     parser.add_argument("--workdir", type=Path, help="folder for the copy (default: a new one)")
+    parser.add_argument(
+        "--any-hour",
+        action="store_true",
+        help="sign the training rules again so tests are allowed now, whatever the hour",
+    )
     args = parser.parse_args(argv)
 
     workdir = args.workdir or Path(tempfile.mkdtemp(prefix="pinkward-preview-"))
@@ -64,13 +75,14 @@ def main(argv: list[str] | None = None) -> int:
     env["DATABASE_URL"] = "sqlite:///" + quote(database.resolve().as_posix())
     env.setdefault("DJANGO_ENV", "development")
     env.setdefault("LOCAL_MODE", "true")
+    if args.from_db is None:  # a copy keeps the key of its .env: what it holds is sealed with it
+        env.setdefault("DJANGO_SECRET_KEY", secrets.token_urlsafe(50))
     print(f"Throwaway database: {database}", flush=True)
     command = [
         sys.executable,
-        str(REPOSITORY / "manage.py"),
-        "runlocal",
+        str(Path(__file__).with_name("preview_app.py")),
         f"127.0.0.1:{args.port}",
-        "--noreload",
+        *(["--any-hour"] if args.any_hour else []),
     ]
     try:
         return subprocess.call(command, cwd=REPOSITORY, env=env)  # noqa: S603 (fixed command)

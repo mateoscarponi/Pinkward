@@ -1,9 +1,0 @@
-Cada hallazgo explica su lugar en la lista. Este gateway VPN es el número 2.
-
-Cuatro preguntas suman puntos, hasta 7. Más puntos, más urgente.
-
-Los atacantes ya usan su falla (la lista KEV): 2 puntos.
-
-EPSS no suma puntos. Solo ordena hallazgos de la misma prioridad.
-
-Un panel de administración en la misma dirección lo empeora. Eso es una cadena de exposición.

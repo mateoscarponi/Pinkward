@@ -62,8 +62,12 @@ def scope_url(page, base: str, value: str, section: str = "scopes") -> str:
 
 
 def act_as(page, name: str) -> None:
-    """Switch the local session to "Local admin" or "Second admin" if it is not already."""
-    button = page.locator("form.local-switch button")
-    if button.count() and button.inner_text().strip() == f"Act as {name}":
-        button.click()
+    """Switch the local session to "Local admin", "Second admin" or "Consultant".
+
+    The header shows one button for each person the session is not; none for the current one.
+    Switching to the consultant lands on the portfolio.
+    """
+    button = page.locator(f'form.local-switch button[title="Act as {name}"]')
+    if button.count():
+        button.first.click()
         page.wait_for_load_state()

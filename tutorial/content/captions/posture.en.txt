@@ -1,9 +1,0 @@
-Posture checks the basics every company needs. It only reads public settings.
-
-The score is the share of checks passed. A warning counts half.
-
-Each row: what was checked, the result, and the first thing to fix.
-
-Some checks are about your email, others about your websites.
-
-Checks run every day. Changed something? Run them now.

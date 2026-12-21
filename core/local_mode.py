@@ -414,7 +414,8 @@ def start_schedule() -> threading.Thread:
 
 
 def start_tutorial(stdout=None) -> threading.Thread | None:
-    """Serve the tutorial (``tutorial/serve.py``) next to the platform, so the Learn link works.
+    """Serve the tutorial (``tutorial/serve.py``) next to the platform, so the Tutorial button
+    works.
 
     Only when ``TUTORIAL_URL`` points at this computer. If its port is already taken (the
     tutorial is running on its own, for example) nothing is started.

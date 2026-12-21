@@ -20,6 +20,7 @@ All notable changes to this project are documented here. The format follows
 
 - The application and the tutorial have the look of the site: cream paper, ink, serif headings,
   square corners and one burgundy accent. Colour is left for what needs your attention.
+- The tutorial's screenshots and videos were made again with this look.
 - The menu shows one group at a time and marks where you are. *People and sign-in* has its own group,
   and what you use less is under *More* in the top bar.
 - Every page links to the project's site and its code (`SITE_URL` and `REPOSITORY_URL`; in local mode

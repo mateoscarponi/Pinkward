@@ -1,37 +1,37 @@
 WEBVTT
 
 1
-00:00:00.586 --> 00:00:07.228
+00:00:00.599 --> 00:00:07.054
 Open services: the programs on your machines that anyone on the internet can reach.
 
 2
-00:00:07.228 --> 00:00:12.939
+00:00:07.054 --> 00:00:12.849
 Most urgent first: where it answers, what it is, and when it was last seen.
 
 3
-00:00:12.939 --> 00:00:18.688
+00:00:12.849 --> 00:00:18.608
 Like this database: anyone who reaches it could read or change its data.
 
 4
-00:00:18.688 --> 00:00:25.742
+00:00:18.608 --> 00:00:25.854
 Its page shows the problems found on it, with their priority.
 
 5
-00:00:25.742 --> 00:00:31.063
+00:00:25.854 --> 00:00:31.236
 And what the internet saw: when, and from which source.
 
 6
-00:00:31.063 --> 00:00:38.042
+00:00:31.236 --> 00:00:38.284
 Tell Pinkward how critical it is, and its problems are sorted again.
 
 7
-00:00:38.042 --> 00:00:43.348
+00:00:38.284 --> 00:00:43.587
 Don't leave it empty. Safety-critical equipment moves up.
 
 8
-00:00:43.348 --> 00:00:49.051
+00:00:43.587 --> 00:00:49.371
 An administrator can record a protection already in place. That lowers the priority.
 
 9
-00:00:49.051 --> 00:00:54.751
+00:00:49.371 --> 00:00:55.161
 A trap you set on purpose? Tick this box, and it is left out of problems.

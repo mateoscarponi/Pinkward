@@ -1,37 +1,37 @@
 WEBVTT
 
 1
-00:00:00.601 --> 00:00:06.996
+00:00:00.563 --> 00:00:07.106
 Un simulacro revisa que tus alarmas de verdad suenen, como un simulacro de incendio.
 
 2
-00:00:06.996 --> 00:00:12.754
+00:00:07.106 --> 00:00:12.945
 Tres números: trucos detectados, trucos con alarma y el tiempo habitual hasta la alerta.
 
 3
-00:00:12.754 --> 00:00:19.559
+00:00:12.945 --> 00:00:20.003
 Una fila por servicio que podés probar, con la regla de alarma que debería saltar.
 
 4
-00:00:19.559 --> 00:00:25.376
+00:00:20.003 --> 00:00:25.789
 Un Synthetic log event no manda tráfico: solo una línea falsa para tu alarma.
 
 5
-00:00:25.376 --> 00:00:33.849
+00:00:25.789 --> 00:00:34.409
 Después contale a Pinkward qué pasó: Alert received, o No alert.
 
 6
-00:00:33.849 --> 00:00:41.091
+00:00:34.409 --> 00:00:42.822
 Mide cuánto tardó la alarma, y cuenta el truco como detectado.
 
 7
-00:00:41.091 --> 00:00:48.333
+00:00:42.822 --> 00:00:50.161
 Esta tabla muestra qué trucos detectan tus alarmas, cuáles no y cuáles nunca se probaron.
 
 8
-00:00:48.333 --> 00:00:54.774
+00:00:50.161 --> 00:00:57.043
 Tu sistema de alarmas también puede confirmar los simulacros solo, con un mensaje firmado.
 
 9
-00:00:54.774 --> 00:00:58.780
+00:00:57.043 --> 00:01:01.459
 Respondé cada simulacro. Después de 24 horas, sin respuesta cuenta como no detectado.

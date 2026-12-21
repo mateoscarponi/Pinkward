@@ -1,33 +1,33 @@
 WEBVTT
 
 1
-00:00:00.584 --> 00:00:08.878
+00:00:00.578 --> 00:00:09.011
 Cada problema explica su lugar en la lista. Este es el número 1.
 
 2
-00:00:08.878 --> 00:00:14.394
+00:00:09.011 --> 00:00:14.620
 Cuatro preguntas suman puntos, hasta 7. Más puntos, más urgente.
 
 3
-00:00:14.394 --> 00:00:19.749
+00:00:14.620 --> 00:00:23.256
 Los atacantes ya usan su falla: eso solo suma 2 puntos.
 
 4
-00:00:19.749 --> 00:00:25.456
+00:00:23.256 --> 00:00:31.649
 Abierto, fácil de automatizar, alto impacto humano: 7 de 7 puntos. Immediate.
 
 5
-00:00:25.456 --> 00:00:31.197
+00:00:31.649 --> 00:00:39.945
 La probabilidad de ataque no suma puntos. Solo ordena problemas de igual prioridad.
 
 6
-00:00:31.197 --> 00:00:36.915
+00:00:39.945 --> 00:00:46.814
 Grupos de ransomware usan esta misma falla, y eso la empeora. Eso es una cadena.
 
 7
-00:00:36.915 --> 00:00:42.237
+00:00:46.814 --> 00:00:53.893
 También un acceso de proveedor que ya tendría que haber terminado.
 
 8
-00:00:42.237 --> 00:00:46.850
+00:00:53.893 --> 00:00:59.044
 Una cadena solo sube una prioridad, nunca la baja. Dos listas públicas la actualizan cada día.

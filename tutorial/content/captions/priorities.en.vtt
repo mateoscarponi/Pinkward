@@ -1,33 +1,33 @@
 WEBVTT
 
 1
-00:00:00.584 --> 00:00:08.878
+00:00:00.578 --> 00:00:09.011
 Every problem explains its place in the list. This one is number 1.
 
 2
-00:00:08.878 --> 00:00:14.394
+00:00:09.011 --> 00:00:14.620
 Four questions add points, up to 7. More points, sooner to fix.
 
 3
-00:00:14.394 --> 00:00:19.749
+00:00:14.620 --> 00:00:23.256
 Attackers already use its flaw: that alone adds 2 points.
 
 4
-00:00:19.749 --> 00:00:25.456
+00:00:23.256 --> 00:00:31.649
 Open, easy to automate, high human impact: 7 of 7 points. Immediate.
 
 5
-00:00:25.456 --> 00:00:31.197
+00:00:31.649 --> 00:00:39.945
 The chance of attack adds no points. It only sorts problems of equal priority.
 
 6
-00:00:31.197 --> 00:00:36.915
+00:00:39.945 --> 00:00:46.814
 Ransomware groups use this same flaw, and that makes it worse. That is a chain.
 
 7
-00:00:36.915 --> 00:00:42.237
+00:00:46.814 --> 00:00:53.893
 So does a vendor access that should have ended.
 
 8
-00:00:42.237 --> 00:00:46.850
+00:00:53.893 --> 00:00:59.044
 A chain only raises a priority, never lowers it. Two public lists update it daily.

@@ -1,61 +1,61 @@
 WEBVTT
 
 1
-00:00:00.584 --> 00:00:06.570
+00:00:00.611 --> 00:00:07.167
 Find my networks looks for blocks of internet addresses that may be yours.
 
 2
-00:00:06.570 --> 00:00:12.040
+00:00:07.167 --> 00:00:12.754
 They come from your own addresses, in public records. Nothing is sent to them.
 
 3
-00:00:12.040 --> 00:00:17.424
+00:00:12.754 --> 00:00:18.239
 A block shared by many customers, like a hosting company's, is never added.
 
 4
-00:00:17.424 --> 00:00:21.750
+00:00:18.239 --> 00:00:22.691
 This one may be yours. Open it to check.
 
 5
-00:00:21.750 --> 00:00:27.622
+00:00:22.691 --> 00:00:28.652
 Public records show who registered it and who carries it.
 
 6
-00:00:27.622 --> 00:00:32.921
+00:00:28.652 --> 00:00:34.045
 Check and add proves it only if four things hold right now.
 
 7
-00:00:32.921 --> 00:00:38.320
+00:00:34.045 --> 00:00:39.549
 Press Check and add. In a practice organization, the answers are recorded.
 
 8
-00:00:38.320 --> 00:00:45.351
+00:00:39.549 --> 00:00:46.721
 All four hold: small enough, not shared, registered to you, names lead home.
 
 9
-00:00:45.351 --> 00:00:50.682
+00:00:46.721 --> 00:00:52.070
 Its addresses point back to your own verified domains. Nobody else can do that.
 
 10
-00:00:50.682 --> 00:00:55.982
+00:00:52.070 --> 00:00:58.454
 Now it is a verified network. Sign its rules before any test.
 
 11
-00:00:55.982 --> 00:01:03.177
+00:00:58.454 --> 00:01:05.917
 Inside a verified network, Pinkward also looks for services nobody listed.
 
 12
-00:01:03.177 --> 00:01:08.523
+00:01:05.917 --> 00:01:11.577
 It knocks gently on a few addresses at a time, only inside your signed hours.
 
 13
-00:01:08.523 --> 00:01:15.249
+00:01:11.577 --> 00:01:18.482
 Each run continues where the last one stopped.
 
 14
-00:01:15.249 --> 00:01:21.331
+00:01:18.482 --> 00:01:24.706
 An earlier run found a build server that nobody had listed.
 
 15
-00:01:21.331 --> 00:01:27.310
+00:01:24.706 --> 00:01:30.801
 Find its owner. Then turn it off, or add it to your inventory.

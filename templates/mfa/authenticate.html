@@ -5,6 +5,7 @@
 <section class="auth card">
   <h1>One more step</h1>
   {% if js_data.request_options.publicKey.allowCredentials %}
+    <p class="muted">Your password was right. Now show something only you have.</p>
     {{ webauthn_form.credential.errors }}
     {% include "mfa/webauthn/_use.html" with label="Use a passkey" %}
     <h2>Or type a code</h2>

@@ -221,7 +221,7 @@ button.ghost, .button.ghost { border-color: transparent; color: var(--text-2); }
 button.danger, .button.danger { background: var(--red-solid); color: #ffffff; }
 button.danger:hover, .button.danger:hover { background: var(--red); }
 button.small, .button.small { height: 30px; padding: 0 11px; font-size: 12.5px; }
-.link-button { height: auto; padding: 0; border: 0; background: none; color: var(--text-2); font: inherit; font-size: 13.5px; text-decoration: none; }
+.link-button { height: auto; margin: 0; padding: 0; border: 0; background: none; color: var(--text-2); font: inherit; font-size: 13.5px; text-decoration: none; }
 .link-button:hover { color: var(--text); background: none; }
 .toolbar { display: flex; gap: 8px 16px; flex-wrap: wrap; align-items: center; margin: 12px 0; }
 
@@ -245,6 +245,7 @@ form div:has(> input[type="checkbox"]) > label { margin: 0; flex: 1; font-weight
 form div:has(> input[type="checkbox"]) > .helptext { flex-basis: 100%; padding-left: 26px; }
 form .helptext { margin: -2px 0 6px; }
 form button[type="submit"]:last-child, form > .button:last-child { margin-top: 16px; }
+.inline-form button.link-button[type="submit"]:last-child { margin-top: 0; }
 .form-card button[type="submit"] { margin-top: 18px; }
 .narrow { max-width: 30rem; }
 .form-errors, .errorlist { color: var(--red); font-size: 13px; }

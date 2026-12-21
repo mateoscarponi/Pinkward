@@ -66,6 +66,8 @@ controls:
       - known-vulnerability
       - "change:end-of-support"
       - "check:headers"
+      - "change:page-script-new"
+      - "change:page-tampered"
       - "check:spf"
       - "check:dkim"
       - "check:dmarc"

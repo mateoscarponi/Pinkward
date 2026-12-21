@@ -27,6 +27,12 @@ decision record where there is one; [`design.md`](design.md) describes the archi
   paste the answer, and Pinkward tells you which addresses and phone numbers are not yours, and
   which names nobody owns yet, so an attacker could register them. It calls no AI service and keeps
   none of the text. A wrong name can be watched like any look-alike domain.
+- **Reads your own web pages for changes you did not make.** Choose up to ten pages. Once a day it
+  asks for each one as an ordinary visitor, as one that comes from a search and like a search engine,
+  always with its own name, and looks for links and spam in hidden parts, visits sent elsewhere and
+  hidden orders for AI assistants. It lists the scripts of each page, asks who answers for them and
+  why, and warns when a new one appears or an integrity hash changes, as PCI DSS asks for payment
+  pages. It never contacts the sites your pages use, and it says what it cannot see.
 - **Looks at the names of the packages in your software.** Upload `requirements.txt`,
   `pyproject.toml`, `poetry.lock`, `uv.lock`, `package.json` or `package-lock.json` and see names
   nobody has published (made up, or private and unprotected), private names a stranger could take

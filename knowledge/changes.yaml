@@ -10,6 +10,7 @@
 # check's own fix. The loader (knowledge/changes.py) rejects any other key or placeholder.
 # A look-alike domain (ADR 0010) uses {name} for the look-alike and {before} for your domain.
 # The DMARC types (ADR 0012) use {name} for the domain the reports are about.
+# The web page types (ADR 0024) use {name} for the page's address, as a person typed it.
 # The vendor access types (ADR 0018) use {name} for the vendor and {date} for the end date or the
 # day the review was due.
 version: 1
@@ -484,6 +485,72 @@ changes:
         url: https://www.pcisecuritystandards.org/standards/pci-dss/
       - title: "CIS Critical Security Control 15: Service Provider Management"
         url: https://www.cisecurity.org/controls/service-provider-management
+
+  page-tampered:
+    name: Signs that somebody changed your web page
+    summary: >
+      The page has links, text or orders for AI assistants that a visitor does not see, or it sends
+      some visits to another site. Whoever breaks into a site often does this to push other pages up
+      in search results without the owner noticing. It can also be something of yours: the list
+      shows each sign so that you can tell. One finding per page (ADR 0024).
+    exploitation: {level: active, evidence: [R38.2, R38.3]}
+    automatable: true
+    human_impact: medium
+    attack: {techniques: [T1608.006, T1190], mitigations: [M1051, M1026]}
+    frameworks: {csf: [ID.RA-03], cis: [16]}
+    remediation:
+      - title: Look at each sign and say if it is yours
+        detail: >
+          Open Your web pages and go through the list for {name} with whoever keeps the site. Mark
+          what is yours, with who answers for it, and what should not be there.
+      - title: If something is not yours, find how they got in
+        detail: >
+          Removing the text is not enough: whoever wrote it can usually write again. Keep a copy of
+          the site first. Then look for administrators you do not know and for files that changed
+          lately, change every password of the site and its hosting, and update the site and all
+          its add-ons.
+      - title: Clean it and check it from outside
+        detail: >
+          Restore a copy from before the change, or reinstall the site's software and its add-ons
+          from their makers. Then look at the page with the URL inspection of Google Search
+          Console, which shows what the search engine really gets. The finding closes when two
+          readings, a day apart, no longer see the signs.
+    references:
+      - title: "Google Search: spam policies on hacked content, cloaking and hidden links"
+        url: https://developers.google.com/search/docs/essentials/spam-policies
+      - title: "web.dev: Fix the cloaked keywords and links hack"
+        url: https://web.dev/articles/fix-the-cloaked-keywords-hack
+
+  page-script-new:
+    name: Script in your web page that nobody approved
+    summary: >
+      Your page now loads a script that was not there when somebody last looked, or one you said
+      should not be there. A script can read everything a visitor types in the page, card numbers
+      and passwords included. One finding per page (ADR 0024).
+    exploitation: {level: public, evidence: [R39.3]}
+    automatable: true
+    human_impact: medium
+    attack: {techniques: [T1195.002, T1189], mitigations: [M1021, M1051]}
+    frameworks: {csf: [ID.AM-02], cis: [16]}
+    remediation:
+      - title: Find out who added it
+        detail: >
+          Open Your web pages and ask whoever keeps {name} about each new line: what the script
+          does, who added it and when.
+      - title: Approve it with a reason, or take it out
+        detail: >
+          If the page needs it, write who answers for it and why. If nobody can say, remove it. On
+          a page that takes payments, remove it first and ask afterwards.
+      - title: Tie it to its exact content
+        detail: >
+          If the maker publishes a fixed version, add its integrity hash (Subresource Integrity),
+          so the browser refuses it if it changes. Better still, serve a copy from your own site
+          and allow only the scripts you know with a Content Security Policy.
+    references:
+      - title: "MDN: Subresource Integrity"
+        url: https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity
+      - title: "PCI Security Standards Council: payment page security and preventing e-skimming"
+        url: https://blog.pcisecuritystandards.org/new-information-supplement-payment-page-security-and-preventing-e-skimming
 
   check-regressed:
     name: A posture check got worse

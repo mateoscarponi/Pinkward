@@ -708,12 +708,15 @@ def test_the_training_scenario_has_a_week_of_monitoring(make_user):
     assert cloud.count() == 7  # what the recorded AWS account exposes (ADR 0014)
     register = change_findings(org).filter(fingerprint_id__startswith="change:vendor-access-")
     assert register.count() == 2  # what the vendor access register shows (ADR 0018)
+    pages = change_findings(org).filter(fingerprint_id__startswith="change:page-")
+    assert pages.count() == 2  # what the recorded web pages show (ADR 0024)
     titles = set(
         change_findings(org)
         .exclude(pk__in=lookalikes)
         .exclude(pk__in=mail)
         .exclude(pk__in=cloud)
         .exclude(pk__in=register)
+        .exclude(pk__in=pages)
         .values_list("title", flat=True)
     )
     assert titles == {

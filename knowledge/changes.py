@@ -54,10 +54,13 @@ TYPES = (
     "end-of-support",
     "vendor-access-expired",
     "vendor-access-unreviewed",
+    "page-tampered",
+    "page-script-new",
 )
 # Types with one finding per subject on the same asset: the key ends with the subject's id, as
 # ``change:lookalike-domain:42`` (ADR 0010), ``change:dmarc-spoofing:7`` for a verified domain
-# (ADR 0012) or ``change:vendor-access-expired:5`` for a vendor access (ADR 0018).
+# (ADR 0012), ``change:vendor-access-expired:5`` for a vendor access (ADR 0018) or
+# ``change:page-tampered:3`` for a web page (ADR 0024).
 PER_SUBJECT = frozenset(
     {
         "lookalike-domain",
@@ -65,6 +68,8 @@ PER_SUBJECT = frozenset(
         "dmarc-sender-failing",
         "vendor-access-expired",
         "vendor-access-unreviewed",
+        "page-tampered",
+        "page-script-new",
     }
 )
 # Types that follow a record people keep, the vendor access register (ADR 0018): no scan, check

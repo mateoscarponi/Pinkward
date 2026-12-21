@@ -37,6 +37,7 @@ SECTIONS = (
             ("What changed", "monitoring:changes", "monitoring", ()),
             ("Look-alike domains", "lookalikes:list", "lookalikes", ()),
             ("What AI assistants say", "brandaudit:overview", "brandaudit", ()),
+            ("Your web pages", "pages:overview", "pages", ()),
             ("Package names", "packages:overview", "packages", ()),
             ("Leaked passwords", "leaks:overview", "leaks", ()),
             ("Cloud accounts", "cloud:overview", "cloud", ()),

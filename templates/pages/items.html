@@ -1,0 +1,18 @@
+<div class="table-wrap">
+  <table>
+    <caption class="visually-hidden">{{ caption }}</caption>
+    <thead><tr>{% if can_edit %}<th scope="col">Mark</th>{% endif %}<th scope="col">What</th><th scope="col">Where or which</th>{% if scripts %}<th scope="col">Tied to its content</th>{% endif %}<th scope="col">First seen</th><th scope="col">Whose it is</th></tr></thead>
+    <tbody>
+      {% for item in items %}
+        <tr>
+          {% if can_edit %}<td><input type="checkbox" name="item" value="{{ item.pk }}" aria-label="Mark {{ item.label }}"></td>{% endif %}
+          <th scope="row">{{ item.get_kind_display }}</th>
+          <td><code>{{ item.label }}</code>{% if item.excerpt %}<br><span class="muted small">{{ item.excerpt }}</span>{% endif %}</td>
+          {% if scripts %}<td>{% if item.kind == "script" or item.kind == "own-script" %}{% if item.integrity %}Yes, with a hash{% else %}No{% endif %}{% else %}Part of the page{% endif %}</td>{% endif %}
+          <td class="nowrap">{{ item.first_seen|date:"Y-m-d" }}</td>
+          <td>{% if item.decision == "ours" %}<span class="badge badge-ok">Ours</span> {{ item.owner }}: {{ item.reason }}<br><span class="muted small">{{ item.decided_by|default:"Somebody" }}, {{ item.decided_at|date:"Y-m-d" }}</span>{% elif item.decision == "wrong" %}<span class="badge badge-fail">Should not be there</span>{% if item.reason %} {{ item.reason }}{% endif %}<br><span class="muted small">{{ item.decided_by|default:"Somebody" }}, {{ item.decided_at|date:"Y-m-d" }}</span>{% elif item.hash_changed %}<span class="badge badge-warn">Its hash changed</span> Approve it again{% elif item.is_alarm %}<span class="badge badge-fail">{% if item.is_new %}New{% else %}Suspicious{% endif %}</span>{% else %}<span class="badge badge-warn">Not known</span>{% endif %}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

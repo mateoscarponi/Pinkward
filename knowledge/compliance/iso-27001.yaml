@@ -76,7 +76,7 @@ controls:
     evidence: ["check:headers", "change:name-servers-changed", "change:mail-servers-changed"]
   - id: A.8.16
     title: Watch networks and systems for unusual behaviour
-    evidence: [drill, "change:dmarc-spoofing"]
+    evidence: [drill, "change:dmarc-spoofing", "change:page-tampered"]
   - id: A.8.20
     title: Secure and control networks and the devices on them
     evidence: [service, "change:cloud-firewall-open"]
@@ -91,7 +91,7 @@ controls:
     evidence: ["check:tls", "check:caa", "check:mta_sts", "change:certificate-expiring"]
   - id: A.8.26
     title: Set security requirements for applications
-    evidence: ["check:headers"]
+    evidence: ["check:headers", "change:page-script-new"]
   - id: A.8.32
     title: Make changes through change management
     evidence: ["change:name-servers-changed", "change:mail-servers-changed"]

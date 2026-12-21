@@ -134,6 +134,7 @@ class TestRun(models.Model):
         RETEST = "retest", "Retest of one finding"
         SWEEP = "sweep", "Check of a whole network"
         RECHECK = "recheck", "New look after a CISA alert"
+        PAGES = "pages", "Reading of your web pages"
 
     organization = models.ForeignKey(
         Organization, on_delete=models.CASCADE, related_name="test_runs"

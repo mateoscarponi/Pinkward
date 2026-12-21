@@ -81,6 +81,7 @@ INSTALLED_APPS = [
     "disclosure",
     "packages",
     "leaks",
+    "pages",
 ]
 
 MIDDLEWARE = [
@@ -561,6 +562,11 @@ CELERY_BEAT_SCHEDULE = {
     # The own check of every verified network, a slice at a time, inside its window (ADR 0011).
     "check-verified-networks": {
         "task": "validation.check_networks",
+        "schedule": 60 * 60,
+    },
+    # The web pages people chose, once a day each, inside the signed hours (ADR 0024).
+    "check-web-pages": {
+        "task": "pages.check_due_pages",
         "schedule": 60 * 60,
     },
     # DMARC reports from the mailbox, when one is configured (ADR 0012).

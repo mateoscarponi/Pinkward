@@ -12,6 +12,7 @@ import base64
 import hashlib
 import re
 import ssl
+import time
 from dataclasses import dataclass, field
 from typing import NamedTuple
 
@@ -25,6 +26,7 @@ from .egress import EgressDenied, EgressGuard
 from .models import Level, Probe
 
 MAX_RESPONSE = 16 * 1024
+LONGEST_ANSWER = 20  # seconds, for a server that sends its answer drop by drop
 
 
 @dataclass
@@ -35,6 +37,7 @@ class HttpResponse:
     tls_version: str = ""
     tls_cipher: str = ""
     cert_sha256: str = ""
+    ended: bool = True  # False: we stopped reading before the server finished
 
     @property
     def title(self) -> str:
@@ -97,8 +100,12 @@ def http_request(
     action: str = "http",
     headers: dict[str, str] | None = None,
     protected: bool = False,
+    limit: int = MAX_RESPONSE,
+    note: str = "",
 ) -> HttpResponse:
-    """One GET request, no redirects, response capped at 16 KB."""
+    """One GET request, no redirects, response capped at ``limit`` bytes.
+
+    ``note`` follows the platform's own name in ``User-Agent`` and never replaces it (ADR 0006)."""
     if not path.startswith("/") or any(ch in path for ch in "\r\n "):
         raise ValueError("unsafe path")
     grant = guard.authorize(
@@ -109,7 +116,7 @@ def http_request(
     lines = [
         f"GET {path} HTTP/1.1",
         f"Host: {host}",
-        f"User-Agent: {settings.OUTBOUND_USER_AGENT}",
+        f"User-Agent: {settings.OUTBOUND_USER_AGENT} {note}".rstrip(),
         "Accept: */*",
         "Connection: close",
     ]
@@ -130,7 +137,9 @@ def http_request(
         sock.settimeout(4)
         sock.sendall(request)
         data = b""
-        while len(data) <= MAX_RESPONSE:
+        ended = False
+        deadline = time.monotonic() + LONGEST_ANSWER
+        while len(data) <= limit and time.monotonic() < deadline:
             try:
                 chunk = sock.recv(4096)
             except TimeoutError:
@@ -138,11 +147,12 @@ def http_request(
                     raise
                 break  # a stream that stays open: what it said first is enough
             if not chunk:
+                ended = True
                 break
             data += chunk
     finally:
         sock.close()
-    head, _, body = data[:MAX_RESPONSE].partition(b"\r\n\r\n")
+    head, _, body = data[:limit].partition(b"\r\n\r\n")
     status_line, *header_lines = head.decode("latin-1").split("\r\n")
     try:
         status = int(status_line.split()[1])
@@ -155,7 +165,7 @@ def http_request(
             parsed[name.strip().lower()] = value.strip()
     detail = f"HTTP {status}" + (f" over {tls_version} {tls_cipher}" if tls_version else "")
     guard.record(grant, Probe.Outcome.OPEN, action=action, level=level, detail=detail)
-    return HttpResponse(status, parsed, body, tls_version, tls_cipher, cert_sha256)
+    return HttpResponse(status, parsed, body, tls_version, tls_cipher, cert_sha256, ended)
 
 
 # Where a plain web request makes sense: the usual web ports, and those of the products in

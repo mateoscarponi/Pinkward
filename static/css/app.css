@@ -268,7 +268,7 @@ form .actions button[type="submit"], form .actions button[type="submit"]:last-ch
 .card + .card { margin-top: 12px; }
 .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
 .grid-2 { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
-.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; list-style: none; padding: 0; margin: 0 0 8px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; list-style: none; padding: 0; margin: 0 0 8px; }
 .tile { display: flex; flex-direction: column; gap: 2px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 15px 18px; color: inherit; text-decoration: none; transition: border-color 0.15s, transform 0.15s; }
 a.tile:hover { border-color: var(--line-2); transform: translateY(-1px); }
 .tile-label { font-size: 12.5px; color: var(--text-3); font-weight: 500; }
@@ -311,6 +311,9 @@ td code, li code { color: var(--text); }
 .row-link:hover { color: var(--accent-text); }
 .table-wrap form { margin: 0; }
 .table-wrap td form button, .table-wrap td form button[type="submit"]:last-child { margin: 0; }
+.table-wrap.tight th, .table-wrap.tight td { padding-inline: 10px; }
+.table-wrap.tight thead th { white-space: normal; vertical-align: bottom; }
+.table-wrap.tight tbody th { min-width: 9rem; }
 caption { text-align: left; }
 
 /* Badges and statuses -------------------------------------------------------------------------- */

@@ -49,7 +49,7 @@ LABELS = {
     "name_servers_changed": "Name servers",
     "mail_servers_changed": "Mail servers",
     "mail_servers_removed": "Mail servers",
-    "issuer_added": "New certificate company",
+    "issuer_added": "New issuer",
     "host_added": "New host",
     "dns_changed": "DNS change",
     "host_removed": "Gone",

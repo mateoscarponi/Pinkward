@@ -21,8 +21,19 @@ All notable changes to this project are documented here. The format follows
 - Tests recognise those products from what they say about themselves (`knowledge/signs.yaml`), with
   GET requests only: no prompt is sent, no tool is called and no list of models is kept.
 
+### Security
+
+- Ownership is proven with several DNS resolvers that must agree, refuses an alias to somebody
+  else's zone, says whether your DNS is signed, and is checked again every day: a domain that
+  changed hands stops being testable within three days instead of up to 83.
+- The remediation assistant's checks compare whole commands and addresses with the sources: a
+  package the sources never named, or a web address without `https://`, no longer slips through.
+
 ### Changed
 
+- The names shown next to CIS Controls numbers are ours: the controls' own text has a licence this
+  project cannot pass on. The response targets no longer claim to follow BOD 26-04: they borrow
+  three of its numbers.
 - The KEV sync updates its entries in place, remembers when it first saw each one, records what is
   new on each run and refuses a feed that lost most of its entries.
 - Jenkins is a *Code or build server* now, no longer a *Web administration panel*.

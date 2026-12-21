@@ -238,7 +238,7 @@ def test_run_stores_results_and_keeps_the_first_failure_date(client, member):
     body = client.get(reverse("posture:overview", args=[org.slug])).content.decode()
     assert "There is no SPF record" in body
     assert "CSF PR.PS-01" in body
-    assert "Email and Web Browser Protections" in body
+    assert "Protect email and browsing" in body
     assert "rfc7208" in body
 
 

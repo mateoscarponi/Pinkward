@@ -5,6 +5,7 @@ from core.models import AuditEvent
 from orgs.models import Membership
 from scopes import verification
 from scopes.models import OwnershipProof, Scope
+from scopes.resolvers import Observed
 
 pytestmark = pytest.mark.django_db
 
@@ -73,7 +74,7 @@ def test_check_view_runs_the_check(client, member, monkeypatch):
     scope = Scope.objects.create(organization=org, kind=Scope.Kind.DOMAIN, value="example.org")
     proof = verification.start_proof(scope, OwnershipProof.Method.DNS_TXT, requested_by=user)
     monkeypatch.setattr(
-        verification, "txt_records", lambda name: [verification.expected_txt(proof)]
+        verification, "observe_txt", lambda name: Observed([verification.expected_txt(proof)])
     )
     client.force_login(user)
     response = client.post(

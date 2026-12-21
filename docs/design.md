@@ -123,7 +123,15 @@ identifier with a random challenge ([ADR 0001](adr/0001-owner-verified-access.md
 | Attestation | Any | A staff member other than the requester records why the organization controls the scope (for example a CERT mandate or confirmation from the ISP) | Accountable human decision, fully audited |
 
 - Tokens are 32 random bytes (`secrets.token_urlsafe`). Challenges expire after 7 days; proofs are
-  valid for 90 days (attestations for 365) and are re-checked automatically before expiry.
+  valid for 90 days (attestations for 365).
+- DNS records are read from three resolvers, one by one (`scopes/resolvers.py`, setting
+  `OWNERSHIP_RESOLVERS`): at least two must answer, all that answer must agree, and an alias to a
+  zone outside the scope is refused, because its owner would be answering (R20.1 to R20.3). The
+  resolvers validate DNSSEC, so a forged answer in a signed zone is no answer, and the page says
+  whether the zone is signed.
+- Automated proofs are checked again every day (the registry method, every week). When the record
+  is gone the proof ends in three days, and in fourteen when nobody answered: a domain that was
+  sold stops being testable within days, not months.
 - A scope shows a warning when its renewal needs someone: an attestation in its last 30 days, or
   an automated proof whose re-check failed. A lapse hides the scope's data and stops collection
   and tests, so every lapse is also recorded in the audit log.
@@ -727,7 +735,7 @@ The score is the sum (0–7):
 - **Planned**: 2–3, and any finding with active exploitation that scores lower.
 - **Monitor**: 0–1.
 
-Recommended response windows reuse the 3/14/60-day buckets of CISA's BOD 26-04 timelines (R4.4).
+Recommended response windows (3, 14 and 60 days) borrow three numbers of CISA's BOD 26-04 (R4.4).
 Every finding stores its inputs and the rule that fired, so the priority can always be explained.
 
 **The breakdown.** Every decision stores the points of each input (exploitation 0–2, exposure 0–1,
@@ -778,7 +786,7 @@ stateDiagram-v2
 ```
 
 **Response targets (SLA).** Each organization sets how many days each priority has: 3, 14 and 60
-by default (the BOD 26-04 buckets), none for Monitor unless it sets one, and a higher priority
+by default (three numbers borrowed from BOD 26-04), none for Monitor unless it sets one, and a higher priority
 never gets more time than a lower one. A finding's deadline is the start of its current open
 period (first seen, or reopened) plus the target for its priority, so a reprioritisation moves it
 at once. Open findings are *within target*, *due soon* (the last quarter of their time, at least a

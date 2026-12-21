@@ -14,7 +14,7 @@ EXPOSURE_POINTS = {"controlled": 0, "open": 1}
 IMPACT_LEVELS = ("low", "medium", "high", "very_high")
 IMPACT_POINTS = {level: points for points, level in enumerate(IMPACT_LEVELS)}
 PRIORITY_RANK = {"immediate": 4, "urgent": 3, "planned": 2, "monitor": 1}
-# Response windows reuse the 3/14/60-day buckets of CISA BOD 26-04 timelines (research R4.4).
+# Response windows borrow three numbers of CISA's BOD 26-04, not its table (ADR 0003).
 RESPONSE_DAYS = {"immediate": 3, "urgent": 14, "planned": 60, "monitor": None}
 
 # Categories whose consequences grow in sectors where people or the environment can be harmed.

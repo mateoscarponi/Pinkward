@@ -697,7 +697,8 @@ def test_the_registry_proof_is_offered_and_rechecked_like_the_others(acme, world
     # Near expiry the proof is checked again; when reverse DNS no longer points back it lapses.
     proof.refresh_from_db()
     proof.valid_until = timezone.now() + timedelta(days=1)
-    proof.save(update_fields=["valid_until"])
+    proof.last_checked_at = timezone.now() - timedelta(days=1)
+    proof.save(update_fields=["valid_until", "last_checked_at"])
     world.records.pop((ptr("203.0.113.20"), "PTR"))
     stats = verification.refresh_due_proofs()
     assert stats["rechecked"] == 1

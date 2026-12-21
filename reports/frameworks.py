@@ -1,8 +1,8 @@
 """Map findings, posture checks and drills to NIST CSF 2.0 and CIS Controls v8.
 
-CSF 2.0 identifiers and wording come from NIST CSWP 29 (February 26, 2024); CIS Controls titles
-from CIS Controls v8. The mapping is deliberately coarse: it says which outcome a piece of
-evidence supports, not that the outcome is fully achieved.
+CSF 2.0 identifiers and wording come from NIST CSWP 29 (February 26, 2024). The mapping
+is deliberately coarse: it says which outcome a piece of evidence supports, not that the outcome
+is fully achieved.
 """
 
 from __future__ import annotations
@@ -44,20 +44,22 @@ CSF_SUBCATEGORIES = {
     "RS.MI-02": "Incidents are eradicated",
 }
 
+# The numbers are those of CIS Controls v8; the words are ours. The controls' own text is under a
+# licence (CC BY-NC-ND) that an Apache-2.0 project cannot pass on.
 CIS_CONTROLS = {
-    1: "Inventory and Control of Enterprise Assets",
-    3: "Data Protection",
-    4: "Secure Configuration of Enterprise Assets and Software",
-    6: "Access Control Management",
-    7: "Continuous Vulnerability Management",
-    8: "Audit Log Management",
-    9: "Email and Web Browser Protections",
-    12: "Network Infrastructure Management",
-    13: "Network Monitoring and Defense",
-    15: "Service Provider Management",
-    16: "Application Software Security",
-    17: "Incident Response Management",
-    18: "Penetration Testing",
+    1: "Know every device you have",
+    3: "Protect your data",
+    4: "Set systems up safely",
+    6: "Control who can get in",
+    7: "Keep finding and fixing weaknesses",
+    8: "Keep and read activity logs",
+    9: "Protect email and browsing",
+    12: "Look after the network's equipment",
+    13: "Watch the network and defend it",
+    15: "Manage your providers",
+    16: "Keep applications safe",
+    17: "Be ready to respond to an incident",
+    18: "Test your defences",
 }
 
 POSTURE_MAP = {

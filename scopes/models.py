@@ -174,6 +174,8 @@ class OwnershipProof(models.Model):
     last_checked_at = models.DateTimeField(null=True, blank=True)
     attempts = models.PositiveIntegerField(default=0)
     last_error = models.CharField(max_length=255, blank=True)
+    # How the last good check saw it: resolvers asked and answering, and whether the zone is signed.
+    evidence = models.JSONField(default=dict, blank=True)
 
     class Meta:
         ordering = ["-created_at"]

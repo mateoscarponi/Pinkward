@@ -7,8 +7,9 @@ from django.utils import timezone
 
 from core import netsafe
 from core.models import AuditEvent
-from scopes import verification
+from scopes import resolvers, verification
 from scopes.models import OwnershipProof, Scope
+from scopes.resolvers import Observed
 
 pytestmark = pytest.mark.django_db
 Method = OwnershipProof.Method
@@ -88,9 +89,9 @@ def test_dns_txt_success_verifies_scope(domain_scope, monkeypatch):
 
     def fake_txt(name):
         seen["name"] = name
-        return ["unrelated", verification.expected_txt(proof)]
+        return Observed(["unrelated", verification.expected_txt(proof)])
 
-    monkeypatch.setattr(verification, "txt_records", fake_txt)
+    monkeypatch.setattr(verification, "observe_txt", fake_txt)
     result = verification.check_proof(proof)
     proof.refresh_from_db()
     scope.refresh_from_db()
@@ -105,7 +106,7 @@ def test_dns_txt_success_verifies_scope(domain_scope, monkeypatch):
 def test_dns_txt_failure_keeps_scope_unverified(domain_scope, monkeypatch):
     scope, user = domain_scope
     proof = verification.start_proof(scope, Method.DNS_TXT, requested_by=user)
-    monkeypatch.setattr(verification, "txt_records", lambda name: [])
+    monkeypatch.setattr(verification, "observe_txt", lambda name: Observed([]))
     result = verification.check_proof(proof)
     proof.refresh_from_db()
     assert not result.ok
@@ -122,7 +123,7 @@ def test_expired_challenge_cannot_be_verified(domain_scope, monkeypatch):
     )
     proof.refresh_from_db()
     monkeypatch.setattr(
-        verification, "txt_records", lambda name: [verification.expected_txt(proof)]
+        verification, "observe_txt", lambda name: Observed([verification.expected_txt(proof)])
     )
     assert not verification.check_proof(proof).ok
     proof.refresh_from_db()
@@ -177,8 +178,8 @@ def test_reverse_dns_requires_every_name(make_org, make_user, monkeypatch):
     published = {"0.96.51.198.in-addr.arpa", "0.97.51.198.in-addr.arpa"}
     monkeypatch.setattr(
         verification,
-        "txt_records",
-        lambda name: [verification.expected_txt(proof)] if name in published else [],
+        "observe_txt",
+        lambda name: Observed([verification.expected_txt(proof)] if name in published else []),
     )
     result = verification.check_proof(proof)
     assert not result.ok
@@ -191,7 +192,7 @@ def test_checks_are_rate_limited(domain_scope, monkeypatch, settings):
     settings.OWNERSHIP_CHECKS_PER_HOUR = 2
     scope, user = domain_scope
     proof = verification.start_proof(scope, Method.DNS_TXT, requested_by=user)
-    monkeypatch.setattr(verification, "txt_records", lambda name: [])
+    monkeypatch.setattr(verification, "observe_txt", lambda name: Observed([]))
     verification.check_proof(proof)
     verification.check_proof(proof)
     assert "Too many checks" in verification.check_proof(proof).detail
@@ -236,7 +237,7 @@ def test_revoking_the_only_proof_deactivates_the_scope(domain_scope, monkeypatch
     scope, user = domain_scope
     proof = verification.start_proof(scope, Method.DNS_TXT, requested_by=user)
     monkeypatch.setattr(
-        verification, "txt_records", lambda name: [verification.expected_txt(proof)]
+        verification, "observe_txt", lambda name: Observed([verification.expected_txt(proof)])
     )
     verification.check_proof(proof)
     verification.revoke(proof, actor=user)
@@ -248,9 +249,14 @@ def test_refresh_renews_due_proofs_and_expires_lapsed_ones(
 ):
     scope, user = domain_scope
     due = verification.start_proof(scope, Method.DNS_TXT, requested_by=user)
-    monkeypatch.setattr(verification, "txt_records", lambda name: [verification.expected_txt(due)])
+    monkeypatch.setattr(
+        verification, "observe_txt", lambda name: Observed([verification.expected_txt(due)])
+    )
     verification.check_proof(due)
-    OwnershipProof.objects.filter(pk=due.pk).update(valid_until=timezone.now() + timedelta(days=3))
+    OwnershipProof.objects.filter(pk=due.pk).update(
+        valid_until=timezone.now() + timedelta(days=3),
+        last_checked_at=timezone.now() - timedelta(days=1),
+    )
 
     net_scope, net_user = network_scope
     lapsed = verification.start_proof(net_scope, Method.ATTESTATION, requested_by=net_user)
@@ -280,28 +286,129 @@ def test_scope_membership_helpers(make_org):
     assert not net.contains_hostname("example.org")
 
 
-def test_txt_records_joins_strings_and_swallows_dns_errors(monkeypatch, settings):
-    import dns.exception
+class Zone:
+    """Fake resolvers: what each server answers for a name, as (records, signed, alias)."""
+
+    def __init__(self, monkeypatch, settings, answers):
+        settings.OWNERSHIP_RESOLVERS = list(answers)
+        monkeypatch.setattr(resolvers, "_ask", lambda server, name: answers[server])
+
+
+GOOD = ({"token"}, True, "")
+
+
+def test_every_resolver_that_answers_must_agree(monkeypatch, settings):
+    Zone(monkeypatch, settings, {"a": GOOD, "b": GOOD, "c": None})
+    seen = resolvers.observe_txt("x.example")
+    assert (seen.records, seen.answered, seen.asked, seen.signed) == (["token"], 2, 3, True)
+    # One poisoned cache is not a proof.
+    Zone(monkeypatch, settings, {"a": GOOD, "b": (set(), False, ""), "c": (set(), False, "")})
+    seen = resolvers.observe_txt("x.example")
+    assert seen.records == []
+    assert "do not agree" in seen.problem
+    # Nor is one answer out of three.
+    Zone(monkeypatch, settings, {"a": GOOD, "b": None, "c": None})
+    seen = resolvers.observe_txt("x.example")
+    assert seen.records == []
+    assert "Only 1 of 3" in seen.problem
+    # An instance with a single resolver of its own still works.
+    Zone(monkeypatch, settings, {"a": GOOD})
+    assert resolvers.observe_txt("x.example").records == ["token"]
+
+
+def test_an_alias_to_somebody_elses_zone_is_refused(domain_scope, monkeypatch):
+    scope, user = domain_scope
+    proof = verification.start_proof(scope, Method.DNS_TXT, requested_by=user)
+    value = verification.expected_txt(proof)
+    for alias, ok in (("challenge.attacker.example", False), ("proof.example.org", True)):
+        monkeypatch.setattr(
+            verification, "observe_txt", lambda name, alias=alias: Observed([value], alias=alias)
+        )
+        assert verification.check_proof(proof).ok is ok
+
+
+def _checked_two_days_ago(proof):
+    OwnershipProof.objects.filter(pk=proof.pk).update(
+        last_checked_at=timezone.now() - timedelta(days=2)
+    )
+
+
+def test_a_domain_that_changes_hands_closes_within_days(domain_scope, monkeypatch):
+    scope, user = domain_scope
+    proof = verification.start_proof(scope, Method.DNS_TXT, requested_by=user)
+    good = Observed([verification.expected_txt(proof)], answered=3, asked=3, signed=True)
+    monkeypatch.setattr(verification, "observe_txt", lambda name: good)
+    verification.check_proof(proof)
+    proof.refresh_from_db()
+    assert proof.evidence == {"resolvers": 3, "answered": 3, "signed": True}
+    assert verification.refresh_due_proofs()["rechecked"] == 0  # checked today
+
+    _checked_two_days_ago(proof)
+    monkeypatch.setattr(verification, "observe_txt", lambda name: Observed([]))
+    assert verification.refresh_due_proofs()["rechecked"] == 1
+    proof.refresh_from_db()
+    left = proof.valid_until - timezone.now()
+    assert timedelta(days=2) < left <= timedelta(days=3)
+    scope.refresh_from_db()
+    assert scope.is_active  # a few days to put it back
+    assert scope.verification_alert()["state"] == "lapsing"
+
+    # A second failure does not buy more time, and a good answer restores the proof.
+    _checked_two_days_ago(proof)
+    verification.refresh_due_proofs()
+    proof.refresh_from_db()
+    assert proof.valid_until - timezone.now() <= left
+    _checked_two_days_ago(proof)
+    monkeypatch.setattr(verification, "observe_txt", lambda name: good)
+    verification.refresh_due_proofs()
+    proof.refresh_from_db()
+    assert proof.valid_until > timezone.now() + timedelta(days=80)
+
+
+def test_silence_gets_more_time_than_a_no(domain_scope, monkeypatch):
+    scope, user = domain_scope
+    proof = verification.start_proof(scope, Method.DNS_TXT, requested_by=user)
+    good = Observed([verification.expected_txt(proof)])
+    monkeypatch.setattr(verification, "observe_txt", lambda name: good)
+    verification.check_proof(proof)
+    _checked_two_days_ago(proof)
+    monkeypatch.setattr(verification, "observe_txt", lambda name: Observed([], answered=0))
+    verification.refresh_due_proofs()
+    proof.refresh_from_db()
+    assert timedelta(days=13) < proof.valid_until - timezone.now() <= timedelta(days=14)
+
+
+def test_a_resolver_answer_is_read_with_its_signature_and_alias(monkeypatch):
+    import dns.flags
+    import dns.message
+    import dns.name
     import dns.resolver
+    import dns.rrset
 
-    settings.DNS_RESOLVERS = ["9.9.9.9"]
+    name = dns.name.from_text("ok.example.")
 
-    class FakeRdata:
-        strings = (b"exposure-", b"ownership=abc")
+    class Answer:
+        rrset = dns.rrset.from_text(name, 60, "IN", "TXT", '"exposure-" "ownership=abc"')
+        canonical_name = dns.name.from_text("other.example.")
+        response = dns.message.make_response(dns.message.make_query(name, "TXT"))
 
-    class FakeResolver:
-        def resolve(self, name, rtype):
-            assert rtype == "TXT"
-            if name == "missing.example":
-                raise dns.resolver.NXDOMAIN()
-            if name == "slow.example":
-                raise dns.exception.Timeout()
-            return [FakeRdata()]
+    Answer.response.flags |= dns.flags.AD
 
-    monkeypatch.setattr(verification.dns.resolver, "Resolver", FakeResolver)
-    assert verification.txt_records("ok.example") == ["exposure-ownership=abc"]
-    assert verification.txt_records("missing.example") == []
-    assert verification.txt_records("slow.example") == []
+    def resolve(self, asked, rtype, raise_on_no_answer):
+        if asked == "missing.example.":
+            raise dns.resolver.NXDOMAIN()
+        if asked == "slow.example.":
+            raise dns.exception.Timeout()
+        return Answer
+
+    monkeypatch.setattr(dns.resolver.Resolver, "resolve", resolve)
+    assert resolvers._ask("9.9.9.9", "ok.example") == (
+        {"exposure-ownership=abc"},
+        True,
+        "other.example",
+    )
+    assert resolvers._ask("9.9.9.9", "missing.example") == (set(), False, "")
+    assert resolvers._ask("9.9.9.9", "slow.example") is None
 
 
 def test_refresh_task_runs():

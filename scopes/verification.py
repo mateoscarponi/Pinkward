@@ -11,17 +11,17 @@ import ipaddress
 from datetime import timedelta
 from typing import NamedTuple
 
-import dns.exception
-import dns.resolver
 from django.conf import settings
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 
 from core import netsafe, ratelimit
 from core.audit import record
 
 from .models import OwnershipProof, Scope
+from .resolvers import observe_txt
 
 CHALLENGE_LABEL = "_exposure-ownership"
 TXT_PREFIX = "exposure-ownership="
@@ -31,9 +31,20 @@ WELL_KNOWN_PATH = "/.well-known/exposure-ownership/{challenge_id}"
 REVERSE_DNS_PREFIX = {4: (20, 32), 6: (48, 128)}
 
 
+# How long a verified scope survives a failed re-check: a few days when the answer was "no", in
+# case someone deleted the record by mistake, and longer when nothing answered.
+GRACE = timedelta(days=3)
+GRACE_UNREACHABLE = timedelta(days=14)
+RECHECK_EVERY = timedelta(hours=20)  # the task runs every six hours: once a day
+# Reading a whole block's registry and reverse names is heavier: once a week.
+RECHECK_REGISTRY_EVERY = timedelta(days=6, hours=20)
+
+
 class CheckResult(NamedTuple):
     ok: bool
     detail: str
+    reached: bool = True  # False when nobody answered, which says nothing about the owner
+    evidence: dict = {}
 
 
 def methods_for(scope: Scope) -> list[str]:
@@ -78,25 +89,25 @@ def reverse_dns_names(network) -> list[str]:
     return [network.network_address.reverse_pointer]
 
 
-def txt_records(name: str) -> list[str]:
-    resolver = dns.resolver.Resolver()
-    if settings.DNS_RESOLVERS:
-        resolver.nameservers = settings.DNS_RESOLVERS
-    resolver.lifetime = 5.0
-    try:
-        answer = resolver.resolve(name, "TXT")
-    except (dns.resolver.NXDOMAIN, dns.resolver.NoAnswer, dns.resolver.NoNameservers):
-        return []
-    except dns.exception.DNSException:
-        return []
-    return [b"".join(rdata.strings).decode("utf-8", errors="replace").strip() for rdata in answer]
-
-
 def _check_dns_txt(proof: OwnershipProof) -> CheckResult:
     name = dns_txt_name(proof.scope)
-    if expected_txt(proof) in txt_records(name):
-        return CheckResult(True, f"TXT record found at {name}.")
-    return CheckResult(False, f"No matching TXT record at {name} yet.")
+    seen = observe_txt(name)
+    evidence = seen.as_evidence()
+    if seen.alias and not proof.scope.contains_hostname(seen.alias):
+        # An alias hands the answer to another zone: its owner would be proving your domain.
+        return CheckResult(
+            False,
+            f"{name} is an alias of {seen.alias[:80]}. Publish the TXT record there directly.",
+            evidence=evidence,
+        )
+    if expected_txt(proof) in seen.records:
+        return CheckResult(True, f"TXT record found at {name}.", evidence=evidence)
+    return CheckResult(
+        False,
+        seen.problem or f"No matching TXT record at {name} yet.",
+        reached=seen.answered > 0,
+        evidence=evidence,
+    )
 
 
 def _check_https_file(proof: OwnershipProof) -> CheckResult:
@@ -106,7 +117,7 @@ def _check_https_file(proof: OwnershipProof) -> CheckResult:
     except netsafe.UnsafeDestinationError:
         return CheckResult(False, f"{host} resolves to a non-public address.")
     except netsafe.FetchError:
-        return CheckResult(False, f"Could not fetch the challenge file from {host}.")
+        return CheckResult(False, f"Could not fetch the challenge file from {host}.", reached=False)
     if result.status != 200:
         return CheckResult(False, f"The challenge URL returned HTTP {result.status}.")
     if result.body.decode("utf-8", errors="replace").strip() == proof.token:
@@ -116,10 +127,20 @@ def _check_https_file(proof: OwnershipProof) -> CheckResult:
 
 def _check_reverse_dns(proof: OwnershipProof) -> CheckResult:
     names = reverse_dns_names(ipaddress.ip_network(proof.scope.value))
-    missing = [name for name in names if expected_txt(proof) not in txt_records(name)]
+    # Aliases are expected here: that is how the reverse zone of a small block is delegated.
+    seen = {name: observe_txt(name) for name in names}
+    missing = [name for name in names if expected_txt(proof) not in seen[name].records]
+    evidence = seen[names[0]].as_evidence()
     if not missing:
-        return CheckResult(True, f"TXT record found on {len(names)} reverse-DNS name(s).")
-    return CheckResult(False, f"Missing TXT record at {missing[0]} ({len(missing)} missing).")
+        return CheckResult(
+            True, f"TXT record found on {len(names)} reverse-DNS name(s).", evidence=evidence
+        )
+    return CheckResult(
+        False,
+        f"Missing TXT record at {missing[0]} ({len(missing)} missing).",
+        reached=any(item.answered for item in seen.values()),
+        evidence=evidence,
+    )
 
 
 def _check_registry_rdns(proof: OwnershipProof) -> CheckResult:
@@ -191,6 +212,12 @@ def check_proof(proof: OwnershipProof, *, request=None) -> CheckResult:
             proof.status = OwnershipProof.Status.VERIFIED
             proof.verified_at = proof.verified_at or now
             proof.valid_until = now + timedelta(days=settings.OWNERSHIP_PROOF_TTL_DAYS)
+            proof.evidence = result.evidence
+        elif proof.status == OwnershipProof.Status.VERIFIED and proof.valid_until:
+            # A domain that changed hands must not stay testable: the proof ends soon unless a
+            # later check finds it again.
+            grace = GRACE if result.reached else GRACE_UNREACHABLE
+            proof.valid_until = min(proof.valid_until, now + grace)
         proof.save()
         proof.scope.refresh_verification()
     record(
@@ -200,6 +227,7 @@ def check_proof(proof: OwnershipProof, *, request=None) -> CheckResult:
         target=proof,
         ok=result.ok,
         method=proof.method,
+        **result.evidence,
     )
     return result
 
@@ -266,17 +294,25 @@ def revoke(proof: OwnershipProof, *, actor, request=None) -> None:
 
 
 def refresh_due_proofs() -> dict[str, int]:
-    """Re-check automated proofs that expire soon; mark lapsed proofs as expired."""
+    """Re-check every automated proof once a day (once a week for the registry method), and mark
+    the ones that ended as expired."""
     now = timezone.now()
     soon = now + timedelta(days=settings.OWNERSHIP_RECHECK_DAYS_BEFORE_EXPIRY)
     stats = {"rechecked": 0, "renewed": 0, "expired": 0}
     due = OwnershipProof.objects.filter(
         status=OwnershipProof.Status.VERIFIED,
         method__in=OwnershipProof.AUTOMATED_METHODS,
-        valid_until__lte=soon,
         valid_until__gt=now,
-    ).select_related("scope")
-    for proof in due:
+        scope__organization__is_training=False,
+    ).filter(
+        Q(last_checked_at=None)
+        | Q(last_checked_at__lte=now - RECHECK_REGISTRY_EVERY)
+        | (
+            Q(last_checked_at__lte=now - RECHECK_EVERY)
+            & (~Q(method=OwnershipProof.Method.REGISTRY_RDNS) | Q(valid_until__lte=soon))
+        )
+    )
+    for proof in due.select_related("scope__organization"):
         stats["rechecked"] += 1
         if check_proof(proof).ok:
             stats["renewed"] += 1

@@ -101,8 +101,8 @@ class Finding(models.Model):
 class ResponseTargets(models.Model):
     """How many days an organization gives itself to fix each priority: its SLA.
 
-    The defaults reuse the 3, 14 and 60-day buckets of CISA's BOD 26-04 timelines (ADR 0003);
-    Monitor has no deadline unless the organization sets one.
+    The defaults borrow three numbers of CISA's BOD 26-04 (3, 14 and 60 days), not its table
+    (ADR 0003); Monitor has no deadline unless the organization sets one.
     """
 
     DEFAULTS = {"immediate": 3, "urgent": 14, "planned": 60, "monitor": None}

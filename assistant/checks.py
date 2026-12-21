@@ -8,8 +8,10 @@ draft for every entry of the knowledge base.
 2. ``citations``: every item cites at least one source, and only sources that exist.
 3. ``fix``: the steps cite the knowledge base's steps, including its first one (the primary fix).
 4. ``commands``: text between backticks, and anything that reads like a shell command (a prompt,
-   ``sudo``, flags, pipes, redirections, system paths), appears word for word in a source.
-5. ``facts``: every weakness identifier (CVE) and every web address appears in a source.
+   ``sudo``, flags, pipes, redirections, system paths, a package to install), appears word for
+   word, and whole, in a source.
+5. ``facts``: every weakness identifier (CVE) and every web address, with or without https://,
+   appears in a source.
 """
 
 from __future__ import annotations
@@ -40,6 +42,20 @@ SHELL = (
 )
 CVE = re.compile(r"\bCVE-\d{4}-\d{4,}\b", re.IGNORECASE)
 URL = re.compile(r"https?://[^\s)\]>\"'`]+", re.IGNORECASE)
+# What a package tool would fetch and run, up to the name of the package or image.
+INSTALL = re.compile(
+    r"\b(?:pip3?|pipx|uv|npm|npx|pnpm|yarn|gem|cargo|go|brew|choco|winget|apt|apt-get|yum|dnf|apk|"
+    r"snap|docker|podman|helm|kubectl)\s+(?:(?:pip|image|repo)\s+)?"
+    r"(?:install|add|get|pull|run|exec|apply|create|i)\b(?:\s+--?\S+)*\s+[^\s,;()`]+",
+    re.IGNORECASE,
+)
+# A web address written without https:// is still an invented place to go.
+HOST = re.compile(
+    r"(?<![\w@/.\-])(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+"
+    r"(?:com|net|org|io|dev|app|sh|xyz|info|co|ai|me|site|online|top|cloud|download|link|ru|cn)\b"
+    r"(?:/[^\s)\]>\"'`]*)?",
+    re.IGNORECASE,
+)
 
 
 @dataclass(frozen=True)
@@ -55,6 +71,14 @@ class Check:
 
 def _normal(text: str) -> str:
     return " ".join(str(text).lower().split())
+
+
+def _appears(value: str, haystack: str) -> bool:
+    """Whether ``value`` is in a source as a whole: "pip install app" is not in "pip install
+    apple", and a shortened address is not the address."""
+    value = _normal(value).rstrip(".,;:/")
+    pattern = r"(?<![\w.\-])" + re.escape(value) + r"(?![\w\-]|\.\w)"
+    return re.search(pattern, haystack) is not None
 
 
 def normalize(answer) -> tuple[dict, list[str]]:
@@ -169,9 +193,17 @@ def command_like(text: str) -> list[str]:
     """The parts of ``text`` that read like commands, paths or flags."""
     found = [match.group(1) for match in BACKTICKS.finditer(text)]
     plain = BACKTICKS.sub(" ", text)
-    for pattern in SHELL:
+    for pattern in (INSTALL, *SHELL):
         found += [match.group(0).strip() for match in pattern.finditer(plain)]
     return [item for item in found if item]
+
+
+def _known_command(snippet: str, haystack: str) -> bool:
+    # Flags and paths start with a sign, so only their end is checked.
+    if not snippet[:1].isalnum():
+        value = _normal(snippet).rstrip(".,;:")
+        return re.search(re.escape(value) + r"(?![\w\-])", haystack) is not None
+    return _appears(snippet, haystack)
 
 
 def _commands(clean: dict, sources: list[dict]) -> Check:
@@ -179,7 +211,7 @@ def _commands(clean: dict, sources: list[dict]) -> Check:
     invented = []
     for _, item in _items(clean):
         for snippet in command_like(item["text"]):
-            if _normal(snippet) not in haystack and snippet not in invented:
+            if snippet not in invented and not _known_command(snippet, haystack):
                 invented.append(snippet)
     detail = f"Not in any source: {'; '.join(invented[:4])}." if invented else ""
     return Check("commands", "No invented commands", not invented, detail)
@@ -193,10 +225,19 @@ def _facts(clean: dict, sources: list[dict], references) -> Check:
     )
     unknown = []
     for _, item in _items(clean):
-        for pattern in (CVE, URL):
-            for match in pattern.finditer(item["text"]):
+        text = item["text"]
+        for pattern in (CVE, URL, HOST):
+            for match in pattern.finditer(text):
                 value = match.group(0).rstrip(".,;:")
-                if _normal(value) not in haystack and value not in unknown:
+                # A bare host counts as known when a source has it inside a full address.
+                bare = pattern is HOST
+                known = (
+                    re.search(r"(?<![\w\-])" + re.escape(_normal(value)), haystack)
+                    if bare
+                    else _appears(value, haystack)
+                )
+                if not known and value not in unknown:
                     unknown.append(value)
+            text = URL.sub(" ", text) if pattern is URL else text
     detail = f"Not in any source: {', '.join(unknown[:4])}." if unknown else ""
     return Check("facts", "No invented weaknesses or links", not unknown, detail)

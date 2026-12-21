@@ -28,8 +28,9 @@ The score is the sum, from 0 to 7:
 - **Planned**: 2–3, and any active-exploitation finding that would otherwise score lower.
 - **Monitor**: 0–1.
 
-Recommended response windows (3, 14 and 60 days) reuse the buckets of CISA's BOD 26-04 remediation
-timelines. EPSS orders findings within a priority but never changes the priority.
+Recommended response windows (3, 14 and 60 days) borrow three numbers of CISA's BOD 26-04. They
+do not reproduce its table, which decides by exposure, KEV, automation and technical impact, and
+adds a forensic triage. EPSS orders findings within a priority but never changes the priority.
 
 Exploitation is *active* when the fingerprint cites in-the-wild abuse or a related CVE is in KEV.
 Human impact starts from the fingerprint baseline, goes up one level for life-safety sectors, and the

@@ -397,6 +397,40 @@ def test_prose_is_not_mistaken_for_commands():
     assert checks.command_like("It reports docker 20.10.7 and mysql 8.0.") == []
 
 
+@pytest.mark.parametrize(
+    ("text", "check"),
+    [
+        ("Run pip install evil to fix it.", "commands"),
+        ("Then npm install --save redis-hardener.", "commands"),
+        ("Pull it with docker run attacker/fixer.", "commands"),
+        ("Use `pip install vendor-tool-pro`.", "commands"),
+        ("Download the patch from fixes.example-updates.com/redis.", "facts"),
+        ("Read more at evil.sh.", "facts"),
+        ("See https://vendor.example/advis for details.", "facts"),
+    ],
+)
+def test_lookalike_commands_and_bare_addresses_are_caught(text, check):
+    """Each one shares its beginning with a source, or hides behind a missing https://."""
+    sources = [
+        *SOURCES,
+        {"id": "S9", "text": "pip install vendor-tool. https://vendor.example/advisory. redis"},
+    ]
+    parts = {"steps": [{"text": text, "sources": ["S1"]}]}
+    assert check in failed(checks.run(answer(**parts), sources=sources, steps=["S1"]))
+
+
+def test_whole_commands_and_hosts_from_a_source_pass():
+    sources = [
+        *SOURCES,
+        {"id": "S9", "text": "Run pip install vendor-tool. See https://docs.vendor.com/a/b."},
+    ]
+    text = (
+        "Run pip install vendor-tool, as docs.vendor.com explains at https://docs.vendor.com/a/b."
+    )
+    parts = {"steps": [{"text": text, "sources": ["S1", "S9"]}]}
+    assert checks.passed(checks.run(answer(**parts), sources=sources, steps=["S1"]))
+
+
 def test_a_non_object_answer_and_an_entry_without_steps():
     result = failed(checks.run(["not", "an", "object"], sources=SOURCES, steps=[]))
     assert "The answer is not an object." in result["shape"]

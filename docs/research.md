@@ -445,6 +445,20 @@ Checked on 2026-12-20 against the publishers' pages and the live feed.
 - `D19.3` CVE records are fetched for the whole catalogue of products, never for what one organization runs, so that no request says what is installed there (R19.3).
 - `D19.4` AI services are recognised with GET requests only. No prompt is sent, no model or tool is run or listed by name, and what is kept is the product, its version and whether it asked for a login (R19.2, R19.4).
 
+## 20. Proving that a domain is yours
+
+Checked on 2026-12-20 against the publishers' pages.
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R20.1 | [Bamboozling Certificate Authorities with BGP](https://www.usenix.org/conference/usenixsecurity18/presentation/birge-lee) and [Experiences Deploying Multi-Vantage-Point Domain Validation at Let's Encrypt](https://www.usenix.org/node/272233) | USENIX Security | 2018, 2021 | V | A domain check made from one place can be fooled by whoever controls the path to it. Checking from several places at once is the defence certificate authorities adopted. |
+| R20.2 | [Domain Control Validation using DNS](https://datatracker.ietf.org/doc/html/draft-ietf-dnsop-domain-verification-techniques) (draft 14) | IETF | 2026-12-15 | V | How a service should verify a domain with a DNS record: random values, a dedicated name, expiry, and checking again. |
+| R20.3 | [Alias Equals Zone?](https://www.usenix.org/node/320548) | USENIX Security | 2026 | V | Services that follow an alias at the name of the challenge can be led to accept a record that the domain's owner never wrote. |
+
+**Design decisions.**
+- `D20.1` A DNS proof needs two or more resolvers that agree, and no alias to another zone (R20.1, R20.3).
+- `D20.2` A proof is a fact about today: it is checked again every day and closes within days when it is gone (R20.2).
+
 ---
 
 ## Glossary

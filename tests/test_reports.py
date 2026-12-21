@@ -207,7 +207,7 @@ def test_mapping_is_shown_for_each_finding_and_check(client, org):
     assert "NIST CSF 2.0 ID.RA-01" in page
     assert "Vulnerabilities in assets are identified" in page
     assert "CIS Controls v8, control 7" in page
-    assert "Continuous Vulnerability Management" in page
+    assert "Keep finding and fixing weaknesses" in page
     posture_page = client.get(
         reverse("posture:overview", args=[organization.slug])
     ).content.decode()

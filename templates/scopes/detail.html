@@ -60,7 +60,8 @@
       {% endif %}
       <p class="muted small">Challenge expires {{ proof.challenge_expires_at|date:"Y-m-d H:i" }} UTC.</p>
     {% elif proof.status == "verified" %}
-      <p class="muted">Valid until {{ proof.valid_until|date:"Y-m-d" }}.{% if proof.attested_by %} Attested by a staff member.{% endif %}</p>
+      <p class="muted">Valid until {{ proof.valid_until|date:"Y-m-d" }}.{% if proof.attested_by %} Attested by a staff member.{% endif %}{% if proof.is_automated %} Checked again by itself {% if proof.method == "registry_rdns" %}every week{% else %}every day{% endif %}; if the record disappears, the scope closes three days later.{% endif %}</p>
+      {% if proof.evidence.answered %}<p class="muted small">{{ proof.evidence.answered }} of {{ proof.evidence.resolvers }} DNS resolver{{ proof.evidence.resolvers|pluralize }} answered and agree. {% if proof.evidence.signed %}Your DNS answers are signed (DNSSEC), so nobody can forge them on the way.{% else %}Your DNS answers are not signed. Turning on DNSSEC at your DNS provider makes this proof harder to forge.{% endif %}</p>{% endif %}
     {% endif %}
     {% if proof.last_error %}<p class="form-errors">Last check: {{ proof.last_error }}</p>{% endif %}
     {% if can_manage %}

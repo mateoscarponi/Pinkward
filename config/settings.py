@@ -289,6 +289,9 @@ OWNERSHIP_CHECKS_PER_HOUR = env_int("OWNERSHIP_CHECKS_PER_HOUR", 20)
 ALLOW_DOCUMENTATION_RANGES = env_bool("ALLOW_DOCUMENTATION_RANGES", not IS_PRODUCTION)
 # Optional resolver list; a validating resolver is recommended.
 DNS_RESOLVERS = env_list("DNS_RESOLVERS")
+# Resolvers that must agree on an ownership record, asked one by one: at least two have to answer.
+# These three are public, free and validate DNSSEC. Empty: DNS_RESOLVERS, or the system's.
+OWNERSHIP_RESOLVERS = env_list("OWNERSHIP_RESOLVERS", ["9.9.9.9", "1.1.1.1", "8.8.8.8"])
 
 # --- Active validation (ADR 0006) -----------------------------------------------------------
 # Instance-wide switch: false refuses every active test, whatever the organizations configure.

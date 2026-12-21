@@ -15,10 +15,10 @@
 </header>
 
 <ul class="cards" aria-label="The last {{ limits.window }} days">
-  <li class="tile tone-blue"><span class="tile-label">Messages, last {{ limits.window }} days</span><span class="stat">{{ analysis.messages|intcomma }}</span><span class="tile-foot">{{ analysis.reports }} report{{ analysis.reports|pluralize }}</span></li>
-  <li class="tile tone-green"><span class="tile-label">Pass DMARC</span><span class="stat">{% if analysis.percent is not None %}{{ analysis.percent }}<small> %</small>{% else %}—{% endif %}</span></li>
-  <li class="tile tone-red"><span class="tile-label">Forged mail delivered</span><span class="stat">{{ analysis.forged_delivered|intcomma }}</span><span class="tile-foot">from senders that are not yours</span></li>
-  <li class="tile tone-gray"><span class="tile-label">Receivers reporting</span><span class="stat">{{ analysis.reporters|length }}</span><span class="tile-foot">{% if analysis.coverage_days %}reports cover {{ analysis.coverage_days }} day{{ analysis.coverage_days|pluralize }}{% else %}no reports yet{% endif %}</span></li>
+  <li class="tile"><span class="tile-label">Messages, last {{ limits.window }} days</span><span class="stat">{{ analysis.messages|intcomma }}</span><span class="tile-foot">{{ analysis.reports }} report{{ analysis.reports|pluralize }}</span></li>
+  <li class="tile"><span class="tile-label">Pass DMARC</span><span class="stat">{% if analysis.percent is not None %}{{ analysis.percent }}<small> %</small>{% else %}—{% endif %}</span></li>
+  <li class="tile"><span class="tile-label">Forged mail delivered</span><span class="stat">{{ analysis.forged_delivered|intcomma }}</span><span class="tile-foot">from senders that are not yours</span></li>
+  <li class="tile"><span class="tile-label">Receivers reporting</span><span class="stat">{{ analysis.reporters|length }}</span><span class="tile-foot">{% if analysis.coverage_days %}reports cover {{ analysis.coverage_days }} day{{ analysis.coverage_days|pluralize }}{% else %}no reports yet{% endif %}</span></li>
 </ul>
 
 <div class="detail-grid">

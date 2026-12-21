@@ -12,7 +12,7 @@ with a keyboard, a screen reader, zoom and reduced motion.
 |------|-------|
 | The web application | `templates/`, `static/` |
 | The first-run tutorial | `tutorial/` |
-| The landing page | `site/` |
+| The project site | `site/` |
 
 ## What we do
 
@@ -35,11 +35,11 @@ with a keyboard, a screen reader, zoom and reduced motion.
 
 ## How we check
 
-- Automated checks in the test suite: text colours of the landing page are measured against AA
+- Automated checks in the test suite: text colours of the project site are measured against AA
   contrast, every acronym on it must be explained, every anchor and `aria-controls` /
   `aria-labelledby` reference must resolve, and every recorded tutorial video must have captions.
 - Manual passes with the keyboard only, across widths from 320 to 1920 pixels and with reduced
-  motion, whenever the landing page or the tutorial changes.
+  motion, whenever the project site or the tutorial changes.
 
 ## Known limitations
 

@@ -29,10 +29,10 @@
 {% endif %}
 
 <ul class="cards">
-  <li class="tile tone-blue"><span class="tile-label">Checks sent</span><span class="stat">{{ run.probes_sent }}</span></li>
-  <li class="tile tone-gray"><span class="tile-label">Blocked by the safety filter</span><span class="stat">{{ run.probes_denied }}</span></li>
-  <li class="tile tone-amber"><span class="tile-label">Open services</span><span class="stat">{{ run.open_services }}</span></li>
-  <li class="tile tone-red"><span class="tile-label">Problems confirmed</span><span class="stat">{{ run.issues_found }}</span></li>
+  <li class="tile"><span class="tile-label">Checks sent</span><span class="stat">{{ run.probes_sent }}</span></li>
+  <li class="tile"><span class="tile-label">Blocked by the safety filter</span><span class="stat">{{ run.probes_denied }}</span></li>
+  <li class="tile"><span class="tile-label">Open services</span><span class="stat">{{ run.open_services }}</span></li>
+  <li class="tile"><span class="tile-label">Problems confirmed</span><span class="stat">{{ run.issues_found }}</span></li>
 </ul>
 
 <div class="panel-head"><h2>Every check sent</h2></div>

@@ -198,7 +198,7 @@
      "steps": [
       {
        "mark": "tile",
-       "title": "One tile each",
+       "title": "One line each",
        "text": "Open problems, confirmed domains and your role. Tap it to open the organization."
       },
       {
@@ -253,7 +253,7 @@
    ],
    "try": {
     "path": "/orgs/saltmarsh-logistics-training/",
-    "task": "Read the five tiles. Then open the first problem of {{Fix these first}}."
+    "task": "Read the five numbers. Then open the first problem of {{Fix these first}}."
    },
    "quiz": {
     "q": "Where should you start each week?",
@@ -280,7 +280,7 @@
      "title": "Home, your week at a glance",
      "idea": "Home sums up your organization on one page: what to fix first and what changed.",
      "like": "Like a car's dashboard: a few gauges, and the warning lights that matter.",
-     "touch": "The five tiles at the top, and the list {{Fix these first}}.",
+     "touch": "The five numbers at the top, and the list {{Fix these first}}.",
      "after": "The next problem to work on, with its deadline.",
      "mistake": "Looking only at the score. Start with {{Fix these first}}: it is already in order."
     },
@@ -357,9 +357,9 @@
   },
   {
    "id": "menu",
-   "title": "The menu and its colors",
+   "title": "The menu",
    "short": "Menu",
-   "summary": "Five groups, five colors, and how to play two people on one computer.",
+   "summary": "Groups, what each color means, and how to play two people on one computer.",
    "minutes": 4,
    "covers": [
     "GS-4",
@@ -373,7 +373,7 @@
     "task": "Press {{Act as Second admin}} at the top, look around, then switch back."
    },
    "quiz": {
-    "q": "A tile is red. What does it mean?",
+    "q": "A label is red. What does it mean?",
     "options": [
      {
       "text": "Act now: an Immediate problem, a failed check or a missed deadline.",
@@ -386,7 +386,7 @@
      },
      {
       "text": "It belongs to the Fix it group, nothing more.",
-      "why": "Group colors mark the menu. On a tile, red means act now."
+      "why": "The groups of the menu have no color. Red always means act now."
      }
     ]
    },
@@ -394,47 +394,47 @@
     {
      "id": "intro",
      "type": "intro",
-     "title": "The menu and its colors",
+     "title": "The menu",
      "idea": "The menu groups screens by what you do: see, check, fix and prove.",
-     "like": "Like the aisles of a supermarket, each with a colored sign.",
+     "like": "Like the aisles of a supermarket, each with its sign.",
      "touch": "One group at a time, from top to bottom.",
-     "after": "Each screen keeps its group's color, so you always know where you are.",
+     "after": "Your group stays open and your screen is marked, so you know where you are.",
      "mistake": "Reading a color alone. In Pinkward, a color always comes with a word."
     },
     {
      "id": "groups",
      "type": "spotlight",
-     "title": "Five groups, five colors",
-     "lead": "This tutorial follows the same order and the same colors.",
+     "title": "Five groups for the work",
+     "lead": "Press a group to open it. This tutorial follows the same order.",
      "capture": "menu",
      "steps": [
       {
        "mark": "exposed",
-       "title": "What is exposed · blue",
+       "title": "What is exposed",
        "text": "What the internet can reach: domains, networks, cloud, vendors and services."
       },
       {
        "mark": "names",
-       "title": "Your name and keys · gray",
+       "title": "Your name and keys",
        "text": "What others can misuse: look-alikes, mail, web pages, code and leaked passwords."
       },
       {
        "mark": "checks",
-       "title": "Safety checks · amber",
+       "title": "Safety checks",
        "text": "Settings, certificates, safe tests, alarm drills and calling back."
       },
       {
        "mark": "fix",
-       "title": "Fix it · red",
+       "title": "Fix it",
        "text": "The problems, why each one matters, and the tools to fix them."
       },
       {
        "mark": "prove",
-       "title": "Prove it · green",
+       "title": "Prove it",
        "text": "Reports, receipts of fixes, questionnaires, the activity record and your numbers."
       }
      ],
-     "tip": "The pages at the top decide who can see your organization."
+     "tip": "The last group, {{People and sign-in}}, decides who can see your organization."
     },
     {
      "id": "colors",
@@ -4477,7 +4477,7 @@
      },
      {
       "text": "Nowhere.",
-      "why": "No. It has its own tile."
+      "why": "No. It has its own number."
      }
     ]
    },
@@ -4496,12 +4496,12 @@
      "id": "tiles",
      "type": "hotspots",
      "title": "Your numbers",
-     "lead": "Each tile counts one thing, always the same way.",
+     "lead": "Each number counts one thing, always the same way.",
      "capture": "metrics",
      "hotspots": [
       {
        "mark": "tiles",
-       "title": "The tiles",
+       "title": "The numbers",
        "text": "Open and late, fixed, the ones you live with, and fixed in time."
       }
      ]
@@ -5218,7 +5218,7 @@
   {
    "lesson": "menu",
    "title": "A clearer menu",
-   "text": "Five colored groups, plain names, and a Tutorial button on every page."
+   "text": "Groups that open one by one, plain names, and a Tutorial button everywhere."
   },
   {
    "lesson": "lookalikes",

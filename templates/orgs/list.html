@@ -1,29 +1,21 @@
 {% extends "base.html" %}
-{% block title %}Organizations · {{ platform_name }}{% endblock %}
+{% block title %}Your organizations · {{ platform_name }}{% endblock %}
 {% block content %}
 <header class="page-head">
   <div>
-    <h1>Organizations</h1>
-    <p class="sub">Choose an organization to see what the internet sees of it, what to fix and its tests.</p>
+    <h1>Your organizations</h1>
+    <p class="sub">Open one to see what a stranger can see of it, and what to close first.</p>
   </div>
 </header>
-{% if has_training and tutorial_url %}
-  <aside class="card tone-blue tour-card" aria-labelledby="tour-title">
-    <div>
-      <h2 id="tour-title">New here? Take the 5-minute tour</h2>
-      <p>The organizations marked "(training)" hold made-up data to practise on. The tutorial shows each screen step by step, with short videos.</p>
-    </div>
-    <a class="button" href="{{ tutorial_url }}#/tour" target="_blank" rel="noopener noreferrer">Take the tour</a>
-  </aside>
-{% endif %}
 {% if memberships %}
-  <ul class="grid plain">
+  <ul class="org-list">
     {% for membership in memberships %}
       <li>
         <a class="tile" href="{% url 'orgs:dashboard' membership.organization.slug %}">
-          <span class="tile-label">{{ membership.organization.get_kind_display }} · {{ membership.organization.get_sector_display }}</span>
-          <span class="stat org-name">{{ membership.organization.name }}</span>
-          <span class="tile-foot">{% if membership.blocked %}<span class="badge badge-warn">Needs a second step</span>{% else %}<span>{{ membership.open_findings }} open finding{{ membership.open_findings|pluralize }}</span><span>{{ membership.verified_scopes }} verified scope{{ membership.verified_scopes|pluralize }}</span>{% endif %}<span>{{ membership.get_role_display }}</span></span>
+          <span><span class="org-name">{{ membership.organization.name }}</span>
+            <span class="org-kind">{{ membership.organization.get_kind_display }} · {{ membership.organization.get_sector_display }} · you are {{ membership.get_role_display }}{% if not membership.blocked %} · {{ membership.verified_scopes }} confirmed as yours{% endif %}</span></span>
+          <span class="org-problems">{% if membership.blocked %}<span class="badge badge-warn">Needs a second step</span>{% else %}<b>{{ membership.open_findings }}</b> problem{{ membership.open_findings|pluralize }} to fix{% endif %}</span>
+          <span class="org-go" aria-hidden="true">Open</span>
         </a>
       </li>
     {% endfor %}
@@ -37,16 +29,27 @@
     <a href="{% url 'portfolio' %}">Compare them in your portfolio</a>
   </div>
   <p class="section-note">You are not a member of these: each one's administrators let you in, until a date, and can take it back. They see what you do in their activity record.</p>
-  <ul class="grid plain">
+  <ul class="org-list">
     {% for grant in grants %}
       <li>
         <a class="tile" href="{% url 'orgs:dashboard' grant.organization.slug %}">
-          <span class="tile-label">As a consultant · {{ grant.get_level_display }}</span>
-          <span class="stat org-name">{{ grant.organization.name }}</span>
-          <span class="tile-foot">{% if grant.blocked %}<span class="badge badge-warn">Needs a second step</span>{% else %}<span>{{ grant.open_findings }} open finding{{ grant.open_findings|pluralize }}</span>{% endif %}<span>Until {{ grant.ends_on|date:"Y-m-d" }}</span></span>
+          <span><span class="org-name">{{ grant.organization.name }}</span>
+            <span class="org-kind">As a consultant · {{ grant.get_level_display }} · until {{ grant.ends_on|date:"Y-m-d" }}</span></span>
+          <span class="org-problems">{% if grant.blocked %}<span class="badge badge-warn">Needs a second step</span>{% else %}<b>{{ grant.open_findings }}</b> problem{{ grant.open_findings|pluralize }} to fix{% endif %}</span>
+          <span class="org-go" aria-hidden="true">Open</span>
         </a>
       </li>
     {% endfor %}
   </ul>
 {% endif %}
+{% if has_training and tutorial_url %}
+  <aside class="tour-card" aria-labelledby="tour-title">
+    <div>
+      <h2 id="tour-title">New here? Take the 5-minute tour</h2>
+      <p>The organizations marked "(training)" hold made-up data to practise on. The tutorial shows each screen step by step, with short videos.</p>
+    </div>
+    <a class="button" href="{{ tutorial_url }}#/tour" target="_blank" rel="noopener noreferrer">Take the tour</a>
+  </aside>
+{% endif %}
+{% include "_project.html" %}
 {% endblock %}

@@ -5,11 +5,9 @@ This product is licensed under the Apache License, Version 2.0 (see LICENSE).
 
 It includes the following fonts, each under the SIL Open Font License 1.1, whose full text is
 kept next to the font files:
-- Newsreader, Copyright 2020 The Newsreader Project Authors (site/fonts)
-- Public Sans, Copyright 2015 The Public Sans Project Authors (site/fonts)
-- DM Mono, Copyright 2020 The DM Mono Project Authors (site/fonts)
-- Inter, Copyright The Inter Project Authors (static/fonts, tutorial/assets/fonts)
-- IBM Plex Mono, Copyright IBM Corp. (static/fonts, tutorial/assets/fonts)
+- Newsreader, Copyright 2020 The Newsreader Project Authors (site/src/fonts, static/fonts, tutorial/assets/fonts)
+- Public Sans, Copyright 2015 The Public Sans Project Authors (site/src/fonts, static/fonts, tutorial/assets/fonts)
+- DM Mono, Copyright 2020 The DM Mono Project Authors (site/src/fonts, static/fonts, tutorial/assets/fonts)
 
 Training data, screenshots and videos show a fictional company on documentation addresses
 (RFC 5737, RFC 3849 and example.* domains). No real organization's data is included.

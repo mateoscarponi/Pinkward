@@ -116,16 +116,11 @@ function setupSettings() {
   });
 }
 
-// Published next to the landing page (…/tutorial/), link back to it; tutorial/serve.py serves the
-// tutorial alone, where there is no landing page to go back to. Served from a copy of the
-// repository, the landing page is in ../site/.
+// Published under the project site (…/tutorial/), link back to it; tutorial/serve.py serves the
+// tutorial alone, where there is no site to go back to.
 function linkToSite() {
   if (!/\/tutorial\/(index\.html)?$/.test(location.pathname)) return;
-  const link = document.getElementById("site-link");
-  link.hidden = false;
-  fetch("../site/index.html", { method: "HEAD" })
-    .then((r) => { if (r.ok) link.href = "../site/"; })
-    .catch(() => { /* published: ../ is the landing page */ });
+  document.getElementById("site-link").hidden = false;
 }
 
 async function boot() {

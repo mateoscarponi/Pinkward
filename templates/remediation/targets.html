@@ -10,8 +10,8 @@
 </header>
 
 <ul class="cards">
-  <li><a class="tile tone-red" href="{% url 'remediation:list' organization.slug %}?status=overdue"><span class="tile-label">Overdue</span><span class="stat">{{ counts.overdue }}</span><span class="tile-foot">Open past their deadline</span></a></li>
-  <li><a class="tile tone-amber" href="{% url 'remediation:list' organization.slug %}?status=due_soon"><span class="tile-label">Due soon</span><span class="stat">{{ counts.due_soon }}</span><span class="tile-foot">In the last quarter of their time</span></a></li>
+  <li><a class="tile" href="{% url 'remediation:list' organization.slug %}?status=overdue"><span class="tile-label">Overdue</span><span class="stat">{{ counts.overdue }}</span><span class="tile-foot">Open past their deadline</span></a></li>
+  <li><a class="tile" href="{% url 'remediation:list' organization.slug %}?status=due_soon"><span class="tile-label">Due soon</span><span class="stat">{{ counts.due_soon }}</span><span class="tile-foot">In the last quarter of their time</span></a></li>
 </ul>
 
 <div class="grid-2">

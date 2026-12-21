@@ -1,34 +1,21 @@
 {% extends "base.html" %}
 {% block content %}
 <section class="hero">
-  <p class="eyebrow">Owner-authorized security testing</p>
-  <h1>See what attackers see. Test it safely. Prove it's fixed.</h1>
+  <h1>See what a stranger can see of your business</h1>
   <p class="lead">
-    {{ platform_name }} shows an organization which of its own systems the internet can reach, from web sites and
-    mail to cameras, building systems, factory and medical equipment. It tests them safely, explains the risk in
-    plain language and confirms when the exposure is gone.
+    This is a copy of Pinkward, an open source project that shows an organization what it left open on the internet,
+    helps close it, and checks that it stays closed. Whoever runs this copy gives out the accounts.
   </p>
-  <p class="actions"><a class="button" href="{% url 'login' %}">Sign in</a><a class="button secondary" href="{% url 'public_stats' %}">Public statistics</a></p>
+  <p class="actions"><a class="button" href="{% url 'login' %}">Sign in</a>{% if project_url %}<a class="button secondary" href="{{ project_url }}" target="_blank" rel="noopener noreferrer">What is Pinkward?</a>{% endif %}</p>
 </section>
 
 <section aria-labelledby="principles-title">
-  <h2 id="principles-title" class="visually-hidden">How it works</h2>
-  <ol class="grid plain">
-    <li class="card">
-      <h3>Prove ownership first</h3>
-      <p class="muted">Exposure data appear only for networks and domains you control, verified through DNS, HTTPS,
-        reverse DNS or an attestation. Everyone else sees aggregate statistics only.</p>
-    </li>
-    <li class="card">
-      <h3>Safe by design</h3>
-      <p class="muted">Tests run only on what you proved you own, at the level you sign. Every connection is re-checked,
-        and factory, building and medical equipment stays passive without a maintenance window.</p>
-    </li>
-    <li class="card">
-      <h3>Remediation, not target lists</h3>
-      <p class="muted">Each finding comes with a prioritised plan, detection rules for your network and a retest that
-        confirms the exposure is gone.</p>
-    </li>
-  </ol>
+  <h2 id="principles-title">What you can expect from it</h2>
+  <dl class="plain-rules">
+    <div><dt>It only looks at what is yours</dt><dd>You prove that a domain or a network belongs to you before anything about it is shown. Everyone else sees <a href="{% url 'public_stats' %}">totals only</a>.</dd></div>
+    <div><dt>It asks before it touches</dt><dd>It starts by reading public records. Any test needs your signature, and stays inside what you signed.</dd></div>
+    <div><dt>It ends with something fixed</dt><dd>Each problem comes with steps in plain words, and a second check that proves it is closed.</dd></div>
+  </dl>
 </section>
+{% include "_project.html" %}
 {% endblock %}

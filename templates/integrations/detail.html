@@ -60,9 +60,9 @@
 {% endif %}
 
 <ul class="cards" aria-label="Tickets of this integration">
-  <li class="tile tone-blue"><span class="tile-label">Open {{ integration.ticket_noun }}s</span><span class="stat">{{ counts.open }}</span><span class="tile-foot">{{ link_total }} finding{{ link_total|pluralize }} sent in all</span></li>
-  <li class="tile tone-green"><span class="tile-label">Closed</span><span class="stat">{{ counts.closed }}</span><span class="tile-foot">{% if counts.awaiting %}{{ counts.awaiting }} wait{{ counts.awaiting|pluralize:"s," }} for a retest{% else %}by a verified fix, an accepted risk or in the tracker{% endif %}</span></li>
-  <li class="tile tone-gray"><span class="tile-label">Messages waiting</span><span class="stat">{{ counts.waiting }}</span><span class="tile-foot">sent within the minute, or after a wait</span></li>
+  <li class="tile"><span class="tile-label">Open {{ integration.ticket_noun }}s</span><span class="stat">{{ counts.open }}</span><span class="tile-foot">{{ link_total }} finding{{ link_total|pluralize }} sent in all</span></li>
+  <li class="tile"><span class="tile-label">Closed</span><span class="stat">{{ counts.closed }}</span><span class="tile-foot">{% if counts.awaiting %}{{ counts.awaiting }} wait{{ counts.awaiting|pluralize:"s," }} for a retest{% else %}by a verified fix, an accepted risk or in the tracker{% endif %}</span></li>
+  <li class="tile"><span class="tile-label">Messages waiting</span><span class="stat">{{ counts.waiting }}</span><span class="tile-foot">sent within the minute, or after a wait</span></li>
   <li class="tile {% if counts.failed %}tone-red{% else %}tone-green{% endif %}"><span class="tile-label">Messages that failed</span><span class="stat">{{ counts.failed }}</span><span class="tile-foot">{% if counts.failed %}an administrator can send them again{% else %}none{% endif %}</span></li>
 </ul>
 

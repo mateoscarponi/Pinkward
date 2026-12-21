@@ -14,7 +14,7 @@ labels in quotes are written exactly as the app shows them.
 
 | # | Module | Colour | Lessons | Minutes |
 |---|--------|--------|---------|---------|
-| 1 | Start here | neutral | Meet Pinkward, Home, your week at a glance, The menu and its colors, Safe by design, Signing in and passes | 17 |
+| 1 | Start here | neutral | Meet Pinkward, Home, your week at a glance, The menu, Safe by design, Signing in and passes | 17 |
 | 2 | What is exposed | blue | Prove what is yours, Find my networks, What the internet sees, What changed this week, Cloud accounts, Vendor access, Open services, Upload your own data | 32 |
 | 3 | Your name and keys | gray | Look-alike domains, Mail in your name, Pages, code and leaked passwords | 15 |
 | 4 | Safety checks | amber | Security settings, Certificates, Safe tests, Alarm drills, Ask first, call back | 18 |
@@ -43,7 +43,7 @@ labels in quotes are written exactly as the app shows them.
 - **Doors and outside reports** (5.4): What ransomware groups look for, and what strangers tell you.
 - **Receipts and questionnaires** (6.4): Signed proof of a fix, and answers ready for your insurer.
 - **Help programs** (7.4): Take part sharing only counts, never your problems.
-- **A clearer menu** (1.3): Five colored groups, plain names, and a Tutorial button on every page.
+- **A clearer menu** (1.3): Groups that open one by one, plain names, and a Tutorial button everywhere.
 - **Look-alike domains** (3.1): Domains that imitate yours, and takedown requests approved by two people.
 - **Find my networks** (2.2): Blocks that may be yours, and a gentle check of the whole network.
 - **Mail in your name** (3.2): Six steps to stop fake mail, without blocking yours.
@@ -81,7 +81,7 @@ What Pinkward does, and the practice company you will use.
   - Prove (green): A new check that confirms the problem is gone.
 - **Your organizations** (spotlight)
   - The first page lists the organizations you look after. Two are for practice.
-  - `organizations > tile` One tile each: Open problems, confirmed domains and your role. Tap it to open the organization.
+  - `organizations > tile` One line each: Open problems, confirmed domains and your role. Tap it to open the organization.
   - `organizations > tour` The 5-minute tour: This card opens the short tour of this tutorial.
   - `organizations > tutorial` The Tutorial button: It is on every page. It opens the lesson about the screen you are on.
   - `organizations > header` The top bar: Who you are now, and buttons to act as another person.
@@ -99,13 +99,13 @@ Question: What is inside Saltmarsh Logistics (training)? → Made-up data that a
 The one page that tells you what to fix first and what changed.
 
 - Screen: Home
-- Try it in Pinkward: `/orgs/saltmarsh-logistics-training/`: Read the five tiles. Then open the first problem of "Fix these first".
+- Try it in Pinkward: `/orgs/saltmarsh-logistics-training/`: Read the five numbers. Then open the first problem of "Fix these first".
 - Inventory: GS-8
 
 - **Home, your week at a glance** (intro)
   - Idea: Home sums up your organization on one page: what to fix first and what changed.
   - Like: Like a car's dashboard: a few gauges, and the warning lights that matter.
-  - You touch: The five tiles at the top, and the list "Fix these first".
+  - You touch: The five numbers at the top, and the list "Fix these first".
   - You see: The next problem to work on, with its deadline.
   - Usual mistake: Looking only at the score. Start with "Fix these first": it is already in order.
 - **The top of Home** (spotlight)
@@ -126,27 +126,27 @@ The one page that tells you what to fix first and what changed.
 
 Question: Where should you start each week? → "Fix these first" on Home.
 
-### 1.3 The menu and its colors (4 min)
+### 1.3 The menu (4 min)
 
-Five groups, five colors, and how to play two people on one computer.
+Groups, what each color means, and how to play two people on one computer.
 
 - Try it in Pinkward: `/orgs/saltmarsh-logistics-training/`: Press "Act as Second admin" at the top, look around, then switch back.
 - Inventory: GS-4, GS-5, GS-6, GS-9, GS-10
 
-- **The menu and its colors** (intro)
+- **The menu** (intro)
   - Idea: The menu groups screens by what you do: see, check, fix and prove.
-  - Like: Like the aisles of a supermarket, each with a colored sign.
+  - Like: Like the aisles of a supermarket, each with its sign.
   - You touch: One group at a time, from top to bottom.
-  - You see: Each screen keeps its group's color, so you always know where you are.
+  - You see: Your group stays open and your screen is marked, so you know where you are.
   - Usual mistake: Reading a color alone. In Pinkward, a color always comes with a word.
-- **Five groups, five colors** (spotlight)
-  - This tutorial follows the same order and the same colors.
-  - `menu > exposed` What is exposed · blue: What the internet can reach: domains, networks, cloud, vendors and services.
-  - `menu > names` Your name and keys · gray: What others can misuse: look-alikes, mail, web pages, code and leaked passwords.
-  - `menu > checks` Safety checks · amber: Settings, certificates, safe tests, alarm drills and calling back.
-  - `menu > fix` Fix it · red: The problems, why each one matters, and the tools to fix them.
-  - `menu > prove` Prove it · green: Reports, receipts of fixes, questionnaires, the activity record and your numbers.
-  - Tip: The pages at the top decide who can see your organization.
+- **Five groups for the work** (spotlight)
+  - Press a group to open it. This tutorial follows the same order.
+  - `menu > exposed` What is exposed: What the internet can reach: domains, networks, cloud, vendors and services.
+  - `menu > names` Your name and keys: What others can misuse: look-alikes, mail, web pages, code and leaked passwords.
+  - `menu > checks` Safety checks: Settings, certificates, safe tests, alarm drills and calling back.
+  - `menu > fix` Fix it: The problems, why each one matters, and the tools to fix them.
+  - `menu > prove` Prove it: Reports, receipts of fixes, questionnaires, the activity record and your numbers.
+  - Tip: The last group, "People and sign-in", decides who can see your organization.
 - **What each color means** (text)
   - Each color always means the same thing, everywhere.
   - Act now (red): Immediate priority, a failed check, a missed deadline.
@@ -167,7 +167,7 @@ Five groups, five colors, and how to play two people on one computer.
   - Consultant: An outside expert with a dated access. Never an administrator.
   - Watch out: Pages of other organizations look as if they don't exist. That is on purpose.
 
-Question: A tile is red. What does it mean? → Act now: an Immediate problem, a failed check or a missed deadline.
+Question: A label is red. What does it mean? → Act now: an Immediate problem, a failed check or a missed deadline.
 
 ### 1.4 Safe by design (3 min)
 
@@ -1340,8 +1340,8 @@ How fast you fix, how often on time, and what you accepted.
   - You see: Fixed, accepted, fixed in time, and open problems by priority.
   - Usual mistake: Counting an accepted risk as a fix. They are always counted apart.
 - **Your numbers** (hotspots)
-  - Each tile counts one thing, always the same way.
-  - `metrics > tiles` The tiles: Open and late, fixed, the ones you live with, and fixed in time.
+  - Each number counts one thing, always the same way.
+  - `metrics > tiles` The numbers: Open and late, fixed, the ones you live with, and fixed in time.
 - **Public statistics, if you want** (text)
   - Off unless you turn it on. Only counts by country, sector and kind.
   - Never addresses, names or vendors. Small groups are hidden so nobody can be singled out.

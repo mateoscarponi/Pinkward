@@ -18,7 +18,7 @@ export const UI = {
     progressOf: (d, n) => `${d} of ${n} lessons done`, badgesOf: (d, n) => `${d} of ${n} badges`,
     whatsNew: "What's new", whatsNewLead: "New tools and changes in this version. Each one has its own lesson.", newTag: "New",
     paths: "Choose your path", pathsLead: "Pick what fits your role. You can switch at any time.", yourPath: "Your path", startPath: "Start",
-    modules: "The seven modules", modulesLead: "The same colors as the menu in Pinkward.",
+    modules: "The seven modules", modulesLead: "In the order of the menu in Pinkward.",
     minutes: (m) => `${m} min`, lessonsCount: (n) => (n === 1 ? "1 lesson" : `${n} lessons`),
     pathProgress: (d, n) => `${d} of ${n} done`,
 
@@ -99,7 +99,7 @@ export const UI = {
     progressOf: (d, n) => `${d} de ${n} lecciones terminadas`, badgesOf: (d, n) => `${d} de ${n} insignias`,
     whatsNew: "Novedades", whatsNewLead: "Herramientas nuevas y cambios de esta versión. Cada una tiene su lección.", newTag: "Nuevo",
     paths: "Elegí tu camino", pathsLead: "Elegí lo que va con tu rol. Podés cambiar cuando quieras.", yourPath: "Tu camino", startPath: "Empezar",
-    modules: "Los siete módulos", modulesLead: "Los mismos colores que el menú de Pinkward.",
+    modules: "Los siete módulos", modulesLead: "En el orden del menú de Pinkward.",
     minutes: (m) => `${m} min`, lessonsCount: (n) => (n === 1 ? "1 lección" : `${n} lecciones`),
     pathProgress: (d, n) => `${d} de ${n} hechas`,
 

@@ -3,7 +3,6 @@
 {% block content %}
 <header class="page-head">
   <div>
-    <p class="eyebrow">Home</p>
     <h1>{{ organization.name }}</h1>
     <p class="meta"><span>{{ organization.get_kind_display }}</span><span>{{ organization.get_sector_display }}</span>{% if membership.consultant_grant %}<span>You are: a consultant · {{ membership.consultant_grant.get_level_display }} until {{ membership.consultant_grant.ends_on|date:"Y-m-d" }}</span>{% else %}<span>You are: {{ membership.get_role_display }}</span>{% endif %}</p>
   </div>
@@ -18,7 +17,7 @@
 {% endif %}
 
 {% if organization.is_training and tutorial_url %}
-  <aside class="card tone-blue tour-card" aria-labelledby="tour-title">
+  <aside class="tour-card" aria-labelledby="tour-title">
     <div>
       <h2 id="tour-title">New here? Take the 5-minute tour</h2>
       <p>This is a practice organization with made-up data. The tutorial shows each screen step by step, with short videos.</p>
@@ -62,7 +61,7 @@
 {% endif %}
 
 {% if onboarding %}
-  <section class="card tone-blue" aria-labelledby="start-title">
+  <section class="card" aria-labelledby="start-title">
     <h2 id="start-title">Get started in three steps</h2>
     <ol class="checklist">
       <li class="{% if onboarding.added %}done{% endif %}">
@@ -83,35 +82,35 @@
 
 <ul class="cards">
   <li>
-    <a class="tile tone-red" href="{% url 'remediation:list' organization.slug %}">
+    <a class="tile" href="{% url 'remediation:list' organization.slug %}">
       <span class="tile-label">Problems to fix</span>
       <span class="stat">{{ open_count }}</span>
       <span class="tile-foot">{% for value, label, count in priorities %}{% if count %}<span class="badge badge-{{ value }}">{{ count }} {{ label }}</span>{% endif %}{% empty %}{% endfor %}{% if not open_count %}Nothing open{% endif %}</span>
     </a>
   </li>
   <li>
-    <a class="tile {% if deadlines.overdue %}tone-red tile-alert{% else %}tone-amber{% endif %}" href="{% url 'remediation:list' organization.slug %}?status=overdue">
+    <a class="tile {% if deadlines.overdue %}tile-alert{% endif %}" href="{% url 'remediation:list' organization.slug %}?status=overdue">
       <span class="tile-label">Late</span>
       <span class="stat">{{ deadlines.overdue }}</span>
       <span class="tile-foot">{% if deadlines.due_soon %}<span class="badge badge-warn">{{ deadlines.due_soon }} due soon</span>{% elif deadlines.overdue %}Not fixed in time{% else %}Everything is on time{% endif %}</span>
     </a>
   </li>
   <li>
-    <a class="tile tone-green" href="{% url 'reports:executive' organization.slug %}">
+    <a class="tile" href="{% url 'reports:executive' organization.slug %}">
       <span class="tile-label">Security score</span>
       <span class="stat">{{ score.score }}<small> / 100</small></span>
       <span class="tile-foot">How hidden {{ score.parts.exposure }} · Settings {{ score.parts.posture|default_if_none:"—" }} · Alarms {{ score.parts.detection|default_if_none:"—" }}</span>
     </a>
   </li>
   <li>
-    <a class="tile tone-blue" href="{% url 'inventory:assets' organization.slug %}">
+    <a class="tile" href="{% url 'inventory:assets' organization.slug %}">
       <span class="tile-label">Doors open to the internet</span>
       <span class="stat">{{ asset_count }}</span>
       <span class="tile-foot">{{ surface_count }} address{{ surface_count|pluralize:"es" }} found{% if candidate_count %} · {{ candidate_count }} to confirm{% endif %}</span>
     </a>
   </li>
   <li>
-    <a class="tile tone-gray" href="{% url 'scopes:list' organization.slug %}">
+    <a class="tile" href="{% url 'scopes:list' organization.slug %}">
       <span class="tile-label">Confirmed as yours</span>
       <span class="stat">{{ active_scope_count }} / {{ scope_count }}</span>
       <span class="tile-foot">{% if pending_proof_count %}{{ pending_proof_count }} waiting for you{% else %}Nothing waiting{% endif %}</span>
@@ -119,7 +118,7 @@
   </li>
 </ul>
 
-<div class="panel-head tone-red">
+<div class="panel-head">
   <h2>Fix these first</h2>
   <a href="{% url 'remediation:list' organization.slug %}">See all {{ open_count }} problem{{ open_count|pluralize }}</a>
 </div>
@@ -145,7 +144,7 @@
 {% endif %}
 
 <section aria-labelledby="changes-title">
-  <div class="panel-head tone-blue">
+  <div class="panel-head">
     <h2 id="changes-title">{% if monitoring.since %}What changed since {{ monitoring.since.taken_at|date:"Y-m-d" }}{% else %}What changed{% endif %}</h2>
     <a href="{% url 'monitoring:changes' organization.slug %}">{% if monitoring.changes|length > 5 %}See all {{ monitoring.changes|length }} changes{% else %}See all changes{% endif %}</a>
   </div>
@@ -155,8 +154,8 @@
 
 <div class="grid-2">
   <section>
-    <div class="panel-head tone-amber"><h2>Safe tests</h2><a href="{% url 'validation:overview' organization.slug %}">Open safe tests</a></div>
-    <div class="card tone-amber">
+    <div class="panel-head"><h2>Safe tests</h2><a href="{% url 'validation:overview' organization.slug %}">Open safe tests</a></div>
+    <div class="card">
       <p>{% if testing_stopped %}<span class="badge badge-immediate">Stopped</span> All tests are paused.{% else %}<span class="badge badge-ok">Allowed</span> Tests only run where you said yes.{% endif %}</p>
       {% if last_run %}
         <p class="muted small">Last test: <a href="{% url 'validation:run' organization.slug last_run.pk %}">{{ last_run.get_kind_display|lower }} of {{ last_run.scope.value }}</a>, {{ last_run.started_at|date:"Y-m-d H:i" }} UTC · {{ last_run.get_status_display }}</p>
@@ -166,8 +165,8 @@
     </div>
   </section>
   <section>
-    <div class="panel-head tone-green"><h2>Your data</h2><a href="{% url 'inventory:imports' organization.slug %}">Upload data</a></div>
-    <div class="card tone-green">
+    <div class="panel-head"><h2>Your data</h2><a href="{% url 'inventory:imports' organization.slug %}">Upload data</a></div>
+    <div class="card">
       <dl class="kv">
         <dt>Last upload</dt><dd>{% if last_import %}{{ last_import.created_at|date:"Y-m-d" }} · {{ last_import.get_source_display }}{% else %}—{% endif %}</dd>
         <dt>Last look</dt><dd>{% if last_discovery %}{{ last_discovery.finished_at|date:"Y-m-d" }} · {{ last_discovery.scope.value }}{% else %}—{% endif %}</dd>

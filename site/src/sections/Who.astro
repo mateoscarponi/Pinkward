@@ -1,0 +1,172 @@
+---
+import { page, repo } from "../lib/links";
+import "../styles/screens.css";
+import "../styles/fx.css";
+---
+
+  <section class="section section-alt" id="who" aria-labelledby="who-title">
+    <div class="container">
+      <header class="section-head" data-reveal>
+        <h2 id="who-title">Four people it was written for</h2>
+        <p class="lead">Each one shows the screen that person would open first.</p>
+      </header>
+
+      <div class="who" data-tabs>
+        <div class="tabs-list who-tabs" role="tablist" aria-label="Who it is for">
+          <button type="button" class="who-tab" role="tab" id="wt-it" aria-controls="wp-it" aria-selected="false" tabindex="-1"><span class="who-ico"><svg class="i"><use href="#i-server"/></svg></span><span><b>I run <abbr title="information technology">IT</abbr></b><small>One list, worst first</small></span></button>
+          <button type="button" class="who-tab" role="tab" id="wt-advise" aria-controls="wp-advise" aria-selected="true"><span class="who-ico"><svg class="i"><use href="#i-users"/></svg></span><span><b>I advise several organizations</b><small>Every client, on their terms</small></span></button>
+          <button type="button" class="who-tab" role="tab" id="wt-sign" aria-controls="wp-sign" aria-selected="false" tabindex="-1"><span class="who-ico"><svg class="i"><use href="#i-file"/></svg></span><span><b>I sign off on it</b><small>One page, plain words</small></span></button>
+          <button type="button" class="who-tab" role="tab" id="wt-check" aria-controls="wp-check" aria-selected="false" tabindex="-1"><span class="who-ico"><svg class="i"><use href="#i-search"/></svg></span><span><b>I check the claims</b><small>The proof, in the open</small></span></button>
+        </div>
+
+        <!-- I run IT -->
+        <div class="who-panel" role="tabpanel" id="wp-it" aria-labelledby="wt-it" tabindex="0">
+          <div class="who-copy">
+            <p class="who-for">I run IT</p>
+            <h3>Everything you have on the internet, in one list, worst first.</h3>
+            <p class="who-say">For the person who is the IT team, or most of it. Each problem has a deadline, a first fix in plain words, and proof when it is fixed.</p>
+            <p class="who-hour-h">Your first hour</p>
+            <ol class="who-hour">
+              <li><span>1</span><span><b>Add your domain</b> and one record that proves it is yours.</span></li>
+              <li><span>2</span><span><b>Press Discover.</b> It reads public records and lists what points to you.</span></li>
+              <li><span>3</span><span><b>Start at the top</b> of Problems to fix.</span></li>
+            </ol>
+            <a class="who-go" href={page("/demo/")}>Try it in the demo<svg class="i"><use href="#i-arrow"/></svg></a>
+          </div>
+          <div class="scr">
+            <div class="scr-top" aria-hidden="true"><span class="scr-brand"><svg class="brand-mark" viewBox="0 0 64 64"><use href="#i-ward"/></svg>Pinkward</span><span class="scr-org">Saltmarsh Logistics (training)</span></div>
+            <div class="scr-body">
+              <div class="scr-head tone-blue"><p class="scr-group">Home</p><p class="scr-title">Saltmarsh Logistics (training)</p></div>
+              <div class="tiles">
+                <div class="tile tile-red"><span>Problems to fix</span><b>30</b><small>7 Immediate</small></div>
+                <div class="tile tile-amber"><span>Late</span><b>9</b><small>10 due soon</small></div>
+                <div class="tile tile-green"><span>Security score</span><b>24<small>/100</small></b><small>example</small></div>
+                <div class="tile tile-gray"><span>Confirmed as yours</span><b>3<small>/3</small></b><small>Nothing waiting</small></div>
+              </div>
+              <p class="scr-sub">Fix these first</p>
+              <ul class="scr-list">
+                <li><span class="sev sev-imm">Immediate</span><span class="scr-t">Remote Desktop open to the internet<small class="mono">192.0.2.30:3389</small></span><span class="muted mono small">Nov 27</span></li>
+                <li><span class="sev sev-imm">Immediate</span><span class="scr-t">Vendor access past its end date<small class="mono">Harborlight IT Services</small></span><span class="muted mono small">Dec 1</span></li>
+                <li><span class="sev sev-imm">Immediate</span><span class="scr-t">Cloud storage open to the internet<small class="mono">example-saltmarsh-invoices</small></span><span class="muted mono small">Dec 6</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- I advise several organizations -->
+        <div class="who-panel" role="tabpanel" id="wp-advise" aria-labelledby="wt-advise" tabindex="0">
+          <div class="who-copy">
+            <p class="who-for">I advise several organizations</p>
+            <h3>Look after every client from one place, on their terms.</h3>
+            <p class="who-say">Each organization lets you in on its own. The portfolio puts the organizations you advise side by side.</p>
+            <ul class="ticks">
+              <li>Read only, or read and work</li>
+              <li>Never administrator</li>
+              <li>Until a date they choose, 365 days at most</li>
+              <li>They can take it back at once, and see everything you did in their activity record</li>
+            </ul>
+            <a class="who-go" href={page("/install/")}>Get started<svg class="i"><use href="#i-arrow"/></svg></a>
+          </div>
+          <div class="scr">
+            <div class="scr-top" aria-hidden="true"><span class="scr-brand"><svg class="brand-mark" viewBox="0 0 64 64"><use href="#i-ward"/></svg>Pinkward</span><span class="scr-org">Tidewater Advisory · consultant</span></div>
+            <div class="scr-body">
+              <div class="scr-head tone-blue"><p class="scr-group">Consultant</p><p class="scr-title">Organizations you advise</p></div>
+              <div class="fx-pf" id="fx-pf">
+                <p class="fx-pf-leg" aria-hidden="true"><span class="p0">Immediate</span><span class="p1">Urgent</span><span class="p2">Planned</span><span class="p3">Monitor</span></p>
+                <p class="fx-pf-cols" aria-hidden="true"><span>Organization</span><span>Problems to fix, by priority</span><span>Late</span><span>Score</span></p>
+                <ul class="fx-pf-list">
+                  <li><button type="button" class="fx-pf-org" data-org="salt" aria-pressed="true" aria-controls="fx-pf-salt"><span class="fx-pf-name"><b>Saltmarsh Logistics</b><small>Logistics · 1 domain</small></span><span class="fx-pf-bar"><span class="sr-only">30 problems to fix: 7 Immediate, 13 Urgent, 8 Planned, 2 Monitor.</span><span class="fx-pf-fill w100" aria-hidden="true"><i class="p0" data-w="7">7</i><i class="p1" data-w="13">13</i><i class="p2" data-w="8">8</i><i class="p3" data-w="2">2</i></span></span><span class="fx-pf-num fx-pf-late is-late"><b data-to="9">9</b><small>late</small></span><span class="fx-pf-num fx-pf-sc"><b data-to="24">24</b><small>score</small></span></button></li>
+                  <li><button type="button" class="fx-pf-org" data-org="north" aria-pressed="false" aria-controls="fx-pf-north"><span class="fx-pf-name"><b>Northfield Clinic</b><small>Health · 1 domain</small></span><span class="fx-pf-bar"><span class="sr-only">19 problems to fix: 2 Immediate, 5 Urgent, 9 Planned, 3 Monitor.</span><span class="fx-pf-fill w63" aria-hidden="true"><i class="p0" data-w="2">2</i><i class="p1" data-w="5">5</i><i class="p2" data-w="9">9</i><i class="p3" data-w="3">3</i></span></span><span class="fx-pf-num fx-pf-late is-late"><b data-to="1">1</b><small>late</small></span><span class="fx-pf-num fx-pf-sc"><b data-to="52">52</b><small>score</small></span></button></li>
+                  <li><button type="button" class="fx-pf-org" data-org="pier" aria-pressed="false" aria-controls="fx-pf-pier"><span class="fx-pf-name"><b>Pier Nine Cold Storage</b><small>Cold storage · 1 network</small></span><span class="fx-pf-bar"><span class="sr-only">13 problems to fix: 0 Immediate, 3 Urgent, 6 Planned, 4 Monitor.</span><span class="fx-pf-fill w43" aria-hidden="true"><i class="p1" data-w="3">3</i><i class="p2" data-w="6">6</i><i class="p3" data-w="4">4</i></span></span><span class="fx-pf-num fx-pf-late"><b data-to="0">0</b><small>late</small></span><span class="fx-pf-num fx-pf-sc"><b data-to="71">71</b><small>score</small></span></button></li>
+                </ul>
+                <p class="fx-pf-tot"><span><b>3</b> organizations</span><span><b>62</b> problems to fix</span><span class="is-late"><b>10</b> late</span></p>
+                <div class="fx-pf-cards" aria-live="polite">
+                  <div class="fx-pf-card" id="fx-pf-salt" data-for="salt"><p class="fx-pf-ck">Your access to Saltmarsh Logistics</p><ul class="fx-pf-perm"><li>Read only</li><li class="on">Read and work</li><li class="no">Administrator: never</li><li>Until <b class="mono">2027-02-04</b></li></ul><p class="fx-pf-for">They can take it back at once, and everything you do goes into their activity record.</p></div>
+                  <div class="fx-pf-card" id="fx-pf-north" data-for="north"><p class="fx-pf-ck">Your access to Northfield Clinic</p><ul class="fx-pf-perm"><li class="on">Read only</li><li>Read and work</li><li class="no">Administrator: never</li><li>Until <b class="mono">2027-01-15</b></li></ul><p class="fx-pf-for">They can take it back at once, and everything you do goes into their activity record.</p></div>
+                  <div class="fx-pf-card" id="fx-pf-pier" data-for="pier"><p class="fx-pf-ck">Your access to Pier Nine Cold Storage</p><ul class="fx-pf-perm"><li>Read only</li><li class="on">Read and work</li><li class="no">Administrator: never</li><li>Until <b class="mono">2026-12-31</b> <small class="fx-pf-soon">ends in 14 days</small></li></ul><p class="fx-pf-for">They can take it back at once, and everything you do goes into their activity record.</p></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- I sign off on it -->
+        <div class="who-panel" role="tabpanel" id="wp-sign" aria-labelledby="wt-sign" tabindex="0">
+          <div class="who-copy">
+            <p class="who-for">I sign off on it</p>
+            <h3>One page in plain words: how exposed you are, what is late, what was fixed.</h3>
+            <p class="who-say">You decide; someone else sets it up. The summary report needs no technical words and prints to a single page.</p>
+            <ul class="ticks">
+              <li>It costs nothing, and runs on your own server</li>
+              <li>It never touches systems you have not proven are yours</li>
+              <li>It shows public guidance the work follows, and never claims a certificate</li>
+            </ul>
+            <a class="who-go" href={page("/limits/")}>See what it never does<svg class="i"><use href="#i-arrow"/></svg></a>
+          </div>
+          <div class="scr">
+            <div class="scr-top" aria-hidden="true"><span class="scr-brand"><svg class="brand-mark" viewBox="0 0 64 64"><use href="#i-ward"/></svg>Pinkward</span><span class="scr-org">Saltmarsh Logistics (training)</span></div>
+            <div class="scr-body">
+              <div class="scr-head tone-green"><p class="scr-group">Prove it</p><p class="scr-title">Summary report</p></div>
+              <div class="fx-rp" id="fx-rp">
+                <p class="fx-rp-k">Summary report · Saltmarsh Logistics (training) · October to December 2026</p>
+                <div class="fx-rp-score">
+                  <p class="fx-rp-num"><b>24</b><span>/ 100 security score</span><small>Up from 15 in September · 6 problems verified fixed</small></p>
+                  <svg class="fx-rp-spark" viewBox="0 0 200 60" role="img" aria-label="The score rose from 15 in September to 24 in December"><path class="fx-rp-area" d="M4 46 L68 43 L132 38 L196 30 L196 58 L4 58Z"/><path class="fx-rp-line" pathLength="1" d="M4 46 L68 43 L132 38 L196 30"/><circle cx="196" cy="30" r="4"/></svg>
+                </div>
+                <div class="fx-rp-part">
+                  <h4>What was fixed</h4>
+                  <ul>
+                    <li><span class="sev sev-ok">Verified fixed</span><span><abbr title="virtual private network: the gateway staff use to work from home">VPN</abbr> with a flaw criminals already use, <span class="mono">192.0.2.10</span>: updated, checked again on 17 Dec</span><span class="fx-rp-f">Protect</span></li>
+                  </ul>
+                </div>
+                <div class="fx-rp-part">
+                  <h4>What is still open, and why</h4>
+                  <ul>
+                    <li><span class="sev sev-imm">Late</span><span>9 problems past their deadline, 7 of them Immediate, such as Remote Desktop open on <span class="mono">192.0.2.30</span></span><span class="fx-rp-f">Protect</span></li>
+                    <li><span class="sev sev-pla">Accepted</span><span>The old file server: risk accepted by two administrators until 2027-01-15</span><span class="fx-rp-f">Govern</span></li>
+                  </ul>
+                </div>
+                <div class="fx-rp-part">
+                  <h4>What we need from you</h4>
+                  <ul>
+                    <li><span class="sev fx-rp-ask">Decision</span><span>May the fuel tank controller be tested in a maintenance window, or stay passive?</span><span class="fx-rp-f">Govern</span></li>
+                    <li><span class="sev fx-rp-ask">Decision</span><span>A budget to replace the old file server before 2027-01-15</span><span class="fx-rp-f">Govern</span></li>
+                  </ul>
+                </div>
+                <p class="fx-rp-note">Tags name the <abbr title="US National Institute of Standards and Technology">NIST</abbr> Cybersecurity Framework 2.0 function each line belongs to (Govern, Identify, Protect, Detect, Respond, Recover). Guidance it follows, not a certification.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- I check the claims -->
+        <div class="who-panel" role="tabpanel" id="wp-check" aria-labelledby="wt-check" tabindex="0">
+          <div class="who-copy">
+            <p class="who-for">I check the claims</p>
+            <h3>Read how it could be misused, and what stops it.</h3>
+            <p class="who-say">For the security engineer who reads the threat model first. Everything is written down in the repository, with the reasons.</p>
+            <ul class="ticks">
+              <li>The threat model, the ethics and hard limits, and 20 design decisions on record</li>
+              <li>1,272 automated tests, none of which can reach the internet</li>
+              <li>A strict content policy on this page: no trackers, no outside code</li>
+            </ul>
+            <a class="who-go" href={page("/about/")}>Check it yourself<svg class="i"><use href="#i-arrow"/></svg></a>
+          </div>
+          <div class="docs-card">
+            <p class="scr-k">In the repository</p>
+            <ul class="doc-rows">
+              <li><svg class="i"><use href="#i-shield"/></svg><span><b>Threat model</b><a class="repo-ref mono" href={repo("docs/threat-model.md")} rel="noopener noreferrer">docs/threat-model.md</a></span></li>
+              <li><svg class="i"><use href="#i-lock"/></svg><span><b>Ethics and hard limits</b><a class="repo-ref mono" href={repo("ETHICS.md")} rel="noopener noreferrer"><abbr title="the ethics file">ETHICS</abbr>.md</a></span></li>
+              <li><svg class="i"><use href="#i-layers"/></svg><span><b>20 design decisions</b><a class="repo-ref mono" href={repo("docs/adr/")} rel="noopener noreferrer">docs/adr/</a></span></li>
+              <li><svg class="i"><use href="#i-check"/></svg><span><b>Test results and coverage</b><a class="repo-ref mono" href={repo("docs/validation.md")} rel="noopener noreferrer">docs/validation.md</a></span></li>
+              <li><svg class="i"><use href="#i-code"/></svg><span><b>The code itself</b><a class="repo-ref mono" href={repo()} rel="noopener noreferrer">Apache 2.0, open to read</a></span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+<script>
+  import "../scripts/fx.js";
+</script>

@@ -16,8 +16,8 @@
 </header>
 
 <ul class="cards" aria-label="The register in numbers">
-  <li class="tile tone-blue"><span class="tile-label">Vendors</span><span class="stat">{{ vendors|length }}</span><span class="tile-foot">{{ reports_current }} with a current security report</span></li>
-  <li class="tile tone-gray"><span class="tile-label">Active accesses</span><span class="stat">{{ active }}</span><span class="tile-foot">ways in that are still on</span></li>
+  <li class="tile"><span class="tile-label">Vendors</span><span class="stat">{{ vendors|length }}</span><span class="tile-foot">{{ reports_current }} with a current security report</span></li>
+  <li class="tile"><span class="tile-label">Active accesses</span><span class="stat">{{ active }}</span><span class="tile-foot">ways in that are still on</span></li>
   <li class="tile {% if counts.expired %}tone-red{% else %}tone-green{% endif %}"><span class="tile-label">Past their end date</span><span class="stat">{{ counts.expired }}</span><span class="tile-foot">still listed as active</span></li>
   <li class="tile {% if counts.overdue %}tone-amber{% else %}tone-green{% endif %}"><span class="tile-label">Reviews late</span><span class="stat">{{ counts.overdue }}</span><span class="tile-foot">{{ counts.ending|add:counts.review_soon }} more due in the next {{ soon_days }} days</span></li>
 </ul>

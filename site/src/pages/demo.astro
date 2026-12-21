@@ -1,0 +1,21 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHead from "../components/PageHead.astro";
+import Demo from "../sections/Demo.astro";
+import Drills from "../sections/Drills.astro";
+import { page, TUTORIAL } from "../lib/links";
+---
+
+<Base current="/demo/" motion title="Try Pinkward in your browser" description="Try two parts of Pinkward in your browser with a made-up company: prove that a problem is fixed, and time an alarm drill.">
+  <PageHead title="Try it here">
+    <p>Two small parts of the app, rebuilt for this page with a made-up company. Nothing is installed and nothing you do here is sent anywhere.</p>
+  </PageHead>
+  <Demo />
+  <Drills />
+  <section class="block">
+    <div class="container two">
+      <div class="prose"><h2>The whole app, explained</h2><p>The tutorial shows every screen with short lessons and videos, in English and Spanish.</p><p class="after"><a href={TUTORIAL}>Open the tutorial</a></p></div>
+      <div class="prose"><h2>The whole app, for real</h2><p>Four commands put it on your computer, with the same practice company inside.</p><p class="after"><a href={page("/install/")}>Install it</a></p></div>
+    </div>
+  </section>
+</Base>

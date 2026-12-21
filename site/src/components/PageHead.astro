@@ -1,0 +1,8 @@
+---
+interface Props { title: string; }
+---
+
+<header class="container page-head">
+  <h1>{Astro.props.title}</h1>
+  <div class="page-lead"><slot /></div>
+</header>

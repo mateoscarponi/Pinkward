@@ -6,6 +6,31 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed (the project site)
+
+- The landing page is now a site of several pages that presents Pinkward as what it is: an open
+  source project to help people, that nobody sells. It opens with a map of a small company in the
+  dark; place the ward and see what it finds. Other pages say what it checks, how it works, what it
+  will never do, who pays for it (nobody), how to install it and how to help, and hold the
+  repository's documents.
+- It is built with Astro into plain files, with the same rules as before: no trackers, no
+  third-party code, a strict security policy.
+
+### Changed (the look of the application)
+
+- The application and the tutorial have the look of the site: cream paper, ink, serif headings,
+  square corners and one burgundy accent. Colour is left for what needs your attention.
+- The menu shows one group at a time and marks where you are. *People and sign-in* has its own group,
+  and what you use less is under *More* in the top bar.
+- Every page links to the project's site and its code (`SITE_URL` and `REPOSITORY_URL`; in local mode
+  they need no setting).
+
+### Changed (the mark)
+
+- Pinkward has a new mark: a winged ward, with a pink eye above and an open circle of sight on the
+  ground. It has no background, and the icon of the browser tab follows light and dark themes. It
+  replaces the ribbon with a check on the site, the app, the tutorial and the README.
+
 ### Changed (the tutorial)
 
 - The tutorial is a new course that follows today's menu: 39 short lessons in seven groups, in

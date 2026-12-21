@@ -1,0 +1,48 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHead from "../components/PageHead.astro";
+import Safety from "../sections/Safety.astro";
+import { page, repo } from "../lib/links";
+---
+
+<Base current="/limits/" motion title="Pinkward's limits and safety" description="What Pinkward refuses to do, what it cannot see, what its limits can't promise, and how to report a security flaw.">
+  <PageHead title="Limits">
+    <p>What Pinkward refuses to do, what it can't see, and what these limits can't promise. The last part matters as much as the first.</p>
+  </PageHead>
+  <Safety />
+  <section class="block" aria-labelledby="cant-title">
+    <div class="container two">
+      <div class="prose">
+        <h2 id="cant-title">What it can't see</h2>
+        <ul>
+          <li><b>Anything before you installed it.</b> The first look is where the history starts.</li>
+          <li><b>The inside of your network.</b> It looks from outside. It doesn't watch traffic, laptops or phones.</li>
+          <li><b>Your site from everywhere.</b> It sees you from the machine it runs on, which may be blocked where a stranger isn't.</li>
+          <li><b>A trap in an e-mail.</b> It can stop others sending as you. It can't stop someone at work opening a bad file.</li>
+          <li><b>Flaws nobody has published.</b> It compares with public lists, so it knows what they know.</li>
+        </ul>
+      </div>
+      <div class="prose">
+        <h2>What the limits can't promise</h2>
+        <p>The limits are in the code and the tests check them, so the app won't cross them for anyone who uses it.</p>
+        <p>They can't stop the person who runs a copy and changes its code. On your own copy you are the administrator, and one person can sign as two. There, the signatures are a record of what you decided, not a lock.</p>
+        <p>We accepted that. The tests it can run are narrower than those of the usual free scanners, and it contains no attack code and no lists of passwords.</p>
+        <p class="after"><a href={page("/docs/ethics/")}>Ethics and hard limits</a><a href={page("/docs/threat-model/")}>The threat model</a></p>
+      </div>
+    </div>
+  </section>
+  <section class="block block-alt" aria-labelledby="flaw-title">
+    <div class="container two">
+      <div class="prose">
+        <h2 id="flaw-title">Found a security flaw?</h2>
+        <p>Please don't open a public issue. In the repository, open the <a href={repo("@security")} rel="noopener noreferrer">Security tab</a> and choose "Report a vulnerability". The aim is to answer within five business days.</p>
+        <p class="after"><a href={page("/docs/security/")}>The security policy</a></p>
+      </div>
+      <div class="prose">
+        <h2>Has anyone audited it?</h2>
+        <p>No. There has been no outside audit, and releases aren't signed yet. What exists is the test suite, the threat model and a written record of attempts to misuse it.</p>
+        <p class="after"><a href={page("/docs/validation/")}>Read that record</a></p>
+      </div>
+    </div>
+  </section>
+</Base>

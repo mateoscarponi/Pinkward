@@ -1,0 +1,29 @@
+---
+import Base from "../../layouts/Base.astro";
+import { page, repo } from "../../lib/links";
+import { docs, render } from "../../lib/docs";
+
+export async function getStaticPaths() {
+  return docs.map((doc) => ({ params: { slug: doc.id }, props: { doc } }));
+}
+const { title, body, headings, from } = render(Astro.props.doc);
+---
+
+<Base current="/docs/" title={`${title} · Pinkward`} description={`Pinkward's documentation: ${title}.`}>
+  <header class="container page-head doc-head">
+    <p class="doc-back"><a href={page("/docs/")}>Documentation</a></p>
+    <h1>{title}</h1>
+  </header>
+  <div class="container with-index">
+    <nav class="index" aria-label="On this page">
+      {headings.length > 2 && (
+        <details open>
+          <summary>On this page</summary>
+          <ul>{headings.map((h) => <li><a href={`#${h.id}`}>{h.text}</a></li>)}</ul>
+        </details>
+      )}
+      <p><a href={repo(from)} rel="noopener noreferrer">Read or edit it on GitHub</a></p>
+    </nav>
+    <article class="doc-body" set:html={body} />
+  </div>
+</Base>

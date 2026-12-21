@@ -81,6 +81,13 @@ def _open_first_details(page):
     page.locator("details.explain summary").first.click()
 
 
+def _open_menu(page):
+    """Open every group of the menu at once; in the app, opening one closes the others."""
+    page.locator("nav.sidebar").evaluate(
+        "menu => menu.querySelectorAll('details').forEach(d => { d.removeAttribute('name'); d.open = true; })"
+    )
+
+
 def _dns_challenge(page, base):
     page.goto(scope_url(page, base, "example.com"))
     if not page.locator("text=Publish a TXT record").count():
@@ -238,6 +245,7 @@ SHOTS = [
             "fix": "nav.sidebar .nav-group >> nth=4",
             "prove": "nav.sidebar .nav-group >> nth=5",
         },
+        after_load=_open_menu,
         height=1700,
     ),
     Shot(
@@ -370,7 +378,7 @@ SHOTS = [
             "itself": "section.card:has-text('What the internet sees')",
             "recent": ".table-wrap >> nth=0",
         },
-        height=1300,
+        height=1500,
     ),
     Shot(
         "routes",

@@ -1,0 +1,76 @@
+---
+// The first thing on the site: your ground, mostly in the dark, and a ward to put on it.
+// Without JavaScript nothing is dark: every label is on the page. Where each thing
+// stands is in src/styles/pages.css, and src/scripts/ward.js measures it from there.
+interface Thing { id: string; art: string; name: string; host: string; note: string; known?: boolean; tone?: "red" | "amber" }
+
+const things: Thing[] = [
+  { id: "shop", art: "roof", name: "Web shop", host: "www.example.com", note: "You put it there", known: true },
+  { id: "mail", art: "mail", name: "Mail", host: "mx.example.com", note: "You use it every day", known: true },
+  { id: "vpn", art: "gate", name: "Way in for staff", host: "vpn.example.com", note: "Has a flaw that ransomware gangs already use", tone: "red" },
+  { id: "camera", art: "camera", name: "Dock camera", host: "cam-dock1.example.com", note: "Anyone can watch it", tone: "amber" },
+  { id: "bucket", art: "boxes", name: "Folder of invoices", host: "example-saltmarsh-invoices", note: "Anyone can open it", tone: "red" },
+  { id: "database", art: "rack", name: "Database", host: "192.0.2.21", note: "Asks for no password", tone: "red" },
+  { id: "status", art: "sign", name: "Forgotten page", host: "status.example.com", note: "Nobody remembers setting it up", tone: "amber" },
+];
+const hidden = things.filter((t) => !t.known).length;
+---
+
+<div class="ward" id="ward" data-total={hidden}>
+  <div class="ward-field">
+    <svg class="ward-plan ward-wide" viewBox="0 0 1200 520" preserveAspectRatio="none" aria-hidden="true">
+      <path class="wp-lot" d="M0 118 150 64M0 404 120 398M700 38 690 0M1060 92 1200 40M1100 300 1200 318M1010 468 1040 520M420 488 410 520"></path>
+      <path class="wp-ground" id="ward-ground" d="M150 64 700 38 1060 92 1100 300 1010 468 420 488 120 398Z"></path>
+      <g class="wp-in">
+        <path class="wp-line" d="M176 92 688 68 1030 114 1068 298 988 444 428 462 150 380Z"></path>
+        <path class="wp-road" d="M136 328C240 316 330 246 470 262S700 300 820 250 1000 200 1076 223M560 268C580 330 640 410 695 470"></path>
+        <path class="wp-hill" d="M640 128c60-26 150-20 178 10s-10 66-74 70-150-14-150-40 10-30 46-40ZM664 146c40-16 104-12 122 8s-8 40-50 42-100-8-100-24 8-18 28-26ZM240 180c50-14 96 0 98 24s-40 34-84 30-66-22-60-36 20-12 46-18Z"></path>
+      </g>
+    </svg>
+    <svg class="ward-plan ward-small" viewBox="0 0 360 600" preserveAspectRatio="none" aria-hidden="true">
+      <path class="wp-ground" d="M22 44 250 24 342 76 346 420 304 572 58 584 14 330Z"></path>
+      <g class="wp-in">
+        <path class="wp-line" d="M36 58 246 38 328 84 332 418 294 558 66 570 28 330Z"></path>
+        <path class="wp-road" d="M22 300C80 300 110 286 180 296S290 250 337 261M180 296C170 380 190 470 176 569"></path>
+      </g>
+    </svg>
+    <div class="ward-fog" aria-hidden="true"></div>
+    <ul class="ward-things">
+      {
+        things.map((t) => (
+          <li class:list={["ward-thing", t.known && "is-known", t.tone && `tone-${t.tone}`]} data-id={t.id}>
+            <svg class="ward-art" viewBox="0 0 64 44" aria-hidden="true">
+              {t.art === "roof" && <path d="M4 5h56v34H4zM4 5l16 17L4 39M60 5 44 22l16 17M20 22h24" />}
+              {t.art === "mail" && <path d="M12 6h40v32H12zM12 6l20 18L52 6" />}
+              {t.art === "gate" && <path d="M8 8h12v28H8zM44 8h12v28H44zM20 22h7M37 22h7M32 2v40" />}
+              {t.art === "camera" && <path d="M6 16h18v12H6zM24 19l8-4v14l-8-4M36 14l22-10M36 30l22 10M40 22h20" />}
+              {t.art === "boxes" && <path d="M6 5h24v15H6zM34 5h24v15H34zM6 24h24v15H6zM34 24h24v15H34zM18 5v15M46 5v15M18 24v15M46 24v15" />}
+              {t.art === "rack" && <path d="M14 4h36v36H14zM14 16h36M14 28h36M20 10h4M20 22h4M20 34h4" />}
+              {t.art === "sign" && <path stroke-dasharray="4 4" d="M10 6h44v22H10zM20 28v12M44 28v12M18 14h20M18 20h12" />}
+            </svg>
+            <span class="ward-q" aria-hidden="true">?</span>
+            <span class="ward-label"><b>{t.name}</b><span class="mono">{t.host}</span><span class="ward-note">{t.note}</span></span>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="ward-out" aria-hidden="true">the neighbour's ground</p>
+    <div class="ward-sight" aria-hidden="true"></div>
+    <button class="ward-pin" id="ward-pin" type="button" aria-describedby="ward-help" hidden>
+      <svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-ward"></use></svg>
+      <span class="sr-only">The ward. Move it with the arrow keys.</span>
+    </button>
+  </div>
+  <div class="ward-bar">
+    <p id="ward-say"><b>Two of these you know about.</b> The other {hidden} answer to anyone who asks. This company is made up; the pattern isn't.</p>
+    <p class="ward-tools" hidden>
+      <span class="mono" id="ward-count">0 of {hidden} found</span>
+      <button class="ward-next" id="ward-next" type="button">Find the next one</button>
+    </p>
+  </div>
+  <p class="sr-only" id="ward-help">Drag the ward, click the ground, or use the arrow keys.</p>
+  <p class="sr-only" id="ward-live" aria-live="polite"></p>
+</div>
+<script>
+  import "../scripts/ward.js";
+</script>

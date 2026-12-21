@@ -1,0 +1,73 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHead from "../components/PageHead.astro";
+import Command from "../components/Command.astro";
+import { page, repo } from "../lib/links";
+---
+
+<Base current="/contribute/" title="Contribute to Pinkward" description="Ways to help Pinkward, with or without code: say where you got stuck, rewrite an explanation, translate, teach it a product, or send a change.">
+  <PageHead title="Contribute">
+    <p>The project is young, so small things change it a lot. Most of what it needs isn't code.</p>
+  </PageHead>
+  <section class="block" aria-labelledby="time-title">
+    <div class="container">
+      <h2 id="time-title">By the time you have</h2>
+      <dl class="help help-long">
+        <div>
+          <dt>Five minutes</dt>
+          <dd><p><b>Say where you got stuck.</b> Which step, what you expected and what happened. Somebody who has never seen it notices what we can't.</p><p><a href={repo("@issues/new")} rel="noopener noreferrer">Open an issue</a></p></dd>
+        </div>
+        <div>
+          <dt>An hour</dt>
+          <dd>
+            <p><b>Make one explanation clearer.</b> The words for each kind of problem are in plain text files. If you had to read one twice, rewrite it.</p>
+            <p><b>Correct the Spanish, or start another language.</b> The tutorial's texts are separate from its code.</p>
+            <p><a href={repo("knowledge/fingerprints/")} rel="noopener noreferrer">The explanations</a><a href={repo("tutorial/content/")} rel="noopener noreferrer">The tutorial's texts</a></p>
+          </dd>
+        </div>
+        <div>
+          <dt>A weekend</dt>
+          <dd>
+            <p><b>Teach it a product you know.</b> If you run a camera, a clinic system or a building controller it doesn't recognise, describe how to tell and how to close it, with a public source for each claim.</p>
+            <p><b>Fix a bug or add a test.</b></p>
+            <p><a href={page("/docs/contributing/")}>How to write one</a></p>
+          </dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+  <section class="block block-alt" aria-labelledby="code-title">
+    <div class="container steps-grid">
+      <div class="prose">
+        <h2 id="code-title">If you write code</h2>
+        <p>It's a Django project in Python, with templates and almost no JavaScript. The tests need no settings and never reach the internet.</p>
+        <p>Three rules matter more than style:</p>
+        <ul>
+          <li>Anything that connects somewhere goes through the guard.</li>
+          <li>Data from outside passes the ownership check before it's stored.</li>
+          <li>Nothing that crosses the <a href={page("/docs/ethics/")}>limits</a> gets in, however well written.</li>
+        </ul>
+        <p class="after"><a href={page("/docs/contributing/")}>The full guide</a><a href={page("/docs/design/")}>How it's built</a></p>
+      </div>
+      <div class="sheet">
+        <Command id="c-1" text="pip install --require-hashes -r requirements/dev.txt" />
+        <Command id="c-2" text="pytest" />
+        <Command id="c-3" text="ruff check . && ruff format --check ." />
+        <p class="sr-only" id="copy-status" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+  <section class="block" aria-labelledby="next-title">
+    <div class="container two">
+      <div class="prose">
+        <h2 id="next-title">Before a big change</h2>
+        <p>Open an issue first and tell us the problem you want to solve. It saves you writing something that the limits, or a decision already made, would stop.</p>
+        <p class="after"><a href={page("/docs/#decisions")}>Decisions already made</a></p>
+      </div>
+      <div class="prose">
+        <h2>How we treat each other</h2>
+        <p>Questions from beginners are welcome, and security has more jargon than it needs. There is a short <a href={page("/docs/code-of-conduct/")}>code of conduct</a>.</p>
+      </div>
+    </div>
+  </section>
+</Base>

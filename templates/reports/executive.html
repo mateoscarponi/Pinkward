@@ -28,9 +28,9 @@
     {% endif %}
   </div>
   <ul class="cards">
-    <li class="tile tone-blue"><span class="tile-label">How hidden you are (counts 50%)</span><span class="stat">{{ report.score.parts.exposure }}</span></li>
-    <li class="tile tone-amber"><span class="tile-label">Security settings (counts 30%)</span><span class="stat">{% if report.score.parts.posture is not None %}{{ report.score.parts.posture }}{% else %}—{% endif %}</span></li>
-    <li class="tile tone-green"><span class="tile-label">Alarms that work (counts 20%)</span><span class="stat">{% if report.score.parts.detection is not None %}{{ report.score.parts.detection }}{% else %}—{% endif %}</span></li>
+    <li class="tile"><span class="tile-label">How hidden you are (counts 50%)</span><span class="stat">{{ report.score.parts.exposure }}</span></li>
+    <li class="tile"><span class="tile-label">Security settings (counts 30%)</span><span class="stat">{% if report.score.parts.posture is not None %}{{ report.score.parts.posture }}{% else %}—{% endif %}</span></li>
+    <li class="tile"><span class="tile-label">Alarms that work (counts 20%)</span><span class="stat">{% if report.score.parts.detection is not None %}{{ report.score.parts.detection }}{% else %}—{% endif %}</span></li>
   </ul>
   <p class="help">Exposure starts at 100 and loses 25 points per open Immediate finding, 10 per Urgent, 3 per Planned and 1 per Monitor.
     Parts without data are left out of the average.</p>
@@ -60,10 +60,10 @@
 <section aria-labelledby="numbers-title">
   <h2 id="numbers-title">Key numbers</h2>
   <ul class="cards">
-    <li class="tile tone-red"><span class="tile-label">Problems to fix</span><span class="stat">{{ report.metrics.open }}</span></li>
-    <li class="tile tone-green"><span class="tile-label">Fixed</span><span class="stat">{{ report.metrics.resolved }}</span></li>
-    <li class="tile tone-blue"><span class="tile-label">Usual time to fix</span><span class="stat">{% if report.metrics.median_days_to_remediate is not None %}{{ report.metrics.median_days_to_remediate }}<small> d</small>{% else %}—{% endif %}</span></li>
-    <li class="tile tone-amber"><span class="tile-label">Usual time until the alarm</span><span class="stat">{% if report.drills.median_seconds_to_detect is not None %}{{ report.drills.median_seconds_to_detect }}<small> s</small>{% else %}—{% endif %}</span></li>
+    <li class="tile"><span class="tile-label">Problems to fix</span><span class="stat">{{ report.metrics.open }}</span></li>
+    <li class="tile"><span class="tile-label">Fixed</span><span class="stat">{{ report.metrics.resolved }}</span></li>
+    <li class="tile"><span class="tile-label">Usual time to fix</span><span class="stat">{% if report.metrics.median_days_to_remediate is not None %}{{ report.metrics.median_days_to_remediate }}<small> d</small>{% else %}—{% endif %}</span></li>
+    <li class="tile"><span class="tile-label">Usual time until the alarm</span><span class="stat">{% if report.drills.median_seconds_to_detect is not None %}{{ report.drills.median_seconds_to_detect }}<small> s</small>{% else %}—{% endif %}</span></li>
   </ul>
 </section>
 

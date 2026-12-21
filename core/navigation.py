@@ -8,15 +8,8 @@ from __future__ import annotations
 
 from django.urls import reverse
 
-# Each group has a tone (docs/colors.md) that colours its heading and marker in the sidebar.
-TONES = {
-    "": "accent",
-    "What is exposed": "blue",
-    "Your name and keys": "gray",
-    "Safety checks": "amber",
-    "Fix it": "red",
-    "Prove it": "green",
-}
+# The items of the unnamed group other than Home close the menu, under this heading.
+PEOPLE = "People and sign-in"
 
 # (group, [(label, url name, namespace, url names that belong to the item; empty means all)])
 SECTIONS = (
@@ -129,7 +122,13 @@ def organization_menu(request) -> list[dict]:
                     "key": name.split(":")[0],
                 }
             )
-        menu.append({"group": group, "tone": TONES.get(group, "accent"), "links": links})
+        menu.append({"group": group, "links": links})
+    home = menu[0]
+    menu.append({"group": PEOPLE, "links": home["links"][1:]})
+    home["links"] = home["links"][:1]
+    for section in menu:
+        section["open"] = any(link["current"] for link in section["links"])
+        section["counts"] = any(link["key"] == "remediation" for link in section["links"])
     return menu
 
 

@@ -15,7 +15,7 @@ BEATS = [
     Beat(
         "The first page lists the organizations you look after. Two are for practice.",
         "La primera página lista las organizaciones que cuidás. Dos son de práctica.",
-        [("point", "ul.grid")],
+        [("point", "ul.org-list")],
     ),
     Beat(
         "New here? This card opens a five-minute tour of the tutorial.",

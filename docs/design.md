@@ -1269,36 +1269,35 @@ have buttons that play what the tracker would send back (`integrations/training.
 - Decoy logs (Conpot JSON lines, or a generic JSON-lines schema) become indicator objects in a STIX
   2.1 bundle with official TLP markings. **Exposure data are never exported.**
 
-## Landing page (`site/`)
+## Project site (`site/`)
 
-A single static page with its own CSS and script, no framework and no build step, set like a paper
-ledger: warm paper, ink, burgundy and brass, and square corners. The first screen shows a product
-card; the rest is HTML and SVG that can be tried by hand: a retest that ends in a seal, an
-interactive level picker, the egress guard with a working emergency stop, an alarm drill, the
-activity record as a hash chain and the architecture.
+Static pages built with Astro, one per subject, set like a paper ledger: cream paper, ink, burgundy
+and brass, and square corners. The first page opens on a dark map of a small company. Placing the
+ward lights what is around it, one open door after another; outside the company's fence it sees
+nothing, which is the project's rule drawn as a picture. It works with a mouse, a finger or the
+keyboard, and looks by itself if nobody touches it. The other pages keep the parts that can be tried
+by hand: a retest that ends in a seal, an interactive level picker, the egress guard with a working
+emergency stop, an alarm drill, the activity record as a hash chain and the architecture. The pages
+under `/docs/` are made from this repository's Markdown files at build time.
 
 Newsreader, Public Sans and DM Mono are self-hosted (SIL Open Font License 1.1, licence texts in
-`site/fonts/`), pinned by SHA-256 in `site/fonts/SHA256SUMS`. A strict CSP in a
-meta tag (`default-src 'none'`, scripts, styles, images and fonts from the same origin only, no
-inline code) and no third-party requests. All data are synthetic. The page has one light look
-(`color-scheme: light`; the app and the tutorial share theirs, see `colors.md`), and
-`prefers-reduced-motion` stops every animation and shows the final states. A test checks the CSP,
-the absence of inline code and third-party resources, the font hashes and licences, that every local
-link, anchor and ARIA reference resolves, that external links are HTTPS with `noopener noreferrer`,
-that only documentation addresses appear, the 200 KB script budget, and WCAG AA contrast for every
-text colour on every surface. A GitHub Pages workflow with SHA-pinned actions deploys it when
-`PAGES_ENABLED` is set.
+`site/src/fonts/`), pinned by SHA-256 in `site/src/fonts/SHA256SUMS`. Every page carries a strict CSP
+in a meta tag (`default-src 'none'`, scripts, styles, images and fonts from the same origin only, no
+inline code) and makes no third-party requests. All data are synthetic. There is one light look,
+shared with the app and the tutorial (`colors.md`), and `prefers-reduced-motion` shows the final
+states. A test reads the built pages and checks the CSP, the absence of inline code and third-party
+resources, the font hashes and licences, that every local link, anchor and ARIA reference resolves,
+that external links are HTTPS with `noopener noreferrer`, that only documentation addresses appear,
+that no owner of the repository is written in the code, the 200 KB script budget, and WCAG AA contrast
+for every text colour on every surface. The CI builds the site and runs that test; a GitHub Pages
+workflow with SHA-pinned actions deploys it when `PAGES_ENABLED` is set.
 
-The page is written for owners, not specialists, in the tutorial's plain language: short sentences,
-everyday words (a guard, alarms, made-up data), the tutorial's names for the six steps and the app's
-own labels (Retest this finding, Verified fixed, Immediate). Every acronym is expanded in an
-`<abbr>` title or, where it first matters, in plain words (the architecture has a legend), and the
-test fails on any acronym that is not. The demo uses the same data as the default training scenario
-(`load_training_data`, Saltmarsh Logistics): the same names, the six services, their priorities and
-the level 2 rules of engagement. Its "Open risk" chart falls week by week, and the Retest takes it
-from 54 to 29 points while the security score rises from 61 to 74, split into exposure, checks and
-detection as on the app's overview. The level picker says in plain words what each level does,
-matching `validation.engine`.
+The pages are written for owners, not specialists, in the tutorial's plain language: short sentences,
+everyday words, and the app's own labels (Retest this finding, Verified fixed, Immediate). They don't
+sell: they say that nobody pays, how early the project is and when to look elsewhere. Every acronym
+is expanded in an `<abbr>` title or in plain words, and the test fails on any that is not. The demo
+uses the default training scenario (`load_training_data`, Saltmarsh Logistics). The level picker says
+in plain words what each level does, matching `validation.engine`.
 
 ## Security controls
 

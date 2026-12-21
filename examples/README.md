@@ -19,7 +19,7 @@ python manage.py load_training_data --username <your-user>                    # 
 python manage.py load_training_data --username <your-user> --scenario water   # water utility
 ```
 
-* `logistics` (the default) is the fictional company of the landing page, built into the command:
+* `logistics` (the default) is the fictional company of the project site, built into the command:
   verified scopes `192.0.2.0/24`, `198.51.100.0/24` and `example.com`, five discovered host names, six
   exposed services (an SSL VPN with a flaw in CISA's Known Exploited Vulnerabilities catalog, Redis,
   Remote Desktop, a published `.git` folder, POP3 and a directory listing) and rules of engagement

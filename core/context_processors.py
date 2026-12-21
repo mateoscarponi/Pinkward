@@ -1,6 +1,6 @@
 from django.conf import settings
 
-from . import local_mode, navigation, tutorial
+from . import local_mode, navigation, project, tutorial
 
 
 def platform(request):
@@ -10,6 +10,8 @@ def platform(request):
         "tutorial_url": settings.TUTORIAL_URL,
         # The Tutorial button opens the lesson of the screen being shown.
         "tutorial_link": lambda: tutorial.tutorial_link(request),
+        "project_url": project.project_url(),
+        "repository_url": project.repository_url(),
         "org_menu": navigation.organization_menu(request),
         "open_findings_count": navigation.open_findings(request),
         # Called by the template only where the switcher is shown.

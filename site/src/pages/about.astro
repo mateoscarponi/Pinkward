@@ -1,0 +1,40 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHead from "../components/PageHead.astro";
+import Who from "../sections/Who.astro";
+import Figures from "../sections/Figures.astro";
+import { page, repo } from "../lib/links";
+import { version } from "../lib/facts";
+---
+
+<Base current="/about/" motion title="About Pinkward" description="Why Pinkward exists, what its name means, who pays for it (nobody) and how far along it is.">
+  <PageHead title="About">
+    <p>A project to give small organizations the same view of themselves that large ones pay for, and that attackers already have.</p>
+  </PageHead>
+  <section class="block" aria-labelledby="name-title">
+    <div class="container name-grid">
+      <svg class="name-mark" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-ward"></use></svg>
+      <div class="prose big">
+        <h2 id="name-title">The name</h2>
+        <p>A ward is something that stands guard. You put it on your own ground and it lights up what is around it. It doesn't attack anybody and it doesn't look over the neighbour's fence.</p>
+        <p>That is the whole idea of the project, so it became the name, the drawing and the rule.</p>
+      </div>
+    </div>
+  </section>
+  <section class="block block-alt" aria-labelledby="money-title">
+    <div class="container two">
+      <div class="prose">
+        <h2 id="money-title">Money</h2>
+        <p>There is none. No paid version, no trial, no data sold, no investors to pay back. Nothing it needs to run costs anything either: every source it reads is public and free.</p>
+        <p>The licence is <a href={repo("LICENSE")} rel="noopener noreferrer">Apache 2.0</a>. If the project stopped tomorrow, your copy would go on working and anyone could carry on with the code.</p>
+      </div>
+      <div class="prose">
+        <h2>How far along it is</h2>
+        <p>Version {version}: early. It has a large set of tests and a lot of written reasoning, and very few people have used it. Expect rough edges, and changes between versions.</p>
+        <p class="after"><a href={page("/docs/changelog/")}>What changed lately</a><a href={page("/questions/")}>Other questions</a></p>
+      </div>
+    </div>
+  </section>
+  <Figures />
+  <Who />
+</Base>

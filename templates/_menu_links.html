@@ -1,0 +1,5 @@
+<ul>
+  {% for link in links %}
+    <li><a href="{{ link.url }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.label }}{% if link.key == "remediation" and open_findings_count %}<span class="count" title="Open findings">{{ open_findings_count }}</span>{% endif %}</a></li>
+  {% endfor %}
+</ul>

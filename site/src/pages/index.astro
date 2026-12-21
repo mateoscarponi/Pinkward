@@ -1,0 +1,199 @@
+---
+import Base from "../layouts/Base.astro";
+import WardMap from "../components/WardMap.astro";
+import Shot from "../components/Shot.astro";
+import Command from "../components/Command.astro";
+import { page, repo, REPO_URL, TUTORIAL } from "../lib/links";
+import { groups } from "../lib/checks";
+import { decisions, lessons, number, tests, version } from "../lib/facts";
+---
+
+<Base
+  title="Pinkward: see what your business left open on the internet"
+  description="Pinkward is a free, open source project you run on your own computer or server. It shows what your organization left visible on the internet, helps you close it, and checks that it stays closed."
+>
+  <section class="open" aria-labelledby="open-title">
+    <div class="container open-copy">
+      <h1 id="open-title">See what a stranger can see of your business</h1>
+      <div>
+        <p>
+          Pinkward is an open source project that finds what your organization left open on the internet and helps you close it. You
+          run it yourself. It's free, and there is no paid version.
+        </p>
+        <p class="open-go">
+          <a class="btn btn-primary" href={page("/install/")}>Run it yourself</a>
+          <a class="btn btn-ghost" href={repo()} rel="noopener noreferrer"><svg class="i" aria-hidden="true"><use href="#i-github"></use></svg>Read the code</a>
+        </p>
+      </div>
+    </div>
+    <div class="container"><WardMap /></div>
+  </section>
+
+  <section class="block why" aria-labelledby="why-title">
+    <div class="container why-grid">
+      <h2 id="why-title">Why this exists</h2>
+      <div class="prose big">
+        <p>
+          Everything you put on the internet can be looked up: the shop, the camera over the loading dock, the test page from three years
+          ago. People with bad intentions look it up every day. Most owners never have.
+        </p>
+        <p>
+          Many of the tools that would show you are sold to companies with a security team. A clinic, a school, a town hall or a family
+          business sits on the same internet, usually with neither the team nor the budget.
+        </p>
+        <p>
+          So this one is given away. The code is public, it runs on a machine you control, and nobody is waiting to sell you the rest.
+        </p>
+        <p><a href={page("/about/")}>More about the project</a></p>
+      </div>
+      <aside class="aside-facts" aria-label="Two public figures">
+        <p><b>31%</b> of breaches now start with somebody exploiting a flaw. <a href="https://www.verizon.com/about/news/breach-industry-wide-dbir-finds" rel="noopener noreferrer">Verizon, May 2026</a></p>
+        <p><b>1,850+</b> flaws are on the public list of those already being used in attacks. <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" rel="noopener noreferrer">US cyber defence agency, December 2026</a></p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="follow-title">
+    <div class="container">
+      <h2 id="follow-title">What it does with one problem</h2>
+      <p class="lead">These are screens of the app, with the practice company that comes with it.</p>
+      <ol class="follow">
+        <li>
+          <div>
+            <h3>It finds the way in</h3>
+            <p>The gateway that staff use to work from home answers to the whole internet, and its version has a flaw that ransomware gangs already use. Pinkward says so, and says what to do first.</p>
+          </div>
+          <Shot name="finding-vpn" alt="The app's page for the gateway problem: marked Immediate, with three steps in order: close the door, update, change passwords and keys." />
+        </li>
+        <li>
+          <div>
+            <h3>It shows its reasons</h3>
+            <p>Why is this one first? Every point is on the page, with the public list or the fact behind it. If you disagree, you can see exactly with what.</p>
+          </div>
+          <Shot name="finding-vpn-why" alt="A table in the app that adds up why the problem comes first: how it is exploited, who can reach it, whether it can be automated and what it affects. Seven points of seven." />
+        </li>
+        <li>
+          <div>
+            <h3>It checks again</h3>
+            <p>Someone saying "fixed" doesn't close it. The same check runs again, and only when the problem is gone does it say so. You can keep a signed receipt.</p>
+          </div>
+          <Shot name="retest-fixed" alt="A problem in the app after a second check: a green mark says Verified fixed, with the date, and a link to make a receipt." />
+        </li>
+      </ol>
+      <p class="after"><a href={page("/how-it-works/")}>Follow every step</a><a href={page("/demo/")}>Try the check in your browser</a></p>
+    </div>
+  </section>
+
+  <section class="block block-alt" aria-labelledby="asks-title">
+    <div class="container asks-grid">
+      <div>
+        <h2 id="asks-title">What you can ask it</h2>
+        <p>Five questions, each with its own part of the app.</p>
+        <p><a href={page("/what-it-checks/")}>See every check</a></p>
+      </div>
+      <ul class="asks">
+        {
+          groups.map((g) => (
+            <li>
+              <a href={page(`/what-it-checks/#${g.id}`)}>
+                <span class="asks-q">{g.ask}</span>
+                <span class="asks-t">{g.checks.map((c) => c.name).join(", ")}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="never-title">
+    <div class="container never-grid">
+      <div>
+        <h2 id="never-title">What it refuses to do</h2>
+        <p class="lead">A tool that finds open doors could be turned on other people. This one can't be asked to. These limits are in the code, and no setting removes them.</p>
+        <p class="after"><a href={page("/limits/")}>How the limits work</a></p>
+      </div>
+      <ul class="never">
+        <li>Look at anything you haven't proven is yours</li>
+        <li>Search the whole internet, a country or an industry</li>
+        <li>Guess passwords, knock a system over or change anything on it</li>
+        <li>Keep the passwords, keys or patient data it comes across</li>
+        <li>Publish lists of what is exposed</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="block block-alt" aria-labelledby="fit-title">
+    <div class="container">
+      <h2 id="fit-title">Is it for you?</h2>
+      <div class="fit">
+        <div>
+          <h3>It should help if</h3>
+          <ul>
+            <li>you look after the systems of a small organization, alone or nearly</li>
+            <li>you help several organizations that can't pay for this</li>
+            <li>you want to read a security tool's code before running it</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Look elsewhere if</h3>
+          <ul>
+            <li>you need somebody on the phone when it breaks: there is no support team</li>
+            <li>you want to watch the traffic inside your network: this looks from outside</li>
+            <li>you need a certificate: it gives evidence, and only an auditor certifies</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="run-title">
+    <div class="container run-grid">
+      <div>
+        <h2 id="run-title">Try it on your computer</h2>
+        <p>You need Python 3.12 or newer. It opens with two practice companies full of problems, and there is no account to create.</p>
+        <p class="after"><a href={page("/install/")}>Install it for real use</a><a href={TUTORIAL}>Take the tutorial first</a></p>
+      </div>
+      <div class="sheet">
+        <Command id="run-1" text={`git clone ${REPO_URL} && cd pinkward`} />
+        <Command id="run-2" text="pip install --require-hashes -r requirements/base.txt" />
+        <Command id="run-3" text="cp .env.local.example .env" />
+        <Command id="run-4" text="python manage.py runlocal" />
+        <p class="sheet-end">Then open <code>http://localhost:8765</code></p>
+        <p class="sr-only" id="copy-status" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block block-alt" aria-labelledby="read-title">
+    <div class="container">
+      <h2 id="read-title">Read it before you run it</h2>
+      <p class="lead">It's version {version} and few people have used it, so don't take these pages at their word. This is where to look.</p>
+      <table class="files">
+        <caption class="sr-only">Where to check each claim in the repository</caption>
+        <thead><tr><th scope="col">In the repository</th><th scope="col">What you'll find</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><a href={repo("docs/threat-model.md")} rel="noopener noreferrer">docs/threat-model.md</a></th><td>How it could be misused, and what stops each way</td></tr>
+          <tr><th scope="row"><a href={repo("docs/adr/")} rel="noopener noreferrer">docs/adr/</a></th><td>{decisions} decisions, each with its reasons and what was rejected</td></tr>
+          <tr><th scope="row"><a href={repo("tests/")} rel="noopener noreferrer">tests/</a></th><td>{number(tests)} test functions, none allowed to reach the internet</td></tr>
+          <tr><th scope="row"><a href={repo("ETHICS.md")} rel="noopener noreferrer">ETHICS.md</a></th><td>The limits, and what they can't promise</td></tr>
+          <tr><th scope="row"><a href={repo("tutorial/")} rel="noopener noreferrer">tutorial/</a></th><td>{lessons} short lessons in English and Spanish</td></tr>
+          <tr><th scope="row"><a href={repo("LICENSE")} rel="noopener noreferrer">LICENSE</a></th><td>Apache 2.0: use it, change it, share it, at work too</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="help-title">
+    <div class="container">
+      <h2 id="help-title">Help it get better</h2>
+      <p class="lead">You don't have to write code.</p>
+      <dl class="help">
+        <div><dt>Five minutes</dt><dd>Run it and <a href={repo("@issues")} rel="noopener noreferrer">say where you got stuck</a>. That is the most useful thing anyone can send.</dd></div>
+        <div><dt>An hour</dt><dd>Take one explanation in the app that is hard to follow and rewrite it the way you'd say it to a friend.</dd></div>
+        <div><dt>A weekend</dt><dd>Teach it to recognise one more product. Each one is a <a href={repo("knowledge/fingerprints/")} rel="noopener noreferrer">text file</a>, not a program.</dd></div>
+      </dl>
+      <p class="after"><a href={page("/contribute/")}>All the ways to help</a></p>
+    </div>
+  </section>
+</Base>

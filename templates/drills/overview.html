@@ -10,9 +10,9 @@
 </header>
 
 <ul class="cards">
-  <li class="tile tone-green"><span class="tile-label">Attack tricks your alarms caught</span><span class="stat">{% if summary.coverage_percent is not None %}{{ summary.coverage_percent }}%{% else %}—{% endif %}</span><span class="tile-foot">Last 90 days</span></li>
-  <li class="tile tone-blue"><span class="tile-label">Attack tricks with an alarm</span><span class="stat">{{ summary.covered }} / {{ summary.techniques }}</span></li>
-  <li class="tile tone-amber"><span class="tile-label">Usual time until the alarm</span><span class="stat">{% if summary.median_seconds_to_detect is not None %}{{ summary.median_seconds_to_detect }}<small> s</small>{% else %}—{% endif %}</span></li>
+  <li class="tile"><span class="tile-label">Attack tricks your alarms caught</span><span class="stat">{% if summary.coverage_percent is not None %}{{ summary.coverage_percent }}%{% else %}—{% endif %}</span><span class="tile-foot">Last 90 days</span></li>
+  <li class="tile"><span class="tile-label">Attack tricks with an alarm</span><span class="stat">{{ summary.covered }} / {{ summary.techniques }}</span></li>
+  <li class="tile"><span class="tile-label">Usual time until the alarm</span><span class="stat">{% if summary.median_seconds_to_detect is not None %}{{ summary.median_seconds_to_detect }}<small> s</small>{% else %}—{% endif %}</span></li>
 </ul>
 
 {% if candidates and can_launch_event %}

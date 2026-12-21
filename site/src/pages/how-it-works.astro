@@ -1,0 +1,22 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHead from "../components/PageHead.astro";
+import Meet from "../sections/Meet.astro";
+import Steps from "../sections/Steps.astro";
+import Architecture from "../sections/Architecture.astro";
+import { page } from "../lib/links";
+---
+
+<Base current="/how-it-works/" motion title="How Pinkward works" description="How Pinkward goes from a web address to a proven fix: prove it is yours, see it from outside, test it safely, fix the worst first and check again.">
+  <PageHead title="How it works">
+    <p>You prove a domain is yours. Pinkward looks at it from the outside, tells you what to close first, and checks again afterwards. This page follows one company through all of it.</p>
+  </PageHead>
+  <Meet />
+  <Steps />
+  <Architecture />
+  <section class="block">
+    <div class="container">
+      <p class="after"><a href={page("/limits/")}>What stops it from being misused</a><a href={page("/docs/design/")}>The full design</a><a href={page("/demo/")}>Try a check yourself</a></p>
+    </div>
+  </section>
+</Base>

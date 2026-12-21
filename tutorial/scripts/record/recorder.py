@@ -64,11 +64,11 @@ OVERLAY = """
     c.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 2l7 19 2.6-7.4L20 11z" fill="#fff" stroke="#1f1e1c" stroke-width="1.6" stroke-linejoin="round"/></svg>';
     const ring = document.createElement('div'); ring.id = 'bw-ring';
     Object.assign(ring.style, {position:'fixed', width:'34px', height:'34px', borderRadius:'50%',
-      border:'3px solid #3071a1', zIndex:2147483646, pointerEvents:'none', opacity:'0',
+      border:'3px solid #93303d', zIndex:2147483646, pointerEvents:'none', opacity:'0',
       transform:'translate(-50%,-50%) scale(.4)', transition:'opacity 400ms, transform 400ms'});
     const box = document.createElement('div'); box.id = 'bw-box';
     Object.assign(box.style, {position:'fixed', zIndex:2147483645, pointerEvents:'none', opacity:'0',
-      border:'3px solid #3071a1', borderRadius:'12px', boxShadow:'0 0 0 9999px rgba(31,30,28,.30)',
+      border:'3px solid #93303d', borderRadius:'3px', boxShadow:'0 0 0 9999px rgba(31,30,28,.30)',
       transition:'all 450ms cubic-bezier(.2,.7,.2,1)'});
     document.documentElement.append(box, ring, c);
     const pos = read('bw-pos');

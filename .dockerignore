@@ -16,3 +16,5 @@ staticfiles
 media
 docs
 tests
+node_modules
+site

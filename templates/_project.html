@@ -1,0 +1,14 @@
+<section class="project" aria-labelledby="project-title">
+  <h2 id="project-title">This is an open source project</h2>
+  <div>
+    <p>Pinkward is made to help people look after their own systems. It's free, there is no paid version, and anyone can read, change and share the code.</p>
+    <p>If something here was confusing or didn't work, telling us is the most useful thing you can do for the next person.</p>
+    <ul class="project-links">
+      {% if project_url and project_url != repository_url %}<li><a href="{{ project_url }}" target="_blank" rel="noopener noreferrer">See the project's site</a></li>{% endif %}
+      {% if repository_url %}
+        <li><a href="{{ repository_url }}" target="_blank" rel="noopener noreferrer">Read the code on GitHub</a></li>
+        <li><a href="{{ repository_url }}/issues" target="_blank" rel="noopener noreferrer">Say what didn't work</a></li>
+      {% endif %}
+    </ul>
+  </div>
+</section>

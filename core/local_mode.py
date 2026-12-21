@@ -434,40 +434,58 @@ def start_schedule() -> threading.Thread:
 
 def start_tutorial(stdout=None) -> threading.Thread | None:
     """Serve the tutorial (``tutorial/serve.py``) next to the platform, so the Tutorial button
-    works.
+    works."""
+    path = settings.BASE_DIR / "tutorial" / "serve.py"
+    return _serve(settings.TUTORIAL_URL, path, path.parent, "tutorial", stdout)
 
-    Only when ``TUTORIAL_URL`` points at this computer. If its port is already taken (the
-    tutorial is running on its own, for example) nothing is started.
+
+def start_site(stdout=None) -> threading.Thread | None:
+    """Serve the project's site (``site/serve.py``) if it was built on this computer, so "About
+    the project" opens it. Without it that link goes to the repository (core/project.py)."""
+    from . import project
+
+    dist = project.built_site()
+    if dist is None:
+        return None
+    return _serve(settings.SITE_URL, settings.BASE_DIR / "site" / "serve.py", dist, "site", stdout)
+
+
+def _serve(address: str, path, folder, name: str, stdout) -> threading.Thread | None:
+    """Run the server written in ``path`` on this computer, in the background.
+
+    Only when ``address`` points at this computer. If its port is already taken (it is running on
+    its own, for example) nothing is started.
     """
     import http.server
     import importlib.util
     from functools import partial
     from urllib.parse import urlsplit
 
-    url = urlsplit(settings.TUTORIAL_URL or "")
+    url = urlsplit(address or "")
     if url.hostname not in {"localhost", "127.0.0.1"} or not url.port:
         return None
-    path = settings.BASE_DIR / "tutorial" / "serve.py"
     if not path.is_file():
         return None
-    spec = importlib.util.spec_from_file_location("pinkward_tutorial_serve", path)
+    spec = importlib.util.spec_from_file_location(f"pinkward_{name}_serve", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    handler = partial(module.Handler, directory=str(path.parent))
+    handler = partial(module.Handler, directory=str(folder))
 
     class Server(http.server.ThreadingHTTPServer):
         # Without address reuse a second server on the same port fails, on Windows too.
         allow_reuse_address = False
         allow_reuse_port = False
+        # The browser asks for many files at once; the default queue of 5 refuses some of them.
+        request_queue_size = 128
 
     try:
         server = Server(("127.0.0.1", url.port), handler)
     except OSError:
         return None
-    thread = threading.Thread(target=server.serve_forever, name="local-tutorial", daemon=True)
+    thread = threading.Thread(target=server.serve_forever, name=f"local-{name}", daemon=True)
     thread.start()
     if stdout is not None:
-        stdout.write(f"Tutorial on http://localhost:{url.port}/")
+        stdout.write(f"{name.capitalize()} on http://localhost:{url.port}/")
     return thread
 
 

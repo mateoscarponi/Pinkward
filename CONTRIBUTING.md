@@ -1,6 +1,10 @@
 # Contributing
 
-Thank you for helping. Contributions from people who run, secure or study the systems Pinkward
+Thank you for helping. Pinkward is made by volunteers so that anyone can protect what is theirs, and
+you don't need to write code to take part: telling us what was hard to understand, correcting a
+translation or describing a device you know are as useful as a patch.
+
+Contributions from people who run, secure or study the systems Pinkward
 looks at (web sites, mail, remote access, cloud accounts, and the building, factory and medical
 equipment that is often forgotten) are especially valuable.
 
@@ -42,6 +46,20 @@ python manage.py makemigrations --check --dry-run
 - Use the ORM. Raw SQL needs a very good reason and parameterised queries.
 - Load YAML with `yaml.safe_load` only.
 - Data imported from outside must pass the scope lock before it is stored.
+
+## The project site
+
+`site/` is built with Astro and needs Node.js 22 or newer. It is only for the pages that present the
+project: the application doesn't use it.
+
+```bash
+cd site && npm ci
+npm run dev                        # the pages, reloaded as you edit
+npm run build && cd .. && pytest tests/test_site.py
+```
+
+Write for someone who doesn't work in security: short sentences, no sales words, no promise that the
+code doesn't keep. Explain every acronym with `<abbr>`; a test looks for the ones that are not.
 
 ## Adding a knowledge-base fingerprint
 

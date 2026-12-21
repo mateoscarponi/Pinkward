@@ -1,17 +1,27 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/pinkward-dark.svg">
+  <img src="docs/img/pinkward.svg" width="112" height="112" alt="The Pinkward mark: a winged ward that watches the ground around it">
+</picture>
+
 # Pinkward
 
-**See what attackers see, test it safely, fix it and prove it's fixed.**
+**See your own systems the way an attacker does. Test them safely, fix what is open and prove it stays closed.**
 
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 ![Python 3.12 | 3.13](https://img.shields.io/badge/python-3.12%20%7C%203.13-blue.svg)
 ![Django 5.2 LTS](https://img.shields.io/badge/django-5.2%20LTS-0c4b33.svg)
 [![Accessibility: WCAG 2.1 AA](https://img.shields.io/badge/accessibility-WCAG%202.1%20AA-7a1f2b.svg)](ACCESSIBILITY.md)
 
-**[Landing page and live demo](site/)** · **[Tutorial, English and Spanish](tutorial/)** ·
-[Quick start](#quick-start) · [Every feature](docs/features.md) · [Security policy](SECURITY.md) ·
-[Ethics](ETHICS.md) · [Accessibility](ACCESSIBILITY.md)
+Pinkward is an open source project to help people protect what is theirs: a shop, a clinic, a school,
+a town, a company of any size. It is free, you run it on your own computer or server, and nobody
+sells it: there is no paid version, no account to open and no data sent to us. If it helps you, use
+it. If you can make it better, [come and help](CONTRIBUTING.md).
 
-Attack-surface management and owner-authorized security testing for any organization: web sites,
+**[Quick start](#quick-start)** · [Project site](#project-site) · [Tutorial, English and Spanish](tutorial/) ·
+[Every feature](docs/features.md) · [What it will never do](ETHICS.md) · [Security policy](SECURITY.md) ·
+[Accessibility](ACCESSIBILITY.md)
+
+It covers attack-surface management and owner-authorized security testing: web sites,
 mail, remote access, databases, cloud services, and the cameras, building systems, factory and
 medical equipment that are often forgotten.
 
@@ -122,7 +132,7 @@ Try it with synthetic data (documentation address ranges only, see [`examples/`]
 python manage.py load_training_data --username <your-user>
 ```
 
-The default scenario is Saltmarsh Logistics, the fictional company of the landing page: the same
+The default scenario is Saltmarsh Logistics, the fictional company of the project site: the same
 verified scopes, discovered names, six exposed services and priorities as its demo, with rules of
 engagement signed at level 2. `--scenario water` loads a water utility's industrial devices from two
 report snapshots instead.
@@ -174,31 +184,26 @@ In local mode the header's **Tutorial** button opens it at the lesson of the cur
 against a throwaway instance, so they can be regenerated when the app changes; see
 [`tutorial/README.md`](tutorial/README.md).
 
-## Landing page
+## Project site
 
-A static page in [`site/`](site/) shows how the system works with synthetic data: a fictional
-company on documentation addresses. It has no build step, no trackers and no third-party code:
-its fonts are self-hosted and pinned by hash, and a strict Content-Security-Policy blocks anything
-else. Every acronym is explained where it appears. It walks through what Pinkward never does,
-how it works, the main screens drawn in HTML, a small demo with a retest, an alarm drill, who it is
-for, sourced public figures, where to check each claim in this repository, the architecture with a
-tamper-evident activity record, questions and an honest comparison, three ways to start, and the
-hard limits. Motion plays once and ends in the state the page already shows; a *Pause motion*
-switch, or the system's reduced-motion setting, shows every final state at once. The demo uses the
-training company of `load_training_data`.
-References to files in this repository are plain text until the page knows the public repository
-address (a `repository` meta tag, or GitHub Pages), and then become links.
-Preview it locally:
+[`site/`](site/) holds the pages that present the project: what it checks, how it works, what it will
+never do, a demo with made-up data, how to install it, questions, how to help, and the documents of
+this repository, readable without knowing GitHub. It is built with [Astro](https://astro.build/) into
+plain files: no trackers, no cookies, no third-party code, self-hosted fonts pinned by hash and a
+strict Content-Security-Policy. Every acronym is explained where it appears, and the system's
+reduced-motion setting shows every final state at once.
 
 ```bash
-python -m http.server 8766 --bind 127.0.0.1    # from the repository root
+cd site
+npm ci
+npm run build                      # writes site/dist
+python serve.py                    # http://127.0.0.1:8770/, with the tutorial under /tutorial/
 ```
 
-Then open `http://127.0.0.1:8766/site/`. Served from the repository root, the page's *Tutorial*
-links follow it one folder up to `tutorial/`.
-
-The `Landing page` workflow publishes it to GitHub Pages, with the tutorial under `/tutorial/`,
-once the repository variable `PAGES_ENABLED` is `true`.
+Once it is built, `runlocal` serves it too, and *About the project* in the application opens it.
+Links to the code use `REPOSITORY_URL` or, without it, the `origin` of your copy, so a fork links to
+the fork. The `Project site` workflow publishes it to GitHub Pages, with the tutorial, once the
+repository variable `PAGES_ENABLED` is `true`.
 
 ## Documentation
 
@@ -240,7 +245,7 @@ Version 0.1.0, before 1.0. Every area below is built and tested (over 1,200 test
 | Active validation with testing levels, egress guard and retest | Done |
 | Detection drills and detection coverage by ATT&CK technique | Done |
 | Executive reports mapped to NIST CSF 2.0 and CIS Controls v8 | Done |
-| Landing page (`site/`) with an interactive, synthetic demo | Done |
+| Project site (`site/`) with an interactive, synthetic demo | Done |
 | "Not in your inventory" findings from its own check, with no outside search engine | Done |
 | Look-alike domains: certificate logs and public DNS, prioritised findings, two-person takedown requests | Done |
 | Network discovery without accounts: registry and routing records, ownership proof, level-1 check of whole networks | Done |
@@ -264,8 +269,10 @@ Please report vulnerabilities privately as described in [`SECURITY.md`](SECURITY
 
 ## Contributing
 
-Contributions are welcome, especially knowledge-base entries written by people who operate the
-systems they describe. See [`CONTRIBUTING.md`](CONTRIBUTING.md) and the [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
+The project has no money to ask for, only things to do, and most of them need no code: say what you
+didn't understand, correct a translation, describe a device you work with, check a claim. If you do
+write code, start with [`CONTRIBUTING.md`](CONTRIBUTING.md). Everyone is welcome under the
+[`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
 
 ## License
 

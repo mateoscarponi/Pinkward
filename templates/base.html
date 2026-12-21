@@ -4,18 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#f3f1ec">
+  <meta name="theme-color" content="#f6f1e7">
   {% block head %}{% endblock %}
   <title>{% block title %}{{ platform_name }}{% endblock %}</title>
   <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
-  <link rel="preload" href="{% static 'fonts/inter-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{% static 'fonts/public-sans.woff2' %}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
 </head>
 <body class="{% if org_menu %}with-sidebar{% else %}no-sidebar{% endif %}">
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="topbar">
     <a class="brand" href="{% if user.is_authenticated %}{% url 'orgs:list' %}{% else %}{% url 'home' %}{% endif %}">
-      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16l-7-4-7 4z"/><path d="M9 9l2.2 2.2L15 7.5"/></svg>
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><path class="ward-eye" d="M22 6.5Q32 -1.5 42 6.5Q32 14.5 22 6.5Z"/><circle class="ward-eye ward-pupil" cx="32" cy="6.5" r="2"/><path d="M32 16L39.5 20.5V28.5L32 33L24.5 28.5V20.5Z"/><path d="M24.5 28.5C13 31 5 24.5 2.5 12C9.5 17.5 16.5 19.5 24.5 20.5"/><path d="M39.5 28.5C51 31 59 24.5 61.5 12C54.5 17.5 47.5 19.5 39.5 20.5"/><path d="M27 38.5L30 54H34L37 38.5"/><path d="M20 47C13 48 8 50 8 53C8 58 18.5 61.5 32 61.5S56 58 56 53C56 50 51 48 44 47"/></svg>
       <span>{{ platform_name }}</span>
     </a>
     {% if org_menu %}
@@ -32,12 +32,25 @@
     <nav class="topnav" aria-label="Account">
       <ul>
         {% if tutorial_url %}<li><a class="button secondary small tutorial-link" href="{{ tutorial_link }}" target="_blank" rel="noopener noreferrer" title="Open the tutorial at this screen: short lessons and videos, with training data"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M1.5 3.2C1.5 2.5 2 2 2.7 2H7v11.2H2.9c-.8 0-1.4.4-1.4 1V3.2zm13 0c0-.7-.5-1.2-1.2-1.2H9v11.2h4.1c.8 0 1.4.4 1.4 1V3.2z" fill="currentColor"/></svg>Tutorial</a></li>{% endif %}
-        <li class="hide-sm"><a href="{% url 'public_stats' %}">Public statistics</a></li>
+        {% if project_url %}<li class="hide-sm"><a href="{{ project_url }}" target="_blank" rel="noopener noreferrer" title="What Pinkward is, who makes it and how to take part">About the project</a></li>{% endif %}
+        <li>
+          <details class="switcher more">
+            <summary>More</summary>
+            <ul class="menu menu-right">
+              {% if user.is_authenticated %}
+                {% if is_consultant %}<li><a href="{% url 'portfolio' %}">Portfolio</a></li>{% endif %}
+                {% if runs_programs %}<li><a href="{% url 'program_staff:mine' %}">Programs</a></li>{% endif %}
+                {% if user.is_staff %}<li><a href="{% url 'staff:attestations' %}">Attestations</a></li>{% endif %}
+                {% if user.is_superuser %}<li><a href="{% url 'admin:index' %}">Admin</a></li>{% endif %}
+                {% if not local_mode %}<li><a href="{% url 'mfa_index' %}">My sign-in</a></li>{% endif %}
+              {% endif %}
+              <li><a href="{% url 'public_stats' %}">Public statistics</a></li>
+              {% if project_url %}<li class="menu-foot"><a href="{{ project_url }}" target="_blank" rel="noopener noreferrer">About the project</a></li>{% endif %}
+              {% if repository_url %}<li><a href="{{ repository_url }}" target="_blank" rel="noopener noreferrer">The code on GitHub</a></li>{% endif %}
+            </ul>
+          </details>
+        </li>
         {% if user.is_authenticated %}
-          {% if is_consultant %}<li><a href="{% url 'portfolio' %}">Portfolio</a></li>{% endif %}
-          {% if runs_programs %}<li><a href="{% url 'program_staff:mine' %}">Programs</a></li>{% endif %}
-          {% if user.is_staff %}<li class="hide-sm"><a href="{% url 'staff:attestations' %}">Attestations</a></li>{% endif %}
-          {% if user.is_superuser %}<li class="hide-sm"><a href="{% url 'admin:index' %}">Admin</a></li>{% endif %}
           {% if local_mode %}
             {% if local_switch_to %}
               <li class="local-switches">
@@ -53,7 +66,6 @@
               </li>
             {% endif %}
           {% else %}
-            <li><a href="{% url 'mfa_index' %}">My sign-in</a></li>
             <li>
               <form method="post" action="{% url 'logout' %}" class="inline-form">
                 {% csrf_token %}
@@ -71,14 +83,14 @@
     {% if org_menu %}
       <nav class="sidebar" aria-label="Sections of {{ request.organization.name }}">
         {% for section in org_menu %}
-          <div class="nav-group tone-{{ section.tone }}">
-            {% if section.group %}<p class="nav-heading">{{ section.group }}</p>{% endif %}
-            <ul>
-              {% for link in section.links %}
-                <li><a href="{{ link.url }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.label }}{% if link.key == "remediation" and open_findings_count %}<span class="count" title="Open findings">{{ open_findings_count }}</span>{% endif %}</a></li>
-              {% endfor %}
-            </ul>
-          </div>
+          {% if section.group %}
+            <details class="nav-group" name="menu"{% if section.open %} open{% endif %}>
+              <summary class="nav-heading">{{ section.group }}{% if section.counts and open_findings_count %}<span class="count" title="Open findings">{{ open_findings_count }}</span>{% endif %}</summary>
+              {% include "_menu_links.html" with links=section.links %}
+            </details>
+          {% else %}
+            <div class="nav-group">{% include "_menu_links.html" with links=section.links %}</div>
+          {% endif %}
         {% endfor %}
       </nav>
     {% endif %}
@@ -89,6 +101,16 @@
         </ul>
       {% endif %}
       {% block content %}{% endblock %}
+      <footer class="page-foot no-print">
+        <p>Pinkward is an open source project. It's free and nobody sells it.</p>
+        <ul>
+          {% if project_url %}<li><a href="{{ project_url }}" target="_blank" rel="noopener noreferrer">About the project</a></li>{% endif %}
+          {% if repository_url %}
+            <li><a href="{{ repository_url }}" target="_blank" rel="noopener noreferrer">The code</a></li>
+            <li><a href="{{ repository_url }}/issues" target="_blank" rel="noopener noreferrer">Say what didn't work</a></li>
+          {% endif %}
+        </ul>
+      </footer>
     </main>
   </div>
   {# Only the platform's own scripts, pinned by their hash: {% script %} in core/templatetags/scripts.py. #}

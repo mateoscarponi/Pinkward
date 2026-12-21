@@ -1,0 +1,66 @@
+---
+import Base from "../../layouts/Base.astro";
+import PageHead from "../../components/PageHead.astro";
+import { page, repo, TUTORIAL } from "../../lib/links";
+import { docs, render } from "../../lib/docs";
+
+const start = [
+  ["features", "Everything it does", "The complete list, part by part, with what each one needs."],
+  ["configuration", "Settings", "What is on by default, what is off, and the variable behind each option."],
+  ["guides/detection-and-deception", "Alarms and decoys", "How to use the alarm rules and what a decoy is for."],
+  ["changelog", "Changelog", "What changed, newest first."],
+];
+const trust = [
+  ["ethics", "Ethics and hard limits", "What it will never do, and what those limits can't promise."],
+  ["threat-model", "Threat model", "Who could misuse it, how, and what stands in the way."],
+  ["security", "Security policy", "How to report a flaw in Pinkward itself."],
+  ["validation", "Validation record", "What was tested, by hand and by machine, and what broke."],
+  ["accessibility", "Accessibility", "What works with a keyboard and a screen reader, and what doesn't yet."],
+];
+const build = [
+  ["contributing", "Contributing", "Set it up, run the tests, send a change."],
+  ["design", "Design", "How the parts fit and why."],
+  ["research", "Research", "The public sources behind each choice."],
+  ["impact", "Impact", "What it could do for people, and what it could do wrong."],
+  ["colors", "Colours", "The palette and its contrast."],
+  ["code-of-conduct", "Code of conduct", "How we treat each other."],
+];
+const decisions = docs
+  .filter((d) => d.id.startsWith("adr/"))
+  .sort((a, b) => a.id.localeCompare(b.id))
+  .map((d) => {
+    const [, number, title] = /^ADR (\d+): (.*)$/.exec(render(d).title) ?? ["", "", render(d).title];
+    return { id: d.id, number, title };
+  });
+const groups = [
+  ["Using it", start],
+  ["Deciding whether to trust it", trust],
+  ["Working on it", build],
+] as const;
+---
+
+<Base current="/docs/" title="Pinkward documentation" description="Pinkward's documentation: how to use it, how to decide whether to trust it, how it is built, and every design decision with its reasons.">
+  <PageHead title="Documentation">
+    <p>These pages are the files of the repository, so what you read here is what the people who work on it read. New to it? <a href={TUTORIAL}>The tutorial</a> is a gentler start.</p>
+  </PageHead>
+  <div class="container docs-index">
+    {
+      groups.map(([title, list]) => (
+        <section>
+          <h2>{title}</h2>
+          <ul>{list.map(([id, name, text]) => <li><a href={page(`/docs/${id}/`)}>{name}</a><p>{text}</p></li>)}</ul>
+        </section>
+      ))
+    }
+  </div>
+  <section class="block block-alt" id="decisions" aria-labelledby="dec-title">
+    <div class="container">
+      <h2 id="dec-title">Every decision, with its reasons</h2>
+      <p class="lead">When something could have been done two ways, the choice was written down, along with what was rejected. The numbers that are missing were set aside for ideas not decided yet.</p>
+      <ol class="decisions">
+        {decisions.map((d) => <li><a href={page(`/docs/${d.id}/`)}><span class="mono">{d.number}</span>{d.title}</a></li>)}
+      </ol>
+      <p class="after"><a href={repo("docs/")} rel="noopener noreferrer">The same files on GitHub</a></p>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,11 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHead from "../components/PageHead.astro";
+import { page } from "../lib/links";
+---
+
+<Base title="Page not found · Pinkward" description="This page does not exist.">
+  <PageHead title="Nothing here">
+    <p>The ward looked and found no page at this address. <a href={page("/")}>Go to the start</a> or <a href={page("/docs/")}>look in the documentation</a>.</p>
+  </PageHead>
+</Base>

@@ -11,16 +11,17 @@ and prove it", with nothing real touched.
 
 The tutorial is part of the product, not a separate site:
 
-- the application's colours (`../docs/colors.md`): warm paper surfaces, graphite text, one
-  harbour-blue accent for what you can click, and five tones that always mean the same thing
+- the application's colours (`../docs/colors.md`): cream paper, ink text, one burgundy
+  accent for what you can click, and five tones that always mean the same thing
   (red act now, amber soon, blue planned or running, grey keep an eye on it, green done);
-- Inter and IBM Plex Mono, self-hosted, copied from the landing page with their licences;
-- the Pinkward mark (a sealed ribbon with a check) and the product's own words for every button;
+- Newsreader for headings, Public Sans for text and DM Mono for addresses, self-hosted, copied from
+  the project site with their licences;
+- the Pinkward mark (a winged ward with a pink eye above and an open circle of sight below) and the product's own words for every button;
 - the real product on screen: every screenshot and video comes from the current app.
 
 ## Structure
 
-The course follows the app's menu: seven groups with the menu's colours (Start here, What is exposed,
+The course follows the app's menu: seven groups in the menu's order (Start here, What is exposed,
 Your name and keys, Safety checks, Fix it, Prove it, Work with others), 39 lessons in all. The main
 screens have a lesson with a video each; the smaller ones share a short lesson per group.
 

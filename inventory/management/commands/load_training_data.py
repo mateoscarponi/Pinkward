@@ -1,6 +1,6 @@
 """Training scenarios on documentation address ranges (RFC 5737) and example.com only.
 
-* ``logistics`` (default): Saltmarsh Logistics, the fictional company of the landing page. Its
+* ``logistics`` (default): Saltmarsh Logistics, the fictional company of the project site. Its
   verified scopes, discovered names and six exposed services match the landing's demo, so what a
   developer sees locally is what the page shows.
 * ``water``: Riverside Water Utility, two Shadowserver-style snapshots of industrial devices.

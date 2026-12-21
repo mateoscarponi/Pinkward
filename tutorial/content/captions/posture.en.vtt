@@ -1,29 +1,29 @@
 WEBVTT
 
 1
-00:00:00.591 --> 00:00:07.179
+00:00:00.573 --> 00:00:07.442
 Security settings checks the public settings that protect your mail, website and domain.
 
 2
-00:00:07.179 --> 00:00:12.737
+00:00:07.442 --> 00:00:13.067
 The score is the share of checks that pass. A warning counts half.
 
 3
-00:00:12.737 --> 00:00:19.428
+00:00:13.067 --> 00:00:20.549
 One table per name: what was checked, the result, what it means and what to do.
 
 4
-00:00:19.428 --> 00:00:25.259
+00:00:20.549 --> 00:00:26.717
 Like this one: fake mail in your name still arrives. The fix is in plain words.
 
 5
-00:00:25.259 --> 00:00:32.832
+00:00:26.717 --> 00:00:34.714
 Start with what fails, like a certificate about to expire. Then the warnings.
 
 6
-00:00:32.832 --> 00:00:39.924
+00:00:34.714 --> 00:00:42.124
 It checks again every day. Changed something? Run checks now.
 
 7
-00:00:39.924 --> 00:00:43.737
+00:00:42.124 --> 00:00:45.929
 It only reads what your domain already shows to everyone.

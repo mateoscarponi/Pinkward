@@ -4,6 +4,7 @@ Everything here is optional: Pinkward works without any of it. Each feature read
 secrets from the server's environment (`.env`), never from the database, and needs a restart
 after you set them. Back to the [README](../README.md#quick-start).
 
+- [Links to the project](#links-to-the-project)
 - [Second step at sign-in](#second-step-at-sign-in)
 - [The platform's signing key](#the-platforms-signing-key)
 - [Single sign-on](#single-sign-on)
@@ -14,6 +15,14 @@ after you set them. Back to the [README](../README.md#quick-start).
 
 No search-engine key is needed: *Find my networks* and the check of a whole network find the
 services nobody listed, from Pinkward itself.
+
+## Links to the project
+
+`SITE_URL` and `REPOSITORY_URL` add *About the project* to the top bar and links to the code to the
+foot of every page. Leave them empty and the links are not shown. In local mode they need nothing:
+the repository is the one your copy was cloned from, and the site is the one in `site/dist`, if you
+built it. If you changed Pinkward for your organization, put the address of your own version in
+`REPOSITORY_URL`.
 
 ## Second step at sign-in
 

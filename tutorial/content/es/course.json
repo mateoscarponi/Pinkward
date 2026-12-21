@@ -198,7 +198,7 @@
      "steps": [
       {
        "mark": "tile",
-       "title": "Una tarjeta por cada una",
+       "title": "Un renglón por cada una",
        "text": "Problemas abiertos, dominios confirmados y tu rol. Tocala para abrir la organización."
       },
       {
@@ -253,7 +253,7 @@
    ],
    "try": {
     "path": "/orgs/saltmarsh-logistics-training/",
-    "task": "Leé las cinco tarjetas. Después abrí el primer problema de {{Fix these first}}."
+    "task": "Leé los cinco números. Después abrí el primer problema de {{Fix these first}}."
    },
    "quiz": {
     "q": "¿Por dónde conviene empezar cada semana?",
@@ -280,7 +280,7 @@
      "title": "Inicio, tu semana de un vistazo",
      "idea": "Inicio resume tu organización en una página: qué arreglar primero y qué cambió.",
      "like": "Como el tablero de un auto: pocos indicadores y las luces de aviso importantes.",
-     "touch": "Las cinco tarjetas de arriba y la lista {{Fix these first}}.",
+     "touch": "Los cinco números de arriba y la lista {{Fix these first}}.",
      "after": "El próximo problema para trabajar, con su fecha límite.",
      "mistake": "Mirar solo el puntaje. Empezá por {{Fix these first}}: ya está ordenada."
     },
@@ -357,9 +357,9 @@
   },
   {
    "id": "menu",
-   "title": "El menú y sus colores",
+   "title": "El menú",
    "short": "Menú",
-   "summary": "Cinco grupos, cinco colores, y cómo ser dos personas en una computadora.",
+   "summary": "Grupos, qué significa cada color, y cómo ser dos personas en una computadora.",
    "minutes": 4,
    "covers": [
     "GS-4",
@@ -373,7 +373,7 @@
     "task": "Tocá {{Act as Second admin}} arriba, mirá un poco y volvé."
    },
    "quiz": {
-    "q": "Una tarjeta está en rojo. ¿Qué significa?",
+    "q": "Una etiqueta está en rojo. ¿Qué significa?",
     "options": [
      {
       "text": "Actuá ya: un problema inmediato, un control que falló o un plazo vencido.",
@@ -386,7 +386,7 @@
      },
      {
       "text": "Es del grupo Fix it, nada más.",
-      "why": "Los colores de grupo marcan el menú. En una tarjeta, rojo significa actuar ya."
+      "why": "Los grupos del menú no tienen color. Rojo siempre significa actuar ya."
      }
     ]
    },
@@ -394,47 +394,47 @@
     {
      "id": "intro",
      "type": "intro",
-     "title": "El menú y sus colores",
+     "title": "El menú",
      "idea": "El menú agrupa las pantallas por lo que hacés: ver, revisar, arreglar y demostrar.",
-     "like": "Como los pasillos de un supermercado, cada uno con un cartel de color.",
+     "like": "Como los pasillos de un supermercado, cada uno con su cartel.",
      "touch": "Un grupo por vez, de arriba hacia abajo.",
-     "after": "Cada pantalla mantiene el color de su grupo, así siempre sabés dónde estás.",
+     "after": "Tu grupo queda abierto y tu pantalla marcada, así sabés dónde estás.",
      "mistake": "Leer un color solo. En Pinkward, un color siempre viene con una palabra."
     },
     {
      "id": "groups",
      "type": "spotlight",
-     "title": "Cinco grupos, cinco colores",
-     "lead": "Este tutorial sigue el mismo orden y los mismos colores.",
+     "title": "Cinco grupos para trabajar",
+     "lead": "Tocá un grupo para abrirlo. Este tutorial sigue el mismo orden.",
      "capture": "menu",
      "steps": [
       {
        "mark": "exposed",
-       "title": "Qué está expuesto · azul",
+       "title": "Qué está expuesto",
        "text": "Lo que internet puede alcanzar: dominios, redes, nube, proveedores y servicios."
       },
       {
        "mark": "names",
-       "title": "Tu nombre y tus claves · gris",
+       "title": "Tu nombre y tus claves",
        "text": "Lo que otros pueden aprovechar: dominios parecidos, correo, páginas, código y contraseñas filtradas."
       },
       {
        "mark": "checks",
-       "title": "Chequeos de seguridad · ámbar",
+       "title": "Chequeos de seguridad",
        "text": "Ajustes, certificados, pruebas seguras, simulacros de alarma y volver a llamar."
       },
       {
        "mark": "fix",
-       "title": "Arreglarlo · rojo",
+       "title": "Arreglarlo",
        "text": "Los problemas, por qué importa cada uno, y las herramientas para arreglarlos."
       },
       {
        "mark": "prove",
-       "title": "Demostrarlo · verde",
+       "title": "Demostrarlo",
        "text": "Informes, recibos de arreglos, cuestionarios, el registro de actividad y tus números."
       }
      ],
-     "tip": "Las páginas de arriba deciden quién puede ver tu organización."
+     "tip": "El último grupo, {{People and sign-in}}, decide quién puede ver tu organización."
     },
     {
      "id": "colors",
@@ -4477,7 +4477,7 @@
      },
      {
       "text": "En ningún lado.",
-      "why": "No. Tiene su propia tarjeta."
+      "why": "No. Tiene su propio número."
      }
     ]
    },
@@ -4496,12 +4496,12 @@
      "id": "tiles",
      "type": "hotspots",
      "title": "Tus números",
-     "lead": "Cada tarjeta cuenta una cosa, siempre de la misma forma.",
+     "lead": "Cada número cuenta una cosa, siempre de la misma forma.",
      "capture": "metrics",
      "hotspots": [
       {
        "mark": "tiles",
-       "title": "Las tarjetas",
+       "title": "Los números",
        "text": "Abiertos y atrasados, arreglados, los que decidiste aceptar, y arreglados a tiempo."
       }
      ]
@@ -5218,7 +5218,7 @@
   {
    "lesson": "menu",
    "title": "Un menú más claro",
-   "text": "Cinco grupos de colores, nombres simples y un botón Tutorial en cada página."
+   "text": "Grupos que se abren de a uno, nombres simples y un botón Tutorial siempre."
   },
   {
    "lesson": "lookalikes",

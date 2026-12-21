@@ -1,0 +1,70 @@
+---
+import "../styles/screens.css";
+import "../styles/fx.css";
+---
+
+  <section class="section section-wash" id="demo" aria-labelledby="demo-title">
+    <div class="container">
+      <header class="demo-head" data-reveal>
+        <div>
+          <h2 id="demo-title">Prove a fix</h2>
+          <p class="lead">Saying something is fixed is not proof. Pick a problem, run the same check again, and see what changes.</p>
+        </div>
+        <ol class="demo-steps" id="demo-steps" aria-label="How to use the demo">
+          <li class="is-current"><span class="ds-n">1</span><span>Pick a problem</span></li>
+          <li><span class="ds-n">2</span><span>Press <b>Retest</b></span></li>
+          <li><span class="ds-n">3</span><span>Watch it close</span></li>
+        </ol>
+      </header>
+
+      <div class="demo" id="demo-app" data-reveal>
+        <div class="scr-top" aria-hidden="true"><span class="scr-brand"><svg class="brand-mark" viewBox="0 0 64 64"><use href="#i-ward"/></svg>Pinkward</span><span class="demo-pill">Practice data</span><span class="scr-org">Saltmarsh Logistics (training)</span></div>
+        <div class="demo-body">
+          <div class="demo-kpis">
+            <div class="demo-kpi">
+              <svg class="ring" viewBox="0 0 80 80" aria-hidden="true"><circle class="ring-bg" cx="40" cy="40" r="34"/><circle class="ring-fg" id="ring-fg" cx="40" cy="40" r="34"/></svg>
+              <div><span class="kpi-label">Security score <small>(example)</small></span><span class="kpi-num" id="score">64</span></div>
+            </div>
+            <div class="demo-kpi"><div><span class="kpi-label">Problems to fix</span><span class="kpi-num" id="open-count">4</span></div></div>
+            <div class="demo-kpi"><div><span class="kpi-label">Fix within 3 days</span><span class="kpi-num txt-bad" id="imm-count">1</span></div></div>
+          </div>
+
+          <div class="demo-split">
+            <div class="demo-list-wrap">
+              <p class="demo-list-h">Problems to fix <span class="muted">· worst first</span></p>
+              <ul class="demo-list" id="demo-list">
+                <li><button type="button" class="d-row" aria-pressed="true" data-id="17" data-sev="imm" data-title="VPN with a flaw criminals already use" data-where="192.0.2.10:443" data-why="It is on the US list of flaws attackers already use, ransomware gangs use it, and anyone on the internet can reach it." data-fix="Install the update and take the admin page off the internet." data-check="the version is fixed, the admin page is gone"><span class="sev sev-imm">Immediate</span><span class="d-t"><span><abbr title="virtual private network: the way in for staff who work from home">VPN</abbr> with a flaw criminals already use</span><small class="mono">192.0.2.10:443</small></span><span class="status"><i></i><span class="d-s">Open</span></span></button></li>
+                <li><button type="button" class="d-row" aria-pressed="false" data-id="21" data-sev="urg" data-title="Database open without a password" data-where="192.0.2.21:6379" data-why="A data store that answers anyone, with no password, straight from the internet." data-fix="Allow only the app server to reach it, and set a password." data-check="it no longer answers from the internet"><span class="sev sev-urg">Urgent</span><span class="d-t">Database open without a password<small class="mono">192.0.2.21:6379</small></span><span class="status"><i></i><span class="d-s">Open</span></span></button></li>
+                <li><button type="button" class="d-row" aria-pressed="false" data-id="30" data-sev="urg" data-title="Remote Desktop open to the internet" data-where="192.0.2.30:3389" data-why="Remote Desktop is a favourite way in for attackers when it is open to everyone." data-fix="Close it to the internet. Reach it through the VPN only." data-check="it no longer answers from the internet"><span class="sev sev-urg">Urgent</span><span class="d-t">Remote Desktop open to the internet<small class="mono">192.0.2.30:3389</small></span><span class="status"><i></i><span class="d-s">Open</span></span></button></li>
+                <li><button type="button" class="d-row" aria-pressed="false" data-id="44" data-sev="pla" data-title="Website source code left public" data-where="shop.example.com" data-why="The shop's source code history can be downloaded, which can reveal passwords and internal names." data-fix="Remove the folder from the web server and change any password it held." data-check="the folder is no longer served"><span class="sev sev-pla">Planned</span><span class="d-t">Website source code left public<small class="mono">shop.example.com</small></span><span class="status"><i></i><span class="d-s">Open</span></span></button></li>
+              </ul>
+            </div>
+
+            <aside class="demo-detail" id="demo-detail" aria-labelledby="dd-title">
+              <div class="dd-head"><span class="sev sev-imm" id="dd-sev">Immediate</span><span class="muted mono" id="dd-id">finding 17</span></div>
+              <h3 id="dd-title">VPN with a flaw criminals already use</h3>
+              <p class="mono dd-where" id="dd-where">192.0.2.10:443</p>
+              <button class="btn btn-primary btn-block" id="retest" type="button"><svg class="i"><use href="#i-shield"/></svg><span id="retest-label">Retest this finding</span></button>
+              <dl class="dd-facts">
+                <dt>Why it is first</dt><dd id="dd-why">It is on the US list of flaws attackers already use, ransomware gangs use it, and anyone on the internet can reach it.</dd>
+                <dt>First fix</dt><dd id="dd-fix">Install the update and take the admin page off the internet.</dd>
+              </dl>
+              <ol class="term term-sm" id="probe-log"></ol>
+              <div class="dd-result" id="dd-result">
+                <span class="dd-was"><span class="pc-k">Before</span><span id="dd-before">Open</span></span>
+                <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg>
+                <span class="dd-now"><span class="pc-k">After</span><span id="dd-after">Retest to find out</span></span>
+              </div>
+              <button type="button" class="dd-reset" id="demo-reset" hidden>Reset the demo</button>
+            </aside>
+          </div>
+        </div>
+      </div>
+      <p class="sr-only" id="demo-status" aria-live="polite"></p>
+      <p class="demo-foot">The score here is an example. In the real app, a retest is the same check run again from your own server, inside your signed rules, and the proof is saved in the activity record.</p>
+    </div>
+  </section>
+
+<script>
+  import "../scripts/fx.js";
+</script>

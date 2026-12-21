@@ -16,10 +16,10 @@
 </header>
 
 <ul class="cards">
-  <li class="tile tone-green"><span class="tile-label">Settings score</span><span class="stat">{% if score is not None %}{{ score }}<small> / 100</small>{% else %}—{% endif %}</span></li>
-  <li class="tile tone-red"><span class="tile-label">Wrong</span><span class="stat">{{ counts.fail }}</span><span class="tile-foot"><span class="badge badge-fail">Fail</span></span></li>
-  <li class="tile tone-amber"><span class="tile-label">Could be better</span><span class="stat">{{ counts.warn }}</span><span class="tile-foot"><span class="badge badge-warn">Warning</span></span></li>
-  <li class="tile tone-green"><span class="tile-label">All good</span><span class="stat">{{ counts.pass }}</span><span class="tile-foot"><span class="badge badge-pass">Pass</span></span></li>
+  <li class="tile"><span class="tile-label">Settings score</span><span class="stat">{% if score is not None %}{{ score }}<small> / 100</small>{% else %}—{% endif %}</span></li>
+  <li class="tile"><span class="tile-label">Wrong</span><span class="stat">{{ counts.fail }}</span><span class="tile-foot"><span class="badge badge-fail">Fail</span></span></li>
+  <li class="tile"><span class="tile-label">Could be better</span><span class="stat">{{ counts.warn }}</span><span class="tile-foot"><span class="badge badge-warn">Warning</span></span></li>
+  <li class="tile"><span class="tile-label">All good</span><span class="stat">{{ counts.pass }}</span><span class="tile-foot"><span class="badge badge-pass">Pass</span></span></li>
 </ul>
 
 {% for asset, results in groups %}

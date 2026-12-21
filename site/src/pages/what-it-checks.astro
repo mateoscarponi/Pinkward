@@ -1,0 +1,49 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHead from "../components/PageHead.astro";
+import Shot from "../components/Shot.astro";
+import Tour from "../sections/Tour.astro";
+import { page, TUTORIAL } from "../lib/links";
+import { groups } from "../lib/checks";
+---
+
+<Base current="/what-it-checks/" motion title="What Pinkward checks" description="Everything Pinkward looks at: what is exposed, your name and keys, safety checks, what to fix first and how a fix is proven.">
+  <PageHead title="What it checks">
+    <p>Five parts, in the order of the app's menu. Each check links to the lesson that shows its screen and, where there is one, to the decision behind it.</p>
+  </PageHead>
+  <div class="container with-index">
+    <nav class="index" aria-label="On this page">
+      <ul>
+        {groups.map((g) => <li><a href={`#${g.id}`}>{g.title}</a></li>)}
+        <li><a href="#product">Eight questions to try</a></li>
+        <li><a href={page("/docs/features/")}>The complete list</a></li>
+      </ul>
+    </nav>
+    <div>
+      {
+        groups.map((g) => (
+          <section class={`group tone-${g.tone}`} id={g.id} aria-labelledby={`${g.id}-title`}>
+            <h2 id={`${g.id}-title`}>{g.title}</h2>
+            <p class="group-ask">{g.ask}</p>
+            <Shot name={g.shot} alt={g.alt} eager={g.id === "exposed"} />
+            <dl class="checks">
+              {g.checks.map((c) => (
+                <div>
+                  <dt>{c.name}</dt>
+                  <dd>
+                    <p>{c.text}</p>
+                    <p class="checks-go">
+                      <a href={`${TUTORIAL}#/l/${c.lesson}`} aria-label={`See the lesson: ${c.name}`}>See the lesson</a>
+                      {c.doc && <a href={page(`/docs/${c.doc}/`)} aria-label={`Why it works this way: ${c.name}`}>Why it works this way</a>}
+                    </p>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        ))
+      }
+    </div>
+  </div>
+  <Tour />
+</Base>

@@ -1,25 +1,25 @@
 WEBVTT
 
 1
-00:00:00.585 --> 00:00:07.136
+00:00:00.599 --> 00:00:07.236
 While you fix a problem, keep watch on it. These alarm rules come ready to use.
 
 2
-00:00:07.136 --> 00:00:12.451
+00:00:07.236 --> 00:00:12.586
 One row per kind of service you still expose.
 
 3
-00:00:12.451 --> 00:00:18.087
+00:00:12.586 --> 00:00:18.336
 Remote Desktop: one machine of yours, and one rule for a network sensor.
 
 4
-00:00:18.087 --> 00:00:23.833
+00:00:18.336 --> 00:00:24.162
 There are rules for network sensors, and for firewall logs if you have no sensor.
 
 5
-00:00:23.833 --> 00:00:29.648
+00:00:24.162 --> 00:00:30.296
 Download bundle: one ZIP file, with your verified networks already filled in.
 
 6
-00:00:29.648 --> 00:00:34.056
+00:00:30.296 --> 00:00:34.704
 Give it to whoever runs your monitoring. Closing the door is still the fix.

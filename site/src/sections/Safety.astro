@@ -1,0 +1,124 @@
+---
+import { repo } from "../lib/links";
+import "../styles/screens.css";
+import "../styles/fx.css";
+---
+
+  <section class="band" id="safe" aria-labelledby="safe-title">
+    <div class="container">
+      <header class="band-head" data-reveal>
+        <h2 id="safe-title">Reading first, asking first</h2>
+        <p class="lead">Every domain and network starts at level 0: Pinkward only reads public records and sends nothing to your systems. Going any further takes an administrator's signature.</p>
+      </header>
+
+      <div class="fx-lanes" id="fx-lanes">
+        <p class="fx-lanes-key mono"><span class="fx-sw fx-sw-m" aria-hidden="true"></span>Yours (5) <span class="fx-sw" aria-hidden="true"></span>Not yours (251) <span class="fx-sw fx-sw-h" aria-hidden="true"></span>Contacted</p>
+        <div class="fx-lane fx-lane-a">
+          <p class="fx-lane-k">A scanner</p>
+          <h3>Knocks on every door</h3>
+          <p class="fx-lane-d">Tries all 256 addresses of a block, on 20 common ports each, to see who answers.</p>
+          <div class="fx-grid" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="m"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="m"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="m"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="m"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="m"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <p class="fx-lane-cap mono">192.0.2.0 to 192.0.2.255 · <span class="fx-cap-bad">swept, no proof asked</span></p>
+          <p class="fx-lane-n"><b data-to="5020">5,020</b><span>connections to systems that are not yours</span></p>
+          <ol class="fx-log mono"><li><span class="fx-lv">sweep</span><span>192.0.2.0 to 192.0.2.255, 20 ports each</span><span class="fx-lr is-bad">no proof asked</span></li><li><span class="fx-lv">reply</span><span>5 addresses answered</span><span class="fx-lr">yours</span></li><li><span class="fx-lv">reply</span><span>251 addresses contacted anyway</span><span class="fx-lr is-bad">not yours</span></li></ol>
+        </div>
+        <div class="fx-lane fx-lane-b">
+          <p class="fx-lane-k">Pinkward</p>
+          <h3>Reads first, asks first</h3>
+          <p class="fx-lane-d">Reads public records first. It connects only to an address you have proven is yours, inside the rules you signed.</p>
+          <div class="fx-grid" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="m"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="m"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="m"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="m"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="m"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <p class="fx-lane-cap mono" id="fx-cap-b">1 connection, to 192.0.2.10: proven yours</p>
+          <p class="fx-lane-n is-zero"><b>0</b><span>connections to systems that are not yours</span></p>
+          <ol class="fx-log mono"><li><span class="fx-lv">read</span><span>certificate logs</span><span class="fx-lr">12 names</span></li><li><span class="fx-lv">read</span><span>DNS records</span><span class="fx-lr">5 addresses</span></li><li><span class="fx-lv">read</span><span>registry: example.com</span><span class="fx-lr">Saltmarsh Logistics</span></li><li><span class="fx-lv">proof</span><span>DNS text record on example.com</span><span class="fx-lr is-ok">verified</span></li><li><span class="fx-lv">guard</span><span>192.0.2.10 is inside your scope</span><span class="fx-lr is-ok">allowed</span></li><li><span class="fx-lv">send</span><span>1 connection to 192.0.2.10:443</span><span class="fx-lr">within your rules</span></li></ol>
+        </div>
+        <p class="fx-lane-foot">Both find the same 5 addresses. Only one of them asked first. <span>A drawing: one block of 256 documentation addresses, 192.0.2.0 to 192.0.2.255.</span></p>
+        <p class="sr-only" id="fx-lanes-status" aria-live="polite"></p>
+      </div>
+
+      <div class="band-cols">
+        <div class="band-col" data-reveal>
+          <h3 class="band-h"><span class="band-ico ok"><svg class="i"><use href="#i-check"/></svg></span>It does</h3>
+          <ul class="band-list">
+            <li><b>Reads public records.</b> Certificate logs, <abbr title="Domain Name System: the internet's address book">DNS</abbr> and registry records: what anyone can already see about you.</li>
+            <li><b>Asks the guard before every connection.</b> Nothing leaves unless the address is proven yours.</li>
+            <li><b>Checks which of your own services answer,</b> once an administrator signs level 1.</li>
+            <li><b>Keeps to your hours and pace.</b> One button stops every test at once.</li>
+          </ul>
+        </div>
+        <div class="band-col" data-reveal>
+          <h3 class="band-h"><span class="band-ico no"><svg class="i"><use href="#i-x"/></svg></span>It never does</h3>
+          <ul class="band-list band-never">
+            <li>Touch anything you haven't proven is yours.</li>
+            <li>Search the whole internet, a country or an industry.</li>
+            <li>Guess passwords, slow down or knock over a system, or change anything.</li>
+            <li>Store patient data or medical images.</li>
+            <li>Publish lists of exposed systems.</li>
+          </ul>
+          <p class="band-fine">These are not settings you can switch on. They are written down in the project's <a class="repo-ref" href={repo("ETHICS.md")} rel="noopener noreferrer">ethics and hard limits</a>.</p>
+        </div>
+      </div>
+
+      <div class="fx-eg" id="fx-eg">
+        <div class="fx-eg-top">
+          <h3 class="band-h"><span class="band-ico"><svg class="i"><use href="#i-shield"/></svg></span>The guard<span class="band-h-note">three questions before every connection</span></h3>
+          <button type="button" class="fx-eg-stop" aria-pressed="false"><svg class="i fx-eg-i0"><use href="#i-stop"/></svg><svg class="i fx-eg-i1"><use href="#i-play"/></svg><span class="fx-eg-b0">Emergency stop</span><span class="fx-eg-b1">Resume testing</span></button>
+        </div>
+        <div class="fx-eg-body">
+          <svg class="fx-eg-svg" viewBox="0 0 440 250" role="img" aria-labelledby="fx-eg-t">
+            <title id="fx-eg-t">Three test connections go through the guard: two addresses that are yours get through, and 203.0.113.9, which is not yours, is denied and logged.</title>
+            <path class="fx-eg-p" d="M72 125H178"/><path class="fx-eg-p" d="M238 125C278 125 276 45 312 45"/><path class="fx-eg-p" d="M238 125H312"/><path class="fx-eg-p is-bad" d="M238 125C278 125 276 205 312 205"/>
+            <path class="fx-eg-l fx-eg-in" data-tone="bad" pathLength="1" d="M72 125H178"/><path class="fx-eg-l fx-eg-o" pathLength="1" d="M238 125C278 125 276 45 312 45"/><path class="fx-eg-l fx-eg-o" pathLength="1" d="M238 125H312"/>
+            <g class="fx-eg-node"><rect x="6" y="103" width="66" height="44" rx="2"/><text x="39" y="130">a test</text></g>
+            <g class="fx-eg-g"><rect x="178" y="85" width="60" height="80" rx="2"/><path d="M208 99l12 4.8v8.4c0 7.4-5 13.2-12 14.8-7-1.6-12-7.4-12-14.8v-8.4z"/><text x="208" y="154">guard</text></g>
+            <g class="fx-eg-t" data-t="0"><rect x="312" y="21" width="124" height="48" rx="2"/><text x="374" y="42">192.0.2.10</text><text x="374" y="59" class="fx-eg-sub">yours</text></g><g class="fx-eg-t" data-t="1"><rect x="312" y="101" width="124" height="48" rx="2"/><text x="374" y="122">192.0.2.21</text><text x="374" y="139" class="fx-eg-sub">yours</text></g><g class="fx-eg-t is-bad" data-t="2"><rect x="312" y="181" width="124" height="48" rx="2"/><text x="374" y="202">203.0.113.9</text><text x="374" y="219" class="fx-eg-sub">not yours</text></g>
+            <g class="fx-eg-x"><g class="fx-eg-xi"><circle cx="266" cy="146" r="11"/><path d="M261.5 141.5l9 9M270.5 141.5l-9 9"/></g></g>
+            <text class="fx-eg-bl" x="208" y="200">denied · logged</text><text class="fx-eg-pz" x="208" y="200">testing paused</text>
+          </svg>
+          <div class="fx-eg-chk">
+            <p class="fx-eg-ch"><span class="fx-eg-lab">Connection 3 of 3</span><b class="mono fx-eg-dst">203.0.113.9:443</b></p>
+            <p class="fx-eg-intro">Before every connection the guard asks, in this order:</p>
+            <ol class="fx-eg-qs">
+              <li class="ok"><span class="fx-eg-q">Is testing paused?</span><b><svg class="i fx-eg-yes" aria-hidden="true"><use href="#i-check"/></svg><svg class="i fx-eg-no" aria-hidden="true"><use href="#i-x"/></svg><span>No</span></b></li>
+              <li class="bad"><span class="fx-eg-q">Is this address proven yours, at the level you signed?</span><b><svg class="i fx-eg-yes" aria-hidden="true"><use href="#i-check"/></svg><svg class="i fx-eg-no" aria-hidden="true"><use href="#i-x"/></svg><span>No · not yours</span></b></li>
+              <li class="na"><span class="fx-eg-q">Is it within your hours and pace?</span><b><svg class="i fx-eg-yes" aria-hidden="true"><use href="#i-check"/></svg><svg class="i fx-eg-no" aria-hidden="true"><use href="#i-x"/></svg><span>Not asked</span></b></li>
+            </ol>
+            <p class="fx-eg-res" data-rc="bad">One "no" and nothing is sent. Denied, and logged.</p>
+          </div>
+        </div>
+        <div class="fx-eg-log">
+          <p class="fx-eg-lab">Activity record · every connection, even the denied ones</p>
+          <ol class="mono"><li><span>14:02:01</span><span>192.0.2.10:443</span><b class="ok">allowed</b><span>yours, level 2</span></li><li><span>14:02:02</span><span>192.0.2.21:6379</span><b class="ok">allowed</b><span>yours, level 2</span></li><li><span>14:02:03</span><span>203.0.113.9:443</span><b class="bad">denied</b><span>not yours</span></li></ol>
+          <p class="fx-eg-tot"><span><b class="fx-eg-c">3</b> asked</span><span><b class="fx-eg-c">2</b> sent</span><span class="is-bad"><b class="fx-eg-c">1</b> denied, nothing sent</span></p>
+        </div>
+        <p class="sr-only fx-eg-say" aria-live="polite"></p>
+      </div>
+
+      <div class="stairs-wrap" data-reveal>
+        <div class="stairs-head">
+          <h3>Four levels. You start at the bottom.</h3>
+          <p>You choose a level for each domain or network. Each step up needs more sign-off.</p>
+        </div>
+        <div class="fx-lvl" id="fx-lvl">
+          <div class="fx-lvl-stairs" role="radiogroup" aria-label="Testing level: choose one to see what it does and needs">
+          <button type="button" class="fx-lvl-st" role="radio" data-l="0" aria-checked="false" tabindex="-1" aria-controls="fx-lvl-0"><span class="fx-lvl-here">Every scope starts here</span><span class="fx-lvl-card"><span class="fx-lvl-n mono">Level 0</span><b>Passive</b><span class="fx-lvl-g">Looks only</span><span class="fx-lvl-need">Proof it's yours</span></span><span class="fx-lvl-step" aria-hidden="true"></span></button>
+          <button type="button" class="fx-lvl-st" role="radio" data-l="1" aria-checked="false" tabindex="-1" aria-controls="fx-lvl-1"><span class="fx-lvl-card"><span class="fx-lvl-n mono">Level 1</span><b>Safe active</b><span class="fx-lvl-g">A light check</span><span class="fx-lvl-need">+ signed rules</span></span><span class="fx-lvl-step" aria-hidden="true"></span></button>
+          <button type="button" class="fx-lvl-st" role="radio" data-l="2" aria-checked="false" tabindex="-1" aria-controls="fx-lvl-2"><span class="fx-lvl-card"><span class="fx-lvl-n mono">Level 2</span><b>Non-intrusive</b><span class="fx-lvl-g">A closer look</span><span class="fx-lvl-need">+ signed rules</span></span><span class="fx-lvl-step" aria-hidden="true"></span></button>
+          <button type="button" class="fx-lvl-st" role="radio" data-l="3" aria-checked="true" tabindex="0" aria-controls="fx-lvl-3"><span class="fx-lvl-card"><span class="fx-lvl-n mono">Level 3</span><b>Simulation</b><span class="fx-lvl-g">A planned rehearsal</span><span class="fx-lvl-need">+ a second administrator</span></span><span class="fx-lvl-step" aria-hidden="true"></span></button>
+          </div>
+          <p class="fx-lvl-axis mono" aria-hidden="true"><span>less sign-off</span><span>more sign-off</span></p>
+          <div class="fx-lvl-det">
+          <div class="fx-lvl-p" id="fx-lvl-0"><h4>Level 0 · Passive</h4><p>Reads public records. Sends nothing to your systems.</p><div class="fx-lvl-cols"><div><p class="fx-lvl-k">What it does</p><ul class="fx-lvl-does"><li>Look-ups in public records: certificate logs, <abbr title="Domain Name System: the internet's address book">DNS</abbr> and the registry</li><li>Checks of the mail and web settings you publish</li><li>Reports you import</li></ul></div><div><p class="fx-lvl-k">What it needs</p><ul class="fx-lvl-needs"><li>Proof the domain or network is yours</li></ul></div></div></div>
+          <div class="fx-lvl-p" id="fx-lvl-1"><h4>Level 1 · Safe active</h4><p>Checks which of your own services answer. One normal web request per site.</p><div class="fx-lvl-cols"><div><p class="fx-lvl-k">What it does</p><ul class="fx-lvl-does"><li>Everything in level 0</li><li>Connects to the usual service ports and notes what answers</li><li>One normal web request per site</li></ul></div><div><p class="fx-lvl-k">What it needs</p><ul class="fx-lvl-needs"><li>Proof it's yours</li><li>Rules signed by an administrator, with hours and pace</li></ul></div></div></div>
+          <div class="fx-lvl-p" id="fx-lvl-2"><h4>Level 2 · Non-intrusive</h4><p>Reads versions and settings to confirm a weakness, without changing anything.</p><div class="fx-lvl-cols"><div><p class="fx-lvl-k">What it does</p><ul class="fx-lvl-does"><li>Everything in level 1</li><li>Checks for open databases and files left public</li><li>Reads versions and settings, and changes nothing</li></ul></div><div><p class="fx-lvl-k">What it needs</p><ul class="fx-lvl-needs"><li>Proof it's yours</li><li>Signed rules, hours and pace</li></ul></div></div></div>
+          <div class="fx-lvl-p on" id="fx-lvl-3"><h4>Level 3 · Simulation</h4><p>One login attempt with details you supply for your own system, never a list, so no account gets locked.</p><div class="fx-lvl-cols"><div><p class="fx-lvl-k">What it does</p><ul class="fx-lvl-does"><li>Everything in level 2</li><li>One login attempt with your own details, never a list</li></ul></div><div><p class="fx-lvl-k">What it needs</p><ul class="fx-lvl-needs"><li>Signed rules, hours and pace</li><li>A second administrator signs too</li></ul></div></div><p class="fx-lvl-keys"><svg class="i"><use href="#i-key"/></svg><svg class="i"><use href="#i-key"/></svg><span><b>Two keys.</b> A second administrator must approve level 3.</span></p></div>
+          </div>
+          <p class="sr-only fx-lvl-say" aria-live="polite"></p>
+        </div>
+        <p class="stairs-foot"><svg class="i"><use href="#i-factory"/></svg>Factory, building and medical equipment stays at level 0, only observed, unless an administrator records an exception with a maintenance window.</p>
+      </div>
+    </div>
+  </section>
+
+<script>
+  import "../scripts/fx.js";
+</script>

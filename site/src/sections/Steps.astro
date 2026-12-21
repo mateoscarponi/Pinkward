@@ -1,0 +1,166 @@
+---
+import "../styles/screens.css";
+import "../styles/fx.css";
+---
+
+  <section class="section section-alt" id="how" aria-labelledby="how-title">
+    <div class="container">
+      <header class="section-head" data-reveal>
+        <h2 id="how-title">One problem, followed to the end</h2>
+        <p class="lead">Six steps. Follow one system through all of them: the company <span class="fx-gl"><button type="button" class="fx-gl-b" aria-expanded="false" aria-controls="gl-vpn" aria-describedby="gl-vpn"><abbr title="Virtual Private Network">VPN</abbr></button><span class="fx-gl-n" id="gl-vpn" role="note">Virtual private network: the gateway staff use to work from home.</span></span>.</p>
+      </header>
+
+      <div class="story">
+        <ol class="steps" id="steps">
+          <li class="step is-active" data-step="0">
+            <button type="button" class="step-btn" aria-controls="story-visual" aria-current="step">
+              <span class="step-n">01</span>
+              <span class="step-body"><span class="step-t">Prove it's yours</span>
+                <span class="step-d">Add one record to your domain's DNS (the internet's address book). Until you do, Pinkward shows and tests nothing.</span></span>
+            </button>
+          </li>
+          <li class="step" data-step="1">
+            <button type="button" class="step-btn" aria-controls="story-visual">
+              <span class="step-n">02</span>
+              <span class="step-body"><span class="step-t">See what attackers see</span>
+                <span class="step-d">Public records show your sites, mail servers and addresses. Anything not proven yours waits on a list for you to check.</span></span>
+            </button>
+          </li>
+          <li class="step" data-step="2">
+            <button type="button" class="step-btn" aria-controls="story-visual">
+              <span class="step-n">03</span>
+              <span class="step-body"><span class="step-t">Test it safely</span>
+                <span class="step-d">Gentle checks, at the level you signed for. A guard checks every connection: the VPN answers, and an address that isn't yours is blocked.</span></span>
+            </button>
+          </li>
+          <li class="step" data-step="3">
+            <button type="button" class="step-btn" aria-controls="story-visual">
+              <span class="step-n">04</span>
+              <span class="step-body"><span class="step-t">Know what to fix first</span>
+                <span class="step-d">The VPN has a flaw that criminals already use, so it goes to the top of the list, with the reason in plain words.</span></span>
+            </button>
+          </li>
+          <li class="step" data-step="4">
+            <button type="button" class="step-btn" aria-controls="story-visual">
+              <span class="step-n">05</span>
+              <span class="step-body"><span class="step-t">Fix it on time</span>
+                <span class="step-d">A short plan with a deadline. The team updates the VPN and takes its admin page off the internet.</span></span>
+            </button>
+          </li>
+          <li class="step" data-step="5">
+            <button type="button" class="step-btn" aria-controls="story-visual">
+              <span class="step-n">06</span>
+              <span class="step-body"><span class="step-t">Prove it's fixed</span>
+                <span class="step-d">One click checks it again and saves the proof: Verified fixed. A harmless drill then checks that your alarms ring.</span></span>
+            </button>
+          </li>
+        </ol>
+
+        <div class="story-visual" id="story-visual">
+          <div class="rail" aria-hidden="true">
+            <div class="rail-line"><div class="rail-fill" id="rail-fill"></div></div>
+            <ol class="rail-dots"><li class="on"></li><li></li><li></li><li></li><li></li><li></li></ol>
+            <div class="rail-chip" id="rail-chip"><svg class="i"><use href="#i-server"/></svg>vpn · 192.0.2.10</div>
+          </div>
+
+          <div class="vigs">
+            <!-- 01 -->
+            <div class="vig is-active fx-own" data-vig="0" id="fx-own">
+              <div class="vig-bar"><span class="vig-title"><svg class="i"><use href="#i-key"/></svg>Proof it's yours · example.com</span><span class="tag tag-ok fx-own-tag"><svg class="i"><use href="#i-check"/></svg>Verified</span></div>
+              <ol class="fx-own-steps" aria-label="The four steps of the proof"><li><button type="button" class="fx-own-b" data-go="1"><span class="fx-own-n" aria-hidden="true" data-n="I"></span><span class="sr-only">Step 1: </span>Get your record</button></li><li><button type="button" class="fx-own-b" data-go="2"><span class="fx-own-n" aria-hidden="true" data-n="II"></span><span class="sr-only">Step 2: </span>Publish it in your DNS</button></li><li><button type="button" class="fx-own-b" data-go="3"><span class="fx-own-n" aria-hidden="true" data-n="III"></span><span class="sr-only">Step 3: </span>Pinkward looks it up</button></li><li><button type="button" class="fx-own-b" data-go="4"><span class="fx-own-n" aria-hidden="true" data-n="IV"></span><span class="sr-only">Step 4: </span>Your data appears</button></li></ol>
+              <pre class="fx-zone mono"><span class="fx-z">@     <abbr title="mail exchanger: where mail for the domain is delivered">MX</abbr>    10 mx.example.com</span>
+<span class="fx-z">www   A     198.51.100.7</span>
+<span class="fx-z fx-new">_exposure-ownership  <abbr title="text record">TXT</abbr>  "exposure-ownership=8Jf…Q2"</span></pre>
+              <p class="fx-look"><span class="mono">public lookup · _exposure-ownership.example.com</span><span class="tag tag-ok"><svg class="i"><use href="#i-check"/></svg>Matches</span></p>
+              <div class="fx-own-data">
+                <ul class="rows">
+                  <li><span class="mono">vpn.example.com</span><span class="muted">certificate log</span><span class="mono">192.0.2.10</span></li>
+                  <li><span class="mono">shop.example.com</span><span class="muted">certificate log</span><span class="mono">198.51.100.7</span></li>
+                  <li><span class="mono">mx.example.com</span><span class="muted">mail record</span><span class="mono">192.0.2.25</span></li>
+                </ul>
+                <p class="fx-veil"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span class="fx-veil-t">Nothing is shown or tested until you prove it's yours.</span><span class="fx-veil-k">Waiting for the proof</span></p>
+              </div>
+              <p class="vig-foot fx-own-say" aria-live="polite">Step 4 of 4: only now does anything about example.com appear, or get tested. Pinkward checks every proof again on its own.</p>
+            </div>
+            <!-- 02 -->
+            <div class="vig fx-fence" data-vig="1" id="fx-fence">
+              <div class="vig-bar"><span class="vig-title"><svg class="i"><use href="#i-radar"/></svg>Attack surface</span><span class="tag"><b class="fx-nin">4</b>&nbsp;inside · <b class="fx-nout">2</b>&nbsp;waiting</span></div>
+              <div class="fx-yard">
+                <p class="fx-zl"><svg class="i"><use href="#i-shield"/></svg>Inside the fence: proven yours, can be checked</p>
+                <ul class="fx-in">
+                <li class="fx-card" data-id="vpn"><span class="mono">vpn.example.com</span><span class="muted">certificate log</span><span class="tag tag-ok fx-t-in"><svg class="i"><use href="#i-check"/></svg>Confirmed</span><span class="tag fx-t-out">Candidate</span></li>
+                <li class="fx-card" data-id="shop"><span class="mono">shop.example.com</span><span class="muted">certificate log</span><span class="tag tag-ok fx-t-in"><svg class="i"><use href="#i-check"/></svg>Confirmed</span><span class="tag fx-t-out">Candidate</span></li>
+                <li class="fx-card" data-id="mx"><span class="mono">mx.example.com</span><span class="muted">mail record</span><span class="tag tag-ok fx-t-in"><svg class="i"><use href="#i-check"/></svg>Confirmed</span><span class="tag fx-t-out">Candidate</span></li>
+                <li class="fx-card" data-id="addr"><span class="mono">192.0.2.10</span><span class="muted">address record</span><span class="tag tag-ok fx-t-in"><svg class="i"><use href="#i-check"/></svg>Confirmed</span><span class="tag fx-t-out">Candidate</span></li>
+                </ul>
+              </div>
+              <div class="fx-outside">
+                <p class="fx-zl"><svg class="i"><use href="#i-clock"/></svg>Outside: found, but not shown in detail or tested</p>
+                <ul class="fx-out">
+                <li class="fx-card" data-id="c1" data-proof="1"><span class="mono">198.51.100.9</span><span class="muted">next to your web shop</span><span class="tag tag-ok fx-t-in"><svg class="i"><use href="#i-check"/></svg>Confirmed</span><span class="tag fx-t-out">Candidate</span><span class="fx-wait"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>Waiting for you to prove it</span><button type="button" class="fx-prove">Prove this one</button></li>
+                <li class="fx-card" data-id="c2" data-proof="1"><span class="mono">203.0.113.14</span><span class="muted">registry record, same name</span><span class="tag tag-ok fx-t-in"><svg class="i"><use href="#i-check"/></svg>Confirmed</span><span class="tag fx-t-out">Candidate</span><span class="fx-wait"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>Waiting for you to prove it</span><button type="button" class="fx-prove">Prove this one</button></li>
+                </ul>
+                <p class="fx-clear">Nothing waiting. Everything found is proven yours.</p>
+              </div>
+              <p class="sr-only fx-fence-say" aria-live="polite"></p>
+            </div>
+            <!-- 03 -->
+            <div class="vig" data-vig="2">
+              <div class="vig-bar"><span class="vig-title"><svg class="i"><use href="#i-terminal"/></svg>Test run #41 · level 2</span><span class="tag tag-ok">In allowed hours</span></div>
+              <ol class="term">
+                <li><span class="t-dim">guard </span> 192.0.2.10:443 <span class="t-ok">allowed</span> <span class="t-dim">yours, level 2</span></li>
+                <li><span class="t-dim">answer</span> 192.0.2.10:443 <span class="t-ok">open</span> <span class="t-dim">"FortiGate VPN"</span></li>
+                <li><span class="t-dim">check </span> 192.0.2.10:443 <span class="t-warn">issue</span> <span class="t-dim">admin page is public</span></li>
+                <li><span class="t-dim">guard </span> 203.0.113.9:443 <span class="t-bad">blocked</span> <span class="t-dim">not yours</span></li>
+              </ol>
+              <p class="vig-foot">Every connection is logged before it is made, even blocked ones.</p>
+            </div>
+            <!-- 04 -->
+            <div class="vig fx-why" data-vig="3" id="fx-why">
+              <div class="vig-bar"><span class="vig-title"><svg class="i"><use href="#i-gauge"/></svg>Why this is first</span><span class="tag tag-bad">Immediate</span></div>
+              <ol class="fx-why-rows" aria-label="Four facts, each adds points">
+                <li data-pts="2"><span class="fx-why-k">Under attack<small><span class="fx-gl"><button type="button" class="fx-gl-b" aria-expanded="false" aria-controls="gl-cve" aria-describedby="gl-cve"><abbr title="Common Vulnerabilities and Exposures">CVE</abbr></button><span class="fx-gl-n" id="gl-cve" role="note">Common Vulnerabilities and Exposures: the public number every known flaw gets.</span></span>-2024-21762 is on the public list of flaws attackers already use</small></span><b class="txt-bad">Yes</b><span class="fx-why-p mono">+2<small>of 2</small></span></li>
+                <li data-pts="1"><span class="fx-why-k">Open to the internet<small>anyone can reach it</small></span><b class="txt-warn">Yes</b><span class="fx-why-p mono">+1<small>of 1</small></span></li>
+                <li data-pts="1"><span class="fx-why-k">Can be automated<small>no one has to click</small></span><b class="txt-warn">Yes</b><span class="fx-why-p mono">+1<small>of 1</small></span></li>
+                <li data-pts="2"><span class="fx-why-k">Impact<small>a way into the network; "Very high" would add 3</small></span><b class="txt-warn">High</b><span class="fx-why-p mono">+2<small>of 3</small></span></li>
+              </ol>
+              <div class="fx-why-sum">
+                <p class="fx-why-score"><b class="fx-why-n">6</b><span>of 7</span></p>
+                <div class="fx-why-meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+                <p class="fx-why-rule">6 or more is Immediate. 4 to 5 is Urgent, 2 to 3 Planned, 0 to 1 Monitor.</p>
+              </div>
+              <div class="verdict"><svg class="i"><use href="#i-clock"/></svg><span><b>Immediate</b> · fix within 3 days</span><span class="muted">score 6 of 7</span></div>
+            </div>
+            <!-- 05 -->
+            <div class="vig" data-vig="4">
+              <div class="vig-bar"><span class="vig-title"><svg class="i"><use href="#i-file"/></svg>Fix plan</span><span class="tag">3 of 4 done</span></div>
+              <ol class="plan">
+                <li class="done"><span class="box"><svg class="i"><use href="#i-check"/></svg></span>Take the admin page off the internet</li>
+                <li class="done"><span class="box"><svg class="i"><use href="#i-check"/></svg></span>Install the update that fixes the flaw</li>
+                <li class="done"><span class="box"><svg class="i"><use href="#i-check"/></svg></span>Look for signs of a break-in and change the passwords</li>
+                <li><span class="box"></span>Add a phishing-proof second login step, <span class="fx-gl"><button type="button" class="fx-gl-b" aria-expanded="false" aria-controls="gl-mfa" aria-describedby="gl-mfa"><abbr title="Multi-Factor Authentication">MFA</abbr></button><span class="fx-gl-n" id="gl-mfa" role="note">Multi-factor authentication: a second proof at login, such as a code or a security key.</span></span></li>
+              </ol>
+            </div>
+            <!-- 06 -->
+            <div class="vig fx-vf" data-vig="5" id="fx-vf">
+              <div class="vig-bar"><span class="vig-title"><svg class="i"><use href="#i-shield"/></svg>Proof</span><span class="tag tag-ok fx-vf-tag">Verified fixed</span></div>
+              <div class="fx-vf-said"><p><span class="tag">Fix reported</span> The team marked the plan done. Saying it is fixed is not proof.</p><button type="button" class="fx-vf-go"><svg class="i"><use href="#i-shield"/></svg><span>Run the retest again</span></button></div>
+              <ol class="term fx-vf-log">
+                <li><span class="t-dim">retest</span> finding 17 · same check, same address</li>
+                <li><span class="t-dim">guard </span> 192.0.2.10:443 <span class="t-ok">allowed</span> <span class="t-dim">yours, level 2</span></li>
+                <li><span class="t-dim">check </span> version fixed · admin page <span class="t-ok">no longer reachable</span></li>
+                <li><span class="t-dim">saved </span> request, answer and time, in the activity record</li>
+              </ol>
+              <div class="fx-vf-slot"><div class="fx-vf-stamp"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><div><b>Verified fixed</b><span class="mono">retest #42 · 2026-12-17 10:42 <abbr title="Coordinated Universal Time">UTC</abbr></span></div></div></div>
+              <p class="sr-only fx-vf-say" aria-live="polite"></p>
+              <div class="alert-card"><svg class="i"><use href="#i-bell"/></svg><div><b>Drill caught in 38 s</b><span>your network alarm rang</span></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+<script>
+  import "../scripts/fx.js";
+</script>

@@ -2,7 +2,7 @@
 
 Standard library only. Compared with ``python -m http.server`` it adds what the tutorial needs:
 the right types for captions (``text/vtt``) and videos, byte ranges so a video can jump to a
-chapter, and the same strict security headers as the landing page. It listens on a loopback
+chapter, and the same strict security headers as the project site. It listens on a loopback
 address only.
 
     python tutorial/serve.py            # or: python tutorial/serve.py 8768
@@ -97,6 +97,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 def main() -> int:
     port = int(sys.argv[1]) if len(sys.argv) > 1 else int(os.environ.get("PORT", "8768"))
     handler = partial(Handler, directory=str(ROOT))
+    # The browser asks for many files at once; the default queue of 5 refuses some of them.
+    http.server.ThreadingHTTPServer.request_queue_size = 128
     with http.server.ThreadingHTTPServer(("127.0.0.1", port), handler) as server:
         print(f"Tutorial on http://127.0.0.1:{port}/", flush=True)
         with contextlib.suppress(KeyboardInterrupt):

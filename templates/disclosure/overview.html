@@ -12,7 +12,7 @@
 
 <ul class="cards" aria-label="The reports in numbers">
   <li class="tile tone-{% if late %}red{% elif waiting %}amber{% else %}gray{% endif %}"><span class="tile-label">Waiting for an answer</span><span class="stat">{{ waiting }}</span><span class="tile-foot">{% if late %}{{ late }} past the promised day{% else %}None late{% endif %}</span></li>
-  <li class="tile tone-blue"><span class="tile-label">Open</span><span class="stat">{{ open }}</span><span class="tile-foot">of {{ reports|length }} received</span></li>
+  <li class="tile"><span class="tile-label">Open</span><span class="stat">{{ open }}</span><span class="tile-foot">of {{ reports|length }} received</span></li>
 </ul>
 
 <h2>What they told you</h2>

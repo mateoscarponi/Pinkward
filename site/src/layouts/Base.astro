@@ -1,0 +1,131 @@
+---
+import "../styles/site.css";
+import "../styles/pages.css";
+import Sprite from "../components/Sprite.astro";
+import { page, repo, TUTORIAL } from "../lib/links";
+import { version } from "../lib/facts";
+
+interface Props {
+  title: string;
+  description: string;
+  /** The menu entry this page belongs to. */
+  current?: string;
+  /** The page has drawings that move: show the switch that stops them. */
+  motion?: boolean;
+}
+const { title, description, current = "", motion = false } = Astro.props;
+
+const menu = [
+  ["/what-it-checks/", "What it checks"],
+  ["/how-it-works/", "How it works"],
+  ["/limits/", "Limits"],
+  ["/demo/", "Demo"],
+  ["/docs/", "Docs"],
+  ["/contribute/", "Contribute"],
+  ["/about/", "About"],
+];
+const policy =
+  "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content={policy} />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#f6f1e7" />
+    <meta name="description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta name="twitter:card" content="summary" />
+    <title>{title}</title>
+    <link rel="icon" href={page("/favicon.svg")} type="image/svg+xml" />
+  </head>
+  <body>
+    <Sprite />
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="nav" id="nav">
+      <div class="container nav-inner">
+        <a class="brand" href={page("/")} aria-label="Pinkward, home">
+          <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-ward"></use></svg>
+          <span>Pinkward</span>
+        </a>
+        <nav class="nav-links" id="nav-links" aria-label="Site">
+          {menu.map(([path, label]) => <a href={page(path)} aria-current={current === path ? "page" : undefined}>{label}</a>)}
+        </nav>
+        <div class="nav-cta">
+          {
+            motion && (
+              <button class="fx-pause" id="fx-pause" type="button" aria-pressed="false" title="Pause motion">
+                <svg class="i fx-off" aria-hidden="true"><use href="#i-pause"></use></svg>
+                <svg class="i fx-on" aria-hidden="true"><use href="#i-play"></use></svg>
+                <span class="sr-only">Pause motion</span>
+              </button>
+            )
+          }
+          <a class="nav-code" href={repo()} rel="noopener noreferrer">
+            <svg class="i" aria-hidden="true"><use href="#i-github"></use></svg><span>GitHub</span>
+          </a>
+          <a class="nav-install" href={page("/install/")} aria-current={current === "/install/" ? "page" : undefined}>Install</a>
+          <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links"><svg class="i"><use href="#i-menu"></use></svg><span class="sr-only">Menu</span></button>
+        </div>
+      </div>
+      {motion && <p class="sr-only" id="fx-pause-status" aria-live="polite" />}
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="foot">
+      <div class="container foot-grid">
+        <div class="foot-about">
+          <a class="brand" href={page("/")}>
+            <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-ward"></use></svg>
+            <span>Pinkward</span>
+          </a>
+          <p>An open source project that helps people see and close what they left open on the internet. Version {version}, still early.</p>
+          <p>These pages set no cookies and load nothing from anyone else. Saltmarsh Logistics is a made-up company on example addresses.</p>
+        </div>
+        <nav aria-label="Project">
+          <h2>The project</h2>
+          <ul>
+            <li><a href={page("/what-it-checks/")}>What it checks</a></li>
+            <li><a href={page("/how-it-works/")}>How it works</a></li>
+            <li><a href={page("/limits/")}>Limits and safety</a></li>
+            <li><a href={page("/questions/")}>Questions</a></li>
+            <li><a href={page("/about/")}>About</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="Use it">
+          <h2>Use it</h2>
+          <ul>
+            <li><a href={page("/demo/")}>Demo in the browser</a></li>
+            <li><a href={page("/install/")}>Install</a></li>
+            <li><a href={TUTORIAL}>Tutorial, English and Spanish</a></li>
+            <li><a href={page("/docs/")}>Documentation</a></li>
+            <li><a href={page("/docs/changelog/")}>Changelog</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="Code">
+          <h2>The code</h2>
+          <ul>
+            <li><a href={repo()} rel="noopener noreferrer">Repository on GitHub</a></li>
+            <li><a href={repo("LICENSE")} rel="noopener noreferrer">Apache License 2.0</a></li>
+            <li><a href={page("/contribute/")}>Contribute</a></li>
+            <li><a href={repo("@issues")} rel="noopener noreferrer">Issues</a></li>
+            <li><a href={page("/docs/security/")}>Report a security flaw</a></li>
+          </ul>
+        </nav>
+      </div>
+    </footer>
+    <script>
+      import "../scripts/site.js";
+    </script>
+  </body>
+</html>

@@ -81,3 +81,5 @@ unmapped:
   "change:lookalike-domain": No theme is about the names other people register.
   "change:dmarc-spoofing": No theme is about forged mail.
   "change:dmarc-sender-failing": No theme names mail records.
+  "change:page-tampered": No theme is about what a web page shows.
+  "change:page-script-new": No theme is about what a web page shows.

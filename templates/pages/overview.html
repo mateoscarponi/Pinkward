@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Your web pages · {{ organization.name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">What is exposed</p>
+    <h1>Your web pages</h1>
+    <p class="sub">Somebody who gets into a site often leaves it looking the same: they add links or text that only search engines and AI assistants read, or a script that copies what people type. We read the pages you choose once a day and tell you what is new.</p>
+  </div>
+  {% if can_edit and can_read %}
+    <div class="actions">
+      <form method="post" action="{% url 'pages:read' organization.slug %}" class="inline">{% csrf_token %}<button type="submit">{% if rows %}Read them now{% else %}Read my home page{{ rules|length|pluralize }}{% endif %}</button></form>
+    </div>
+  {% endif %}
+</header>
+
+<ul class="cards" aria-label="Your pages in numbers">
+  <li class="tile tone-{% if alarms %}red{% else %}gray{% endif %}"><span class="tile-label">To check today</span><span class="stat">{{ alarms }}</span><span class="tile-foot">New, not yours or suspicious</span></li>
+  <li class="tile tone-{% if waiting %}amber{% else %}gray{% endif %}"><span class="tile-label">Without an answer</span><span class="stat">{{ waiting }}</span><span class="tile-foot">Nobody said if they are yours</span></li>
+  <li class="tile tone-{% if unread %}amber{% else %}gray{% endif %}"><span class="tile-label">Pages never read</span><span class="stat">{{ unread }}</span><span class="tile-foot">of {{ rows|length }} in the list</span></li>
+</ul>
+
+{% if not organization.is_training %}
+  {% for rule in rules %}
+    {% if not rule.allowed %}<p class="message message-warning">We cannot read the pages of {{ rule.scope.value }} yet. It needs <a href="{% url 'validation:policy' organization.slug rule.scope.pk %}">signed rules that allow tests at level 1</a>.</p>
+    {% elif not rule.open %}<p class="message">The pages of {{ rule.scope.value }} are not read now. {{ rule.hours }}</p>{% endif %}
+  {% empty %}
+    <p class="message message-warning">First <a href="{% url 'scopes:list' organization.slug %}">prove that a domain is yours</a>. We only read pages of domains you proved.</p>
+  {% endfor %}
+{% endif %}
+
+{% for row in rows %}
+<section aria-labelledby="page-{{ row.page.pk }}">
+  <h2 id="page-{{ row.page.pk }}">{{ row.page }} {% if row.page.takes_payments %}<span class="badge badge-info">Takes payments</span>{% endif %}</h2>
+  {% if row.page.problem %}<p class="message message-warning">Not read on {{ row.page.tried_at|date:"Y-m-d H:i" }} UTC, so today's state is <b>not known</b>. {{ row.page.problem }}</p>{% endif %}
+  {% if row.page.read_at %}
+    <p class="section-note">Last read on {{ row.page.read_at|date:"Y-m-d H:i" }} UTC.</p>
+    {% for text in row.page.not_seen %}<p class="message"><b>Not everything was seen.</b> {{ text }}</p>{% endfor %}
+    <form method="post" action="{% url 'pages:decide' organization.slug row.page.pk %}">
+      {% csrf_token %}
+      <h3>Signs that somebody changed it</h3>
+      {% if row.signs %}
+        {% include "pages/items.html" with items=row.signs caption="Signs in "|add:row.page.host %}
+      {% else %}
+        <p>No difference and nothing hidden seen from this server. That is not proof that the page is clean: the limits are at the end.</p>
+      {% endif %}
+      <h3>Scripts</h3>
+      {% if row.scripts %}
+        {% include "pages/items.html" with items=row.scripts caption="Scripts in "|add:row.page.host scripts=True %}
+      {% else %}
+        <p>{% if row.page.takes_payments %}No script is written in this page.{% else %}No script from another site is written in this page.{% endif %}</p>
+      {% endif %}
+      {% if can_edit and row.signs or can_edit and row.scripts %}
+        <fieldset class="choices">
+          <legend>For the lines you marked</legend>
+          <div class="field-row">
+            <div><label for="owner-{{ row.page.pk }}">Who answers for them</label>
+              <input type="text" name="owner" id="owner-{{ row.page.pk }}" maxlength="120"></div>
+            <div><label for="reason-{{ row.page.pk }}">Why the page needs them</label>
+              <input type="text" name="reason" id="reason-{{ row.page.pk }}" maxlength="300"></div>
+          </div>
+          <div class="actions">
+            <button type="submit" name="decision" value="ours">They are ours</button>
+            <button type="submit" name="decision" value="wrong" class="secondary">They should not be there</button>
+          </div>
+        </fieldset>
+      {% endif %}
+    </form>
+    {% if row.gone %}
+      <details class="explain">
+        <summary>No longer seen ({{ row.gone|length }})</summary>
+        <ul>{% for item in row.gone %}<li>{{ item.get_kind_display }}: <code>{{ item.label }}</code>, last seen on {{ item.last_seen|date:"Y-m-d" }}</li>{% endfor %}</ul>
+      </details>
+    {% endif %}
+  {% elif not row.page.problem %}
+    <div class="empty"><p>Not read yet, so nothing is known about it.</p></div>
+  {% endif %}
+  {% if can_edit %}<form method="post" action="{% url 'pages:remove' organization.slug row.page.pk %}">{% csrf_token %}<button type="submit" class="secondary small" aria-label="Stop reading {{ row.page }}">Stop reading this page</button></form>{% endif %}
+</section>
+{% empty %}
+  <div class="empty"><p>No page has been read yet. Start with the home page, then add the page where people pay or sign in.</p></div>
+{% endfor %}
+
+{% if can_edit %}
+  <form method="post" action="{% url 'pages:add' organization.slug %}" class="card form-card">
+    {% csrf_token %}
+    <h2>Add a page</h2>
+    <label for="id_address">Address of the page</label>
+    <input type="text" name="address" id="id_address" maxlength="600" required placeholder="www.example.com/checkout" aria-describedby="id_address_help">
+    <p class="helptext" id="id_address_help">Up to {{ most_pages }} pages, in domains you proved. Choose the ones where people pay, sign in or write to you.</p>
+    <label class="check"><input type="checkbox" name="takes_payments"> People pay on this page</label>
+    <p class="helptext">Then we list every script, your own too. To change this for a page that is in the list, add it again.</p>
+    <button type="submit">Add</button>
+  </form>
+{% endif %}
+
+<details class="explain">
+  <summary>How we read them</summary>
+  <ul>
+    <li>Once a day, inside the hours of your signed rules, we ask for each page three times: as an ordinary visit, as one that comes from a search, and saying that we read like a search engine. If they differ, we ask once more to be sure. Every request gives our own name.</li>
+    <li>We never contact the other sites your page uses. We only write down what your own page says about them.</li>
+    <li>We do not keep the page. Of a suspicious text we keep one short piece, without e-mail addresses or long numbers. It is never given to the assistant.</li>
+    <li>A new sign or script opens a problem in <i>Problems to fix</i>. It closes when you say it is yours, or when two readings, a day apart, no longer see it.</li>
+  </ul>
+</details>
+
+<details class="explain">
+  <summary>What this cannot see</summary>
+  <ul>
+    <li>We do not run scripts. A script that another script loads, or text that a script adds, does not appear here. Tag managers load most of theirs that way.</li>
+    <li>We do not download the scripts of other sites, so we cannot tell when one changes inside. An integrity hash makes the browser refuse it if it does.</li>
+    <li>Some attackers show their text only to the real addresses of a search engine, to some phones or at some hours. Look at your page with the <a href="https://search.google.com/search-console" rel="noreferrer noopener" target="_blank">URL inspection of Google Search Console</a>, which is free, to see what the search engine gets.</li>
+    <li>Parts hidden by a separate style file, and text of the same colour as its background, are not recognised.</li>
+    <li>In code written in the page we skip short codes that change at each visit, so a change in only one of those is not noticed.</li>
+    <li>Pages behind a sign-in are not read.</li>
+  </ul>
+</details>
+
+<details class="explain">
+  <summary>If you take card payments</summary>
+  <p>The card industry's rules (PCI DSS 6.4.3 and 11.6.1) ask for a list of the scripts of each payment page, each one approved with a reason, and for a warning when something changes. This page helps with both and keeps who decided and when. It does not replace what they ask for: that is about the page as each buyer's browser gets it, with its security headers too. Your payment company or assessor can tell you which of these rules apply to you.</p>
+</details>
+{% endblock %}

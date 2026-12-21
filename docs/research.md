@@ -775,6 +775,44 @@ See [ADR 0025](adr/0025-signed-rules-and-receipts.md).
 
 ---
 
+## 38. What somebody may have changed in your web pages
+
+Checked on 2026-12-20.
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R38.1 | [Spam policies for Google web search](https://developers.google.com/search/docs/essentials/spam-policies) | Google | read 2026-12-20 | V | Hacked content includes hidden links or text added to existing pages and redirects that depend on the referrer, the user agent or the device. Hiding techniques: off-screen position, size or opacity 0, text of the background's colour. Not abuse: accordions, tabs, sliders, tooltips and text for screen readers. |
+| R38.2 | [Fix the cloaked keywords and links hack](https://web.dev/articles/fix-the-cloaked-keywords-hack) | Google | read 2026-12-20 | V | A hacked page can look fixed, or give a 404, and still show its content to the search engine; the URL Inspection tool shows what it gets. It cites a study in which about 20 % of hacked sites were hacked again within a day. |
+| R38.3 | [2023 Hacked Website & Malware Threat Report](https://sucuri.net/reports/2023-hacked-website-report/) | Sucuri | 2024 | V | Search spam on 20.30 % of the sites it cleaned; a backdoor in 49.21 % of the compromised ones. Its own customers, not the whole web. |
+| R38.4 | [AI agent prompt injection seen in the wild](https://unit42.paloaltonetworks.com/ai-agent-prompt-injection/) | Palo Alto Networks, Unit 42 | 2026-03-03 | V | Orders for AI agents in real pages: 37.8 % in plain text, 19.8 % in HTML attributes, 16.9 % hidden with CSS. |
+| R38.5 | [Hiding and finding text with Unicode tags](https://embracethered.com/blog/posts/2024/hiding-and-finding-text-with-unicode-tags/) | Embrace The Red | 2024-01-14 | V | The tag characters copy ASCII, are usually not drawn, and language models still read them. |
+
+**Design decisions.**
+- `D38.1` Level 1 through the egress guard, ten pages at most, chosen by people. No crawling, no guessing of addresses.
+- `D38.2` Every request gives our own name. The visit like a search engine's adds "reading like Googlebot" after it; we never pose as one. It finds code that looks for that word, not code that checks addresses.
+- `D38.3` What is compared is where visits end, which outside hosts are linked and which words appear, not a hash of the page: a second ordinary visit absorbs what changes by itself. Different text means that more than half of the words are not in the ordinary visits.
+- `D38.4` Hidden parts are normal in menus and tabs (R38.1), so a hidden link waits for a person. A link outside the screen, spam words in a hidden part or in outside links, and visits treated differently open a problem at once. Transparency is ignored: animations start that way.
+- `D38.5` For AI assistants, only text that *speaks to* one ("if you are an AI", "ignore previous instructions"), and only where a visitor does not see it. A page that talks about AI is not a sign. Orders in plain sight (R38.4) are not looked for: the owner can read them.
+- `D38.6` Fixed rules, never a model: the text is untrusted, stays on its own screen in pieces of 120 characters, and no finding repeats it.
+- `D38.7` Two whole readings a day apart without a sign close its finding, and it is not called *verified fixed*, since spam can hide from this server.
+
+## 39. The scripts of your web pages
+
+Checked on 2026-12-20. We did not read the text of PCI DSS itself for this section: its two
+requirements are described in our own words from the council's announcement.
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R39.1 | [Payment page security and preventing e-skimming](https://blog.pcisecuritystandards.org/new-information-supplement-payment-page-security-and-preventing-e-skimming) | PCI Security Standards Council | 2025-03-10 | V | Guidance for PCI DSS 6.4.3 and 11.6.1: the scripts of payment pages are authorized, checked for integrity and watched for tampering, with the headers that affect security. |
+| R39.2 | [Subresource Integrity](https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity) | MDN | read 2026-12-20 | V | With a hash in `integrity`, the browser refuses a file whose content does not match. Files from another site also need `crossorigin`. |
+| R39.3 | [Polyfill supply chain attack](https://sansec.io/research/polyfill-supply-chain-attack) | Sansec | 2024-06-25 | V | A script used by more than 100,000 sites began to send some phones to a betting site after its domain changed hands. It acted only at some hours, and avoided people with an administrator's cookie. |
+
+**Design decisions.**
+- `D39.1` Third-party hosts are never contacted. Only what the owner's own page says about a script is kept: host, path without its query, integrity hash. R39.3 would not be seen by us, before or after: the hash, or a copy on one's own site, is the protection, so the page says which scripts have one.
+- `D39.2` Ordinary pages list only scripts from other sites. A page marked as taking payments also lists its own files and the code written in it, by a hash that ignores short codes and moments that change at each visit.
+- `D39.3` Approval needs who answers for it and why. A script that appears after the first answer, or whose integrity hash changes, opens a problem.
+- `D39.4` Left out: running the page in a browser, fetching third-party scripts, frames, forms and security headers of payment pages.
+
 ## Glossary
 
 | Term | Meaning |

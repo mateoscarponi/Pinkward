@@ -40,6 +40,8 @@ controls:
       - "check:dmarc"
       - "check:dnssec"
       - "check:headers"
+      - "change:page-script-new"
+      - "change:page-tampered"
       - "change:lookalike-domain"
       - "change:dmarc-spoofing"
       - "change:dmarc-sender-failing"

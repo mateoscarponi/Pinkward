@@ -350,6 +350,23 @@ nothing about the organization leaves the platform.
 - The results stay on their page. A `Finding` needs an asset, and a name in a file is not one
   (`D30.6`).
 
+## Your web pages (`pages`)
+
+Implements [ADR 0024](adr/0024-reading-your-own-web-pages.md).
+
+- `reader.py` asks for one page as one kind of visit, through `probes.http_request` and the egress
+  guard. It follows redirects only inside the proven domains and reads 1 MB at most.
+- `markup.py` reads the page with the standard `html.parser`: scripts, links with how hidden they
+  are, visible text, hidden text, and text in comments and attributes.
+- `signs.py` turns the visits into things a person should decide about (`Found`), with fixed rules.
+- `services.read_page` makes three visits, a fourth if they differ, and brings the `PageItem` rows up
+  to date. `WatchedPage.baseline_at` is the first time somebody decided: what appears later is new.
+  Each domain's reading is a `TestRun` of kind `pages`, with its probe log.
+- `pages.check_due_pages` runs every hour and reads the pages not read since yesterday whose hours
+  are open.
+- `findings.py` keeps at most two findings per page, `change:page-tampered:<id>` and
+  `change:page-script-new:<id>`. They never repeat a word of the page.
+
 ## Look-alike domains (`lookalikes`)
 
 Implements [ADR 0010](adr/0010-lookalike-domains.md): domains registered to look like the

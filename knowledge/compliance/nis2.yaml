@@ -48,6 +48,8 @@ controls:
       - "check:headers"
       - "change:name-servers-changed"
       - "change:mail-servers-changed"
+      - "change:page-tampered"
+      - "change:page-script-new"
   - id: 21(2)(f)
     title: Test whether the measures you took really work
     evidence: [rules-of-engagement, drill, verified-fix]

@@ -84,7 +84,11 @@ controls:
       - "change:dmarc-sender-failing"
   - id: 3.N
     title: Plan, approve and write down changes to systems
-    evidence: ["change:name-servers-changed", "change:mail-servers-changed"]
+    evidence:
+      - "change:name-servers-changed"
+      - "change:mail-servers-changed"
+      - "change:page-tampered"
+      - "change:page-script-new"
   - id: 3.S
     title: Put as little as possible on the internet, and look after what stays
     evidence:

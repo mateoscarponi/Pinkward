@@ -43,6 +43,7 @@ controls:
       - "change:new-host"
       - "change:not-in-inventory"
       - "check:dangling_cname"
+      - "check:domain_expiry"
       - "change:cloud-storage-public"
   - id: CC6.2
     title: Registers people before giving them access, and removes it when it ends
@@ -58,7 +59,7 @@ controls:
       - "change:cloud-database-public"
   - id: CC6.7
     title: Protects information while it moves, and limits where it goes
-    evidence: ["check:tls", "check:mta_sts", "check:dnssec", "change:certificate-expiring"]
+    evidence: ["check:tls", "check:caa", "check:mta_sts", "check:dnssec", "change:certificate-expiring"]
   - id: CC7.1
     title: Spots configuration changes that add weaknesses, and newly found vulnerabilities
     evidence:
@@ -87,4 +88,7 @@ controls:
       - "change:vendor-access-unreviewed"
 
 unmapped:
+  "check:tls_reports": Reports about failed deliveries are not something the criteria ask for.
+  "check:spf_lookups": It is a technical limit of SPF, which the criteria do not name.
+  "check:dmarc_reports": The criteria do not name reports about mail.
   "check:bimi": A brand logo in inboxes is not a security criterion.

@@ -26,7 +26,7 @@ framework:
 controls:
   - id: "164.308(a)(1)(ii)(A)"
     title: Know which systems hold health information and what threatens them
-    evidence: [inventory, "change:new-host", "change:not-in-inventory", "check:dangling_cname"]
+    evidence: [inventory, "change:new-host", "change:not-in-inventory", "check:dangling_cname", "check:domain_expiry"]
   - id: "164.308(a)(1)(ii)(B)"
     title: Bring risks and weak points down to a reasonable level
     evidence:
@@ -77,6 +77,10 @@ controls:
     evidence: ["check:tls", "check:mta_sts", "change:certificate-expiring"]
 
 unmapped:
+  "check:tls_reports": Reports about failed deliveries are not something it asks for.
+  "check:caa": It does not say who may issue certificates.
+  "check:spf_lookups": It is a technical limit of SPF, which the rule does not name.
+  "check:dmarc_reports": The rule does not name reports about mail.
   "check:bimi": A brand logo in inboxes is not a safeguard the rule names.
   "check:security_txt": The rule has no section on reports from outside researchers.
   "change:name-servers-changed": The rule does not speak to name servers.

@@ -506,8 +506,8 @@ changes:
     references:
       - title: "RFC 9325: Recommendations for Secure Use of TLS and DTLS"
         url: https://www.rfc-editor.org/rfc/rfc9325
-    # Inputs per posture check (posture/checks.py). DKIM and BIMI are only informational, so they
-    # cannot get worse.
+    # Inputs per posture check (posture/checks.py). DKIM, BIMI and CAA are only informational, so
+    # they cannot get worse.
     checks:
       spf:
         name: SPF got worse
@@ -521,6 +521,28 @@ changes:
         automatable: true
         human_impact: low
         attack: {techniques: [T1566], mitigations: [M1054]}
+      spf_lookups:
+        name: SPF went past its limit
+        exploitation: {level: public, evidence: [R11.5, R28.1]}
+        automatable: false
+        human_impact: low
+        attack: {techniques: [T1566], mitigations: [M1054]}
+      dmarc_reports:
+        name: DMARC reports no longer arrive
+        exploitation: {level: none, evidence: []}
+        automatable: false
+        human_impact: low
+      tls_reports:
+        name: Reports of failed encrypted mail got worse
+        exploitation: {level: none, evidence: []}
+        automatable: false
+        human_impact: low
+      domain_expiry:
+        name: The domain registration is about to end
+        exploitation: {level: public, evidence: [R11.6, R11.10]}
+        automatable: true
+        human_impact: high
+        attack: {techniques: [T1584.001], mitigations: [M1056]}
       mta_sts:
         name: MTA-STS got worse
         exploitation: {level: public, evidence: [R11.5]}

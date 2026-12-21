@@ -174,6 +174,32 @@ def rdap_domain_base_url(domain: str, *, fetch=_get_json) -> str | None:
     return best
 
 
+def domain_dates(domain: str, *, fetch=_get_json) -> dict | None:
+    """When the registration of ``domain`` started and ends, as its registry says it.
+
+    Only registered names have a record, so a subdomain asks for its parent next. None when the
+    registry offers no public answer, as many country domains do.
+    """
+    base = rdap_domain_base_url(domain, fetch=fetch)
+    name = domain
+    while base and "." in name:
+        try:
+            record = fetch(f"{base.rstrip('/')}/domain/{name}")
+        except requests.HTTPError as exc:
+            if exc.response is None or exc.response.status_code != 404:
+                raise
+            name = name.partition(".")[2]
+            continue
+        dates = {"domain": name}
+        for event in record.get("events", []):
+            action, when = event.get("eventAction"), str(event.get("eventDate", ""))
+            if action in ("registration", "expiration"):
+                parsed = datetime.fromisoformat(when.replace("Z", "+00:00"))
+                dates[action] = parsed if parsed.tzinfo else parsed.replace(tzinfo=UTC)
+        return dates
+    return None
+
+
 def rdap_domain_abuse_contacts(domain: str, *, fetch=_get_json, note: str = "") -> list[Contact]:
     """The registrar's abuse contact, which ICANN requires for every generic top-level domain."""
     try:

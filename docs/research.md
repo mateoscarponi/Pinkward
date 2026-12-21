@@ -566,6 +566,23 @@ Checked on 2026-12-20 against the publishers' pages.
 - `D27.2` A site is compared with the newest release of its own line, two weeks after it came out, because these projects fix several lines at once. A page that hides its version is *not known*, never up to date.
 - `D27.3` The plugins a page uses are listed for the owner and are not looked up anywhere: asking about them one by one would tell others what a site runs. The fix comes first in plain words: fewer plugins, updated by themselves (R27.2).
 
+## 28. More about mail, certificates and the domain itself
+
+Checked on 2026-12-20 against the publishers' pages.
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R28.1 | [RFC 7208](https://www.rfc-editor.org/rfc/rfc7208), section 4.6.4 | IETF | 2014-04 | V | At most 10 terms that need DNS, and two empty answers; past that the result is a permanent error. |
+| R28.2 | [RFC 9990](https://www.rfc-editor.org/rfc/rfc9990), section 4 | IETF | 2026-05 | V | An address in another domain gets reports only if that domain says it accepts them. |
+| R28.3 | [RFC 8460](https://www.rfc-editor.org/rfc/rfc8460) and [RFC 8461](https://www.rfc-editor.org/rfc/rfc8461) | IETF | 2018-09 | V | Where TLS reports are asked for; how a policy names each mail server, with one wildcard label. |
+| R28.4 | [RFC 8659](https://www.rfc-editor.org/rfc/rfc8659) | IETF | 2019-11 | V | CAA is read from the name up to its parents; it binds certificate companies, not browsers. |
+| R28.5 | [RFC 9083](https://www.rfc-editor.org/rfc/rfc9083) | IETF | 2021-06 | V | A domain's record carries its registration and expiration events. |
+
+**Design decisions.**
+- `D28.1` No CAA record is information, not a problem: a wrong one stops renewals, so the text says to ask first (R28.4).
+- `D28.2` The date is the registry's, not the shop's: it does not say whether automatic renewal is on, and registries that publish no date give *not known*.
+- `D28.3` An unknown answer is an error of the check, never a missing record. Only the owner's proven domains are asked about.
+
 ---
 
 ## Glossary

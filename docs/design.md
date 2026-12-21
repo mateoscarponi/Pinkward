@@ -200,15 +200,20 @@ discovery for every verified domain each week (see below). The dashboard shows t
 ## Posture checks (`posture`)
 
 Checks every organization needs, run on confirmed domains and host names. They read only what the
-domain publishes: DNS records, the TLS handshake a browser performs, the headers of the home page
-and two well-known files.
+domain publishes: DNS records, its registration dates, the TLS handshake a browser performs, the
+home page with its headers and two well-known files.
 
 | Check | Applies to | Fails or warns when | Source | CSF 2.0 · CIS v8 |
 |-------|-----------|---------------------|--------|------------------|
 | SPF | Domain | No record, several records, `+all`, no `-all`/`~all` | RFC 7208 | Protect · 9 |
 | DMARC | Domain | No policy, `p=none`, partial quarantine, testing mode (`t=y`) | RFC 9989 | Protect · 9 |
+| SPF limit | Domain | More than 10 DNS lookups or 2 empty ones, an include without a record (fail); 9 or 10 (warn) | RFC 7208 | Protect · 9 |
+| DMARC reports | Domain | No address, an address that does not accept them (warn) or does not exist (fail) | RFC 9990 | Detect · 9 |
 | DKIM | Domain | Informational: keys can only be guessed by selector | RFC 6376 | Protect · 9 |
-| MTA-STS | Domain | No record, unreadable policy, not in `enforce` mode | RFC 8461 | Protect · 3 |
+| MTA-STS | Domain | No record, unreadable policy, not in `enforce` mode, a mail server left out | RFC 8461 | Protect · 3 |
+| TLS reports | Domain | MTA-STS without them, or no valid address | RFC 8460 | Detect · 9 |
+| CAA | Domain | Informational when nothing limits who may issue certificates | RFC 8659 | Protect · 3 |
+| Domain registration | Domain | Ends within 45 days (warn) or 14 (fail); asked to the registry (RDAP) | RFC 9083 | Identify · 1 |
 | BIMI | Domain | Informational | BIMI Group | Protect · 9 |
 | DNSSEC | Domain | No DS record at the parent | RFC 4033 | Protect · 12 |
 | TLS | Host name | Untrusted or expiring certificate; TLS 1.0 or 1.1 still accepted; broken cipher suites accepted (NULL, export, anonymous, RC4: fail); weak suites accepted (3DES, static RSA) or no forward secrecy (warn) | RFC 9325 (BCP 195) | Protect · 3 |
@@ -220,7 +225,8 @@ To learn which cipher suites a server still accepts, the probe sends one TLS 1.2
 weak family, listing that family's IANA codes, and reads only the suite the server picks in its
 ServerHello before closing the connection. The result does not depend on which suites the local
 crypto library still implements. A server that offers only weak suites fails instead of being
-reported as unreachable. Every check that does not pass, including one that could not run, gives
+reported as unreachable. When DNS does not answer, the check could
+not run: silence is never read as a missing record. Every check that does not pass, including one that could not run, gives
 a first fix.
 
 The TLS probe resolves the name, refuses non-public addresses and connects to the checked address,

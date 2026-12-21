@@ -33,12 +33,17 @@ def _discover(organization, scope, user, *, today: bool, when) -> None:
 
 def _check(organization, *, today: bool, when) -> None:
     sources = training.posture_sources(today=today)
+    dates = sources.pop("dates")
     domains, hosts = posture.targets(organization)
     seen = training.names(today=today)  # only what discovery had found by then
     pending = []
     for asset in domains:
         results = checks.run_domain_checks(
-            asset.identifier, lookup=sources["lookup"], fetch=sources["fetch"]
+            asset.identifier,
+            lookup=sources["lookup"],
+            fetch=sources["fetch"],
+            dates=dates,
+            now=when,
         )
         pending += [(asset, result) for result in results]
     for asset in hosts:

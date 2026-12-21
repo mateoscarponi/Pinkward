@@ -79,8 +79,8 @@ def posture_sources(*, today: bool = True) -> dict:
         if (name, rdtype) == (DOMAIN, "TXT"):
             return ["v=spf1 mx -all"]
         if (name, rdtype) == (f"_dmarc.{DOMAIN}", "TXT"):
-            policy = "p=none; rua=mailto:dmarc@example.com" if today else "p=reject"
-            return [f"v=DMARC1; {policy}"]
+            policy = "p=none" if today else "p=reject"
+            return [f"v=DMARC1; {policy}; rua=mailto:dmarc@example.com"]
         if (name, rdtype) == (f"selector1._domainkey.{DOMAIN}", "TXT"):
             return ["v=DKIM1; k=rsa; p=MIIBIjANBgkqh"]
         if (name, rdtype) == (STATUS_PROVIDER, "A"):
@@ -111,6 +111,9 @@ def posture_sources(*, today: bool = True) -> dict:
             )
         return netsafe.FetchResult(200, page, False, "192.0.2.1", headers)
 
+    def dates(domain):
+        return {"domain": domain, "expiration": timezone.now() + timedelta(days=30)}
+
     def probe(host):
         days = CERTIFICATE_DAYS if host == "vpn.example.com" else 80
         return netsafe.TlsInfo(
@@ -120,4 +123,4 @@ def posture_sources(*, today: bool = True) -> dict:
             not_after=timezone.now() + timedelta(days=days),
         )
 
-    return {"lookup": lookup, "fetch": fetch, "probe": probe}
+    return {"lookup": lookup, "fetch": fetch, "probe": probe, "dates": dates}

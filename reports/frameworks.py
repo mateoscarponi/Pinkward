@@ -68,7 +68,12 @@ CIS_CONTROLS = {
 POSTURE_MAP = {
     "spf": (["PR.PS-01"], [9]),
     "dmarc": (["PR.PS-01"], [9]),
+    "spf_lookups": (["PR.PS-01"], [9]),
+    "dmarc_reports": (["PR.PS-01"], [9]),
     "dkim": (["PR.PS-01"], [9]),
+    "tls_reports": (["PR.PS-01"], [9]),
+    "caa": (["PR.PS-01"], [3]),
+    "domain_expiry": (["ID.AM-02"], [1]),
     "bimi": (["PR.PS-01"], [9]),
     "mta_sts": (["PR.DS-02"], [3, 9]),
     "dnssec": (["PR.PS-01"], [12]),

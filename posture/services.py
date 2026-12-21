@@ -88,17 +88,19 @@ def run(organization, *, user=None, request=None, now=None, **sources) -> dict[s
     domains, hosts = targets(organization)
     now = now or timezone.now()
     counts = dict.fromkeys(CheckResult.Status.values, 0)
-    domain_sources = {k: v for k, v in sources.items() if k in ("lookup", "fetch")}
+    domain_sources = {k: v for k, v in sources.items() if k in ("lookup", "fetch", "dates")}
+    host_sources = {k: v for k, v in sources.items() if k != "dates"}
     # Network checks first, outside any transaction: they can take minutes, and a database
     # transaction must not stay open (and hold its locks) while they wait on timeouts.
     pending = []
     for asset in domains:
         pending += [
-            (asset, r) for r in checks.run_domain_checks(asset.identifier, **domain_sources)
+            (asset, r)
+            for r in checks.run_domain_checks(asset.identifier, now=now, **domain_sources)
         ]
     for asset in hosts:
         results = checks.run_hostname_checks(
-            asset.identifier, cnames=asset.details.get("cname", []), now=now, **sources
+            asset.identifier, cnames=asset.details.get("cname", []), now=now, **host_sources
         )
         pending += [(asset, result) for result in results]
     for saved in store_results(organization, pending, now=now):

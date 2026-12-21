@@ -18,11 +18,15 @@ import dns.resolver
 from django.conf import settings
 
 from core import netsafe
+from notices.contacts import domain_dates
 
 from . import website
 
 PASS, WARN, FAIL, INFO, ERROR = "pass", "warn", "fail", "info", "error"
 NXDOMAIN = object()
+
+SPF_LOOKUPS, SPF_EMPTY = 10, 2  # RFC 7208, section 4.6.4
+DOMAIN_FAIL_DAYS, DOMAIN_WARN_DAYS = 14, 45
 
 # Selectors used by the most common mail platforms. DKIM keys cannot be listed, only guessed.
 DKIM_SELECTORS = ("default", "google", "selector1", "selector2", "k1", "k2", "s1", "s2", "dkim")
@@ -30,7 +34,11 @@ DKIM_SELECTORS = ("default", "google", "selector1", "selector2", "k1", "k2", "s1
 SOURCES = {
     "spf": "https://www.rfc-editor.org/rfc/rfc7208",
     "dmarc": "https://www.rfc-editor.org/rfc/rfc9989",
+    "dmarc_reports": "https://www.rfc-editor.org/rfc/rfc9990",
     "dkim": "https://www.rfc-editor.org/rfc/rfc6376",
+    "tls_reports": "https://www.rfc-editor.org/rfc/rfc8460",
+    "caa": "https://www.rfc-editor.org/rfc/rfc8659",
+    "domain_expiry": "https://www.rfc-editor.org/rfc/rfc9083",
     "mta_sts": "https://www.rfc-editor.org/rfc/rfc8461",
     "bimi": "https://bimigroup.org/",
     "tls": "https://www.rfc-editor.org/rfc/rfc9325",
@@ -68,8 +76,15 @@ CHECKS = {
         Check(
             "dmarc", "DMARC: what receivers do with forged mail", "domain", "Protect", 9, "dmarc"
         ),
+        Check("spf_lookups", "SPF: within its limit", "domain", "Protect", 9, "spf"),
+        Check(
+            "dmarc_reports", "DMARC: reports that arrive", "domain", "Detect", 9, "dmarc_reports"
+        ),
         Check("dkim", "DKIM: signed outgoing mail", "domain", "Protect", 9, "dkim"),
         Check("mta_sts", "MTA-STS: encrypted mail delivery", "domain", "Protect", 3, "mta_sts"),
+        Check("tls_reports", "TLS reports: mail that fails", "domain", "Detect", 9, "tls_reports"),
+        Check("caa", "CAA: who may issue certificates", "domain", "Protect", 3, "caa"),
+        Check("domain_expiry", "Domain registration", "domain", "Identify", 1, "domain_expiry"),
         Check("bimi", "BIMI: brand logo in inboxes", "domain", "Protect", 9, "bimi"),
         Check("dnssec", "DNSSEC: signed DNS answers", "domain", "Protect", 12, "dnssec"),
         Check("tls", "TLS: versions, cipher and certificate", "hostname", "Protect", 3, "tls"),
@@ -94,6 +109,10 @@ CHECKS = {
 }
 
 
+class NoDnsAnswer(Exception):
+    """No server answered the question."""
+
+
 def _resolver() -> dns.resolver.Resolver:
     resolver = dns.resolver.Resolver()
     if settings.DNS_RESOLVERS:
@@ -108,8 +127,11 @@ def dns_lookup(name: str, rdtype: str):
         answer = _resolver().resolve(name, rdtype)
     except dns.resolver.NXDOMAIN:
         return NXDOMAIN
-    except dns.exception.DNSException:
+    except dns.resolver.NoAnswer:
         return []
+    except dns.exception.DNSException as exc:
+        # Silence is not "there is no record": the check says it could not run.
+        raise NoDnsAnswer(f"{name} {rdtype}: {type(exc).__name__}") from exc
     if rdtype == "TXT":
         return [b"".join(r.strings).decode("utf-8", errors="replace").strip() for r in answer]
     return [r.to_text().rstrip(".").lower() for r in answer]
@@ -228,6 +250,261 @@ def check_dmarc(domain: str, lookup) -> Result:
     )
 
 
+_SPF_TERM = re.compile(r"[+?~-]?([a-z0-9._-]*)([:=/]?)(.*)", re.S)
+
+
+class _SpfCount:
+    """Follows an SPF record the way a receiver does, counting its DNS lookups (R28.1)."""
+
+    COSTLY = ("include", "a", "mx", "ptr", "exists")
+
+    def __init__(self, lookup):
+        self.lookup = lookup
+        self.lookups = self.empty = 0
+        self.broken = ""  # an included name without exactly one SPF record
+        self.branches: dict[str, int] = {}
+
+    def read(self, domain: str, seen: tuple[str, ...] = ()) -> None:
+        if domain in seen:
+            return  # a loop
+        records = [r for r in _txt(self.lookup, domain) if r.lower().startswith("v=spf1")]
+        if len(records) != 1:
+            self.broken = self.broken or domain
+            return
+        terms = records[0].lower().split()[1:]
+        final = any(re.fullmatch(r"[+?~-]?all", term) for term in terms)
+        for term in terms:
+            if self.lookups > 3 * SPF_LOOKUPS:
+                return  # far past the limit already
+            name, separator, value = _SPF_TERM.fullmatch(term).groups()
+            follows = {"include": ":", "redirect": "="}.get(name)
+            if follows and follows == separator and not (name == "redirect" and final):
+                self._count(value, seen, domain)
+            elif name in self.COSTLY:
+                self.lookups += 1
+                target = value.split("/")[0] if separator == ":" else domain
+                if name in ("a", "mx") and "%" not in target:
+                    self._empty_answer(target, "MX" if name == "mx" else "A")
+
+    def _count(self, target: str, seen, domain: str) -> None:
+        self.lookups += 1
+        if "%" in target:
+            return  # a macro: its value depends on each message
+        before = self.lookups
+        self.read(target.rstrip("."), (*seen, domain))
+        if not seen:
+            self.branches[target] = 1 + self.lookups - before
+
+    def _empty_answer(self, target: str, rdtype: str) -> None:
+        found = self.lookup(target, rdtype)
+        if found is NXDOMAIN or (not found and rdtype == "MX"):
+            self.empty += 1
+
+
+def check_spf_lookups(domain: str, lookup) -> Result:
+    records = [r for r in _txt(lookup, domain) if r.lower().startswith("v=spf1")]
+    if len(records) != 1:
+        return _result(
+            "spf_lookups", INFO, "There is no single SPF record to count.", "Fix SPF first."
+        )
+    count = _SpfCount(lookup)
+    count.read(domain)
+    evidence = {"lookups": count.lookups, "by_include": count.branches}
+    if count.broken:
+        return _result(
+            "spf_lookups",
+            FAIL,
+            f"SPF includes {count.broken[:120]}, which has no valid SPF record. Receivers then "
+            "treat your whole record as broken.",
+            "Remove that include, or ask that provider for the right name.",
+            **evidence,
+        )
+    if count.lookups > SPF_LOOKUPS or count.empty > SPF_EMPTY:
+        problem = (
+            f"SPF needs {count.lookups} DNS lookups and the limit is {SPF_LOOKUPS}"
+            if count.lookups > SPF_LOOKUPS
+            else f"SPF names {count.empty} servers that do not exist and the limit is {SPF_EMPTY}"
+        )
+        return _result(
+            "spf_lookups",
+            FAIL,
+            f"{problem}, so receivers treat it as broken.",
+            "Remove the services you no longer use to send mail. Give the rest a subdomain of "
+            "their own, such as news.<your domain>, with its own SPF record.",
+            **evidence,
+        )
+    if count.lookups >= SPF_LOOKUPS - 1:
+        return _result(
+            "spf_lookups",
+            WARN,
+            f"SPF needs {count.lookups} DNS lookups and the limit is {SPF_LOOKUPS}. One more "
+            "service can break it.",
+            "Remove the services you no longer use to send mail before you add another one.",
+            **evidence,
+        )
+    return _result(
+        "spf_lookups",
+        PASS,
+        f"SPF needs {count.lookups} DNS lookups, within the limit of {SPF_LOOKUPS}.",
+        **evidence,
+    )
+
+
+def _report_hosts(value: str) -> list[str]:
+    """The domains of the mail addresses in a ``rua`` tag, without their size limit."""
+    found = re.findall(r"mailto:[^,\s@]+@([a-z0-9._-]+)", value.lower())
+    return list(dict.fromkeys(host.rstrip(".") for host in found))[:10]
+
+
+def _related(host: str, domain: str) -> bool:
+    return host == domain or host.endswith("." + domain) or domain.endswith("." + host)
+
+
+def check_dmarc_reports(domain: str, lookup) -> Result:
+    records = [r for r in _txt(lookup, f"_dmarc.{domain}") if r.lower().startswith("v=dmarc1")]
+    if not records:
+        return _result(
+            "dmarc_reports",
+            INFO,
+            "There is no DMARC record to ask for reports.",
+            "Publish DMARC first.",
+        )
+    hosts = _report_hosts(_dmarc_tags(records[0]).get("rua", ""))
+    if not hosts:
+        return _result(
+            "dmarc_reports",
+            WARN,
+            "DMARC asks for no reports, so nobody tells you who sends mail in your name.",
+            "Add rua=mailto:<an address you read> to the record at _dmarc.",
+            record=records[0],
+        )
+    for host in hosts:
+        if host != domain and lookup(host, "A") is NXDOMAIN:
+            return _result(
+                "dmarc_reports",
+                FAIL,
+                f"DMARC reports go to {host[:120]}, a name that does not exist. Whoever registers "
+                "it receives the list of everyone who sends mail for you.",
+                "Change the rua address to one you control today.",
+                host=host,
+            )
+    for host in hosts:
+        permission = f"{domain}._report._dmarc.{host}"
+        if not _related(host, domain) and not any(
+            r.lower().startswith("v=dmarc1") for r in _txt(lookup, permission)
+        ):
+            return _result(
+                "dmarc_reports",
+                WARN,
+                f"DMARC reports go to {host[:120]}, which has not said it accepts them. Senders "
+                "drop those reports.",
+                f'Ask that service to publish "v=DMARC1" at {permission[:200]}, or use an address '
+                "of your own domain.",
+                host=host,
+            )
+    return _result("dmarc_reports", PASS, "DMARC reports have a valid address.", hosts=hosts)
+
+
+def check_tls_reports(domain: str, lookup) -> Result:
+    records = [
+        r for r in _txt(lookup, f"_smtp._tls.{domain}") if r.lower().startswith("v=tlsrptv1")
+    ]
+    if any(re.search(r"rua\s*=\s*(mailto|https):", r.lower()) for r in records):
+        return _result("tls_reports", PASS, "Senders tell you when encrypted mail fails to arrive.")
+    fix = 'Publish a TXT record at _smtp._tls with "v=TLSRPTv1; rua=mailto:<an address you read>".'
+    if records:
+        return _result(
+            "tls_reports",
+            WARN,
+            "The TLS reports record has no valid address.",
+            fix,
+            record=records[0],
+        )
+    if any(r.lower().startswith("v=stsv1") for r in _txt(lookup, f"_mta-sts.{domain}")):
+        return _result(
+            "tls_reports",
+            WARN,
+            "You ask senders for encrypted mail (MTA-STS), but nobody tells you when it fails.",
+            fix,
+        )
+    return _result(
+        "tls_reports",
+        INFO,
+        "Nobody tells you when encrypted mail to you fails. It matters once you publish MTA-STS.",
+        fix,
+    )
+
+
+def check_caa(domain: str, lookup) -> Result:
+    labels = domain.split(".")
+    for start in range(len(labels) - 1):
+        name = ".".join(labels[start:])
+        records = lookup(name, "CAA")
+        if records and records is not NXDOMAIN:
+            break
+    else:
+        return _result(
+            "caa",
+            INFO,
+            "Any certificate company may issue a certificate for your domain.",
+            "Publish a CAA record that names the one or two you use. Ask whoever runs your web "
+            "site and mail first: a company left out can no longer renew.",
+        )
+    allowed = {
+        value.split(";")[0].strip()
+        for value in re.findall(r'issue(?:wild)?\s+"([^"]*)"', " ".join(records))
+    }
+    if not re.search(r"\bissue\s", " ".join(records)):
+        return _result(
+            "caa",
+            INFO,
+            "There is a CAA record, but it does not limit who may issue certificates.",
+            'Add a record such as 0 issue "<your certificate company>".',
+            at=name,
+        )
+    named = ", ".join(sorted(allowed - {""})) or "nobody"
+    return _result(
+        "caa", PASS, f"Certificates for your domain may only come from: {named[:200]}.", at=name
+    )
+
+
+def check_domain_expiry(domain: str, dates, now: datetime) -> Result:
+    try:
+        found = dates(domain)
+    except Exception as exc:  # any answer of an outside registry, however malformed
+        return _result(
+            "domain_expiry",
+            ERROR,
+            "The registry did not answer.",
+            "Nothing to fix: it is asked again tomorrow.",
+            error=type(exc).__name__,
+        )
+    expires = (found or {}).get("expiration")
+    if not expires:
+        return _result(
+            "domain_expiry",
+            INFO,
+            "The registry of this domain does not publish when it expires.",
+            "Look up the date where you bought the domain and turn on automatic renewal.",
+        )
+    days = (expires - now).days
+    evidence = {"domain": found["domain"], "expires": expires.isoformat(), "days": days}
+    if days < DOMAIN_WARN_DAYS:
+        when = f"expired on {expires.date()}" if days < 0 else f"expires on {expires.date()}"
+        return _result(
+            "domain_expiry",
+            FAIL if days < DOMAIN_FAIL_DAYS else WARN,
+            f"The registration of {found['domain']} {when}. If it lapses, anyone can buy the name "
+            "and receive your mail.",
+            "Renew it where you bought it, turn on automatic renewal and check that the card and "
+            "the contact address there still work.",
+            **evidence,
+        )
+    return _result(
+        "domain_expiry", PASS, f"The domain is registered until {expires.date()}.", **evidence
+    )
+
+
 def check_dkim(domain: str, lookup) -> Result:
     found = [
         s
@@ -244,6 +521,19 @@ def check_dkim(domain: str, lookup) -> Result:
         "Turn on DKIM signing in your mail platform and publish its key.",
         selectors_tried=list(DKIM_SELECTORS),
     )
+
+
+def _not_in_policy(policy: str, records) -> list[str]:
+    """Mail servers of the domain that no ``mx:`` line of its MTA-STS policy covers."""
+    allowed = re.findall(r"^\s*mx:\s*(\S+)", policy, re.M)
+    servers = [] if records is NXDOMAIN else [r.split()[-1].rstrip(".") for r in records]
+    return [
+        server
+        for server in servers
+        if "." in server
+        and server not in allowed
+        and "*." + server.partition(".")[2] not in allowed
+    ]
 
 
 def check_mta_sts(domain: str, lookup, fetch) -> Result:
@@ -277,6 +567,18 @@ def check_mta_sts(domain: str, lookup, fetch) -> Result:
         )
     mode = re.search(r"mode:\s*(\w+)", text)
     mode = mode.group(1) if mode else ""
+    left_out = _not_in_policy(text, lookup(domain, "MX"))
+    if left_out:
+        return _result(
+            "mta_sts",
+            FAIL if mode == "enforce" else WARN,
+            f"The MTA-STS policy leaves out {left_out[0][:120]}, one of your mail servers. Senders "
+            + ("refuse" if mode == "enforce" else "will refuse, once it is enforced,")
+            + " to deliver to it.",
+            "Add an mx line for each mail server and change the id of the _mta-sts record.",
+            mode=mode,
+            left_out=left_out[:5],
+        )
     if mode != "enforce":
         return _result(
             "mta_sts",
@@ -527,6 +829,19 @@ def check_security_txt(hostname: str, fetch, now: datetime) -> Result:
     )
 
 
+def _asked(check_id: str, check: Callable, *args) -> Result:
+    try:
+        return check(*args)
+    except NoDnsAnswer as exc:
+        return _result(
+            check_id,
+            ERROR,
+            "DNS did not answer, so this was not checked.",
+            "Nothing to fix yet: it is asked again tomorrow.",
+            error=str(exc)[:200],
+        )
+
+
 def check_dangling_cname(hostname: str, cnames: list[str], lookup) -> Result:
     if not cnames:
         return _result("dangling_cname", PASS, "The name is not an alias.")
@@ -546,14 +861,27 @@ def check_dangling_cname(hostname: str, cnames: list[str], lookup) -> Result:
 # --- Running ---------------------------------------------------------------------------------
 
 
-def run_domain_checks(domain: str, *, lookup=dns_lookup, fetch=netsafe.https_get) -> list[Result]:
+def run_domain_checks(
+    domain: str,
+    *,
+    lookup=dns_lookup,
+    fetch=netsafe.https_get,
+    dates: Callable = domain_dates,
+    now: datetime | None = None,
+) -> list[Result]:
+    now = now or datetime.now(UTC)
     return [
-        check_spf(domain, lookup),
-        check_dmarc(domain, lookup),
-        check_dkim(domain, lookup),
-        check_mta_sts(domain, lookup, fetch),
-        check_bimi(domain, lookup),
-        check_dnssec(domain, lookup),
+        _asked("spf", check_spf, domain, lookup),
+        _asked("spf_lookups", check_spf_lookups, domain, lookup),
+        _asked("dmarc", check_dmarc, domain, lookup),
+        _asked("dmarc_reports", check_dmarc_reports, domain, lookup),
+        _asked("dkim", check_dkim, domain, lookup),
+        _asked("mta_sts", check_mta_sts, domain, lookup, fetch),
+        _asked("tls_reports", check_tls_reports, domain, lookup),
+        _asked("bimi", check_bimi, domain, lookup),
+        _asked("dnssec", check_dnssec, domain, lookup),
+        _asked("caa", check_caa, domain, lookup),
+        check_domain_expiry(domain, dates, now),
     ]
 
 
@@ -574,7 +902,7 @@ def run_hostname_checks(
     now: datetime | None = None,
 ) -> list[Result]:
     now = now or datetime.now(UTC)
-    results = [check_dangling_cname(hostname, cnames or [], lookup)]
+    results = [_asked("dangling_cname", check_dangling_cname, hostname, cnames or [], lookup)]
     if results[0].status == FAIL:
         return results  # nothing to read from a name that points nowhere
     return [

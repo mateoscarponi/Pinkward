@@ -28,11 +28,14 @@ controls:
     evidence: ["change:lookalike-domain", "change:dmarc-spoofing"]
   - id: A.5.9
     title: Keep an inventory of information and the assets around it, with owners
-    evidence: [inventory, "change:new-host", "change:not-in-inventory", "check:dangling_cname"]
+    evidence: [inventory, "change:new-host", "change:not-in-inventory", "check:dangling_cname", "check:domain_expiry"]
   - id: A.5.14
     title: Protect information when it is transferred, by e-mail too
     evidence:
       - "check:spf"
+      - "check:spf_lookups"
+      - "check:dmarc_reports"
+      - "check:tls_reports"
       - "check:dkim"
       - "check:dmarc"
       - "check:mta_sts"
@@ -85,7 +88,7 @@ controls:
     evidence: [data-store, "change:cloud-database-public"]
   - id: A.8.24
     title: Use encryption and manage keys under defined rules
-    evidence: ["check:tls", "check:mta_sts", "change:certificate-expiring"]
+    evidence: ["check:tls", "check:caa", "check:mta_sts", "change:certificate-expiring"]
   - id: A.8.26
     title: Set security requirements for applications
     evidence: ["check:headers"]

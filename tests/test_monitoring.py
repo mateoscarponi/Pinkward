@@ -144,7 +144,11 @@ def test_the_change_types_match_the_code_and_the_frameworks():
     regressions = types["check-regressed"].checks
     failing = {
         "spf",
+        "spf_lookups",
         "dmarc",
+        "dmarc_reports",
+        "tls_reports",
+        "domain_expiry",
         "mta_sts",
         "dnssec",
         "tls",

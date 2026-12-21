@@ -6,6 +6,7 @@ from django.contrib.auth import get_user_model
 from django.core.cache import cache
 
 from orgs.models import Membership, Organization
+from posture import checks
 
 PASSWORD = "correct horse battery staple"
 _LOCAL_NAMES = {"localhost", "localhost.localdomain"}
@@ -93,6 +94,12 @@ def _isolated_cache():
     cache.clear()
     yield
     cache.clear()
+
+
+@pytest.fixture(autouse=True)
+def _no_registry(monkeypatch):
+    """The posture checks ask the domain's registry; a test that wants an answer passes its own."""
+    monkeypatch.setitem(checks.run_domain_checks.__kwdefaults__, "dates", lambda domain: None)
 
 
 @pytest.fixture

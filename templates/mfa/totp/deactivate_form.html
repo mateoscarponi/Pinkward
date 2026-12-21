@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Remove the app · {{ platform_name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'mfa_index' %}">My sign-in</a></p>
+    <h1>Remove the authenticator app</h1>
+    <p class="sub">Its codes stop working here at once. If it is your only second step, your password alone will open your account, your recovery codes go too, and organizations that ask for a second step close to you until you set up another.</p>
+  </div>
+</header>
+<form method="post" action="{% url 'mfa_deactivate_totp' %}">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  <div class="inline-controls">
+    <button type="submit">Remove it</button>
+    <a class="button secondary" href="{% url 'mfa_index' %}">Keep it</a>
+  </div>
+</form>
+{% endblock %}

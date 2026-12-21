@@ -566,6 +566,23 @@ Checked on 2026-12-20 against the publishers' pages.
 - `D27.2` A site is compared with the newest release of its own line, two weeks after it came out, because these projects fix several lines at once. A page that hides its version is *not known*, never up to date.
 - `D27.3` The plugins a page uses are listed for the owner and are not looked up anywhere: asking about them one by one would tell others what a site runs. The fix comes first in plain words: fewer plugins, updated by themselves (R27.2).
 
+## 31. A second step at sign-in, and single sign-on
+
+Checked on 2026-12-20 against the publishers' pages.
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R31.1 | [SP 800-63B-4](https://pages.nist.gov/800-63-4/sp800-63b.html), sections 3.1.2 to 3.2.5 | NIST | 2025 | V | A one-time code is accepted once. Recovery codes work once and are stored hashed. At most 100 wrong tries in a row. E-mail is not a second step. Typed codes do not resist phishing; WebAuthn does. |
+| R31.2 | [RFC 6238](https://www.rfc-editor.org/rfc/rfc6238), sections 5.1 and 5.2 | IETF | 2011-05 | V | Codes every 30 seconds; the second use of a code is refused; at most one step of tolerance is recommended for delay; the keys should be stored encrypted. |
+| R31.3 | [django-allauth release notes](https://codeberg.org/allauth/django-allauth/src/branch/main/ChangeLog.rst) | django-allauth | 2026-12-17 | V | Fixes from 65.19.4 to 65.23.2 for reused codes, sign-ins mixed in one session, confirmation skipped for accounts without a password, and the text "false" read as a verified e-mail. |
+
+**Design decisions.**
+- `D31.1` A maintained library checks the codes, and its lowest accepted version holds every published security fix (R31.3).
+- `D31.2` No session exists until the second step is given, and a session that never gave it is closed wherever it came from.
+- `D31.3` Each code works once (R31.1, R31.2), and five wrong ones in fifteen minutes stop the page, far below NIST's limit.
+- `D31.4` An organization that asks for a second step gives days to get ready and then sends people to set it up, so nobody is locked out.
+- `D31.5` No e-mail, text message or security question ever replaces the second step (R31.1).
+
 ---
 
 ## Glossary

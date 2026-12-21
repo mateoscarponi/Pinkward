@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Signing in · {{ organization.name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">Who can see it</p>
+    <h1>How people sign in</h1>
+    <p class="sub">These pages list what an attacker would like to know about {{ organization.name }}. A second step at sign-in keeps them closed even when somebody's password is stolen.</p>
+  </div>
+</header>
+
+<section class="card" aria-labelledby="rule-title">
+  <h2 id="rule-title">Second step {% if organization.second_step_due %}<span class="badge badge-ok">Asked for</span>{% else %}<span class="badge badge-warn">Up to each person</span>{% endif %}</h2>
+  {% if organization.second_step_due %}
+    <p>From {{ organization.second_step_due|date:"Y-m-d" }}, {{ organization.name }} opens only to people with a second step. Nobody is locked out: whoever has none signs in, sets it up and goes on.</p>
+  {% else %}
+    <p>Each person decides. Whoever has only a password gets in with the password alone.</p>
+  {% endif %}
+  {% if local_mode %}
+    <p class="section-note">Nobody signs in on this computer, so this does nothing here.</p>
+  {% else %}
+    <p>{% if mine %}You have a second step.{% else %}You have none yet.{% endif %} <a href="{% url 'mfa_index' %}">My sign-in</a></p>
+  {% endif %}
+</section>
+
+{% if is_admin %}
+<section class="card" aria-labelledby="change-title">
+  {% if organization.second_step_due %}
+    <h2 id="change-title">Stop asking</h2>
+    <p>Whoever already has a second step keeps it. The others can come back with only a password.</p>
+    <form method="post">
+      {% csrf_token %}<input type="hidden" name="action" value="stop">
+      <button type="submit" class="secondary">Stop asking for it</button>
+    </form>
+  {% else %}
+    <h2 id="change-title">Ask everyone for it</h2>
+    <p>Set up yours first. Everyone sees a notice until the day you choose.</p>
+    <form method="post" class="narrow">
+      {% csrf_token %}<input type="hidden" name="action" value="ask">
+      <label for="id_days">Days to get ready</label>
+      <select name="days" id="id_days">{% for days in grace_days %}<option value="{{ days }}"{% if days == 14 %} selected{% endif %}>{{ days }} days</option>{% endfor %}</select>
+      <button type="submit">Ask for a second step</button>
+    </form>
+  {% endif %}
+  <p class="muted small">We ask you to confirm it is you, and it goes in your activity record.</p>
+</section>
+
+<h2>Who is ready</h2>
+<p class="section-note">{% if waiting %}{{ waiting }} of {{ people|length }} still sign in with only a password.{% else %}Everyone has a second step.{% endif %}</p>
+<div class="table-wrap">
+  <table>
+    <caption class="visually-hidden">People who can open {{ organization.name }} and whether they have a second step</caption>
+    <thead><tr><th scope="col">Person</th><th scope="col">Role</th><th scope="col">Second step</th></tr></thead>
+    <tbody>
+      {% for person in people %}
+        <tr><th scope="row">{{ person.name }}</th><td>{{ person.role }}</td><td>{% if person.ready %}<span class="badge badge-ok">Set up</span>{% else %}<span class="badge badge-warn">Only a password</span>{% endif %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="muted small">Somebody lost their phone and their recovery codes? The operator of this platform can remove their second step, after checking it is really them.</p>
+{% else %}
+  <p class="section-note">Only an administrator of {{ organization.name }} changes this.</p>
+{% endif %}
+{% endblock %}

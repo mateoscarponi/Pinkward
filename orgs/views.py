@@ -3,6 +3,8 @@ from django.db.models import Count
 from django.shortcuts import render
 from django.views.decorators.http import require_GET
 
+from accounts import second_step
+
 from .access import org_member_required
 from .models import Membership
 
@@ -19,6 +21,9 @@ def organization_list(request):
     )
     for membership in memberships:
         organization = membership.organization
+        membership.blocked = second_step.is_blocked(request.user, organization)
+        if membership.blocked:
+            continue  # not even a number until they set it up
         membership.open_findings = (
             visible_findings(organization).filter(status__in=Finding.ACTIVE_STATUSES).count()
         )
@@ -27,6 +32,9 @@ def organization_list(request):
     member_of = {membership.organization_id for membership in memberships}
     grants = [g for g in active_grants(request.user) if g.organization_id not in member_of]
     for grant in grants:
+        grant.blocked = second_step.is_blocked(request.user, grant.organization)
+        if grant.blocked:
+            continue
         grant.open_findings = (
             visible_findings(grant.organization).filter(status__in=Finding.ACTIVE_STATUSES).count()
         )
@@ -90,6 +98,7 @@ def dashboard(request):
         .select_related("scope")
         .first(),
         "onboarding": _onboarding(organization, scopes),
+        "second_step_due": second_step.due_for(request.user, organization),
         "kev_alerts": kev_alerts.current(organization),
         "can_analyse": request.membership.has_role(Membership.Role.ANALYST),
         # A lapse hides a scope's data and stops collection and tests: say so where people look.

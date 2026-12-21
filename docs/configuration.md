@@ -4,6 +4,7 @@ Everything here is optional: Pinkward works without any of it. Each feature read
 secrets from the server's environment (`.env`), never from the database, and needs a restart
 after you set them. Back to the [README](../README.md#quick-start).
 
+- [Second step at sign-in](#second-step-at-sign-in)
 - [Mail in your name: DMARC reports from a mailbox](#dmarc-reports-from-a-mailbox)
 - [Remediation assistant](#remediation-assistant)
 - [Cloud connector (AWS)](#cloud-connector-aws)
@@ -11,6 +12,19 @@ after you set them. Back to the [README](../README.md#quick-start).
 
 No search-engine key is needed: *Find my networks* and the check of a whole network find the
 services nobody listed, from Pinkward itself.
+
+## Second step at sign-in
+
+Nothing to set: each person turns it on under *My sign-in*, and an organization's administrator can
+ask everyone for it under *Signing in*. Two things to know:
+
+- The secrets are encrypted with `DJANGO_SECRET_KEY`. If you change it, put the old one in
+  `DJANGO_SECRET_KEY_FALLBACKS` until everyone has signed in once with their second step.
+- With more than one web process, set `REDIS_URL` (the Docker setup does), so that a used code is
+  refused by all of them.
+
+If someone loses their phone and their recovery codes, make sure it is really them, then run
+`python manage.py reset_second_step <username>`.
 
 ## DMARC reports from a mailbox
 

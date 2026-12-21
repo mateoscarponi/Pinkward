@@ -102,7 +102,10 @@ flowchart LR
 | Vendor access register | **I**nformation disclosure of vendors' secrets; probing a vendor | Only names of accounts, tools and keys are kept, and forms refuse values that look like a password or a key; nothing of a vendor's is scanned, tested or looked up, and its findings are never retested | `tests/test_vendors.py` |
 | Consultants (ADR 0019) | **I**nformation disclosure across tenants: a consultant, or a member, reaches an organization that did not let them in | One resolution path for every organization page, which accepts a membership or an active grant for that organization only; a test walks every organization URL with real data of two organizations, by GET and POST, and compares every row of the other one | `tests/test_consulting.py` |
 | Consultants | **E**levation: a grant that makes a consultant an administrator, or a consultant who lets others in | Viewer or analyst only, enforced by a check constraint; only the organization's administrators grant, change or end; grants are read only in the admin site; the grants page answers 404 to consultants | `tests/test_consulting.py` |
-| Consultants | **S**poofing of a consultant account, which reaches several organizations | Access ends at its date, at once when taken back or when the account is closed; administrators are asked to require MFA for consultants at the identity provider in front of the platform; what a consultant does is marked in each organization's record | `tests/test_consulting.py` |
+| Consultants | **S**poofing of a consultant account, which reaches several organizations | Access ends at its date, at once when taken back or when the account is closed; an organization can ask for a second step, which covers its consultants (ADR 0023); what a consultant does is marked in each organization's record | `tests/test_consulting.py` |
+| Sign-in (ADR 0023) | **S**poofing with a stolen password | Second step with codes that work once; no session before it; sessions that never gave it are closed; the admin site has no form of its own; five wrong codes stop the page | `tests/test_second_step.py` |
+| Sign-in | **T**ampering: an intruder removes the second step or turns off the organization's rule | A confirmation from the last five minutes, with the second step itself if there is one; every change audited | `tests/test_second_step.py` |
+| Sign-in | **I**nformation disclosure: codes read from a copy of the database | Keys and recovery codes encrypted with a key that is only in the environment | `tests/test_second_step.py` |
 | Evidence packs | **T**ampering: a file of a pack is changed after it was handed out | `manifest.json` and `SHA256SUMS` list the SHA-256 of every file; members only; every export audited | `tests/test_audit_chain.py` |
 | Risk acceptance | **E**levation and **R**epudiation: one person hides a finding by accepting its risk, for ever | A second administrator must approve; nobody approves their own request; at most 365 days; the finding reopens with a retest when it ends; every step audited | `tests/test_remediation_lifecycle.py` |
 | Response deadlines | **D**enial of service: missed deadlines trigger a burst of tests | One action per missed deadline; retests only within signed rules and their window, through the egress guard; none for training data | `tests/test_remediation_lifecycle.py` |
@@ -144,8 +147,7 @@ flowchart LR
 
 - The instance operator is trusted to provision accounts and attest scopes honestly. Their actions
   are audited, but they could misuse their own instance.
-- TLS termination and MFA are provided by a reverse proxy or identity provider in front of the
-  application.
+- TLS termination is provided by a reverse proxy in front of the application.
 - DNS answers are as trustworthy as the configured resolver. Operators should use a validating
   resolver.
 - A passive view cannot see firmware versions. CVE matches stay "possible" until the owner confirms them.

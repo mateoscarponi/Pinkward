@@ -55,6 +55,12 @@ class Organization(models.Model):
         help_text="Synthetic training data: discovery and posture checks answer from recordings, "
         "never from the internet.",
     )
+    second_step_due = models.DateField(
+        null=True,
+        blank=True,
+        help_text="From this day, only people with a second step at sign-in open this "
+        "organization. Empty: not asked for.",
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

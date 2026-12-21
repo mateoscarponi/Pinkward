@@ -60,7 +60,7 @@ If you run an instance for others (for example as a CERT or a managed security p
 - Provision accounts yourself, and remove them when people leave.
 - Attest ownership only after you have checked it, and write down how you checked. An attestation
   now authorizes traffic, not only visibility.
-- Put the application behind TLS, enable MFA at your identity provider or reverse proxy, and
+- Put the application behind TLS, ask everyone for the second step at sign-in, and
   configure the retention settings.
 - Publish a contact for questions about notices you send, and honour opt-out requests.
 - Follow the terms of service of every data source you connect, including any paid API, and of

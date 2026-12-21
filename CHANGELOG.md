@@ -6,6 +6,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added (a second step at sign-in)
+
+- After the password, a code from an authenticator app, with ten recovery codes for a lost phone
+  (ADR 0023). An organization's administrator can ask everyone for it, with days to get ready, and
+  sees who still has only a password. Changes ask you to confirm it is you and go in the audit log.
+- `manage.py reset_second_step <username>` for someone who lost their phone and their codes.
+- The admin site signs in through the platform's own page, so its form no longer skips the rate
+  limit or the second step.
+
 ### Added (which product, which version)
 
 - A catalogue of about 75 products attackers go through (`knowledge/products.yaml`): gateways,

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Second step · {{ platform_name }}{% endblock %}
+{% block content %}
+<section class="auth card">
+  <h1>One more step</h1>
+  <p class="muted">Type the code your authenticator app shows now, or one of your recovery codes.</p>
+  <form method="post" action="{% url 'mfa_authenticate' %}" novalidate>
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% include "vendors/_field.html" with field=form.code %}
+    <button type="submit" class="button">Sign in</button>
+  </form>
+  <p class="small"><a href="{% url 'login' %}">Start again</a></p>
+</section>
+{% endblock %}

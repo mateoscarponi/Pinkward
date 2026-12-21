@@ -156,7 +156,7 @@ This is a self-review against the areas covered by OWASP ASVS 5.0, not a formal 
 
 | Area | Status |
 |------|--------|
-| Authentication | Django password hashing and validators (minimum 12 characters); rate-limited login; no self-service sign-up. **Gap:** MFA is delegated to a reverse proxy or identity provider. |
+| Authentication | Django password hashing and validators (minimum 12 characters); rate-limited login; no self-service sign-up; second step with an authenticator app and recovery codes, which an organization can require (ADR 0023). **Gap:** no rule for the whole platform. |
 | Sessions | HttpOnly, SameSite=Lax and Secure (production) cookies; 8-hour lifetime; logout by POST only. |
 | Access control | One tenant-resolution path; role checks for viewer, analyst and administrator; two-person rule for notices, attestations and level 3 testing. |
 | Input handling and output encoding | ORM only; CSV and JSON parsed with strict validation and length limits; YAML through `safe_load`; auto-escaping enforced by test. |
@@ -217,8 +217,8 @@ This is a self-review against the areas covered by OWASP ASVS 5.0, not a formal 
   that organization, in every table that leads to one, is compared before and after, and every
   page and download a consultant and a member can open is searched for the other organization's
   marks (`tests/test_consulting.py`). These tests found that the drill webhook created settings
-  on an unsigned request; it now only reads. A second factor for consultants depends on the
-  identity provider in front of the platform, which the tests do not cover.
+  on an unsigned request; it now only reads. The second step an
+  organization asks its consultants for is tested in `tests/test_second_step.py`.
 - **Detection content.** Suricata rules use only documented keywords. Sigma rules are validated for
   the required fields and keep stable identifiers across exports. False-positive rates on real
   traffic have not been measured yet.
@@ -240,7 +240,8 @@ deployments to be validated.
 
 ## 6. Known limitations and next steps
 
-- MFA is not built in; deploy behind an identity provider or reverse proxy that enforces it.
+- The second step at sign-in is each person's choice until their organization asks for it; there is
+  no rule for the whole platform (ADR 0023).
 - *Find my networks*, the registry and reverse-DNS proof and the check of a whole network
   (ADR 0011) have been exercised with recorded answers only; they need a first run on networks
   an organization owns, with its operators watching.

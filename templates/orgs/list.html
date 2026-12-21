@@ -14,7 +14,7 @@
         <a class="tile" href="{% url 'orgs:dashboard' membership.organization.slug %}">
           <span class="tile-label">{{ membership.organization.get_kind_display }} · {{ membership.organization.get_sector_display }}</span>
           <span class="stat org-name">{{ membership.organization.name }}</span>
-          <span class="tile-foot"><span>{{ membership.open_findings }} open finding{{ membership.open_findings|pluralize }}</span><span>{{ membership.verified_scopes }} verified scope{{ membership.verified_scopes|pluralize }}</span><span>{{ membership.get_role_display }}</span></span>
+          <span class="tile-foot">{% if membership.blocked %}<span class="badge badge-warn">Needs a second step</span>{% else %}<span>{{ membership.open_findings }} open finding{{ membership.open_findings|pluralize }}</span><span>{{ membership.verified_scopes }} verified scope{{ membership.verified_scopes|pluralize }}</span>{% endif %}<span>{{ membership.get_role_display }}</span></span>
         </a>
       </li>
     {% endfor %}
@@ -34,7 +34,7 @@
         <a class="tile" href="{% url 'orgs:dashboard' grant.organization.slug %}">
           <span class="tile-label">As a consultant · {{ grant.get_level_display }}</span>
           <span class="stat org-name">{{ grant.organization.name }}</span>
-          <span class="tile-foot"><span>{{ grant.open_findings }} open finding{{ grant.open_findings|pluralize }}</span><span>Until {{ grant.ends_on|date:"Y-m-d" }}</span></span>
+          <span class="tile-foot">{% if grant.blocked %}<span class="badge badge-warn">Needs a second step</span>{% else %}<span>{{ grant.open_findings }} open finding{{ grant.open_findings|pluralize }}</span>{% endif %}<span>Until {{ grant.ends_on|date:"Y-m-d" }}</span></span>
         </a>
       </li>
     {% endfor %}

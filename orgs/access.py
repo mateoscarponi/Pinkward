@@ -7,13 +7,20 @@ leak across tenants would hand one organization's exposure data to another. Non-
 A consultant reaches an organization only through a grant that one of its administrators gave,
 still open and within its dates (ADR 0019). The grant acts as a membership with the role it
 names, never administrator, and only for that organization.
+
+An organization can ask for a second step at sign-in (ADR 0023). Once the days to get ready are
+over, whoever has none is sent to set one up instead of reaching any of its pages.
 """
 
 from functools import wraps
 
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.http import Http404
+from django.shortcuts import redirect
+
+from accounts import second_step
 
 from .models import Membership
 
@@ -43,6 +50,13 @@ def org_member_required(minimum: str = Membership.Role.VIEWER):
         @wraps(view)
         def wrapper(request, org_slug, *args, **kwargs):
             membership = get_membership(request.user, org_slug, minimum)
+            if second_step.is_blocked(request.user, membership.organization):
+                messages.warning(
+                    request,
+                    f"{membership.organization.name} opens only to people with a second step at "
+                    "sign-in. Set yours up here: it takes two minutes.",
+                )
+                return redirect("mfa_index")
             request.membership = membership
             request.organization = membership.organization
             return view(request, *args, **kwargs)

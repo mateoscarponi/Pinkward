@@ -297,12 +297,18 @@ def retest(request, finding_id):
 
     finding = get_object_or_404(visible_findings(request.organization), pk=finding_id)
     try:
-        _, fixed = engine.retest(finding, user=request.user, request=request)
+        _, result = engine.retest(finding, user=request.user, request=request)
     except ValidationError as exc:
         messages.error(request, " ".join(exc.messages))
     else:
-        if fixed:
+        if result is engine.RetestResult.FIXED:
             messages.success(request, "Verified fixed: the retest no longer finds the issue.")
+        elif result is engine.RetestResult.INCONCLUSIVE:
+            messages.warning(
+                request,
+                "No conclusion: the service gave no clear answer, and silence does not prove a "
+                "fix. The finding stays as it was.",
+            )
         else:
             messages.error(request, "Still present: the retest found the issue again.")
     return redirect("remediation:detail", request.organization.slug, finding.pk)

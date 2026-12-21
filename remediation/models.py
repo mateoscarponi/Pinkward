@@ -80,6 +80,17 @@ class Finding(models.Model):
     def __str__(self) -> str:
         return f"{self.title} on {self.asset}"
 
+    def mark_reopened(self, when) -> None:
+        """The problem is back (in place, not saved): a new open period, with nothing left over
+        from the last one. An old "Verified fixed" must never outlive the fix it was about."""
+        self.status = self.Status.OPEN
+        self.resolved_at = None
+        self.resolution = ""
+        self.verified_fixed_at = None
+        self.reopened_count += 1
+        self.opened_at = when  # a fresh deadline from now on
+        self.overdue_since = None
+
     @property
     def time_to_remediation(self):
         if self.resolved_at is None:

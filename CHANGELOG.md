@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- A retest that got no answer no longer counts as *Verified fixed*. Silence now gives *No
+  conclusion*, unless another service of the same address answers in the same run; a check that
+  got no usable reply cannot verify a fix either. A finding that comes back, for any reason, loses
+  its old *Verified fixed* date.
+
 ### Changed (landing page)
 
 - The landing page was rebuilt section by section: a first screen with a product card, a band on

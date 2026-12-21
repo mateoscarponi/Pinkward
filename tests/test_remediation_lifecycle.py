@@ -370,8 +370,8 @@ def test_scheduled_retests_run_through_the_validation_engine(team, monkeypatch):
     finding = team["finding"]
     now = timezone.now()
     Finding.objects.filter(pk=finding.pk).update(retest_due_at=now)
-    calls = []
-    monkeypatch.setattr(engine, "retest", lambda f, user: calls.append(f.pk) or (None, True))
+    calls, fixed = [], engine.RetestResult.FIXED
+    monkeypatch.setattr(engine, "retest", lambda f, user: calls.append(f.pk) or (None, fixed))
     assert lifecycle.run_due_retests(now)["retested"] == 1
     finding.refresh_from_db()
     assert calls == [finding.pk]

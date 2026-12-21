@@ -8,6 +8,7 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
+from django.db import models
 from django.utils import timezone
 
 from core.audit import record
@@ -16,6 +17,7 @@ from inventory.models import Asset, ImportBatch, Observation
 from inventory.services import run_import
 from knowledge.changes import is_recorded
 from knowledge.registry import get_knowledge_base
+from remediation import sla
 from remediation.models import Finding
 from scopes.models import Scope
 
@@ -501,7 +503,97 @@ def _sweep_summary(run: TestRun, rows: list[Row]) -> str:
 # --- Retest -----------------------------------------------------------------------------------
 
 
+class RetestResult(models.TextChoices):
+    """What a retest can conclude. Only FIXED closes a finding, and only on an answer: silence
+    proves nothing, because a broken link between us and the service looks the same."""
+
+    FIXED = "fixed", "Verified fixed"
+    PRESENT = "present", "Still present"
+    INCONCLUSIVE = "inconclusive", "No conclusion"
+
+
+RETEST_TRIES = 2  # one lost packet must not decide anything
+MAX_WITNESSES = 3
+
+
+def _witness(guard, asset: Asset) -> str:
+    """Another service of the same address that answers now, or "".
+
+    When a port stays silent, this tells a firewall that drops the traffic (the usual fix) from an
+    address we cannot reach at all. Only services already in the inventory are asked, with the
+    same single connection, through the same guard.
+    """
+    others = Asset.objects.filter(
+        organization=asset.organization,
+        kind=Asset.Kind.SERVICE,
+        ip=asset.ip,
+        port__isnull=False,
+        transport="tcp",
+        is_decoy=False,
+    ).exclude(port=asset.port)
+    ports = {}
+    for other in others.order_by("-last_seen"):
+        if not _asset_is_protected(other):
+            ports.setdefault(other.port, other)
+    for port in list(ports)[:MAX_WITNESSES]:
+        try:
+            state, _ = probes.tcp_connect(guard, asset.ip, port)
+        except TestingStopped:
+            raise
+        except EgressDenied:
+            continue
+        if state in (Probe.Outcome.OPEN, Probe.Outcome.CLOSED):
+            return f"port {port} of the same address answered ({state})"
+    return ""
+
+
+def _recorded_answer(guard, asset: Asset, protected: bool) -> str:
+    """Training data: its documentation addresses never answer, so the scenario's own answer (the
+    port was closed) stands in, still through the guard and the probe log."""
+    grant = guard.authorize(
+        asset.ip, asset.port, level=Level.SAFE_ACTIVE, action="tcp", protected=protected
+    )
+    guard.record(
+        grant,
+        Probe.Outcome.CLOSED,
+        action="tcp",
+        level=Level.SAFE_ACTIVE,
+        detail="recorded training answer",
+    )
+    return Probe.Outcome.CLOSED
+
+
+def _look_again(guard, finding: Finding, evidence: dict) -> RetestResult:
+    asset, protected = finding.asset, _asset_is_protected(finding.asset)
+    if finding.organization.is_training:
+        evidence["port"] = _recorded_answer(guard, asset, protected)
+        evidence["recorded"] = True
+        return RetestResult.FIXED
+    for _ in range(RETEST_TRIES):
+        state, _banner = probes.tcp_connect(guard, asset.ip, asset.port, protected=protected)
+        if state != Probe.Outcome.FILTERED:
+            break
+    evidence["port"] = state
+    if state == Probe.Outcome.CLOSED:
+        return RetestResult.FIXED
+    if state == Probe.Outcome.FILTERED:
+        evidence["witness"] = _witness(guard, asset)
+        return RetestResult.FIXED if evidence["witness"] else RetestResult.INCONCLUSIVE
+
+    checks = probes.CHECKS_BY_FINGERPRINT.get(finding.fingerprint_id, ())
+    if not checks or guard.run.level < Level.NON_INTRUSIVE or protected:
+        return RetestResult.PRESENT
+    results = [check(guard, asset.ip, asset.port, asset.hostname) for check in checks]
+    evidence["checks"] = [r.detail for r in results if r]
+    if any(r and r.issue for r in results):
+        return RetestResult.PRESENT
+    if not all(results):  # a check got no usable answer: it cannot vouch for the fix
+        return RetestResult.INCONCLUSIVE
+    return RetestResult.FIXED
+
+
 def retest(finding: Finding, *, user, request=None, sleep=lambda _: None, resolver=resolve):
+    """Look at one finding again. Returns the run and a ``RetestResult``."""
     if is_recorded(finding.fingerprint_id):
         # A vendor's access is not something to probe (ADR 0018).
         raise ValidationError(
@@ -513,17 +605,9 @@ def retest(finding: Finding, *, user, request=None, sleep=lambda _: None, resolv
         raise ValidationError("Only network services can be retested.")
     run = start_run(asset.scope, user=user, kind=TestRun.Kind.RETEST, finding=finding)
     guard = EgressGuard(run, resolver=resolver)
-    protected = _asset_is_protected(asset)
     evidence = {"run": run.pk, "at": timezone.now().isoformat(), "level": run.level}
     try:
-        state, _ = probes.tcp_connect(guard, asset.ip, asset.port, protected=protected)
-        evidence["port"] = state
-        still_there = state == Probe.Outcome.OPEN
-        checks = probes.CHECKS_BY_FINGERPRINT.get(finding.fingerprint_id, ())
-        if still_there and checks and run.level >= Level.NON_INTRUSIVE and not protected:
-            results = [check(guard, asset.ip, asset.port, asset.hostname) for check in checks]
-            still_there = any(r and r.issue for r in results)
-            evidence["checks"] = [r.detail for r in results if r]
+        result = _look_again(guard, finding, evidence)
     except TestingStopped:
         _finish(run, TestRun.Status.STOPPED, "Stopped by the emergency stop.")
         raise ValidationError("Testing is stopped for this organization.") from None
@@ -532,32 +616,30 @@ def retest(finding: Finding, *, user, request=None, sleep=lambda _: None, resolv
         raise ValidationError(f"The retest was refused: {exc}.") from None
 
     now = timezone.now()
-    finding.verification = evidence
-    if still_there:
-        if finding.status == Finding.Status.MITIGATED:
-            finding.status = Finding.Status.OPEN
-            finding.status_note = "A retest found the issue still present."
-        finding.save(update_fields=["verification", "status", "status_note", "updated_at"])
-        summary = "Still present."
-    else:
+    evidence["result"] = result.value
+    if result is RetestResult.FIXED:
+        finding.verification = evidence
         finding.status = Finding.Status.RESOLVED
         finding.resolved_at = now
         finding.verified_fixed_at = now
         finding.resolution = "Verified fixed by retest"
-        finding.save(
-            update_fields=[
-                "verification",
-                "status",
-                "resolved_at",
-                "verified_fixed_at",
-                "resolution",
-                "updated_at",
-            ]
-        )
-        summary = "Verified fixed."
+    elif result is RetestResult.PRESENT:
+        finding.verification = evidence
+        if finding.status == Finding.Status.RESOLVED:
+            finding.mark_reopened(now)
+            sla.refresh(finding)
+            finding.status_note = "A retest found the issue again."
+        elif finding.status == Finding.Status.MITIGATED:
+            finding.status = Finding.Status.OPEN
+            finding.status_note = "A retest found the issue still present."
+    elif finding.status != Finding.Status.RESOLVED:
+        finding.verification = evidence  # an earlier proof is never replaced by silence
+    finding.save()
+    if result is not RetestResult.INCONCLUSIVE:
         from remediation.combinations import apply as apply_combinations
 
         apply_combinations(finding.organization)  # a broken chain stops raising the others
+    summary = f"{result.label}."
     record(
         "finding.retested",
         request=request,
@@ -567,7 +649,7 @@ def retest(finding: Finding, *, user, request=None, sleep=lambda _: None, resolv
         run=run.pk,
     )
     _finish(run, TestRun.Status.COMPLETED, summary)
-    return run, not still_there
+    return run, result
 
 
 # --- Level 3 simulation -----------------------------------------------------------------------

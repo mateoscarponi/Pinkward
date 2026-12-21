@@ -158,13 +158,7 @@ def open_finding(lookalike: Lookalike, *, when, recent, note: str = "") -> str |
     )
     outcome = "opened" if created else "updated"
     if not created and finding.status == Finding.Status.RESOLVED:
-        finding.status = Finding.Status.OPEN
-        finding.resolved_at = None
-        finding.resolution = ""
-        finding.verified_fixed_at = None
-        finding.reopened_count += 1
-        finding.opened_at = when  # a fresh deadline from now on
-        finding.overdue_since = None
+        finding.mark_reopened(when)
         finding.status_note = note
         outcome = "reopened"
     finding.title = f"{kind.name}: {title_name(lookalike)}"[:200]

@@ -134,12 +134,7 @@ def record_observation(asset, observation) -> str | None:
     )
     outcome = "opened" if created else "updated"
     if not created and finding.status == Finding.Status.RESOLVED:
-        finding.status = Finding.Status.OPEN
-        finding.resolved_at = None
-        finding.resolution = ""
-        finding.reopened_count += 1
-        finding.opened_at = observation.observed_at  # a fresh deadline from now on
-        finding.overdue_since = None
+        finding.mark_reopened(observation.observed_at)
         outcome = "reopened"
     finding.last_seen = max(finding.last_seen, observation.observed_at)
     assess(finding, asset, fingerprint, reported_cves=list(observation.cves))
@@ -240,6 +235,7 @@ def reopen(finding: Finding, *, user, request=None) -> None:
     finding.status = Finding.Status.OPEN
     finding.resolved_at = None
     finding.resolution = ""
+    finding.verified_fixed_at = None  # the proof was about the fix that is now in doubt
     if was != Finding.Status.MITIGATED:
         finding.opened_at = timezone.now()  # a fresh deadline from now on
         finding.overdue_since = None

@@ -347,12 +347,8 @@ def run_due_retests(now=None) -> dict[str, int]:
             note = "Checked again by a check of its cloud account."
         elif finding.asset.is_service:
             try:
-                _, fixed = engine.retest(finding, user=None)
-                note = (
-                    "Scheduled retest: verified fixed."
-                    if fixed
-                    else "Scheduled retest: still present."
-                )
+                _, result = engine.retest(finding, user=None)
+                note = f"Scheduled retest: {result.label.lower()}."
                 counts["retested"] += 1
             except ValidationError as exc:
                 note = "Scheduled retest refused: " + " ".join(exc.messages)

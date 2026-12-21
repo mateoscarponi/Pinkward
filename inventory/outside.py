@@ -106,9 +106,7 @@ def mark_not_in_inventory(organization, batch, *, when) -> int:
             },
         )
         if not created and finding.status == Finding.Status.RESOLVED:
-            finding.status, finding.resolved_at, finding.resolution = Finding.Status.OPEN, None, ""
-            finding.reopened_count += 1
-            finding.opened_at = when
+            finding.mark_reopened(when)
         finding.last_seen = max(finding.last_seen, asset.last_seen)
         finding.change = {
             "kind": "not_in_inventory",

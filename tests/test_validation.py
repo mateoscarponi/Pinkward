@@ -15,6 +15,7 @@ from scopes.models import Scope
 from tests.test_inventory_import import verified_scope
 from validation import engine, nuclei, probes
 from validation.egress import EgressDenied, EgressGuard, TestingStopped
+from validation.engine import RetestResult
 from validation.models import Level, Probe, TestingControl, TestingPolicy, TestRun
 
 pytestmark = pytest.mark.django_db
@@ -313,16 +314,16 @@ def test_retest_verifies_a_fix(org_setup, network):
     asset = _service(org, scope, "192.0.2.10", 6379)
     finding = _finding(org, asset, status=Finding.Status.MITIGATED)
     network[0][("192.0.2.10", 6379)] = lambda: FakeSocket(b"+PONG\r\n")
-    _, fixed = engine.retest(finding, user=admin)
+    _, result = engine.retest(finding, user=admin)
     finding.refresh_from_db()
-    assert not fixed
+    assert result is RetestResult.PRESENT
     assert finding.status == Finding.Status.OPEN
     assert finding.verification["port"] == "open"
 
     network[0][("192.0.2.10", 6379)] = lambda: FakeSocket(b"-NOAUTH Authentication required\r\n")
-    _, fixed = engine.retest(finding, user=admin)
+    _, result = engine.retest(finding, user=admin)
     finding.refresh_from_db()
-    assert fixed
+    assert result is RetestResult.FIXED
     assert finding.status == Finding.Status.RESOLVED
     assert finding.verified_fixed_at is not None
     assert finding.resolution == "Verified fixed by retest"
@@ -336,8 +337,8 @@ def test_retest_of_a_closed_port_and_refusals(org_setup, network):
     with pytest.raises(engine.ValidationError):
         engine.retest(finding, user=admin)  # level 0
     sign(scope, admin, max_probes_per_minute=600)
-    _, fixed = engine.retest(finding, user=admin)
-    assert fixed
+    _, result = engine.retest(finding, user=admin)
+    assert result is RetestResult.FIXED
     plc = _service(org, scope, "192.0.2.11", 502, fingerprint_id="modbus-tcp")
     with pytest.raises(engine.ValidationError, match="refused"):
         engine.retest(_finding(org, plc, fingerprint="modbus-tcp"), user=admin)
@@ -351,6 +352,123 @@ def test_retest_of_a_closed_port_and_refusals(org_setup, network):
     )
     with pytest.raises(engine.ValidationError, match="network services"):
         engine.retest(_finding(org, named, fingerprint="x"), user=admin)
+
+
+def _silent():
+    raise TimeoutError
+
+
+def test_silence_never_verifies_a_fix(client, org_setup, network):
+    admin, org, scope, _ = org_setup
+    sign(scope, admin, max_probes_per_minute=600)
+    asset = _service(org, scope, "192.0.2.10", 3389)
+    finding = _finding(
+        org, asset, fingerprint="rdp-remote-desktop", status=Finding.Status.MITIGATED
+    )
+    network[0][("192.0.2.10", 3389)] = _silent
+    _, result = engine.retest(finding, user=admin)
+    finding.refresh_from_db()
+    assert result is RetestResult.INCONCLUSIVE
+    assert finding.status == Finding.Status.MITIGATED
+    assert finding.verified_fixed_at is None
+    assert finding.resolved_at is None
+    assert network[1] == [("192.0.2.10", 3389)] * 2  # one lost packet decides nothing
+
+    client.force_login(admin)
+    page = client.get(reverse("remediation:detail", args=[org.slug, finding.pk])).content.decode()
+    assert "No conclusion" in page
+    assert "Still present" not in page
+    response = client.post(reverse("validation:retest", args=[org.slug, finding.pk]), follow=True)
+    assert "silence does not prove a fix" in response.content.decode()
+
+
+def test_silence_counts_only_while_the_same_address_answers_elsewhere(org_setup, network):
+    admin, org, scope, _ = org_setup
+    sign(scope, admin, max_probes_per_minute=600)
+    asset = _service(org, scope, "192.0.2.10", 3389)
+    finding = _finding(org, asset, fingerprint="rdp-remote-desktop")
+    _service(org, scope, "192.0.2.10", 443)
+    _service(org, scope, "192.0.2.11", 443)  # another address proves nothing about this one
+    network[0][("192.0.2.10", 3389)] = _silent
+    network[0][("192.0.2.10", 443)] = _silent
+    network[0][("192.0.2.11", 443)] = lambda: FakeSocket(b"")
+    _, result = engine.retest(finding, user=admin)
+    assert result is RetestResult.INCONCLUSIVE
+    assert ("192.0.2.11", 443) not in network[1]
+
+    network[0][("192.0.2.10", 443)] = lambda: FakeSocket(b"")
+    _, result = engine.retest(finding, user=admin)
+    finding.refresh_from_db()
+    assert result is RetestResult.FIXED
+    assert "port 443" in finding.verification["witness"]
+
+
+def test_a_check_without_an_answer_cannot_vouch_for_a_fix(org_setup, network):
+    admin, org, scope, _ = org_setup
+    sign(scope, admin, Level.NON_INTRUSIVE, max_probes_per_minute=600)
+    redis = _finding(org, _service(org, scope, "192.0.2.10", 6379))
+    network[0][("192.0.2.10", 6379)] = lambda: FakeSocket(b"")
+    assert engine.retest(redis, user=admin)[1] is RetestResult.INCONCLUSIVE
+    search = _finding(org, _service(org, scope, "192.0.2.10", 9200), fingerprint="elasticsearch")
+    network[0][("192.0.2.10", 9200)] = lambda: FakeSocket(http(503))
+    assert engine.retest(search, user=admin)[1] is RetestResult.INCONCLUSIVE
+    network[0][("192.0.2.10", 9200)] = lambda: FakeSocket(http(401))
+    assert engine.retest(search, user=admin)[1] is RetestResult.FIXED
+
+
+def test_a_problem_that_comes_back_loses_its_proof(org_setup, network):
+    from inventory.models import Observation
+    from remediation import services
+
+    admin, org, scope, _ = org_setup
+    sign(scope, admin, max_probes_per_minute=600)
+    asset = _service(org, scope, "192.0.2.10", 3389, fingerprint_id="rdp-remote-desktop")
+    finding = _finding(org, asset, fingerprint="rdp-remote-desktop")
+
+    def fix():
+        network[0].pop(("192.0.2.10", 3389), None)
+        engine.retest(finding, user=admin)
+        finding.refresh_from_db()
+        assert finding.verified_fixed_at is not None
+
+    fix()
+    network[0][("192.0.2.10", 3389)] = _silent
+    engine.retest(finding, user=admin)
+    finding.refresh_from_db()
+    assert finding.status == Finding.Status.RESOLVED  # silence does not undo a proof either
+    assert finding.verification["result"] == "fixed"
+
+    network[0][("192.0.2.10", 3389)] = lambda: FakeSocket(b"")
+    engine.retest(finding, user=admin)
+    finding.refresh_from_db()
+    assert finding.status == Finding.Status.OPEN
+    assert finding.verified_fixed_at is None
+    assert finding.reopened_count == 1
+
+    fix()
+    services.record_observation(asset, Observation(observed_at=timezone.now(), cves=[]))
+    finding.refresh_from_db()
+    assert finding.status == Finding.Status.OPEN
+    assert finding.verified_fixed_at is None
+
+    fix()
+    services.reopen(finding, user=admin)
+    finding.refresh_from_db()
+    assert finding.status == Finding.Status.OPEN
+    assert finding.verified_fixed_at is None
+
+
+def test_training_retests_answer_from_the_scenario(org_setup, network):
+    admin, org, scope, _ = org_setup
+    sign(scope, admin, max_probes_per_minute=600)
+    type(org).objects.filter(pk=org.pk).update(is_training=True)
+    finding = _finding(org, _service(org, scope, "192.0.2.10", 3389), fingerprint="rdp")
+    finding = Finding.objects.get(pk=finding.pk)
+    _, result = engine.retest(finding, user=admin)
+    assert result is RetestResult.FIXED
+    assert finding.verification["recorded"] is True
+    assert network[1] == []  # nothing left the machine
+    assert Probe.objects.get().detail == "recorded training answer"
 
 
 # --- Simulation -------------------------------------------------------------------------------

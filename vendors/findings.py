@@ -163,13 +163,7 @@ def open_finding(access: VendorAccess, type_id: str, asset: Asset, *, when) -> s
         # The systems it reaches changed: the same problem moves with them.
         finding.asset = asset
         if finding.status == Finding.Status.RESOLVED:
-            finding.status = Finding.Status.OPEN
-            finding.resolved_at = None
-            finding.resolution = ""
-            finding.verified_fixed_at = None
-            finding.reopened_count += 1
-            finding.opened_at = when  # a fresh deadline from now on
-            finding.overdue_since = None
+            finding.mark_reopened(when)
             outcome = "reopened"
         elif finding.status == Finding.Status.MITIGATED:
             finding.status = Finding.Status.OPEN

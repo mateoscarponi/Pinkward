@@ -509,6 +509,13 @@ one service and, at level 2, repeats the check that confirmed the issue. If the 
 finding becomes *resolved* with `verified_fixed_at` and its evidence; if not, a finding reported as
 fixed goes back to *open*.
 
+Only an answer can verify a fix. A refused connection does; a port that stays silent twice does
+only when another service of the same address, already in the inventory, answers in the same run
+(a firewall that drops the traffic). Otherwise, and when a level 2 check gets no usable reply, the
+result is *no conclusion* and the finding stays as it was: a network problem looks the same as a
+fix. A finding that comes back loses its `verified_fixed_at`. Training data answers from the
+scenario, so nothing is sent.
+
 ## Detection drills (`drills`)
 
 A drill checks that a generated rule actually raises an alert. It targets one exposed service

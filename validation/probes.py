@@ -184,6 +184,8 @@ def _http_check(guard, ip, port, hostname, path, test, action):
         )
     except (OSError, ssl.SSLError):
         return None
+    if response.status == 0 or response.status >= 500:
+        return None  # not HTTP, or the server is failing: that says nothing about the weakness
     return test(response)
 
 
@@ -250,6 +252,15 @@ def check_redis_open(guard, ip, port, hostname=""):
         reply = b""
     finally:
         sock.close()
+    if not reply:
+        guard.record(
+            grant,
+            Probe.Outcome.ERROR,
+            action="redis-ping",
+            level=Level.NON_INTRUSIVE,
+            detail="no reply",
+        )
+        return None
     issue = reply.startswith(b"+PONG")
     guard.record(
         grant,

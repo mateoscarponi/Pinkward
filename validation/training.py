@@ -15,7 +15,7 @@ from django.utils import timezone
 
 from inventory.importers import clean_text
 
-from .models import Level, Probe, TestingPolicy
+from .models import Level, Probe
 from .probes import HTTP_PORTS, HTTPS_PORTS, Seen
 
 # (address, port) -> (banner, product from one HTTP request or "")
@@ -74,9 +74,10 @@ def record_training_sweep(organization) -> bool:
         return False
     # The scenario's rules allow 300 probes a minute (load_training_data signs them so); a database
     # loaded before the check existed still has the old default.
-    TestingPolicy.objects.filter(pk=policy.pk, max_probes_per_minute__lt=PROBES_PER_MINUTE).update(
-        max_probes_per_minute=PROBES_PER_MINUTE
-    )
+    if policy.max_probes_per_minute < PROBES_PER_MINUTE:
+        policy.max_probes_per_minute = PROBES_PER_MINUTE
+        policy.sign(policy.signed_by)
+        policy.save()
     moment = datetime.combine(timezone.now().date(), time(14, 2), tzinfo=UTC)
     run = start_sweep(scope, user=None)
     execute_run(run, sleep=lambda _: None, prober=RecordedProber(), now=moment)

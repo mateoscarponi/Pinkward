@@ -1,0 +1,16 @@
+{% if said.training %}<p class="message message-warning"><strong>Training example.</strong> No real system was tested. Do not hand it to anyone as proof.</p>{% endif %}
+{% for heading, rows in sections %}
+  <h2>{{ heading }}</h2>
+  <div class="table-wrap"><table>
+    <tbody>
+      {% for label, value in rows %}<tr><th scope="row">{{ label }}</th><td>{{ value }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+{% endfor %}
+<h2>What it does not say</h2>
+<ul>
+  {% for line in said.limits %}<li>{{ line }}</li>
+  {% endfor %}
+</ul>
+<p class="small muted">Receipt {{ said.id }}, made on {{ said.made_at }}.</p>

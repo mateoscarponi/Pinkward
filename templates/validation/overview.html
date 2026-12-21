@@ -38,7 +38,7 @@
         {% for item in scopes %}
           <tr>
             <td><code>{{ item.scope.value }}</code></td>
-            <td>{{ item.policy.get_level_display }}{% if item.policy.is_signed %} <span class="muted">· signed {{ item.policy.signed_at|date:"Y-m-d" }}</span>{% else %} <span class="muted">· not signed</span>{% endif %}</td>
+            <td>{{ item.policy.get_level_display }}{% if item.policy.is_signed %} <span class="muted">· signed {{ item.policy.signed_at|date:"Y-m-d" }}</span>{% if item.policy.is_broken %} <span class="badge badge-fail">Sign again</span>{% endif %}{% else %} <span class="muted">· not signed</span>{% endif %}</td>
             <td><span class="badge badge-{% if item.effective %}info{% else %}monitor{% endif %}">Level {{ item.effective }}</span></td>
             <td><a href="{% url 'validation:policy' organization.slug item.scope.pk %}">Rules and tests</a></td>
           </tr>

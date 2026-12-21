@@ -32,8 +32,7 @@ def sign(scope, user, *, level=Level.SAFE_ACTIVE, rate=300, window=None):
     policy.max_probes_per_minute = rate
     policy.window_start, policy.window_end = window or (None, None)
     policy.contact = "noc@example.com"
-    policy.signed_by = user
-    policy.signed_at = timezone.now()
+    policy.sign(user)
     policy.save()
     return policy
 
@@ -135,7 +134,7 @@ def test_a_refusal_ends_the_run_where_it_happened(office, settings):
     """The rate limit stops the second address: the next run starts there."""
     settings.ACTIVE_TESTING_SWEEP_ADDRESSES = 4
     allowed = sum(1 for protected in engine.port_plan().values() if not protected)
-    TestingPolicy.objects.filter(scope=office).update(max_probes_per_minute=allowed + 5)
+    sign(office, office.user, rate=allowed + 5)
     run = sweep(office)
     assert run.status == TestRun.Status.COMPLETED
     assert run.sweep["addresses"] == 1
@@ -145,7 +144,7 @@ def test_a_refusal_ends_the_run_where_it_happened(office, settings):
     assert TestingPolicy.objects.get(scope=office).sweep_next == 1
     assert not Probe.objects.filter(run=run, ip="192.0.2.3").exists()
 
-    TestingPolicy.objects.filter(scope=office).update(max_probes_per_minute=1)
+    sign(office, office.user, rate=1)
     nothing = sweep(office)
     assert nothing.summary.startswith("Nothing was checked. The guard refused 192.0.2.2")
     assert TestingPolicy.objects.get(scope=office).sweep_next == 1

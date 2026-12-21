@@ -7,7 +7,8 @@ Before *every* connection the guard checks, in this order, and refuses on the fi
 3. if a host name is given, it is resolved again now and the address must be one of its answers;
 4. the address lies inside an active CIDR scope of the organization whose signed policy allows
    the requested level, **or** the host name lies inside an active domain scope with such a
-   policy and the connection is an HTTP check on port 80 or 443 (shared infrastructure rule);
+   policy and the connection is an HTTP check on port 80 or 443 (shared infrastructure rule).
+   A policy that no longer matches the platform's signature allows nothing (ADR 0025);
 5. the policy's daily window is open, and protected packs have a current maintenance exception;
 6. the organization is within its probe rate.
 
@@ -30,6 +31,7 @@ from .models import Probe, TestingControl, TestingPolicy, TestRun
 
 HTTP_PORTS = frozenset({80, 443})
 PROTECTED_REFUSAL = "protected equipment without a maintenance exception"
+BROKEN_RULES = "the rules of engagement do not match their signature"
 
 
 class EgressDenied(Exception):
@@ -150,24 +152,24 @@ class EgressGuard:
         if hostname and str(address) not in self.resolver(hostname):
             self.deny("host name no longer resolves to this address", **probe)
 
-        grant = None
+        grant, refusal = None, "outside the verified scopes allowed at this level"
         for scope in self._active_scopes():
-            policy = self._policy(scope)
-            if policy is None or policy.effective_level() < level:
-                continue
-            if scope.contains_ip(str(address)):
-                grant = Grant(str(address), port, hostname, scope, policy)
-                break
-            if (
+            by_name = (
                 hostname
                 and scope.contains_hostname(hostname)
                 and port in HTTP_PORTS
                 and action.startswith("http")
-            ):
+            )
+            policy = self._policy(scope)
+            if policy is None or not (scope.contains_ip(str(address)) or by_name):
+                continue
+            if policy.effective_level() >= level:
                 grant = Grant(str(address), port, hostname, scope, policy)
                 break
+            if policy.is_broken:
+                refusal = BROKEN_RULES
         if grant is None:
-            self.deny("outside the verified scopes allowed at this level", **probe)
+            self.deny(refusal, **probe)
 
         now = self.now or timezone.now()
         if not grant.policy.in_window(now):

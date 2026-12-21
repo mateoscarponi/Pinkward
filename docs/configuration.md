@@ -5,6 +5,7 @@ secrets from the server's environment (`.env`), never from the database, and nee
 after you set them. Back to the [README](../README.md#quick-start).
 
 - [Second step at sign-in](#second-step-at-sign-in)
+- [The platform's signing key](#the-platforms-signing-key)
 - [Single sign-on](#single-sign-on)
 - [Mail in your name: DMARC reports from a mailbox](#dmarc-reports-from-a-mailbox)
 - [Remediation assistant](#remediation-assistant)
@@ -28,6 +29,22 @@ ask everyone for it under *Signing in*. Three things to know:
 
 If someone loses their phone and their recovery codes, make sure it is really them, then run
 `python manage.py reset_second_step <username>`.
+
+## The platform's signing key
+
+Nothing to set: the platform makes its key with the first signature. It signs the rules of
+engagement and the receipts of fixes. Anyone finds the public part at
+`https://<your platform>/receipts/keys`.
+
+- The private part is encrypted with `DJANGO_SECRET_KEY`. If you change that secret, put the old one
+  in `DJANGO_SECRET_KEY_FALLBACKS`, run `python manage.py signing_key`, and then you can take it out.
+  Without the old secret nothing signed before is accepted: tests stop until an administrator signs
+  each set of rules again, and old receipts no longer pass on your platform.
+- To change the key, run `python manage.py signing_key --new`. What the old one signed stays good.
+- If someone else may have the key or the secret, change the secret and run
+  `python manage.py signing_key --leaked`. Nothing the old key signed is accepted after that.
+
+To check a receipt: `python manage.py verify_receipt receipt.json`.
 
 ## Single sign-on
 

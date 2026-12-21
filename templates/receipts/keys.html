@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Public keys · {{ platform_name }}{% endblock %}
+{% block content %}
+<article class="document">
+  <header class="page-head">
+    <div>
+      <h1>Public keys of this platform</h1>
+      <p class="sub">With these keys anyone can check that a receipt of a fix was written here. They only check: nobody can write a receipt with them.</p>
+    </div>
+    <div class="actions"><a class="button secondary" href="{% url 'receipt_check' %}">Check a receipt here</a></div>
+  </header>
+  {% if keys %}
+    <div class="table-wrap">
+      <table>
+        <caption class="visually-hidden">Keys, newest first</caption>
+        <thead><tr><th scope="col">Id</th><th scope="col">Public key ({{ keys.0.algorithm }})</th><th scope="col">Made on</th><th scope="col">State</th></tr></thead>
+        <tbody>
+          {% for key in keys %}
+            <tr>
+              <td><code>{{ key.keyid|slice:":16" }}</code></td>
+              <td><code>{{ key.public_key }}</code></td>
+              <td class="nowrap">{{ key.made_on }}</td>
+              <td>{% if key.state == "in use" %}<span class="badge badge-ok">In use</span>{% elif key.state == "replaced" %}<span class="badge badge-neutral">Replaced on {{ key.replaced_on }}</span> Its receipts are still good{% else %}<span class="badge badge-fail">Do not trust</span> {% if key.state == "leaked" %}Someone else may have it{% else %}The platform cannot vouch for it{% endif %}{% endif %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty"><p>No key yet. The platform makes it with its first signature.</p></div>
+  {% endif %}
+  <h2>Check a receipt with no connection</h2>
+  <ol>
+    <li>Download <a href="{% url 'receipt_keys_json' %}" download="keys.json">the keys</a> and <a href="{% url 'receipt_script' %}">the program</a> from this page. Never take the keys from whoever gave you the receipt.</li>
+    <li>With Python installed, run <code>pip install cryptography</code> once.</li>
+    <li>Run <code>python check_receipt.py receipt.json keys.json</code>.</li>
+  </ol>
+  <p>Download the keys again from time to time: this page says here if one can no longer be trusted.</p>
+</article>
+{% endblock %}

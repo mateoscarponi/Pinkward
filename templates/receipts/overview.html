@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Receipts of fixes · {{ organization.name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">Prove it</p>
+    <h1>Receipts of fixes</h1>
+    <p class="sub">A small signed file that says one problem was tested and was gone on that day. Hand it to an insurer, a customer or an auditor instead of a screenshot: they can check that nobody changed it.</p>
+  </div>
+  <div class="actions"><a class="button secondary" href="{% url 'receipt_check' %}">Check a receipt</a></div>
+</header>
+
+{% if rows %}
+  <div class="table-wrap">
+    <table>
+      <caption class="visually-hidden">Receipts made by {{ organization.name }}</caption>
+      <thead><tr><th scope="col">Problem</th><th scope="col">Tested on</th><th scope="col">Shows the system</th><th scope="col">Today</th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            <td><a class="row-link" href="{% url 'receipts:detail' organization.slug row.receipt.pk %}">{{ row.said.tested.problem|default:"The file cannot be read" }}</a>{% if row.said.training %} <span class="badge badge-neutral">Training</span>{% endif %}</td>
+            <td class="nowrap">{{ row.said.tested.at|default:"Not known" }}</td>
+            <td>{{ row.receipt.shows_system|yesno:"Yes,No" }}</td>
+            <td><span class="badge badge-{% if row.standing == 'holds' %}ok{% elif row.standing == 'unknown' %}neutral{% else %}fail{% endif %}">{{ row.standing.label }}</span></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty"><p>No receipts yet. Open a problem that a test found fixed, and an administrator can make one there.</p></div>
+{% endif %}
+{% endblock %}

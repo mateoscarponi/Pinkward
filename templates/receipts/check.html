@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Check a receipt · {{ platform_name }}{% endblock %}
+{% block content %}
+<article class="document">
+  <header class="page-head">
+    <div>
+      <h1>Check a receipt</h1>
+      <p class="sub">Someone gave you a file that says a problem was fixed. See here if this platform wrote it and if anybody changed it.</p>
+    </div>
+  </header>
+  {% if why %}
+    <p class="message message-error" role="alert"><span class="badge badge-fail">Not valid</span> {{ why }}</p>
+  {% elif said %}
+    <p class="message message-success" role="status"><span class="badge badge-ok">The signature is right</span> This platform wrote it, and nobody changed it since.</p>
+    <p class="message">Now look at the date of the test. This page cannot tell you if the problem came back later. Ask the organization for a new receipt if this one is old.</p>
+    {% include "receipts/_said.html" %}
+  {% endif %}
+  <form method="post" enctype="multipart/form-data" class="card">
+    {% csrf_token %}
+    <label for="id_receipt">The receipt's file</label>
+    <input type="file" name="receipt" id="id_receipt" accept=".json,application/json" required aria-describedby="receipt-help">
+    <p class="helptext" id="receipt-help">The one that ends in .json, not a PDF or a photo. We read it and do not keep it.</p>
+    <button type="submit">Check it</button>
+  </form>
+  <p class="section-note">You can also check it on your own computer, with no connection: see <a href="{% url 'receipt_keys' %}">the public keys</a>.</p>
+</article>
+{% endblock %}

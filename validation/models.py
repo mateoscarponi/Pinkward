@@ -9,9 +9,18 @@ from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils import timezone
 
+from core import signatures
 from orgs.models import Organization
 from remediation.models import Finding
 from scopes.models import Scope
+
+# What each signature is for: one never passes for the other (core.signatures).
+RULES = "pinkward/rules-of-engagement/v1"
+LEVEL3 = "pinkward/level-3-approval/v1"
+
+
+def _moment(value) -> str:
+    return value.astimezone(UTC).isoformat(timespec="microseconds") if value else ""
 
 
 class Level(models.IntegerChoices):
@@ -22,7 +31,11 @@ class Level(models.IntegerChoices):
 
 
 class TestingPolicy(models.Model):
-    """Rules of engagement for one verified scope, signed by an administrator."""
+    """Rules of engagement for one verified scope, signed by an administrator.
+
+    A person signs by accepting them on the page, and the platform seals what they accepted with
+    its key (ADR 0025). Rules that no longer match their seal allow nothing, as if unsigned.
+    """
 
     __test__ = False  # not a pytest test class
 
@@ -46,6 +59,9 @@ class TestingPolicy(models.Model):
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
     )
     level3_approved_at = models.DateTimeField(null=True, blank=True)
+    sealed_at = models.DateTimeField(null=True, blank=True)
+    signature = models.CharField(max_length=200, blank=True)
+    level3_signature = models.CharField(max_length=200, blank=True)
     protected_exception = models.TextField(
         blank=True,
         help_text="Why factory, building or medical equipment in this scope may receive active "
@@ -67,17 +83,76 @@ class TestingPolicy(models.Model):
     def is_signed(self) -> bool:
         return bool(self.signed_by_id and self.signed_at and self.rules_of_engagement.strip())
 
+    def _terms(self) -> dict:
+        """What the platform signs. Migration 0004 has a copy, for rules signed before it."""
+        return {
+            "organization": self.scope.organization_id,
+            "scope": self.scope_id,
+            "scope_kind": str(self.scope.kind),
+            "scope_value": self.scope.value,
+            "level": int(self.level),
+            "rules": self.rules_of_engagement,
+            "contact": self.contact,
+            "window": [t.isoformat() if t else "" for t in (self.window_start, self.window_end)],
+            "rate": self.max_probes_per_minute,
+            "protected_exception": self.protected_exception,
+            "maintenance": [_moment(self.maintenance_start), _moment(self.maintenance_end)],
+            "signed_by": self.signed_by_id,
+            "signed_at": _moment(self.signed_at),
+            "sealed_at": _moment(self.sealed_at),
+        }
+
+    def _approval(self) -> dict:
+        return {
+            "rules": self.signature,
+            "approved_by": self.level3_approved_by_id,
+            "approved_at": _moment(self.level3_approved_at),
+        }
+
+    def sign(self, user) -> None:
+        """``user`` accepts the rules as they are now (in place, not saved). Any change needs a
+        fresh second approval for level 3."""
+        self.signed_by = user
+        self.signed_at = self.sealed_at = timezone.now()
+        self.level3_approved_by = self.level3_approved_at = None
+        self.level3_signature = ""
+        self.signature = signatures.seal(RULES, self._terms())
+
+    def approve_level3(self, user) -> None:
+        """The second administrator agrees (in place, not saved)."""
+        self.level3_approved_by = user
+        self.level3_approved_at = timezone.now()
+        self.level3_signature = signatures.seal(LEVEL3, self._approval())
+
+    @property
+    def is_sealed(self) -> bool:
+        """Whether the rules still say what was signed."""
+        return signatures.holds(RULES, self._terms(), self.signature)
+
+    @property
+    def is_broken(self) -> bool:
+        """Someone signed them, and they no longer match: changed outside the platform's page, or
+        sealed with a key that is no longer trusted."""
+        return self.is_signed and not self.is_sealed
+
+    @property
+    def sealed_later(self) -> bool:
+        """Signed before the platform had a key, and sealed as they were when it got one."""
+        return bool(self.sealed_at and self.signed_at and self.sealed_at != self.signed_at)
+
     @property
     def level3_approved(self) -> bool:
         return bool(
             self.level3_approved_by_id
             and self.level3_approved_at
             and self.level3_approved_by_id != self.signed_by_id
+            and signatures.holds(LEVEL3, self._approval(), self.level3_signature)
         )
 
     def effective_level(self) -> int:
-        """The level tests may use now: unsigned rules mean passive, unapproved level 3 means 2."""
-        if not self.scope.is_active or not self.is_signed:
+        """The level tests may use now: unsigned rules, or rules that do not match
+        their seal, mean passive; unapproved level 3 means 2."""
+        if not self.scope.is_active or not self.is_signed or not self.is_sealed:
             return Level.PASSIVE
         if self.level == Level.SIMULATION and not self.level3_approved:
             return Level.NON_INTRUSIVE

@@ -60,3 +60,5 @@ nothing to show that the files were complete and unchanged.
   time.
 - Existing events were chained by a migration, in the order they were written.
 - The hash format is versioned (`"v": 1` in the hashed content); a new format needs a new version.
+- Since [ADR 0025](0025-signed-rules-and-receipts.md) the chain also holds the hash of the connections of each
+  test, and the platform has a signing key.

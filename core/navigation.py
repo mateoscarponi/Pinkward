@@ -82,6 +82,7 @@ SECTIONS = (
                 "reports",
                 ("executive", "findings_csv", "checks_csv", "json", "evidence"),
             ),
+            ("Receipts of fixes", "receipts:overview", "receipts", ()),
             ("Activity record", "reports:audit", "reports", ("audit",)),
             ("Numbers over time", "metrics:organization", "metrics", ()),
         ),

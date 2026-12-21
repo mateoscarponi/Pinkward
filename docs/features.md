@@ -85,6 +85,10 @@ decision record where there is one; [`design.md`](design.md) describes the archi
   it back at once. Everything they do is in your activity record. A consultant gets a portfolio
   that compares the organizations they advise: open problems by priority, late ones, fixes made
   on time and how the Security score moves.
+- **Lets you choose how fast is fast enough.** Set the days for each priority, follow the table of
+  CISA's order for US agencies (BOD 26-04), or give yourself 24, 48 or 72 hours for what is open to
+  the internet and attackers already use. When CISA asks to look for an intruder before patching,
+  that comes first in the plan.
 - **Tells you who can spend your money on AI models.** If you ask for it, the same connection lists
   the long-lived keys of the account that can run AI models, and says whether any budget would send
   an alert. Thieves use such keys to run up large bills. It makes only calls that AWS does not

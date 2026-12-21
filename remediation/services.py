@@ -11,7 +11,7 @@ from core.audit import record
 from knowledge import versions
 from knowledge.products import identify
 from knowledge.registry import definition, get_knowledge_base
-from vulns.models import CveContext, EpssScore, KevEntry, KevProduct
+from vulns.models import CveContext, EpssScore, EuKevEntry, KevEntry, KevProduct
 
 from . import combinations, prioritization, sla
 from .lifecycle import end_acceptances
@@ -55,6 +55,11 @@ def _candidate_cves(asset, fingerprint, reported: list[str]) -> tuple[list[str],
             .order_by("-entry__date_added", "-entry__cve_id")
             .values_list("entry__cve_id", flat=True)
         )
+        listed += (
+            EuKevEntry.objects.filter(products__has_key=product.id)
+            .exclude(cve_id__in=listed)
+            .values_list("cve_id", flat=True)
+        )
     verdicts = {}
     if product is not None and asset.version:
         for context in CveContext.objects.filter(cve_id__in={*curated, *listed, *reported}):
@@ -86,18 +91,33 @@ def assess(
     kev = {entry.cve_id: entry for entry in KevEntry.objects.filter(cve_id__in=cve_ids)}
     epss = {score.cve_id: score for score in EpssScore.objects.filter(cve_id__in=cve_ids)}
 
-    # An exploited flaw counts as this service's own when the source reported it, its version is
-    # an affected one, or the knowledge base ties it to the maker. The others are only possible.
-    active = {
+    europe = {entry.cve_id: entry for entry in EuKevEntry.objects.filter(cve_id__in=cve_ids)}
+    contexts = {
+        context.cve_id: context for context in CveContext.objects.filter(cve_id__in=cve_ids)
+    }
+
+    # A flaw counts as this service's own when the source reported it, its version is an affected
+    # one, or the knowledge base ties it to the maker. The others are only possible.
+    own = {
         cve
-        for cve in kev
+        for cve in cve_ids
         if cve in reported_cves or cve in curated or verdicts.get(cve) == versions.AFFECTED
     }
+    said = {
+        level: {c for c in own if c in contexts and contexts[c].exploitation == level}
+        for level in ("active", "poc")
+    }
+    active = own & set(kev)
+    attacked = dict.fromkeys(said["active"] - active, "CISA's analysts")
+    attacked |= dict.fromkeys((own & set(europe)) - active, "ENISA's EU KEV")
+    exploited = set(kev) | set(europe)
     exploitation, exploitation_reason = prioritization.exploitation_for(
         baseline=fingerprint.exploitation,
         kev_cves=active,
-        possible=len(set(kev) - active),
+        possible=len(exploited - own),
         product=product.label if product else "",
+        attacked=attacked,
+        demonstrated=said["poc"],
     )
     impact, impact_reason = prioritization.human_impact_for(
         baseline=fingerprint.human_impact,
@@ -131,7 +151,13 @@ def assess(
             "kev_due": kev[cve].due_date.isoformat() if cve in kev and kev[cve].due_date else "",
             "epss": epss[cve].epss if cve in epss else None,
             "reported": cve in reported_cves,
-            "active": cve in active,
+            "active": cve in active or cve in attacked,
+            "own": cve in own,
+            "eu": cve in europe,
+            "added": kev[cve].date_added.isoformat() if cve in kev else "",
+            "triage": cve in kev and kev[cve].forensic_triage,
+            "automatable": contexts[cve].automatable if cve in contexts else None,
+            "total_impact": contexts[cve].total_impact if cve in contexts else None,
             "version": verdicts.get(cve, versions.UNKNOWN),
             "ransomware": cve in kev and kev[cve].known_ransomware_use == "Known",
         }
@@ -143,18 +169,40 @@ def assess(
     # What KEV and EPSS add, for the breakdown on the finding's page.
     finding.decision["kev"] = {
         "cves": sorted(active),
-        "possible": len(set(kev) - active),
+        "possible": len(exploited - own),
         "fixed": sum(v == versions.FIXED for c, v in verdicts.items() if c not in cve_ids),
         "points": prioritization.EXPLOITATION_POINTS["active"]
         - prioritization.EXPLOITATION_POINTS[fingerprint.exploitation]
         if active
         else 0,
     }
+    finding.decision["signals"] = _signals(active, own & set(europe), said, kev, europe)
     top = max(epss.values(), key=lambda score: (score.epss, score.cve_id), default=None)
     finding.decision["epss"] = (
         {"cve": top.cve_id, "probability": top.epss, "percentile": top.percentile} if top else None
     )
     sla.refresh(finding, targets)  # a new priority moves the deadline
+
+
+def _signals(listed, european, said, kev, europe) -> list[dict]:
+    """Who says that attackers use the flaws of this service, one line per source."""
+    lines = (
+        ("CISA KEV", "attackers use it", listed, {c: kev[c].date_added for c in listed}),
+        ("ENISA EU KEV", "attackers use it", european, {c: europe[c].date_added for c in european}),
+        ("CISA analysts (Vulnrichment)", "attackers use it", said["active"], {}),
+        ("CISA analysts (Vulnrichment)", "there is a public example", said["poc"], {}),
+    )
+    return [
+        {
+            "source": source,
+            "says": says,
+            "cves": sorted(cves, reverse=True)[:6],
+            "total": len(cves),
+            "since": min(dates.values()).isoformat() if dates else "",
+        }
+        for source, says, cves, dates in lines
+        if cves
+    ]
 
 
 def record_observation(asset, observation) -> str | None:
@@ -267,6 +315,37 @@ def report_fixed(finding: Finding, *, user, note: str = "", request=None) -> Non
     finding.save(update_fields=["status", "status_note", "updated_at"])
     record(
         "finding.fix_reported", request=request, organization=finding.organization, target=finding
+    )
+
+
+TRIAGE_OUTCOMES = {
+    "clean": "No sign of an intrusion",
+    "suspected": "Something is not clear yet",
+    "confirmed": "Someone got in",
+}
+
+
+def record_triage(finding: Finding, *, outcome: str, note: str, user, request=None) -> None:
+    """Keep what people found when they looked for signs of an intrusion (R24.1)."""
+    if outcome not in TRIAGE_OUTCOMES:
+        raise ValidationError("Choose what you found.")
+    if not note.strip():
+        raise ValidationError("Write what you looked at, so that someone else can follow it.")
+    finding.triage = {
+        "outcome": outcome,
+        "label": TRIAGE_OUTCOMES[outcome],
+        "note": note.strip()[:2000],
+        "by": user.get_username(),
+        "at": timezone.now().isoformat(),
+    }
+    finding.save(update_fields=["triage", "updated_at"])
+    record(
+        "finding.triage_recorded",
+        request=request,
+        actor=user,
+        organization=finding.organization,
+        target=finding,
+        outcome=outcome,
     )
 
 

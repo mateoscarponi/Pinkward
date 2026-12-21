@@ -18,7 +18,7 @@ from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 
-from .models import CveContext, EpssScore, KevEntry, KevProduct, SyncRun
+from .models import CveContext, EpssScore, EuKevEntry, KevEntry, KevProduct, SyncRun
 
 CVE_ID = re.compile(r"^CVE-\d{4}-\d{4,}$")
 MAX_DOWNLOAD_BYTES = 200 * 1024 * 1024
@@ -189,6 +189,40 @@ def sync_kev(
     return run
 
 
+def sync_eu_kev(*, fetch: Callable[[str], dict] = fetch_json) -> SyncRun:
+    """ENISA's own list, from the file that joins it with CISA's: ids and dates only."""
+    from knowledge.products import get_products
+
+    run = SyncRun(source=SyncRun.Source.EU_KEV)
+    try:
+        items = fetch(settings.EU_KEV_URL)
+        if not isinstance(items, list):
+            raise SyncError("the answer is not a list")
+        entries = {}
+        for item in items:
+            cve = str(item.get("cveId", ""))
+            if "eukev_kev" not in (item.get("sources") or []) or not CVE_ID.match(cve):
+                continue
+            maker, name = (str(item.get(key) or "")[:200] for key in ("vendorProject", "product"))
+            found = get_products().for_kev(maker, name)
+            entries[cve] = EuKevEntry(
+                cve_id=cve,
+                date_added=_parse_date(item.get("dateAdded")) or date.today(),
+                products={product.id: True for product in found},
+            )
+        known = EuKevEntry.objects.count()
+        if not entries or len(entries) < known / 2:
+            raise SyncError(f"the list shrank from {known} to {len(entries)} entries")
+        with transaction.atomic():
+            EuKevEntry.objects.all().delete()
+            EuKevEntry.objects.bulk_create(entries.values(), batch_size=500)
+        run.ok, run.records = True, len(entries)
+    except (requests.RequestException, ValueError, AttributeError, SyncError) as exc:
+        run.detail = f"{exc.__class__.__name__}: {exc}"[:255]
+    run.save()
+    return run
+
+
 def referenced_cves() -> set[str]:
     """CVE IDs of the knowledge base, of every product in the catalogue and of the imports."""
     from inventory.models import Observation
@@ -196,6 +230,7 @@ def referenced_cves() -> set[str]:
 
     cves = set(get_knowledge_base().cve_ids())
     cves.update(KevProduct.objects.values_list("entry__cve_id", flat=True))
+    cves.update(EuKevEntry.objects.exclude(products={}).values_list("cve_id", flat=True))
     for values in Observation.objects.exclude(cves=[]).values_list("cves", flat=True):
         cves.update(v for v in values if isinstance(v, str) and CVE_ID.match(v))
     return cves

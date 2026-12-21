@@ -29,6 +29,23 @@ class KevEntry(models.Model):
         return self.cve_id
 
 
+class EuKevEntry(models.Model):
+    """A flaw that ENISA and the EU's national teams confirmed attackers use (research R24.2)."""
+
+    cve_id = models.CharField(max_length=24, unique=True)
+    date_added = models.DateField()
+    # {product id: true}: the products of the catalogue it is about.
+    products = models.JSONField(default=dict, blank=True)
+
+    class Meta:
+        verbose_name = "EU KEV entry"
+        verbose_name_plural = "EU KEV entries"
+        ordering = ["-date_added", "-cve_id"]
+
+    def __str__(self) -> str:
+        return self.cve_id
+
+
 class KevProduct(models.Model):
     """Which product of ``knowledge/products.yaml`` a KEV entry is about. Rebuilt on every sync."""
 
@@ -81,6 +98,7 @@ class EpssScore(models.Model):
 class SyncRun(models.Model):
     class Source(models.TextChoices):
         KEV = "kev", "CISA KEV"
+        EU_KEV = "eu_kev", "ENISA EU KEV"
         EPSS = "epss", "FIRST EPSS"
         CONTEXT = "context", "CISA Vulnrichment"
 

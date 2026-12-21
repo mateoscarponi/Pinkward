@@ -503,6 +503,22 @@ Checked on 2026-12-20 against the publishers' pages.
 - `D23.3` One finding per account, when keys that do not expire may run models: Planned, Urgent when the budgets were read and none alerts. It closes only after a complete read of IAM. What an AWS organization forbids from above is not visible, and the page says so.
 - `D23.4` Logging the calls is advice, not a finding: the log keeps the text of the questions, which may hold personal or health data.
 
+## 24. Who says a flaw is being used, and how long you have
+
+Checked on 2026-12-20 against the publishers' pages and the live files.
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R24.1 | [BOD 26-04: Prioritizing Security Updates Based on Risk](https://www.cisa.gov/news-events/directives/bod-26-04-prioritizing-security-updates-based-risk) and its [implementation guidance](https://www.cisa.gov/news-events/directives/bod-26-04-implementation-guidance-prioritizing-security-updates-based-risk) | CISA | 2026-06-10 | V | Table 1: 16 combinations of exposure, KEV, automation and technical impact, each with 3, 14 or 60 calendar days or "on system upgrade"; three of them add a forensic triage. Without data, a flaw outside KEV counts as not automatable and as total impact. |
+| R24.2 | [EUVD API documentation](https://github.com/enisaeu/euvd-docs-public/blob/main/apidoc.md) | ENISA | read 2026-12-20 | V | A daily file joins CISA's KEV with the EU's own list. On that day the EU list had 162 flaws, 32 of them not in CISA's. |
+
+**Design decisions.**
+- `D24.1` Exploitation is a level, not a sum: CISA's KEV, ENISA's EU KEV and the SSVC values CISA publishes with each CVE can each raise it, and sources that agree add nothing. The page lists who says what (R19.3, R24.2).
+- `D24.2` ENISA's file is fetched whole, so nobody learns what an organization runs. Only ids and dates are kept, because the page states no licence.
+- `D24.3` The table is data (`knowledge/deadlines.yaml`) and optional. It applies to a finding's own flaws only, and facts nobody published are shown as assumed (R24.1).
+- `D24.4` The clock starts when the finding was first seen, or on the day CISA lists the flaw if that comes later: a new listing must not make a finding late on arrival. The order counts from whichever comes first, and the page says which clock it used.
+- `D24.5` When CISA's catalogue asks for a forensic triage, or the table does, the page puts it before the patch and keeps what people found. The platform does not look inside any device.
+
 ---
 
 ## Glossary

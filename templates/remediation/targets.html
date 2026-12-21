@@ -25,6 +25,7 @@
           <div>
             <label for="{{ field.id_for_label }}">{{ field.label }}</label>
             {{ field }}
+            {% if field.name == "exploited_hours" %}<p class="helptext">For what cannot wait days. It only shortens a deadline.</p>{% elif field.name == "profile" %}<p class="helptext">With CISA's table, a problem with a known flaw gets the days of the table below instead of the days of its priority. The other problems keep the days above.</p>{% endif %}
             {{ field.errors }}
           </div>
         {% endfor %}
@@ -35,6 +36,8 @@
         <dl class="kv">
           {% for priority, days in targets.items %}<dt>{{ priority|capfirst }}</dt><dd>{% if days %}{{ days }} days{% else %}No deadline{% endif %}</dd>{% endfor %}
         </dl>
+        {% if targets.hours %}<p class="small">What is open to the internet and attackers already use: {{ targets.hours }} hours.</p>{% endif %}
+        {% if targets.profile == "bod-26-04" %}<p class="small">Problems with a known flaw follow CISA's BOD 26-04, in the table below.</p>{% endif %}
         <p class="muted small">Administrators can change them.</p>
       </div>
     {% endif %}
@@ -52,4 +55,18 @@
     </div>
   </section>
 </div>
+
+<details class="explain"{% if targets.profile == "bod-26-04" %} open{% endif %}>
+  <summary>The table of {{ table.name }}</summary>
+  <p class="small">An order for US federal civilian agencies. Anyone may use it as a goal, but following it here is not legal compliance. The clock starts when we first see the problem, or when CISA lists the flaw if that comes later. <a href="{{ table.source }}" rel="noopener noreferrer">Read the order</a>.</p>
+  <div class="table-wrap">
+    <table>
+      <caption class="visually-hidden">Days to fix by exposure, known use, automation and impact</caption>
+      <thead><tr><th scope="col">Open to the internet</th><th scope="col">In CISA's KEV</th><th scope="col">Can be automated</th><th scope="col">Control it gives</th><th scope="col">Time to fix</th></tr></thead>
+      <tbody>
+        {% for row in table.rows.values %}<tr><td>{{ row.exposed|yesno:"Yes,No" }}</td><td>{{ row.kev|yesno:"Yes,No" }}</td><td>{{ row.automatable|yesno:"Yes,No" }}</td><td>{{ row.total_impact|yesno:"Full,Partial" }}</td><td>{{ row.label|capfirst }}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</details>
 {% endblock %}

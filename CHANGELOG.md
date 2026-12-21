@@ -23,6 +23,12 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Priorities also listen to ENISA's EU KEV and to CISA's analysts, and each finding says who
+  reports that attackers use its flaw.
+- Deadlines can follow the full table of CISA's BOD 26-04, or a rule of 24, 48 or 72 hours for what
+  is open to the internet and already attacked. Where CISA asks to look for an intrusion before
+  patching, the finding says so first and keeps the answer.
+- A new figure: hours from CISA's listing to a fix proven by a retest.
 - Who can spend on AI models: a connected AWS account can also be read for long-lived keys that may
   run AI models on its bill, and whether a budget would send an alert. Off until an administrator
   turns it on, and only free calls.

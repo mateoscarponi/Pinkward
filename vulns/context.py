@@ -23,7 +23,7 @@ from django.utils import timezone
 from knowledge import versions
 from knowledge.products import get_products
 
-from .models import CveContext, KevEntry, KevProduct, SyncRun
+from .models import CveContext, EuKevEntry, KevEntry, KevProduct, SyncRun
 
 SNAPSHOT = Path(__file__).resolve().parent / "data" / "cve_context.json"
 MAX_RECORD_BYTES = 5 * 1024 * 1024
@@ -150,6 +150,7 @@ def wanted() -> list[str]:
             "cve_id", flat=True
         )
     )
+    listed |= set(EuKevEntry.objects.exclude(products={}).values_list("cve_id", flat=True))
     now = timezone.now()
     held, due = {}, {}
     for cve, exploitation, fetched in CveContext.objects.values_list(

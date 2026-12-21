@@ -70,6 +70,30 @@
       </section>
     {% endif %}
 
+    {% if needs_triage %}
+      <section class="card" aria-labelledby="triage-title">
+        <h2 id="triage-title">Look for an intrusion before you patch</h2>
+        <p>Attackers already use this flaw, and patching does not throw out someone who got in before. A patch or a restart can also wipe out the signs.</p>
+        <ol class="small">
+          <li>Save the device's logs, its running configuration and, if it can export one, a diagnostic file. Keep them on another system.</li>
+          <li>Look for administrators, tasks or programs that nobody recognizes, and for sign-ins at odd hours or from odd places.</li>
+          <li>Compare what you saved with what the maker's notice says to look for.</li>
+          <li>Then patch, or take it off the network. If someone got in, assume that its passwords and keys are known: change them.</li>
+        </ol>
+        {% if finding.triage %}<p><span class="badge badge-{% if finding.triage.outcome == 'clean' %}ok{% elif finding.triage.outcome == 'confirmed' %}fail{% else %}warn{% endif %}">{{ finding.triage.label }}</span> {{ finding.triage.note }} <span class="muted small">{{ finding.triage.by }}, {{ finding.triage.at|slice:":10" }}</span></p>{% endif %}
+        {% if can_edit %}
+          <form method="post" action="{% url 'remediation:triage' organization.slug finding.pk %}">
+            {% csrf_token %}
+            <label for="id_outcome">What you found</label>
+            <select name="outcome" id="id_outcome" required><option value="">Choose</option>{% for key, label in triage_outcomes.items %}<option value="{{ key }}">{{ label }}</option>{% endfor %}</select>
+            <label for="id_triage_note">What you looked at</label>
+            <textarea name="note" id="id_triage_note" rows="2" maxlength="2000" required></textarea>
+            <button type="submit" class="secondary">Save</button>
+          </form>
+        {% endif %}
+      </section>
+    {% endif %}
+
     <h2>How to fix it</h2>
     <ol class="steps">
       {% for step in steps %}
@@ -112,6 +136,15 @@
         </table>
       </div>
       <p class="section-note">EPSS {% if finding.decision.epss %}is {{ finding.decision.epss.probability|floatformat:3 }} for {{ finding.decision.epss.cve }} (higher than {{ finding.decision.epss.percentile|share_below }}% of scored flaws){% else %}has no score for this finding{% endif %}. It orders findings of the same priority and never adds points.</p>
+      {% if finding.decision.signals %}
+        <h3>Who says so</h3>
+        <ul class="small">
+          {% for signal in finding.decision.signals %}
+            <li><b>{{ signal.source }}</b>: {{ signal.says }}, {% for cve in signal.cves %}<code>{{ cve }}</code>{% if not forloop.last %}, {% endif %}{% endfor %}{% if signal.total > signal.cves|length %} and {{ signal.total|add:"-6" }} more{% endif %}{% if signal.since %} (since {{ signal.since }}){% endif %}.</li>
+          {% endfor %}
+        </ul>
+        <p class="section-note">Sources that say the same are one fact, so their points do not add up. A flaw that no list names may still be in use.</p>
+      {% endif %}
     {% else %}
       <p>{{ finding.decision.rule }}</p>
     {% endif %}
@@ -142,7 +175,7 @@
               <tr>
                 <td><code>{{ cve.id }}</code>{% if cve.reported %} <span class="muted">(reported by the source)</span>{% endif %}</td>
                 <td>{% if cve.version == "affected" %}<span class="badge badge-immediate">Affected</span>{% elif cve.version == "fixed" %}Looks fixed{% else %}Not known{% endif %}</td>
-                <td>{% if cve.kev %}<span class="badge badge-{% if cve.active|default_if_none:True %}immediate{% else %}neutral{% endif %}">Listed{% if cve.kev_due %}, due {{ cve.kev_due }}{% endif %}</span>{% if cve.ransomware %} <span class="muted">used by ransomware groups</span>{% endif %}{% else %}Not listed{% endif %}</td>
+                <td>{% if cve.kev %}<span class="badge badge-{% if cve.active|default_if_none:True %}immediate{% else %}neutral{% endif %}">Listed{% if cve.kev_due %}, due {{ cve.kev_due }}{% endif %}</span>{% if cve.ransomware %} <span class="muted">used by ransomware groups</span>{% endif %}{% elif cve.eu %}<span class="badge badge-{% if cve.active %}immediate{% else %}neutral{% endif %}">Listed by ENISA (EU)</span>{% elif cve.active %}<span class="badge badge-immediate">Yes, says CISA</span>{% else %}Not listed{% endif %}</td>
                 <td class="num">{% if cve.epss is not None %}{{ cve.epss|floatformat:4 }}{% else %}—{% endif %}</td>
               </tr>
             {% endfor %}
@@ -182,7 +215,9 @@
       {% elif deadline.state == "closed" %}
         <p class="small">Closed{% if finding.due_at %}; its deadline was {{ finding.due_at|date:"Y-m-d" }}{% endif %}.</p>
       {% elif deadline.state == "none" %}
-        <p class="small">{{ finding.get_priority_display }} findings have no deadline.</p>
+        <p class="small">{% if basis.rule == "bod-26-04" %}CISA's BOD 26-04 asks to fix this at the next upgrade of the system (row {{ basis.row.row }}).{% else %}{{ finding.get_priority_display }} findings have no deadline.{% endif %}</p>
+      {% elif basis and basis.rule != "priority" %}
+        <p class="small">{{ deadline.text }}. {% if basis.rule == "hours" %}It is open to the internet and attackers use it: you give yourself {{ basis.hours }} hours{% else %}CISA's BOD 26-04 gives {{ basis.row.label }} (row {{ basis.row.row }}: {% if basis.row.exposed %}open to the internet{% else %}restricted{% endif %}, {% if basis.row.kev %}in KEV{% else %}not in KEV{% endif %}, {% if basis.row.automatable %}can be automated{% else %}needs manual work{% endif %}, {% if basis.row.total_impact %}full control{% else %}partial control{% endif %}), for <code>{{ basis.cve }}</code>{% endif %}, counted from {% if basis.listed %}the day CISA listed the flaw{% elif finding.reopened_count %}the last reopening{% else %}when it was first seen{% endif %}.{% if basis.assumed %} Assumed, because nobody published it: {{ basis.assumed|join:", " }}.{% endif %}</p>
       {% else %}
         <p class="small">{{ deadline.text }}. {{ finding.get_priority_display }} findings get {% for priority, days in targets.items %}{% if priority == finding.priority %}{{ days }} days{% endif %}{% endfor %}, counted from {% if finding.reopened_count %}the last reopening{% else %}when it was first seen{% endif %}.</p>
       {% endif %}

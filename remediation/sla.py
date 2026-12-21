@@ -11,14 +11,21 @@ States, for findings still open or reported fixed:
 * **overdue**: the deadline passed;
 * **none**: the priority has no deadline (Monitor, unless the organization sets one).
 
+An organization may also follow the timelines of CISA's BOD 26-04 for problems with a known flaw,
+and give itself 24, 48 or 72 hours for what is open to the internet and attackers already use
+(``basis`` says which rule set the deadline, and why).
+
 Accepted findings have no running deadline: their acceptance has its own expiry date.
 """
 
 from __future__ import annotations
 
-from datetime import timedelta
+from dataclasses import dataclass
+from datetime import UTC, date, datetime, time, timedelta
 
 from django.utils import timezone
+
+from knowledge.deadlines import Row, get_table
 
 WITHIN, DUE_SOON, OVERDUE, NONE, PAUSED, CLOSED = (
     "within",
@@ -48,24 +55,117 @@ DUE_SOON_SHARE = 0.25
 DUE_SOON_MINIMUM = timedelta(days=1)
 
 
-def targets_for(organization) -> dict[str, int | None]:
+class Targets(dict):
+    """Days by priority, with the two optional rules of the organization."""
+
+    def __init__(self, days, *, profile: str = "own", hours: int | None = None):
+        super().__init__(days)
+        self.profile = profile
+        self.hours = hours
+
+
+@dataclass(frozen=True)
+class Basis:
+    """Which rule set a finding's deadline."""
+
+    rule: str  # "priority", "bod-26-04" or "hours"
+    due: datetime | None
+    start: datetime
+    row: Row | None = None  # of the table, for BOD 26-04
+    cve: str = ""  # the flaw that decides
+    assumed: tuple[str, ...] = ()  # facts nobody published, taken as CISA takes them
+    listed: bool = False  # the clock starts when CISA listed the flaw, after we first saw this
+    hours: int | None = None
+
+
+def targets_for(organization) -> Targets:
     from .models import ResponseTargets
 
     targets = ResponseTargets.objects.filter(organization=organization).first()
-    return targets.days() if targets else dict(ResponseTargets.DEFAULTS)
+    return targets.days() if targets else Targets(ResponseTargets.DEFAULTS)
 
 
 def start_of(finding):
     return finding.opened_at or finding.first_seen
 
 
-def deadline(finding, targets: dict[str, int | None] | None = None):
+def _own(finding) -> list[dict]:
+    """The flaws that are this service's own, as far as anyone can tell."""
+    return [cve for cve in finding.cves or [] if cve.get("own")]
+
+
+def _clock(start: datetime, added: str) -> tuple[datetime, bool]:
+    """From when we first saw it, or from CISA's listing when that came later: being told about
+    a new danger today must not mean that you are already late."""
+    if added:
+        listed = datetime.combine(date.fromisoformat(added), time(), tzinfo=UTC)
+        if listed > start:
+            return listed, True
+    return start, False
+
+
+def _from_table(finding, start: datetime) -> Basis | None:
+    """The row of BOD 26-04 that applies: the strictest among the finding's own flaws."""
+    inputs = (finding.decision or {}).get("inputs") or {}
+    found = []
+    for cve in _own(finding):
+        assumed = []
+        automatable, total = cve.get("automatable"), cve.get("total_impact")
+        if automatable is None:
+            # CISA takes "no" when nobody assessed the flaw; for one attackers use, what we know
+            # of this kind of service is a better guess.
+            automatable = bool(cve.get("kev") and inputs.get("automatable"))
+            assumed.append("whether it can be automated")
+        if total is None:
+            total = True
+            assumed.append("that it gives full control")
+        row = get_table().row(
+            exposed=inputs.get("exposure") == "open",
+            kev=bool(cve.get("kev")),
+            automatable=automatable,
+            total_impact=total,
+        )
+        clock, listed = _clock(start, cve.get("added", ""))
+        due = clock + timedelta(days=row.days) if row.days else None
+        found.append(Basis("bod-26-04", due, clock, row, cve["id"], tuple(assumed), listed))
+    never = datetime.max.replace(tzinfo=UTC)
+    return min(
+        found, key=lambda b: (b.due or never, not b.row.triage, b.row.row, b.cve), default=None
+    )
+
+
+def basis(finding, targets: Targets | dict | None = None) -> Basis | None:
     targets = targets if targets is not None else targets_for(finding.organization)
-    days = targets.get(finding.priority)
     start = start_of(finding)
-    if days is None or start is None:
+    if start is None:
         return None
-    return start + timedelta(days=days)
+    days = targets.get(finding.priority)
+    result = Basis("priority", start + timedelta(days=days) if days else None, start)
+    if getattr(targets, "profile", "own") == "bod-26-04":
+        result = _from_table(finding, start) or result
+    hours = getattr(targets, "hours", None)
+    inputs = (finding.decision or {}).get("inputs") or {}
+    if hours and inputs.get("exposure") == "open" and inputs.get("exploitation") == "active":
+        added = [cve["added"] for cve in _own(finding) if cve.get("added")]
+        clock, listed = _clock(start, min(added, default=""))
+        due = clock + timedelta(hours=hours)
+        if result.due is None or due < result.due:
+            return Basis("hours", due, clock, row=result.row, listed=listed, hours=hours)
+    return result
+
+
+def deadline(finding, targets: Targets | dict | None = None):
+    found = basis(finding, targets)
+    return found.due if found else None
+
+
+def needs_triage(finding, targets: Targets | dict | None = None) -> bool:
+    """Whether to look for signs of an intrusion before the patch wipes them out: CISA asks for
+    it for some flaws, and the table of BOD 26-04 for the worst rows."""
+    if any(cve.get("triage") for cve in _own(finding)):
+        return True
+    found = basis(finding, targets)
+    return bool(found and found.row and found.row.triage)
 
 
 def refresh(finding, targets: dict[str, int | None] | None = None) -> None:
@@ -91,7 +191,7 @@ def state(finding, now=None) -> str:
     now = now or timezone.now()
     if now >= finding.due_at:
         return OVERDUE
-    window = finding.due_at - start_of(finding)
+    window = max(finding.due_at - start_of(finding), timedelta())
     if finding.due_at - now <= max(window * DUE_SOON_SHARE, DUE_SOON_MINIMUM):
         return DUE_SOON
     return WITHIN

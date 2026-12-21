@@ -8,6 +8,7 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 from core.audit import record
 from inventory.models import visible
 from knowledge.changes import is_recorded
+from knowledge.deadlines import get_table
 from knowledge.registry import definition
 from orgs.access import org_member_required
 from orgs.models import Membership
@@ -112,6 +113,7 @@ def finding_detail(request, finding_id):
     record("finding.viewed", request=request, organization=request.organization, target=finding)
     pending = lifecycle.pending_acceptance(finding)
     is_admin = request.membership.has_role(ADMIN)
+    targets = sla.targets_for(request.organization)
     return render(
         request,
         "remediation/finding_detail.html",
@@ -129,7 +131,11 @@ def finding_detail(request, finding_id):
                 finding,
                 visible_findings(request.organization).filter(status__in=Finding.ACTIVE_STATUSES),
             ),
-            "targets": sla.targets_for(request.organization),
+            "targets": targets,
+            "basis": sla.basis(finding, targets) if finding.due_at or finding.is_active else None,
+            "needs_triage": bool(finding.triage)
+            or (finding.is_active and sla.needs_triage(finding, targets)),
+            "triage_outcomes": services.TRIAGE_OUTCOMES,
             "pending": pending,
             "current": lifecycle.current_acceptance(finding),
             "acceptances": finding.acceptances.select_related("requested_by", "decided_by")[:10],
@@ -207,6 +213,25 @@ def finding_action(request, finding_id):
             messages.success(request, "Finding reopened, with a new deadline.")
     except ValidationError as exc:
         messages.error(request, " ".join(exc.messages))
+    return redirect("remediation:detail", request.organization.slug, finding.pk)
+
+
+@require_POST
+@org_member_required(ANALYST)
+def triage(request, finding_id):
+    finding = get_object_or_404(visible_findings(request.organization), pk=finding_id)
+    try:
+        services.record_triage(
+            finding,
+            outcome=request.POST.get("outcome", ""),
+            note=request.POST.get("note", ""),
+            user=request.user,
+            request=request,
+        )
+    except ValidationError as exc:
+        messages.error(request, " ".join(exc.messages))
+    else:
+        messages.success(request, "Recorded. It stays with this finding and its evidence.")
     return redirect("remediation:detail", request.organization.slug, finding.pk)
 
 
@@ -302,6 +327,7 @@ def response_targets(request):
             "organization": organization,
             "form": form if can_edit else None,
             "targets": sla.targets_for(organization),
+            "table": get_table(),
             "counts": deadline_counts(organization),
         },
         status=400 if request.method == "POST" else 200,

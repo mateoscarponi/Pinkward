@@ -184,18 +184,32 @@ def human_impact_for(
 
 
 def exploitation_for(
-    *, baseline: str, kev_cves: set[str], possible: int = 0, product: str = ""
+    *,
+    baseline: str,
+    kev_cves: set[str],
+    possible: int = 0,
+    product: str = "",
+    attacked: dict[str, str] | None = None,
+    demonstrated: set[str] | frozenset[str] = frozenset(),
 ) -> tuple[str, str]:
     """``kev_cves`` are the exploited flaws this service has, as far as anyone can tell, and
-    ``possible`` how many others its product had, in versions we cannot tell from this one."""
+    ``possible`` how many others its product had, in versions we cannot tell from this one.
+    ``attacked`` are flaws of this service that only another source calls exploited (the flaw and
+    who says so), and ``demonstrated`` those with a public example of an attack. Two sources that
+    say the same thing are one fact: they never add up."""
     if kev_cves:
         named = sorted(kev_cves, reverse=True)
         more = f" and {len(named) - 3} more" if len(named) > 3 else ""
         return "active", f"{', '.join(named[:3])}{more} listed in CISA's KEV catalogue."
+    if attacked:
+        cve = max(attacked)
+        return "active", f"{cve}: attackers use it, according to {attacked[cve]}."
     if possible and baseline != "active":
         flaws = "1 flaw" if possible == 1 else f"{possible} flaws"
         return "public", (
             f"CISA lists {flaws} of {product} that attackers use. We could not tell its version, "
             "so check whether yours is fixed."
         )
+    if demonstrated and baseline == "none":
+        return "public", f"There is a public example of how to attack {max(demonstrated)} (CISA)."
     return baseline, EXPLOITATION_REASON[baseline]

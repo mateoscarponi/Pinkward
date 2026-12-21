@@ -5,6 +5,8 @@ from django.db import models
 from inventory.models import Asset
 from orgs.models import Organization
 
+from . import sla
+
 
 class Finding(models.Model):
     """An exposed service matched to a fingerprint, with a priority and a plan."""
@@ -53,6 +55,11 @@ class Finding(models.Model):
         blank=True,
         help_text="For a finding opened by surface monitoring: what changed, and when it was seen.",
     )
+    triage = models.JSONField(
+        default=dict,
+        blank=True,
+        help_text="What people found when they looked for signs of an intrusion.",
+    )
     # Response deadline (the organization's target for the priority), counted from first_seen or
     # from the last time the finding was reopened.
     opened_at = models.DateTimeField(
@@ -92,6 +99,10 @@ class Finding(models.Model):
         self.overdue_since = None
 
     @property
+    def is_active(self) -> bool:
+        return self.status in self.ACTIVE_STATUSES
+
+    @property
     def time_to_remediation(self):
         if self.resolved_at is None:
             return None
@@ -105,6 +116,10 @@ class ResponseTargets(models.Model):
     (ADR 0003); Monitor has no deadline unless the organization sets one.
     """
 
+    class Profile(models.TextChoices):
+        OWN = "own", "Days by priority"
+        BOD = "bod-26-04", "CISA BOD 26-04, for problems with a known flaw (CVE)"
+
     DEFAULTS = {"immediate": 3, "urgent": 14, "planned": 60, "monitor": None}
     _days = [MinValueValidator(1), MaxValueValidator(730)]
 
@@ -115,6 +130,13 @@ class ResponseTargets(models.Model):
     urgent_days = models.PositiveSmallIntegerField(default=14, validators=_days)
     planned_days = models.PositiveSmallIntegerField(default=60, validators=_days)
     monitor_days = models.PositiveSmallIntegerField(null=True, blank=True, validators=_days)
+    profile = models.CharField(max_length=12, choices=Profile.choices, default=Profile.OWN)
+    exploited_hours = models.PositiveSmallIntegerField(
+        null=True,
+        blank=True,
+        choices=[(24, "24 hours"), (48, "48 hours"), (72, "72 hours")],
+        help_text="For what is open to the internet and attackers already use; empty for no rule.",
+    )
     updated_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
     )
@@ -126,13 +148,17 @@ class ResponseTargets(models.Model):
     def __str__(self) -> str:
         return f"Response targets of {self.organization}"
 
-    def days(self) -> dict[str, int | None]:
-        return {
-            "immediate": self.immediate_days,
-            "urgent": self.urgent_days,
-            "planned": self.planned_days,
-            "monitor": self.monitor_days,
-        }
+    def days(self) -> sla.Targets:
+        return sla.Targets(
+            {
+                "immediate": self.immediate_days,
+                "urgent": self.urgent_days,
+                "planned": self.planned_days,
+                "monitor": self.monitor_days,
+            },
+            profile=self.profile,
+            hours=self.exploited_hours,
+        )
 
 
 class RiskAcceptance(models.Model):

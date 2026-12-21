@@ -55,6 +55,8 @@ def set_targets(organization, *, days: dict[str, int | None], user, request=None
     targets.urgent_days = days["urgent"]
     targets.planned_days = days["planned"]
     targets.monitor_days = days["monitor"]
+    targets.profile = getattr(days, "profile", targets.profile)
+    targets.exploited_hours = getattr(days, "hours", targets.exploited_hours)
     targets.updated_by = user
     targets.save()
     current = targets.days()

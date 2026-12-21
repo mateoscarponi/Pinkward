@@ -1,0 +1,26 @@
+# The timelines of CISA's BOD 26-04 (R24.1), Table 1, for organizations that want to follow it.
+#
+# An order for US federal civilian agencies: anyone else may use it as a target, and following it
+# here is not legal compliance. It applies to flaws with a CVE id only. Days are calendar days;
+# "days" empty means "at the next upgrade of the system". "triage": look for signs of an intrusion
+# before the patch wipes them out.
+version: 1
+name: CISA BOD 26-04
+source: https://www.cisa.gov/news-events/directives/bod-26-04-prioritizing-security-updates-based-risk
+rows:
+  - {row: 1, exposed: true, kev: true, automatable: true, total_impact: true, days: 3, triage: true}
+  - {row: 2, exposed: true, kev: true, automatable: true, total_impact: false, days: 3, triage: false}
+  - {row: 3, exposed: true, kev: true, automatable: false, total_impact: true, days: 3, triage: true}
+  - {row: 4, exposed: true, kev: true, automatable: false, total_impact: false, days: 14, triage: false}
+  - {row: 5, exposed: true, kev: false, automatable: true, total_impact: true, days: 3, triage: false}
+  - {row: 6, exposed: true, kev: false, automatable: true, total_impact: false, days: 14, triage: false}
+  - {row: 7, exposed: true, kev: false, automatable: false, total_impact: true, days: 14, triage: false}
+  - {row: 8, exposed: true, kev: false, automatable: false, total_impact: false, days: 60, triage: false}
+  - {row: 9, exposed: false, kev: true, automatable: true, total_impact: true, days: 3, triage: true}
+  - {row: 10, exposed: false, kev: true, automatable: true, total_impact: false, days: 14, triage: false}
+  - {row: 11, exposed: false, kev: true, automatable: false, total_impact: true, days: 14, triage: false}
+  - {row: 12, exposed: false, kev: true, automatable: false, total_impact: false, days: 14, triage: false}
+  - {row: 13, exposed: false, kev: false, automatable: true, total_impact: true, days: 60, triage: false}
+  - {row: 14, exposed: false, kev: false, automatable: true, total_impact: false, days: 60, triage: false}
+  - {row: 15, exposed: false, kev: false, automatable: false, total_impact: true, days: null, triage: false}
+  - {row: 16, exposed: false, kev: false, automatable: false, total_impact: false, days: null, triage: false}

@@ -46,7 +46,9 @@ def test_fetchers_use_timeouts_and_identify_the_client(monkeypatch):
     assert all("User-Agent" in call[1] for call in calls)
 
 
-def test_task_and_command_run_both_syncs(monkeypatch):
+def test_task_and_command_run_both_syncs(monkeypatch, settings):
+    settings.EU_KEV_URL = ""
+
     def fake_kev(ask=None):
         return SyncRun.objects.create(source="kev", ok=True, records=2)
 

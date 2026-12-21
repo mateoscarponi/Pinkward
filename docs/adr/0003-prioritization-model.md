@@ -62,3 +62,11 @@ rules now raise priorities after the score is computed:
   is: the order within a priority, never points.
 - One order everywhere: priority, then EPSS, then score, then the oldest, then the database id.
 
+## Amendment (2026-12-20): more sources, the same model
+
+- *Active* now also means a flaw of the service itself that ENISA's EU KEV lists, or that CISA's
+  analysts mark as attacked in the CVE record; *public* also means that they know a public example.
+  The level is the strongest evidence; sources that agree do not add up (D24.1).
+- An organization may follow the table of BOD 26-04 for problems with a known flaw, and set 24, 48
+  or 72 hours for what is open to the internet and attackers already use. Both change deadlines
+  only, never the priority (D24.3, D24.4).

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from datetime import timedelta
 
+from django.conf import settings
 from django.utils import timezone
 
 from .models import SyncRun
@@ -22,6 +23,8 @@ def sources() -> list[dict]:
     now = timezone.now()
     result = []
     for source in SyncRun.Source:
+        if source == SyncRun.Source.EU_KEV and not settings.EU_KEV_URL:
+            continue
         limit = KEV_STALE_AFTER if source == SyncRun.Source.KEV else STALE_AFTER
         runs = SyncRun.objects.filter(source=source)
         last_ok = runs.filter(ok=True).values_list("started_at", flat=True).first()

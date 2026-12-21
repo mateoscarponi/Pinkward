@@ -10,7 +10,7 @@ published as a monthly snapshot that covers the previous month and stays frozen 
 from __future__ import annotations
 
 from collections import defaultdict
-from datetime import timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from statistics import median
 
 from django.conf import settings
@@ -42,6 +42,17 @@ def _rate_within(findings: list[Finding], days: int, now) -> float | None:
     return round(len(fixed) / len(eligible), 3)
 
 
+def _hours_since_listed(finding) -> float | None:
+    """Hours to a proven fix of a flaw attackers use. CISA gives the day of a listing, not the
+    hour, so the figure can be off by a day."""
+    added = [cve["added"] for cve in finding.cves or [] if cve.get("own") and cve.get("added")]
+    if not added or finding.verified_fixed_at is None:
+        return None
+    listed = datetime.combine(date.fromisoformat(min(added)), time(), tzinfo=UTC)
+    start = max(finding.first_seen, listed)
+    return max((finding.verified_fixed_at - start).total_seconds() / 3600, 0)
+
+
 def organization_summary(organization) -> dict:
     """Remediation figures for one organization. A fix and an accepted risk are counted apart:
     accepting a risk is a decision to live with it, never a remediation."""
@@ -51,11 +62,12 @@ def organization_summary(organization) -> dict:
     now = timezone.now()
     findings = list(
         Finding.objects.filter(organization=organization, asset__is_decoy=False).only(
-            "status", "priority", "first_seen", "resolved_at", "due_at"
+            "status", "priority", "first_seen", "resolved_at", "due_at", "verified_fixed_at", "cves"
         )
     )
     resolved = [f for f in findings if f.status == Finding.Status.RESOLVED and f.resolved_at]
     ttr = [_days(f.resolved_at - f.first_seen) for f in resolved]
+    listed = [hours for hours in (_hours_since_listed(f) for f in resolved) if hours is not None]
     judged = [met for met in (sla.met(f) for f in resolved) if met is not None]
     acceptances = RiskAcceptance.objects.filter(
         finding__organization=organization,
@@ -103,6 +115,9 @@ def organization_summary(organization) -> dict:
         ),
         "resolved": len(resolved),
         "median_days_to_remediate": round(median(ttr), 1) if ttr else None,
+        # From CISA's listing (or from when we first saw it, if later) to a retest that proved it.
+        "median_hours_listed_to_verified": round(median(listed)) if listed else None,
+        "listed_and_verified": len(listed),
         "fixed_within_target": round(sum(judged) / len(judged), 3) if judged else None,
         "accepted": sum(1 for f in findings if f.status == Finding.Status.ACCEPTED),
         "median_days_to_accept": round(median(tta), 1) if tta else None,

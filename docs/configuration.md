@@ -31,6 +31,10 @@ request, about nothing you run). When a new entry is about something in your inv
 page says so and the organization's administrators get an e-mail. `KEV_ALERT_EMAILS=false` turns the
 e-mails off; the notice on the home page stays.
 
+Once a day it also reads the list that ENISA, the EU's cybersecurity agency, keeps of flaws attackers
+use. Both lists are free and need no key, and each is fetched whole, so neither agency learns what
+you run. `EU_KEV_URL=` (empty) turns the second one off.
+
 ## Remediation assistant
 
 The remediation assistant is off until an administrator turns it on for an organization, on the

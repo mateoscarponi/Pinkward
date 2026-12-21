@@ -3,6 +3,7 @@ from django.core import checks
 from .changes import load_changes
 from .combinations import load_rules
 from .controls import load as load_controls
+from .deadlines import load as load_deadlines
 from .lookalikes import load as load_lookalikes
 from .mail_senders import load as load_mail_senders
 from .networks import load as load_networks
@@ -15,7 +16,7 @@ from .vendor_access import load as load_vendor_access
 def knowledge_base_is_valid(app_configs=None, **kwargs):
     """Fail ``manage.py check`` (and CI) on an invalid fingerprint, change type, rule, the
     look-alike data, the network ownership data, the catalog of mail services, a compliance
-    framework or the vendor access methods."""
+    framework, the vendor access methods or the table of deadlines."""
     errors = []
     try:
         load_directory()
@@ -49,4 +50,8 @@ def knowledge_base_is_valid(app_configs=None, **kwargs):
         load_vendor_access()
     except (SchemaError, OSError) as exc:
         errors.append(checks.Error(f"Invalid vendor access methods: {exc}", id="knowledge.E008"))
+    try:
+        load_deadlines()
+    except (SchemaError, OSError) as exc:
+        errors.append(checks.Error(f"Invalid deadlines: {exc}", id="knowledge.E009"))
     return errors

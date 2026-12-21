@@ -2,6 +2,7 @@ from django import forms
 
 from .lifecycle import MAX_ACCEPTANCE_DAYS, MIN_REASON
 from .models import ResponseTargets
+from .sla import Targets
 
 
 class FindingActionForm(forms.Form):
@@ -34,13 +35,25 @@ class AcceptanceDecisionForm(forms.Form):
 class ResponseTargetsForm(forms.ModelForm):
     class Meta:
         model = ResponseTargets
-        fields = ["immediate_days", "urgent_days", "planned_days", "monitor_days"]
+        fields = [
+            "immediate_days",
+            "urgent_days",
+            "planned_days",
+            "monitor_days",
+            "exploited_hours",
+            "profile",
+        ]
         labels = {
             "immediate_days": "Immediate (days)",
             "urgent_days": "Urgent (days)",
             "planned_days": "Planned (days)",
             "monitor_days": "Monitor (days, empty for no deadline)",
+            "exploited_hours": "Open to the internet and already used by attackers",
+            "profile": "Which rule sets the deadline",
         }
+
+    def clean_profile(self):
+        return self.cleaned_data["profile"] or self.instance.profile
 
     def clean(self):
         cleaned = super().clean()
@@ -55,11 +68,20 @@ class ResponseTargetsForm(forms.ModelForm):
             )
         return cleaned
 
-    def days(self) -> dict[str, int | None]:
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["profile"].required = False
+        self.fields["exploited_hours"].choices = [
+            ("", "No shorter rule"),
+            *ResponseTargets._meta.get_field("exploited_hours").choices,
+        ]
+
+    def days(self) -> Targets:
         data = self.cleaned_data
-        return {
+        days = {
             "immediate": data["immediate_days"],
             "urgent": data["urgent_days"],
             "planned": data["planned_days"],
             "monitor": data["monitor_days"],
         }
+        return Targets(days, profile=data["profile"], hours=data["exploited_hours"])

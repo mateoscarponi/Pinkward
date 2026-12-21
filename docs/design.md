@@ -83,6 +83,9 @@ attack path map's, is the platform's own and is pinned by its hash (ADR 0017).
 | `lookalikes` | Domains that imitate the verified ones: certificate logs, public DNS, findings, takedown requests | 17 |
 | `brandaudit` | Addresses and phone numbers that AI assistants give as the organization's, read from pasted answers | 27 |
 | `packages` | Names in uploaded dependency files, compared with the whole public lists of PyPI and npm | 30 |
+| `disclosure` | The `security.txt` file and policy an organization publishes, and the reports people send it, written down by hand | 29 |
+| `leaks` | Breaches of other companies that hold the organization's addresses: counts written down by hand, no address kept | 37 |
+| `accounts` | The second step at sign-in, recovery codes and optional single sign-on | 31 |
 | `networks` | The organization's networks from registry and routing records, and their proof by registry record and reverse DNS | 18 |
 | `dmarc` | DMARC aggregate reports from uploads or a mailbox, who sends mail in the domain's name, the guided path to `p=reject`, findings | 19 |
 | `assistant` | Plain-language drafts of a finding and its fix from the knowledge base, with citations, checks, redaction and interchangeable providers | 20 |

@@ -245,7 +245,7 @@ form div:has(> input[type="checkbox"]) > label { margin: 0; flex: 1; font-weight
 form div:has(> input[type="checkbox"]) > .helptext { flex-basis: 100%; padding-left: 26px; }
 form .helptext { margin: -2px 0 6px; }
 form button[type="submit"]:last-child, form > .button:last-child { margin-top: 16px; }
-.inline-form button.link-button[type="submit"]:last-child { margin-top: 0; }
+.inline-form button.link-button[type="submit"]:last-child, .local-switch button[type="submit"]:last-child { margin-top: 0; }
 .form-card button[type="submit"] { margin-top: 18px; }
 .narrow { max-width: 30rem; }
 .form-errors, .errorlist { color: var(--red); font-size: 13px; }
@@ -257,7 +257,7 @@ form button[type="submit"]:last-child, form > .button:last-child { margin-top: 1
 
 /* Cards, tiles and panels ---------------------------------------------------------------------- */
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; }
-.card > h2:first-child, .card > h3:first-child { margin-top: 0; }
+.card > h2:first-child, .card > h3:first-child, .card > input[type="hidden"]:first-child + h2 { margin-top: 0; }
 .card + .card { margin-top: 12px; }
 .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
 .grid-2 { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }

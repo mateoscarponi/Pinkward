@@ -142,6 +142,7 @@ flowchart LR
 | Identifiability | Cloud resource names and the `Name` tag can contain people's names | Only identifiers, the `Name` tag, regions, addresses and settings are kept, for the organization's members; no other tag, object or log is read; only the latest check keeps its list of resources |
 | Identifiability | Messages from trackers name the person who closed or reopened a ticket | Only a user name is kept, for the organization's members; messages are deleted after `INTEGRATION_EVENT_RETENTION_DAYS` (180) |
 | Disclosure | Tickets carry finding details into a tracker or chat that more people read | The administrator picks the destination and the level of detail: *brief* sends only the title, priority, deadline and a link back, with no address, reasons or plan, for channels many people read; chat hears only news |
+| Disclosure | The public list of breaches could learn whose domain is looked at | The whole list is fetched, the same for everyone; people look up their own domain themselves and only counts are written down, never an address |
 | Linkability | Combining aggregates over time | Monthly granularity; suppression below k = 10 |
 | Disclosure | Medical servers could leak patient data | No images or patient metadata are ever stored or displayed |
 | Unawareness | Organizations unaware their data feed statistics | Public statistics are opt-in per organization |

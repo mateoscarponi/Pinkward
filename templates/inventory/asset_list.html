@@ -19,7 +19,7 @@
           <tr>
             <td><a class="row-link" href="{% url 'inventory:asset' organization.slug asset.pk %}"><code>{{ asset.endpoint }}</code></a></td>
             <td>{% if asset.fingerprint_id %}{{ asset.fingerprint_id }}{% else %}<span class="muted">Unclassified</span>{% endif %}{% if asset.is_decoy %} <span class="badge badge-monitor">Decoy</span>{% endif %}</td>
-            <td>{{ asset.vendor }} {{ asset.product }} {{ asset.version }}</td>
+            <td>{% if asset.vendor != asset.product %}{{ asset.vendor }} {% endif %}{{ asset.product }} {{ asset.version }}</td>
             <td>{% if asset.support.state == "unknown" %}<span class="muted">Not known</span>{% else %}<span class="badge badge-{{ asset.support.tone }}">{{ asset.support.label }}</span>{% if asset.support.ends %} <span class="nowrap">{{ asset.support.ends|date:"Y-m-d" }}</span>{% endif %}{% endif %}</td>
             <td class="nowrap">{{ asset.last_seen|date:"Y-m-d" }}</td>
           </tr>

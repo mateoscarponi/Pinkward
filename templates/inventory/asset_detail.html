@@ -6,7 +6,7 @@
     <p class="eyebrow"><a href="{% url 'inventory:assets' organization.slug %}">Exposed services</a></p>
     <h1><code>{{ asset.endpoint }}</code></h1>
     <p class="meta">
-      {% if asset.vendor or asset.product %}<span>{{ asset.vendor }} {{ asset.product }} {{ asset.version }}</span>{% endif %}
+      {% if asset.vendor or asset.product %}<span>{% if asset.vendor != asset.product %}{{ asset.vendor }} {% endif %}{{ asset.product }} {{ asset.version }}</span>{% endif %}
       {% if asset.hostname %}<span>{{ asset.hostname }}</span>{% endif %}
       <span>Seen {{ asset.first_seen|date:"Y-m-d" }} to {{ asset.last_seen|date:"Y-m-d" }}</span>
       {% if asset.is_decoy %}<span class="badge badge-monitor">Decoy</span>{% endif %}
@@ -59,7 +59,7 @@
         <tr>
           <td class="nowrap">{{ observation.observed_at|date:"Y-m-d H:i" }}</td>
           <td>{{ observation.source }}</td>
-          <td>{{ observation.protocol }} {{ observation.vendor }} {{ observation.product }} {{ observation.version }}</td>
+          <td>{{ observation.protocol }} {% if observation.vendor != observation.product %}{{ observation.vendor }} {% endif %}{{ observation.product }} {{ observation.version }}</td>
           <td><code>{{ observation.banner_excerpt|default:"—" }}</code></td>
         </tr>
       {% empty %}

@@ -94,6 +94,12 @@ key, and no registry is asked about one name, so none learns what you use.
 | `PYPI_NAMES_URL`, `NPM_NAMES_URL` | Every name in the registry | Whether a name exists is *not known* |
 | `PYPI_POPULAR_URL`, `NPM_POPULAR_URL` | The most downloaded packages | Mistyped names are not looked for |
 
+## Proving that a domain is yours
+
+`OWNERSHIP_RESOLVERS` lists the public DNS servers asked for the proof, separated by commas
+(`9.9.9.9,1.1.1.1,8.8.8.8`). At least two must answer and all that answer must agree, so name two
+or more run by different companies.
+
 ## Remediation assistant
 
 The remediation assistant is off until an administrator turns it on for an organization, on the

@@ -440,7 +440,7 @@ Checked on 2026-12-20 against the publishers' pages and the live feed.
 | R19.4 | [Model Context Protocol: Authorization](https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization) | Model Context Protocol | 2025-11-25 | V | Authorization is optional. A protected server answers a request without a token with 401 and says where its authorization server is. |
 
 **Design decisions.**
-- `D19.1` One catalogue (`knowledge/products.yaml`) knows every name a product goes by, and links the entries of KEV to the products an organization runs. A test lists the entries of the makers it follows that no product claims, so that a new spelling cannot hide a flaw (R19.1).
+- `D19.1` One catalogue (`knowledge/products.yaml`) knows every name a product goes by, and links the entries of KEV to the products an organization runs. An entry spelled in a way no product knows is not matched, so the spellings are reviewed with each update of the catalogue (R19.1).
 - `D19.2` A version is compared only when it can be: the answer is *affected*, *fixed* or *unknown*, and unknown is said. A flaw of a product whose version is unknown counts as a public method, not as proof that the service is being attacked (R19.1, R19.3).
 - `D19.3` CVE records are fetched for the whole catalogue of products, never for what one organization runs, so that no request says what is installed there (R19.3).
 - `D19.4` AI services are recognised with GET requests only. No prompt is sent, no model or tool is run or listed by name, and what is kept is the product, its version and whether it asked for a login (R19.2, R19.4).

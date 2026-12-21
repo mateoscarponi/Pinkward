@@ -30,6 +30,7 @@ CONFIRMED_AT = {
     key_for("new-host"): "discovery",
     key_for("name-servers-changed"): "discovery",
     key_for("mail-servers-changed"): "discovery",
+    key_for("certificate-new-issuer"): "discovery",
 }
 
 
@@ -76,6 +77,9 @@ def open_for(organization, change: Change, *, when, snapshot_id=None) -> str | N
         },
     )
     outcome = "opened" if created else "updated"
+    if change.kind == "issuer_added" and finding.status in Finding.ACTIVE_STATUSES:
+        # Certificates of an earlier photo that nobody confirmed yet stay in the finding.
+        change.after = list(dict.fromkeys([*(finding.change.get("after") or []), *change.after]))
     if not created and finding.status == Finding.Status.RESOLVED:
         finding.mark_reopened(when)
         outcome = "reopened"

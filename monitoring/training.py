@@ -14,7 +14,7 @@ from django.utils import timezone
 
 from inventory import discovery, training
 from inventory.models import DiscoveryRun
-from posture import checks
+from posture import certificates, checks
 from posture import services as posture
 from scopes.models import Scope
 
@@ -28,6 +28,7 @@ def _discover(organization, scope, user, *, today: bool, when) -> None:
     discovery.store(organization, run, found)
     DiscoveryRun.objects.filter(pk=run.pk).update(started_at=when, finished_at=when)
     run.refresh_from_db()
+    certificates.store_logged(organization, scope, found.certificates)
     services.record_discovery(run, found, taken_at=when)
 
 

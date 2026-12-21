@@ -82,22 +82,13 @@ def own_domains(organization) -> set[str]:
     )
 
 
-def _time(value) -> datetime | None:
-    """A crt.sh time (``2026-12-01T10:00:00``, UTC), or None."""
-    try:
-        moment = datetime.fromisoformat(str(value))
-    except (TypeError, ValueError):
-        return None
-    return moment if moment.tzinfo else moment.replace(tzinfo=UTC)
-
-
 def read_answer(entries, brand: Brand, *, scope_id, own, data, seen: dict[str, Seen]) -> int:
     """Classify every name of a certificate-log answer. Returns how many names were read."""
     read = 0
     for entry in entries[:MAX_ENTRIES] if isinstance(entries, list) else []:
         if not isinstance(entry, dict):
             continue
-        not_before = _time(entry.get("not_before"))
+        not_before = discovery.ct_time(entry.get("not_before"))
         certificate = str(entry.get("id", ""))[:40]
         raw_names = {line.strip() for line in str(entry.get("name_value", "")).splitlines()}
         raw_names.add(str(entry.get("common_name", "")).strip())

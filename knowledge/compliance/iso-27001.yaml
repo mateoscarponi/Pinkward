@@ -93,7 +93,7 @@ controls:
     evidence: [data-store, "change:cloud-database-public"]
   - id: A.8.24
     title: Use encryption and manage keys under defined rules
-    evidence: ["check:tls", "check:caa", "check:mta_sts", "change:certificate-expiring"]
+    evidence: ["check:tls", "check:caa", "check:mta_sts", "change:certificate-expiring", "change:certificate-new-issuer"]
   - id: A.8.26
     title: Set security requirements for applications
     evidence: ["check:headers"]

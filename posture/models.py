@@ -2,6 +2,7 @@ from django.db import models
 
 from inventory.models import Asset
 from orgs.models import Organization
+from scopes.models import Scope
 
 
 class CheckResult(models.Model):
@@ -46,3 +47,33 @@ class CheckResult(models.Model):
         from .checks import SOURCES
 
         return SOURCES.get(self.definition.source, "") if self.definition else ""
+
+
+class Certificate(models.Model):
+    """A current certificate for the organization's own names, from the public logs or a server."""
+
+    organization = models.ForeignKey(
+        Organization, on_delete=models.CASCADE, related_name="certificates"
+    )
+    scope = models.ForeignKey(Scope, on_delete=models.CASCADE, related_name="certificates")
+    issuer = models.CharField(max_length=120)  # the company
+    serial = models.CharField(max_length=80)
+    names = models.JSONField(default=list)  # only those under the scope; a wildcard without "*."
+    not_before = models.DateTimeField()
+    not_after = models.DateTimeField()
+
+    class Meta:
+        ordering = ["not_after"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["organization", "issuer", "serial"], name="unique_certificate"
+            )
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.issuer} {self.serial[:12]}"
+
+    @property
+    def lifetime(self) -> int:
+        """Days, rounded: some companies take a second off the last one."""
+        return round((self.not_after - self.not_before).total_seconds() / 86400)

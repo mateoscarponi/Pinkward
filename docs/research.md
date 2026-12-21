@@ -755,6 +755,25 @@ Checked on 2026-12-20 against the publishers' pages; the list was downloaded and
 - `D44.6` Every AS that announces a block is kept. If one of them is a shared provider, the block counts as shared, and if one is not authorized, the route is shown as against the authorization.
 - `D44.7` The route is a daily look at the one that carries the first address of each verified network. It is no alarm for a hijack that lasts minutes, and opens no finding.
 
+## 45. Certificates that last less, and who issues them
+
+Checked on 2026-12-20 against the publishers' pages.
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R45.1 | [Baseline Requirements](https://raw.githubusercontent.com/cabforum/servercert/main/docs/BR.md), section 6.3.2, and [ballot SC-081v3](https://cabforum.org/2025/04/11/ballot-sc081v3-introduce-schedule-of-reducing-validity-and-data-reuse-periods/) | CA/Browser Forum | read 2026-12-20; 2025-04-11 | V | Longest certificate by day of issue: 398 days, 200 from 2026-03-15, 100 from 2027-03-15, 47 from 2029-03-15. |
+| R45.2 | [How It Works](https://letsencrypt.org/how-it-works/) and [From 90 to 45](https://letsencrypt.org/2025/12/02/from-90-to-45) | Let's Encrypt | read 2026-12-20; 2025-12-02 | V | Certificates are made to be obtained by a program without human help; they last 90 days, 64 from 2027-02-10 and 45 from 2028-02-16. |
+| R45.3 | [Managed certificate renewal](https://docs.aws.amazon.com/acm/latest/userguide/managed-renewal.html) and [Public CA](https://cloud.google.com/certificate-manager/docs/public-ca) | Amazon; Google | read 2026-12-20 | V | Both renew, or are made to be renewed, by themselves. |
+| R45.4 | [ssl](https://docs.python.org/3/library/ssl.html) | Python | read 2026-12-20 | V | `SSLSocket.group()`, the key exchange a connection used, exists only from Python 3.15. |
+
+**Design decisions.**
+- `D45.1` The certificates come from the logs discovery already reads and from the TLS check. Nobody new is asked, and only names under a proven domain are kept.
+- `D45.2` How a certificate is renewed is a guess, said as one: automatic for three companies whose certificates are made for it (R45.2, R45.3), by hand past 100 days, and *not known* otherwise. It is a page and not a check, so a guess never moves the score.
+- `D45.3` The first certificates of a domain are a baseline. After that, a company never seen for a name is an alert, or for a new name only if it is new to the whole domain. The photos remember every company, also after its certificates ended.
+- `D45.4` The logs are read once a week, so the alert is days late at worst. It is a reason to ask, not proof of an attack.
+- `D45.5` Whether a server offers a key exchange that resists quantum computers is left out: the Python versions in use cannot tell (R45.4), and a hand-made probe nobody tested against real servers would guess.
+- `D45.6` The TLS check stays with the other settings checks, outside the guard for tests: like them it runs only on confirmed names in a verified scope and connects only to the public address it checked. The guard needs signed rules of engagement and a test run, so moving it there would stop the daily check of every organization that signed none.
+
 ## Glossary
 
 | Term | Meaning |

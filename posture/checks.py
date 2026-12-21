@@ -812,7 +812,10 @@ def check_tls(hostname: str, probe, now: datetime) -> Result:
         "weak_ciphers": list(info.weak_ciphers),
         "forward_secrecy": info.forward_secrecy,
         "unchecked_ciphers": list(info.unchecked_ciphers),
+        "not_before": info.not_before.isoformat() if info.not_before else "",
         "not_after": info.not_after.isoformat() if info.not_after else "",
+        "issuer": info.issuer[:120],
+        "serial": info.serial[:80],
     }
     forbidden = {name for name, _ in netsafe.FORBIDDEN_CIPHERS}
     broken = [name for name in info.weak_ciphers if name in forbidden]

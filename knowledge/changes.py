@@ -42,6 +42,7 @@ TYPES = (
     "name-servers-changed",
     "mail-servers-changed",
     "certificate-expiring",
+    "certificate-new-issuer",
     "check-regressed",
     "not-in-inventory",
     "lookalike-domain",

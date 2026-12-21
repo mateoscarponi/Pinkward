@@ -51,6 +51,9 @@ decision record where there is one; [`design.md`](design.md) describes the archi
 - **Checks the basics every company needs.** Mail authentication (SPF, DKIM, DMARC, MTA-STS),
   TLS versions, cipher suites and certificates, web security headers, `security.txt`, DNSSEC and aliases that point nowhere, each with a
   plain-language result and the first fix.
+- **Keeps a list of your certificates.** Who issued each one, when it ends, which server shows it
+  and whether it looks renewed by hand, next to the calendar that will cut them to 100 days in 2027
+  and 47 in 2029. When a company that never issued one for a name of yours does so, you are told.
 - **Shows who sends mail in your name.** DMARC is the DNS record that tells mail receivers what
   to do with mail that claims to come from your domain but fails its checks, and where to send a
   daily report about it. Upload those reports (or let Pinkward read the mailbox they arrive in)

@@ -37,6 +37,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Certificates: a page with every current certificate of your names, a guess of which are renewed by
+  hand and the shorter lifetimes to come. A certificate from a company never seen for that name
+  opens a finding.
 - Domain and routing control: two new settings checks (is the domain locked against being moved, do
   its name servers exist and are they enough), every network that announces a block instead of only
   the first, and whether the route of each verified network is authorized (RPKI). The last one is

@@ -459,6 +459,20 @@ Checked on 2026-12-20 against the publishers' pages.
 - `D20.1` A DNS proof needs two or more resolvers that agree, and no alias to another zone (R20.1, R20.3).
 - `D20.2` A proof is a fact about today: it is checked again every day and closes within days when it is gone (R20.2).
 
+## 21. Files left on a web site
+
+Checked on 2026-12-20 against the publishers' pages.
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R21.1 | [Leaked Environment Variables Allow Large-Scale Extortion Operation in Cloud Environments](https://unit42.paloaltonetworks.com/large-scale-cloud-extortion-operation/) | Palo Alto Networks, Unit 42 | 2024-08-15 | V | Attackers asked web sites for `/.env`, took cloud keys from the answers, and copied and held the owners' data to ransom. |
+| R21.2 | [EmeraldWhale](https://www.sysdig.com/blog/emeraldwhale) | Sysdig | 2024-10-30 | V | A campaign that collected published `.git` folders to steal the passwords and tokens inside. |
+| R21.3 | [4,500 of the Top 1 Million Websites Leaked Source Code, Secrets](https://trufflesecurity.com/blog/4500-of-the-top-1-million-websites-leaked-source-code-secrets) | Truffle Security | 2023 | V | A server may refuse the `.git` folder and still give the files in it, so a check asks for a file. |
+
+**Design decisions.**
+- `D21.1` The list of paths is short and fixed. There are no word lists, no names derived from the host, and nothing is followed further (R21.3).
+- `D21.2` A file is recognised by its first bytes, which are never stored or shown; a secret found is never tried.
+
 ---
 
 ## Glossary

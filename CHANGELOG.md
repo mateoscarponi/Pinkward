@@ -23,6 +23,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Security
 
+- Level 2 looks for eleven files that should never be on a web site: settings files, the `.git`
+  folder, backups, debug pages. It keeps the fact that they answer, never what they say, and
+  tells apart sites that answer "yes" to any address.
 - Ownership is proven with several DNS resolvers that must agree, refuses an alias to somebody
   else's zone, says whether your DNS is signed, and is checked again every day: a domain that
   changed hands stops being testable within three days instead of up to 83.

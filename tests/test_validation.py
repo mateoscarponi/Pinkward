@@ -673,16 +673,18 @@ def test_level2_checks_report_both_outcomes(org_setup, network):
     services[(ip, 9200)] = lambda: FakeSocket(http(body=b'{"cluster_name": "logs"}'))
     services[(ip, 2375)] = lambda: FakeSocket(http(body=b'{"ApiVersion": "1.45"}'))
     services[(ip, 80)] = lambda: FakeSocket(http(body=b"ref: refs/heads/main\n"))
+    check_git_exposed = probes.CHECKS_BY_FINGERPRINT["published-secrets"][0]
     assert probes.check_elasticsearch_open(guard, ip, 9200).protocol == "elasticsearch"
     assert probes.check_docker_api_open(guard, ip, 2375).issue
-    assert probes.check_git_exposed(guard, ip, 80).issue
+    # The same answer to any address is a quirk of the site, not a published folder.
+    assert "any address" in check_git_exposed(guard, ip, 80).detail
     assert not probes.check_directory_listing(guard, ip, 80).issue
     services[(ip, 9200)] = lambda: FakeSocket(http(401))
     services[(ip, 2375)] = lambda: FakeSocket(http(404))
     services[(ip, 80)] = lambda: FakeSocket(http(404))
     assert not probes.check_elasticsearch_open(guard, ip, 9200).issue
     assert not probes.check_docker_api_open(guard, ip, 2375).issue
-    assert not probes.check_git_exposed(guard, ip, 80).issue
+    assert not check_git_exposed(guard, ip, 80).issue
     assert probes.check_redis_open(guard, ip, 6380) is None  # closed port
     del services[(ip, 80)]
     assert probes.check_directory_listing(guard, ip, 80) is None

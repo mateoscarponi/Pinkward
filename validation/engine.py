@@ -203,6 +203,20 @@ def _ask_products(step, guard, ip, port, seen, *, hostname="") -> Row | None:
     return None
 
 
+def _issues(run, step, checks, guard, ip, port, hostname="") -> list[Row]:
+    """Run the checks; one row per kind of problem, saying everything that was found."""
+    found: dict[str, list[str]] = {}
+    for check in checks:
+        outcome = step(check, guard, ip, port, hostname)
+        if outcome and outcome.issue:
+            run.issues_found += 1
+            found.setdefault(outcome.protocol, []).append(outcome.detail)
+    return [
+        _row(ip, port, hostname=hostname, protocol=problem, banner=clean_text(" ".join(said), 256))
+        for problem, said in found.items()
+    ]
+
+
 def _execute(run: TestRun, guard: EgressGuard, sleep) -> list[Row]:
     level = run.level
     rows: list[Row] = []
@@ -245,11 +259,7 @@ def _execute(run: TestRun, guard: EgressGuard, sleep) -> list[Row]:
                 checks = (*checks, *probes.PORT_CHECKS.get(port, ()))
                 if level >= Level.SIMULATION and port in WEB_PORTS:
                     checks = (*checks, probes.check_admin_panels)
-                for check in checks:
-                    outcome = step(check, guard, ip, port)
-                    if outcome and outcome.issue:
-                        run.issues_found += 1
-                        rows.append(_row(ip, port, protocol=outcome.protocol))
+                rows += _issues(run, step, checks, guard, ip, port)
 
     if level >= Level.NON_INTRUSIVE:
         web_checks = (*probes.WEB_CHECKS, *probes.PORT_CHECKS[443])
@@ -262,11 +272,7 @@ def _execute(run: TestRun, guard: EgressGuard, sleep) -> list[Row]:
                 product = _ask_products(step, guard, ip, 443, seen, hostname=hostname)
                 if product:
                     rows.append(product)
-            for check in web_checks:
-                outcome = step(check, guard, ip, 443, hostname)
-                if outcome and outcome.issue:
-                    run.issues_found += 1
-                    rows.append(_row(ip, 443, hostname=hostname, protocol=outcome.protocol))
+            rows += _issues(run, step, web_checks, guard, ip, 443, hostname)
     elif web:
         for hostname, ip in web:
             seen = step(probes.identify, guard, ip, 443, hostname)

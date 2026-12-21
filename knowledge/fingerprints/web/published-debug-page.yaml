@@ -1,0 +1,37 @@
+id: published-debug-page
+name: Debug page or file list left on a web site
+pack: web
+summary: >
+  A test page or a hidden file tells anyone the software versions, folders and file names of the
+  server. It is not a way in by itself; it saves an attacker the search for one.
+match:
+  transports: [tcp]
+  ports: [80, 443, 8080, 8443]
+  iana_registered: false
+  port_only: false
+  protocols: [published-debug-page]
+authentication: none
+automatable: true
+exploitation:
+  level: none
+  evidence: []
+human_impact: low
+attack:
+  techniques: [T1592.002]
+  mitigations: [M1042]
+remediation:
+  - title: Stop exposing the page to the internet
+    detail: >
+      Delete it. If someone needs it to look into a problem, put it back only for that time and
+      behind a login.
+  - title: Check what else was copied with it
+    detail: >
+      A test page or a .DS_Store file means a working folder was copied to the server as it was.
+      Look for backups and settings files beside it.
+  - title: Refuse hidden files at the server
+    detail: >
+      Have the web server refuse any name that starts with a dot, except .well-known, so the next
+      copy cannot publish one by mistake.
+references:
+  - title: "PHP manual: phpinfo"
+    url: https://www.php.net/manual/en/function.phpinfo.php

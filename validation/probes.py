@@ -20,6 +20,7 @@ from django.conf import settings
 from inventory.importers import clean_text
 from knowledge import signs
 
+from . import files
 from .egress import EgressDenied, EgressGuard
 from .models import Level, Probe
 
@@ -230,18 +231,40 @@ def check_directory_listing(guard, ip, port, hostname=""):
     return _http_check(guard, ip, port, hostname, "/", test, "http-directory-listing")
 
 
-def check_git_exposed(guard, ip, port, hostname=""):
-    def test(response):
-        if response.status == 200 and response.body.startswith(b"ref: "):
-            return Outcome(
-                True,
-                "The .git folder is published: anyone can download the source and its history.",
-                protocol="directory-listing",
-                evidence={"path": "/.git/HEAD"},
-            )
-        return Outcome(False, "The .git folder is not published.")
+def _file_check(item: files.Forgotten):
+    """One request for one file that should not be there; a second one only when it answers."""
 
-    return _http_check(guard, ip, port, hostname, "/.git/HEAD", test, "http-git-exposed")
+    def ask(guard, ip, port, hostname, path):
+        response = http_request(
+            guard,
+            ip,
+            port,
+            hostname=hostname,
+            path=path,
+            level=Level.NON_INTRUSIVE,
+            action="http-forgotten-file",
+            headers={"Range": f"bytes=0-{files.FIRST_BYTES - 1}"},
+        )
+        return None if response.status == 0 or response.status >= 500 else response
+
+    def check(guard, ip, port, hostname=""):
+        try:
+            response = ask(guard, ip, port, hostname, item.path)
+            if response is None:
+                return None
+            if not item.is_in(response):
+                return Outcome(False, f"{item.path} is not published.")
+            anything = ask(guard, ip, port, hostname, files.impossible_name(item.path))
+        except (OSError, ssl.SSLError):
+            return None
+        if anything is None:
+            return None
+        if item.is_in(anything):
+            return Outcome(False, "The site gives the same answer to any address.")
+        return Outcome(True, f"Anyone can download {item.what}.", protocol=item.problem)
+
+    check.__name__ = f"check_file{re.sub('[^a-z]+', '_', item.path.lower())}"
+    return check
 
 
 def check_elasticsearch_open(guard, ip, port, hostname=""):
@@ -453,8 +476,11 @@ def check_admin_panels(guard, ip, port, hostname=""):
 
 
 # Checks keyed by fingerprint: each runs only against services classified (or listening) there.
+FILE_CHECKS = tuple((item, _file_check(item)) for item in files.FILES)
 CHECKS_BY_FINGERPRINT = {
-    "directory-listing": (check_directory_listing, check_git_exposed),
+    "directory-listing": (check_directory_listing,),
+    "published-secrets": tuple(c for i, c in FILE_CHECKS if i.problem == files.SECRETS),
+    "published-debug-page": tuple(c for i, c in FILE_CHECKS if i.problem == files.DEBUG),
     "elasticsearch": (check_elasticsearch_open,),
     "docker-engine-api": (check_docker_api_open,),
     "redis": (check_redis_open,),
@@ -467,7 +493,7 @@ CHECKS_BY_FINGERPRINT = {
     "managed-file-transfer": (_product_check("managed-file-transfer"),),
     "exposed-business-server": (_product_check("business-server"),),
 }
-WEB_CHECKS = (check_directory_listing, check_git_exposed)
+WEB_CHECKS = (check_directory_listing, *(check for _, check in FILE_CHECKS))
 # Services that share their port with ordinary web sites, asked only on their usual ports.
 PORT_CHECKS = {
     443: (check_mcp_open, check_registry_open),

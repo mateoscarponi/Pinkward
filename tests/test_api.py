@@ -242,9 +242,17 @@ def test_use_is_in_the_activity_record_once_a_day(client, org):
     assert audit_chain.verify(audit_chain.chain_for(org.pk)).ok
 
 
-@pytest.mark.parametrize("bad", [{"days": 0}, {"days": 91}, {"permissions": ["read:*"]}])
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {"days": 0},
+        {"days": 91},
+        {"permissions": ["read:*"]},
+        {"permissions": ["read:summary", "guard:check"]},
+    ],
+)
 def test_no_pass_without_an_end_or_with_an_invented_permission(org, bad):
-    with pytest.raises(ValueError, match="needs an end"):
+    with pytest.raises(ValueError, match=r"needs an end|reads nothing"):
         issue(org, **bad)
 
 
@@ -445,7 +453,13 @@ def test_an_administrator_makes_a_pass_sees_it_once_and_ends_it(client, org):
 
 @pytest.mark.parametrize(
     "change",
-    [{"understood": ""}, {"permissions": []}, {"permissions": ["all"]}, {"days": "365"}],
+    [
+        {"understood": ""},
+        {"permissions": []},
+        {"permissions": ["all"]},
+        {"permissions": ["read:summary", "guard:check"]},
+        {"days": "365"},
+    ],
 )
 def test_the_form_refuses(client, org, change):
     client.force_login(org.admin)
@@ -524,12 +538,15 @@ def test_an_ai_program_reads_through_it(client, org):
 
 
 def test_the_tools_only_read_and_match_the_api(client):
-    described = client.get("/api/v1/openapi.json").json()["paths"]
+    described_all = client.get("/api/v1/openapi.json").json()
+    described = described_all["paths"]
     for tool in pinkward_mcp.TOOLS:
         assert tool["annotations"]["readOnlyHint"]
         path = "/" + pinkward_mcp._PATHS[tool["name"]].replace("{id}", "{finding_id}")
         (operation,) = described[path].values()
         known = {p["name"]: p["schema"] for p in operation.get("parameters", [])}
+        if "requestBody" in operation:
+            known = described_all["components"]["schemas"]["Question"]["properties"]
         for name, rule in tool["inputSchema"]["properties"].items():
             real = known["finding_id" if name == "id" else name]
             assert rule["type"] == real["type"]

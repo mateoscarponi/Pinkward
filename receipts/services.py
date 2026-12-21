@@ -7,7 +7,6 @@ and only if both are still as they were written.
 
 from __future__ import annotations
 
-import base64
 import json
 import uuid
 from datetime import UTC
@@ -191,21 +190,6 @@ def content(finding: Finding, proof: Proof, *, reference, show_system: bool, now
     }
 
 
-def _envelope(said: dict) -> str:
-    payload = signatures.canonical(said)
-    keyid, signature = signatures.sign(check_receipt.PAYLOAD_TYPE, payload)
-    return json.dumps(
-        {
-            "payloadType": check_receipt.PAYLOAD_TYPE,
-            "payload": base64.b64encode(payload).decode("ascii"),
-            "signatures": [
-                {"keyid": keyid, "sig": base64.b64encode(signature).decode("ascii")},
-            ],
-        },
-        indent=2,
-    )
-
-
 @transaction.atomic
 def make(finding: Finding, *, user, show_system=False, request=None) -> Receipt:
     # Locked, so that the problem cannot come back between the check and the signature.
@@ -224,7 +208,7 @@ def make(finding: Finding, *, user, show_system=False, request=None) -> Receipt:
         finding=finding,
         fix=proof.fix,
         reference=reference,
-        envelope=_envelope(said),
+        envelope=signatures.envelope(check_receipt.PAYLOAD_TYPE, said),
         shows_system=show_system,
         made_by=user,
         made_at=now,

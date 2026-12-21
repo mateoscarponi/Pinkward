@@ -1,5 +1,5 @@
-"""The read-only answers of ``/api/v1/``. The organization is the pass's own: no address names it,
-so none can name another one."""
+"""The answers of ``/api/v1/`` to a program that reads. The organization is the pass's own: no
+address names it, so none can name another one."""
 
 from __future__ import annotations
 

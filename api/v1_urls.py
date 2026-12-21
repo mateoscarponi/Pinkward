@@ -2,6 +2,8 @@
 
 from django.urls import path
 
+from gate.endpoints import check
+
 from . import endpoints
 
 app_name = "v1"
@@ -13,4 +15,5 @@ urlpatterns = [
     path("findings/<int:finding_id>", endpoints.finding, name="finding"),
     path("assets", endpoints.assets, name="assets"),
     path("changes", endpoints.changes, name="changes"),
+    path("check", check, name="check"),
 ]

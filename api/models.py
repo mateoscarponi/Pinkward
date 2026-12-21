@@ -19,6 +19,8 @@ class ApiToken(models.Model):
         FINDINGS = "read:findings", "The problems, why each one matters and how to fix it"
         ASSETS = "read:assets", "The systems you have on the internet"
         CHANGES = "read:changes", "What changed lately"
+        # Alone in its pass: a program that touches systems does not need the list of weak points.
+        GUARD = "guard:check", "Only ask whether it may touch a system, and read nothing"
 
     organization = models.ForeignKey(
         Organization, on_delete=models.CASCADE, related_name="api_tokens"

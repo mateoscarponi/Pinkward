@@ -3,7 +3,7 @@
   "info": {
     "title": "Pinkward API",
     "version": "1.0.0",
-    "description": "Read one organization of a Pinkward platform, with a pass that one of its administrators made. The organization is the pass's own. Nothing here changes anything or starts a test. Null means not known, never fine."
+    "description": "Read one organization of a Pinkward platform, or ask whether a program may touch one of its systems, with a pass that one of its administrators made. The organization is the pass's own. Nothing here changes anything or starts a test. Null means not known, never fine."
   },
   "servers": [
     {
@@ -345,6 +345,51 @@
           }
         }
       }
+    },
+    "/check": {
+      "post": {
+        "operationId": "checkTarget",
+        "summary": "May this program touch this system, now? Ask before every connection",
+        "description": "The answer follows the rules the organization signed, and is written in its activity record. Any answer other than 200 with allowed true is a no. This only answers: it does not stop a program that ignores it.",
+        "x-permission": "guard:check",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Question"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Yes or no",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Answer"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/NotAccepted"
+          },
+          "403": {
+            "$ref": "#/components/responses/NotAllowed"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLong"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -398,6 +443,16 @@
       },
       "TooMany": {
         "description": "Too many requests: see Retry-After",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "TooLong": {
+        "description": "The question has more than 4096 bytes",
         "content": {
           "application/json": {
             "schema": {
@@ -899,6 +954,64 @@
           }
         },
         "description": "Null dates: there is nothing to compare yet"
+      },
+      "Question": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "target",
+          "port",
+          "action"
+        ],
+        "properties": {
+          "target": {
+            "type": "string",
+            "maxLength": 253,
+            "description": "One address or name, in its normal spelling, without http:// or a port"
+          },
+          "port": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65535
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "connect",
+              "http_read",
+              "check",
+              "http_check"
+            ],
+            "description": "connect: open a TCP connection and read what the system says first. http_read: GET or HEAD of a page, without signing in. check: one harmless question to a service that is not a web server. http_check: one harmless question to a web server. Anything else is always a no."
+          }
+        }
+      },
+      "Answer": {
+        "type": "object",
+        "properties": {
+          "allowed": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "addresses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Connect only to one of these"
+          },
+          "scope": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "again": {
+            "type": "string"
+          }
+        }
       }
     }
   }

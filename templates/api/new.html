@@ -17,6 +17,7 @@
   <fieldset class="choices">
     <legend>{{ form.permissions.label }}</legend>
     {% for option in form.permissions %}<label class="choice" for="{{ option.id_for_label }}">{{ option.tag }}<span>{{ option.choice_label }}</span></label>{% endfor %}
+    <p class="helptext">{{ form.permissions.help_text }}</p>
     {{ form.permissions.errors }}
   </fieldset>
   {% include "vendors/_field.html" with field=form.days %}

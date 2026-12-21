@@ -59,6 +59,7 @@ SECTIONS = (
             ("Certificates", "posture:certificates", "posture", ("certificates",)),
             ("Mail in your name", "dmarc:overview", "dmarc", ()),
             ("Safe tests", "validation:overview", "validation", ()),
+            ("Ask before touching", "gate:overview", "gate", ()),
             ("Alarm drills", "drills:overview", "drills", ()),
         ),
     ),

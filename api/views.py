@@ -3,17 +3,17 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 
 from django.conf import settings
 from django.contrib import messages
-from django.http import Http404, HttpResponse
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from core.audit import record
+from core.views import source_file
 from orgs.access import org_member_required
 from orgs.models import Membership
 
@@ -125,9 +125,4 @@ def mcp_script(request):
     """The small program that joins an AI program to the API, on the person's own computer."""
     if not settings.API_ENABLED:
         raise Http404
-    response = HttpResponse(
-        Path(pinkward_mcp.__file__).read_text(encoding="utf-8"),
-        content_type="text/plain; charset=utf-8",
-    )
-    response["Content-Disposition"] = 'attachment; filename="pinkward_mcp.py"'
-    return response
+    return source_file(pinkward_mcp)

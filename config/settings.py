@@ -85,6 +85,7 @@ INSTALLED_APPS = [
     "insurance",
     "pages",
     "api",
+    "gate",
 ]
 
 MIDDLEWARE = [

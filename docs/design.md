@@ -85,6 +85,7 @@ attack path map's, is the platform's own and is pinned by its hash (ADR 0017).
 | `brandaudit` | Addresses and phone numbers that AI assistants give as the organization's, read from pasted answers | 27 |
 | `receipts` | Signed receipts of verified fixes, the public page that checks them and the stand-alone program | 40 |
 | `api` | Passes for programs, the read-only JSON API and the stand-alone MCP program | 46 |
+| `gate` | The question other programs ask before touching a system, the never list and the signed scope file | 47 |
 | `packages` | Names in uploaded dependency files, compared with the whole public lists of PyPI and npm | 30 |
 | `disclosure` | The `security.txt` file and policy an organization publishes, and the reports people send it, written down by hand | 29 |
 | `leaks` | Breaches of other companies that hold the organization's addresses: counts written down by hand, no address kept | 37 |
@@ -735,6 +736,13 @@ and method, and a test walks them all. `api.data` decides the words: ours, `from
 `typed_by_people` never share a field. `reports.services.finding_row` is the same row the exports use.
 `api/pinkward_mcp.py` imports nothing of the platform: people download it from the page and run it.
 
+## Other programs that ask (`gate`)
+
+Implements [ADR 0030](adr/0030-ask-before-touching.md). `validation.egress.Decider` holds the rules;
+`EgressGuard` adds the probe log of one run, and `gate.services` adds the never list, the closed list of
+actions and the activity record. `gate/check_scope.py` reads a target in both places, online and in the
+file, and works alone beside `receipts/check_receipt.py`. Nothing in `gate` opens a connection.
+
 ## Knowledge base (`knowledge`)
 
 One YAML file per fingerprint in `knowledge/fingerprints/<pack>/`. The packs are `web`, `email`,
@@ -1309,3 +1317,4 @@ Valkey requires a password. Containers run as a non-root user.
 | [0025](adr/0025-signed-rules-and-receipts.md) | A signing key, signed rules of engagement and receipts of fixes |
 | [0027](adr/0027-declared-answers.md) | What a person declares is kept apart from what was checked |
 | [0029](adr/0029-read-only-api-and-mcp.md) | A read-only API and a small program that joins an AI to it |
+| [0030](adr/0030-ask-before-touching.md) | Other programs ask before they touch a system |

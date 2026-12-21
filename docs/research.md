@@ -854,6 +854,25 @@ See [ADR 0029](adr/0029-read-only-api-and-mcp.md).
 
 ---
 
+## 47. Other programs that ask before touching
+
+Checked on 2026-12-20 against the publishers' pages.
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R47.1 | [LLM06:2025 Excessive Agency](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/) | OWASP | 2025 | V | Decide what is allowed in the systems behind the AI, not in the AI, and check every request. Give the least permission. Records and rate limits do not prevent the harm; they make it smaller. |
+| R47.2 | [docker network create](https://docs.docker.com/reference/cli/docker/network/create/) | Docker | read 2026-12-20 | V | Containers in a network made with `--internal` reach each other and no other network. They still reach the gateway address, and with it services of the host that listen there. |
+
+**Design decisions.**
+- `D47.1` The platform decides by signed rules and the AI only gets the answer (R47.1).
+- `D47.2` The answer alone enforces nothing. The page names what does: a container without internet or a firewall (R47.2).
+- `D47.3` A program that touches systems has a pass that cannot read the weak points (R47.1).
+- `D47.4` The scope file uses the same envelope and keys as the receipts (R40.1), with a type of its own.
+
+See [ADR 0030](adr/0030-ask-before-touching.md).
+
+---
+
 ## 48. Three more frameworks, and what insurers ask
 
 Checked on 2026-12-20 against the publishers' pages.

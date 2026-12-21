@@ -6,6 +6,19 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added (ask before touching)
+
+- `POST /api/v1/check`: an AI agent or a testing tool asks whether it may touch a system before it does.
+  The answer follows the same signed rules as the tests of the platform, never goes past level 2, and
+  every question is in the activity record (ADR 0030). `pinkward_mcp.py` has it as `check_target`.
+- A list of what other programs must never touch, and a signed file with the rules for programs that
+  cannot ask, checked with `check_scope.py` and no connection.
+- The page says plainly that this stops only programs that ask, and how to stop the others.
+
+### Changed (ask before touching)
+
+- The decision of the egress guard is now a class of its own, with the same rules, words and order.
+
 ### Added (programs that read your data)
 
 - A read-only API under `/api/v1/`, with an OpenAPI description. An administrator makes a pass for one

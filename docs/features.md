@@ -206,3 +206,6 @@ decision record where there is one; [`design.md`](design.md) describes the archi
 - **Lets your programs read, and only read.** A pass for one program, with an end date, opens a JSON API
   with the score, the problems and why each one matters. One small file joins an AI program to it. Text
   that others wrote comes labelled, and the page says who may end up with the data.
+- **Answers "may I touch this?" to AI agents and other tools.** They ask before each connection and get
+  yes or no by the rules you signed. It stops only programs that ask, and the page says how to stop the
+  others.

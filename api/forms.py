@@ -19,6 +19,7 @@ class PassForm(forms.Form):
         initial=[CAN.SUMMARY, CAN.FINDINGS],
         widget=forms.CheckboxSelectMultiple,
         label="What it may do",
+        help_text="A program that touches systems gets a pass only to ask. Another one reads.",
     )
     days = forms.TypedChoiceField(
         choices=[(7, "7 days"), (30, "30 days"), (MAX_DAYS, f"{MAX_DAYS} days")],
@@ -37,3 +38,9 @@ class PassForm(forms.Form):
         help_text="The program reads the weak points of your organization. If it is an AI program, "
         "the company that makes it may receive them.",
     )
+
+    def clean_permissions(self) -> list[str]:
+        chosen = self.cleaned_data["permissions"]
+        if CAN.GUARD in chosen and len(chosen) > 1:
+            raise forms.ValidationError("A pass to ask before touching reads nothing: make two.")
+        return chosen

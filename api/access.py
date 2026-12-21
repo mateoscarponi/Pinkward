@@ -57,6 +57,8 @@ def issue(organization, *, name, permissions, days, typed_text=False, user, requ
         raise ValueError("a training organization has no passes")
     if not 1 <= days <= MAX_DAYS or not set(permissions) <= set(ApiToken.Permission.values):
         raise ValueError("a pass needs an end within the limit and permissions of the list")
+    if ApiToken.Permission.GUARD in permissions and len(set(permissions)) > 1:
+        raise ValueError("a pass that asks before touching reads nothing")
     prefix = "".join(secrets.choice(_PREFIX_LETTERS) for _ in range(8))
     secret = secrets.token_urlsafe(32)
     token = ApiToken.objects.create(

@@ -388,7 +388,15 @@ def reached(settings, monkeypatch):
         def close(self):
             pass
 
-    monkeypatch.setattr(socket, "getaddrinfo", lambda *a, **k: [(2, 1, 6, "", (seen.at, 443))])
+    real = socket.getaddrinfo
+
+    def look_up(host, *args, **kwargs):
+        # Only the provider moves: the database may be looked up by name too.
+        if host != "id.example.com":
+            return real(host, *args, **kwargs)
+        return [(2, 1, 6, "", (seen.at, 443))]
+
+    monkeypatch.setattr(socket, "getaddrinfo", look_up)
     monkeypatch.setattr(netsafe.urllib3, "HTTPSConnectionPool", Pool)
     return seen
 

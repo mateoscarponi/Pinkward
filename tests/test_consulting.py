@@ -26,6 +26,7 @@ from django.test import RequestFactory, override_settings
 from django.urls import URLResolver, get_resolver, reverse
 from django.utils import timezone
 
+from api.models import ApiToken
 from assistant.models import Draft
 from brandaudit.models import BrandAnswer, BrandFact
 from callbacks.models import CallbackDrill
@@ -264,6 +265,7 @@ def object_ids(org) -> dict:
         "receipt_id": _first(Receipt, organization=org),
         "participation_id": _first(Participation, organization=org),
         "choice_id": _first(PackageChoice, organization=org),
+        "token_id": _first(ApiToken, organization=org),
         "key": f"f{finding.pk}" if finding else None,
     }
 

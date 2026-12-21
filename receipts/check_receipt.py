@@ -46,7 +46,7 @@ def _no_constants(name):
     raise ValueError(f"{name} is not JSON")
 
 
-def _json(data: bytes, what: str) -> dict:
+def strict_json(data: bytes, what: str) -> dict:
     if len(data) > MAX_BYTES:
         raise NotValid(f"The {what} is too large.")
     try:
@@ -78,7 +78,7 @@ def message(payload_type: str, payload: bytes) -> bytes:
 
 def read_keys(data: bytes) -> dict[str, dict]:
     """The published keys, by id. An entry that does not hold together stops everything."""
-    rows = _json(data, "file of keys").get("keys")
+    rows = strict_json(data, "file of keys").get("keys")
     if not isinstance(rows, list):
         raise NotValid("The file of keys cannot be read.")
     keys = {}
@@ -94,13 +94,13 @@ def read_keys(data: bytes) -> dict[str, dict]:
     return keys
 
 
-def check(data: bytes, keys: dict[str, dict]) -> dict:
-    """What the receipt says, only if a trusted key signed exactly those bytes."""
-    envelope = _json(data, "receipt")
+def open_signed(data: bytes, keys: dict[str, dict], payload_type: str, what: str) -> dict:
+    """The signed content of a file, only if a trusted key signed exactly those bytes."""
+    envelope = strict_json(data, what)
     if set(envelope) != {"payloadType", "payload", "signatures"}:
-        raise NotValid("This is not a Pinkward receipt.")
-    if envelope["payloadType"] != PAYLOAD_TYPE:
-        raise NotValid("This is not a Pinkward receipt.")
+        raise NotValid(f"This is not a Pinkward {what}.")
+    if envelope["payloadType"] != payload_type:
+        raise NotValid(f"This is not a Pinkward {what}.")
     signatures = envelope["signatures"]
     if (
         not isinstance(signatures, list)
@@ -109,8 +109,8 @@ def check(data: bytes, keys: dict[str, dict]) -> dict:
         or set(signatures[0]) != {"keyid", "sig"}
         or not isinstance(signatures[0]["keyid"], str)
     ):
-        raise NotValid("The receipt must have one signature.")
-    payload = _bytes(envelope["payload"], "receipt")
+        raise NotValid(f"The {what} must have one signature.")
+    payload = _bytes(envelope["payload"], what)
     signature = _bytes(signatures[0]["sig"], "signature")
     key = keys.get(signatures[0]["keyid"])
     if key is None:
@@ -121,11 +121,16 @@ def check(data: bytes, keys: dict[str, dict]) -> dict:
         raise NotValid("It was signed with a key this platform no longer trusts.")
     try:
         Ed25519PublicKey.from_public_bytes(key["public"]).verify(
-            signature, message(PAYLOAD_TYPE, payload)
+            signature, message(payload_type, payload)
         )
     except InvalidSignature:
-        raise NotValid("The signature does not match: the receipt was changed.") from None
-    receipt = _json(payload, "receipt")
+        raise NotValid(f"The signature does not match: the {what} was changed.") from None
+    return strict_json(payload, what)
+
+
+def check(data: bytes, keys: dict[str, dict]) -> dict:
+    """What the receipt says, only if this platform signed it."""
+    receipt = open_signed(data, keys, PAYLOAD_TYPE, "receipt")
     if receipt.get("format") != FORMAT:
         raise NotValid("This version of the receipt is not known here.")
     return receipt

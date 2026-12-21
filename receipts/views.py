@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from pathlib import Path
-
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.http import HttpResponse, JsonResponse
@@ -13,6 +11,7 @@ from django.views.decorators.http import require_GET, require_http_methods
 
 from core import ratelimit
 from core.audit import client_ip, record
+from core.views import source_file
 from orgs.access import org_member_required
 from orgs.models import Membership
 from remediation.views import visible_findings
@@ -139,9 +138,4 @@ def keys_json(request):
 @require_GET
 def script(request):
     """The program that checks a receipt with no connection, exactly as this platform runs it."""
-    response = HttpResponse(
-        Path(check_receipt.__file__).read_text(encoding="utf-8"),
-        content_type="text/plain; charset=utf-8",
-    )
-    response["Content-Disposition"] = 'attachment; filename="check_receipt.py"'
-    return response
+    return source_file(check_receipt)

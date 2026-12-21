@@ -87,6 +87,8 @@ INSTALLED_APPS = [
     "pages",
     "reposecrets",
     "programs",
+    "api",
+    "gate",
 ]
 
 MIDDLEWARE = [
@@ -297,6 +299,11 @@ PERMISSIONS_POLICY = (
 # --- Rate limiting ---------------------------------------------------------------------------
 LOGIN_RATE_LIMIT = env_int("LOGIN_RATE_LIMIT", 10)
 LOGIN_RATE_WINDOW_SECONDS = env_int("LOGIN_RATE_WINDOW_SECONDS", 15 * 60)
+
+# --- API for programs (ADR 0029) ---------------------------------------------------------------
+# Read only, and only with a pass an administrator of the organization made. false: no answers.
+API_ENABLED = env_bool("API_ENABLED", True)
+API_REQUESTS_PER_MINUTE = max(env_int("API_REQUESTS_PER_MINUTE", 60), 1)
 
 # --- Audit log -------------------------------------------------------------------------------
 AUDIT_RETENTION_DAYS = env_int("AUDIT_RETENTION_DAYS", 180)

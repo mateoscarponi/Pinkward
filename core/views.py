@@ -1,8 +1,10 @@
+from pathlib import Path
+
 from allauth.account.internal.flows.login import perform_password_login
 from allauth.account.models import Login
 from django.conf import settings
 from django.contrib.auth import views as auth_views
-from django.http import JsonResponse
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_GET
 
@@ -57,3 +59,13 @@ class RateLimitedLoginView(auth_views.LoginView):
         user = form.get_user()
         login = Login(user=user, redirect_url=self.get_success_url())
         return perform_password_login(self.request, {"username": user.get_username()}, login)
+
+
+def source_file(module) -> HttpResponse:
+    """One of our small programs, to download: exactly the file this platform has."""
+    path = Path(module.__file__)
+    response = HttpResponse(
+        path.read_text(encoding="utf-8"), content_type="text/plain; charset=utf-8"
+    )
+    response["Content-Disposition"] = f'attachment; filename="{path.name}"'
+    return response

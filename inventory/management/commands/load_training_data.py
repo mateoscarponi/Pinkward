@@ -128,6 +128,7 @@ class Command(BaseCommand):
         if scenario == "logistics":
             self._logistics(organization, user)
             if options["history"]:
+                from api.training import record_training_pass
                 from assistant.training import record_training_drafts
                 from brandaudit.training import record_training_answers
                 from callbacks.training import record_training_callbacks
@@ -193,6 +194,8 @@ class Command(BaseCommand):
                     self.stdout.write("Receipts of fixes: one, of a service already closed.")
                 if record_training_program(organization, user):
                     self.stdout.write("Help programs: one, which this organization joined.")
+                if record_training_pass(organization, user):
+                    self.stdout.write("Programs: one pass, already ended.")
         else:
             self._water(organization, user)
         if options["history"]:

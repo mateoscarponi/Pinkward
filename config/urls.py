@@ -3,10 +3,12 @@ from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.urls import include, path, re_path
 
+from api import views as api_views
 from consulting import views as consulting_views
 from core import local_mode
 from core import views as core_views
 from drills import views as drill_views
+from gate import views as gate_views
 from integrations import views as integration_views
 from intel import views as intel_views
 from metrics import views as metrics_views
@@ -55,6 +57,11 @@ urlpatterns = [
     path("orgs/<slug:org_slug>/consultants/", include("consulting.urls")),
     path("orgs/<slug:org_slug>/programs/", include("programs.urls")),
     path("programs/", include("programs.program_urls")),
+    path("orgs/<slug:org_slug>/passes/", include("api.urls")),
+    path("orgs/<slug:org_slug>/gate/", include("gate.urls")),
+    path("api/v1/", include("api.v1_urls")),
+    path("passes/pinkward_mcp.py", api_views.mcp_script, name="mcp_script"),
+    path("passes/check_scope.py", gate_views.script, name="scope_script"),
     path("hooks/drills/<slug:org_slug>", drill_views.webhook, name="drill_webhook"),
     path(
         "hooks/integrations/<str:reference>",

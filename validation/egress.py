@@ -30,6 +30,13 @@ from scopes.models import Scope
 from .models import Probe, TestingControl, TestingPolicy, TestRun
 
 HTTP_PORTS = frozenset({80, 443})
+# Why the answer is no. The probe log keeps these words.
+NOT_AN_ADDRESS = "not an IP address"
+NOT_PUBLIC = "non-public address"
+NAME_MOVED = "host name no longer resolves to this address"
+OUTSIDE = "outside the verified scopes allowed at this level"
+CLOSED = "outside the testing window"
+TOO_FAST = "probe rate limit reached"
 PROTECTED_REFUSAL = "protected equipment without a maintenance exception"
 BROKEN_RULES = "the rules of engagement do not match their signature"
 
@@ -75,10 +82,15 @@ def resolve(hostname: str) -> list[str]:
     return list(dict.fromkeys(str(ipaddress.ip_address(info[4][0])) for info in infos))
 
 
-class EgressGuard:
-    def __init__(self, run: TestRun, *, resolver=resolve, now=None):
-        self.run = run
-        self.organization = run.organization
+class Decider:
+    """The rules alone: says yes, or raises why not. It writes nothing and connects to nothing.
+
+    The guard below uses it before each connection of this platform, and ``gate`` to answer other
+    programs (ADR 0030), so both always follow the same rules.
+    """
+
+    def __init__(self, organization, *, resolver=resolve, now=None):
+        self.organization = organization
         self.resolver = resolver
         self.now = now
         self._scopes = None
@@ -96,6 +108,67 @@ class EgressGuard:
             return scope.testing_policy
         except TestingPolicy.DoesNotExist:
             return None
+
+    def stopped(self) -> bool:
+        if not settings.ACTIVE_TESTING_ENABLED:
+            return True
+        control = TestingControl.objects.filter(organization=self.organization).first()
+        return bool(control and control.stopped)
+
+    # -- the decision -----------------------------------------------------------------------
+
+    def decide(
+        self, ip: str, port: int, *, level: int, action: str, hostname: str = "", protected=False
+    ) -> Grant:
+        if self.stopped():
+            raise TestingStopped("Testing is stopped for this organization.")
+        try:
+            address = ipaddress.ip_address(ip)
+        except ValueError:
+            raise EgressDenied(NOT_AN_ADDRESS) from None
+        if not _reportable(address):
+            raise EgressDenied(NOT_PUBLIC)
+        if hostname and str(address) not in self.resolver(hostname):
+            raise EgressDenied(NAME_MOVED)
+
+        grant, refusal = None, OUTSIDE
+        for scope in self._active_scopes():
+            by_name = (
+                hostname
+                and scope.contains_hostname(hostname)
+                and port in HTTP_PORTS
+                and action.startswith("http")
+            )
+            policy = self._policy(scope)
+            if policy is None or not (scope.contains_ip(str(address)) or by_name):
+                continue
+            if policy.effective_level() >= level:
+                grant = Grant(str(address), port, hostname, scope, policy)
+                break
+            if policy.is_broken:
+                refusal = BROKEN_RULES
+        if grant is None:
+            raise EgressDenied(refusal)
+
+        now = self.now or timezone.now()
+        if not grant.policy.in_window(now):
+            raise WindowClosed(CLOSED)
+        if protected and not grant.policy.protected_allowed(now):
+            raise EgressDenied(PROTECTED_REFUSAL)
+        rate = min(
+            grant.policy.max_probes_per_minute, settings.ACTIVE_TESTING_MAX_PROBES_PER_MINUTE
+        )
+        if not ratelimit.hit(f"probes:{self.organization.pk}", limit=rate, window_seconds=60):
+            raise EgressDenied(TOO_FAST)
+        return grant
+
+
+class EgressGuard(Decider):
+    """The rules, for one run: each answer is written down before anything is sent."""
+
+    def __init__(self, run: TestRun, *, resolver=resolve, now=None):
+        super().__init__(run.organization, resolver=resolver, now=now)
+        self.run = run
 
     def _log(self, outcome: str, *, ip="", port=None, hostname="", action="", level=0, detail=""):
         # The ip column only accepts addresses (PostgreSQL's inet type enforces it), but a refusal
@@ -118,71 +191,31 @@ class EgressGuard:
         field = "probes_denied" if outcome == Probe.Outcome.DENIED else "probes_sent"
         setattr(self.run, field, getattr(self.run, field) + 1)
 
-    def deny(self, reason: str, **probe) -> None:
-        self._log(Probe.Outcome.DENIED, detail=reason, **probe)
-        raise EgressDenied(reason)
-
     def stopped(self) -> bool:
-        if not settings.ACTIVE_TESTING_ENABLED:
-            return True
-        control = TestingControl.objects.filter(organization=self.organization).first()
-        if control and control.stopped:
-            return True
         # A run the emergency stop ended stays ended, even if testing is resumed a moment later.
-        return bool(
+        return super().stopped() or bool(
             self.run.pk
             and TestRun.objects.filter(pk=self.run.pk, status=TestRun.Status.STOPPED).exists()
         )
 
-    # -- the decision -----------------------------------------------------------------------
-
     def authorize(
         self, ip: str, port: int, *, level: int, action: str, hostname: str = "", protected=False
     ) -> Grant:
-        probe = {"ip": ip, "port": port, "hostname": hostname, "action": action, "level": level}
-        if self.stopped():
-            self._log(Probe.Outcome.DENIED, detail="testing stopped", **probe)
-            raise TestingStopped("Testing is stopped for this organization.")
         try:
-            address = ipaddress.ip_address(ip)
-        except ValueError:
-            self.deny("not an IP address", **probe)
-        if not _reportable(address):
-            self.deny("non-public address", **probe)
-        if hostname and str(address) not in self.resolver(hostname):
-            self.deny("host name no longer resolves to this address", **probe)
-
-        grant, refusal = None, "outside the verified scopes allowed at this level"
-        for scope in self._active_scopes():
-            by_name = (
-                hostname
-                and scope.contains_hostname(hostname)
-                and port in HTTP_PORTS
-                and action.startswith("http")
+            return self.decide(
+                ip, port, level=level, action=action, hostname=hostname, protected=protected
             )
-            policy = self._policy(scope)
-            if policy is None or not (scope.contains_ip(str(address)) or by_name):
-                continue
-            if policy.effective_level() >= level:
-                grant = Grant(str(address), port, hostname, scope, policy)
-                break
-            if policy.is_broken:
-                refusal = BROKEN_RULES
-        if grant is None:
-            self.deny(refusal, **probe)
-
-        now = self.now or timezone.now()
-        if not grant.policy.in_window(now):
-            self._log(Probe.Outcome.DENIED, detail="outside the testing window", **probe)
-            raise WindowClosed("outside the testing window")
-        if protected and not grant.policy.protected_allowed(now):
-            self.deny(PROTECTED_REFUSAL, **probe)
-        rate = min(
-            grant.policy.max_probes_per_minute, settings.ACTIVE_TESTING_MAX_PROBES_PER_MINUTE
-        )
-        if not ratelimit.hit(f"probes:{self.organization.pk}", limit=rate, window_seconds=60):
-            self.deny("probe rate limit reached", **probe)
-        return grant
+        except EgressDenied as refusal:
+            self._log(
+                Probe.Outcome.DENIED,
+                ip=ip,
+                port=port,
+                hostname=hostname,
+                action=action,
+                level=level,
+                detail="testing stopped" if isinstance(refusal, TestingStopped) else str(refusal),
+            )
+            raise
 
     def record(self, grant: Grant, outcome: str, *, action: str, level: int, detail: str = ""):
         self._log(

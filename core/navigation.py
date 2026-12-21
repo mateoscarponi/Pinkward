@@ -28,6 +28,7 @@ SECTIONS = (
             ("Consultants", "consulting:grants", "consulting", ()),
             ("Help programs", "programs:overview", "programs", ()),
             ("Signing in", "signin:overview", "signin", ()),
+            ("Passes for programs", "api:overview", "api", ()),
         ),
     ),
     (
@@ -66,6 +67,7 @@ SECTIONS = (
             ("Security settings", "posture:overview", "posture", ("overview", "run")),
             ("Certificates", "posture:certificates", "posture", ("certificates",)),
             ("Safe tests", "validation:overview", "validation", ()),
+            ("Ask before touching", "gate:overview", "gate", ()),
             ("Alarm drills", "drills:overview", "drills", ()),
             ("Call back to check", "callbacks:overview", "callbacks", ()),
         ),

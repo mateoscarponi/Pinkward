@@ -45,6 +45,9 @@ class Support:
     source: str = ""
     url: str = ""
     extended: date | None = None  # support some customers pay for
+    latest: str = ""  # the newest release of the line, when the catalogue has it
+    latest_on: date | None = None
+    behind: bool = False  # an older release than that one
     current: tuple[str, ...] = ()  # lines of the product that still get fixes
     why: str = ""  # why it is not known
 
@@ -78,6 +81,10 @@ def extract(data: dict) -> dict[str, dict]:
             for key, name in (("ends", "eolFrom"), ("extended", "eoesFrom")):
                 if release.get(name):
                     line[key] = date.fromisoformat(str(release[name])[:10]).isoformat()
+            newest = release.get("latest") or {}
+            if versions.parse(str(newest.get("name"))) and newest.get("date"):
+                line["latest"] = str(newest["name"])[:40]
+                line["latest_on"] = date.fromisoformat(str(newest["date"])[:10]).isoformat()
             lines.append(line)
         # "2" next to "2.580" would swallow every old 2.x release.
         parsed = {line["line"]: versions.parse(line["line"]) for line in lines}
@@ -207,6 +214,8 @@ def status(asset, today: date | None = None) -> Support:
         for line in known["lines"]
     }
     line = next(line for line in known["lines"] if line["line"] == match)
+    newest = line.get("latest", "")
+    own, last = versions.parse(asset.version) or (), versions.parse(newest) or ()
     return Support(
         states[match],
         product=name,
@@ -215,5 +224,9 @@ def status(asset, today: date | None = None) -> Support:
         source="endoflife.date",
         url=f"{SITE}/{known['name']}",
         extended=date.fromisoformat(line["extended"]) if line.get("extended") else None,
+        latest=newest,
+        latest_on=date.fromisoformat(line["latest_on"]) if newest else None,
+        # "7.2" is the first release of its line: the makers leave the zero out.
+        behind=bool(newest) and own + (0,) * (8 - len(own)) < last + (0,) * (8 - len(last)),
         current=tuple(name for name, state in states.items() if state != ENDED)[:4],
     )

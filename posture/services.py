@@ -103,6 +103,16 @@ def run(organization, *, user=None, request=None, now=None, **sources) -> dict[s
         pending += [(asset, result) for result in results]
     for saved in store_results(organization, pending, now=now):
         counts[saved.status] += 1
+    from remediation import web_sites
+
+    web_sites.after_checks(
+        organization,
+        [
+            (asset, result.evidence["web"])
+            for asset, result in pending
+            if result.check.id == "headers" and result.evidence.get("http_status") == 200
+        ],
+    )
     record(
         "posture.run",
         request=request,

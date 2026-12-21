@@ -116,11 +116,18 @@ def refresh_all() -> int:
     """Daily: a date can pass without anything else changing."""
     from orgs.models import Organization
 
+    from . import web_sites
     from .combinations import apply
 
     changed = 0
     for organization in Organization.objects.all():
         counts = refresh(organization)
+        sites = Asset.objects.filter(
+            visible(), organization=organization, product__in=web_sites.PRODUCTS
+        ).select_related("organization", "scope")
+        for asset in sites:
+            if outcome := web_sites.refresh(asset):
+                counts[outcome] = counts.get(outcome, 0) + 1
         if counts:
             apply(organization)
         changed += sum(counts.values())

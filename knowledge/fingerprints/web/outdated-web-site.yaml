@@ -1,9 +1,9 @@
 id: outdated-web-site
-name: Web site software with a known flaw
+name: Web site software that needs an update
 pack: web
 summary: >
-  The software behind this web site (for example WordPress, Joomla or Drupal) is a version with a
-  published flaw, or one its makers no longer fix. Attackers try these flaws on every site they
+  The software behind this web site (for example WordPress, Joomla or Drupal) is not the newest
+  release of its line, or its makers no longer fix it. Attackers try these flaws on every site they
   can reach, large or small.
 match:
   transports: [tcp]

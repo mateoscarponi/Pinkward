@@ -10,7 +10,7 @@
   <div class="actions"><a class="button secondary" href="{% url 'attack_paths:map' organization.slug %}">See the attack paths</a></div>
 </header>
 
-<ul class="tiles">
+<ul class="cards">
   <li class="tile tone-{% if open %}red{% else %}gray{% endif %}"><span class="tile-label">Doors open</span><span class="stat">{{ open }}</span><span class="tile-foot">{% if open %}Close what nobody needs{% else %}None found in what we checked{% endif %}</span></li>
   <li class="tile tone-{% if used %}red{% else %}gray{% endif %}"><span class="tile-label">With a flaw these groups use</span><span class="stat">{{ used }}</span><span class="tile-foot">{% if used %}Start here{% else %}None that CISA marks{% endif %}</span></li>
 </ul>

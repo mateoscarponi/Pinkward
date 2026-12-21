@@ -40,6 +40,16 @@
     {% else %}{{ support.product }} {{ support.line }}{% if support.ends %}: {% if support.state == "ended" %}no fixes since{% else %}fixes until{% endif %} {{ support.ends|date:"Y-m-d" }}{% elif support.state == "supported" %}: its maker has not set an end date{% endif %}, according to {% if support.url %}<a href="{{ support.url }}" rel="noopener noreferrer">{{ support.source }}</a>{% else %}{{ support.source }}{% endif %}.{% if support.extended and support.state == "ended" %} Its maker sells longer support until {{ support.extended|date:"Y-m-d" }}: if you pay for it, write that date below.{% endif %}{% endif %}</p>
 {% endif %}
 
+{% if asset.details.web %}
+  <h2>What this site is built with</h2>
+  {% if asset.details.web.managed %}
+    <p>It is on {{ asset.details.web.product }}, which updates the software for its customers. Protect the account that manages it with a second step at sign-in.</p>
+  {% else %}
+    <p>{{ asset.details.web.product }}{% if asset.details.web.version %} {{ asset.details.web.version }}, read from {{ asset.details.web.source }}. A page can show a wrong number: check it in the site's own administration page{% else %}. Its pages do not show the version, which does not mean that it is up to date{% if form %}: write it under "More about it"{% endif %}{% endif %}.</p>
+    {% if asset.details.web.plugins %}<p>Plugins its home page uses: {% for plugin in asset.details.web.plugins %}<code>{{ plugin }}</code>{% if not forloop.last %}, {% endif %}{% endfor %}. Most break-ins come through a plugin: keep them updated and delete the ones nobody uses. There may be more that the page does not show.</p>{% endif %}
+  {% endif %}
+{% endif %}
+
 <h2>What the internet saw</h2>
 <div class="table-wrap">
   <table>

@@ -85,6 +85,9 @@ decision record where there is one; [`design.md`](design.md) describes the archi
   it back at once. Everything they do is in your activity record. A consultant gets a portfolio
   that compares the organizations they advise: open problems by priority, late ones, fixes made
   on time and how the Security score moves.
+- **Tells you when your web site needs an update.** It recognises WordPress, Drupal and Joomla from
+  the home page, says which version it shows and whether a newer one has fixes, and lists the
+  plugins it can see. It asks for nothing a visitor would not.
 - **Shows you the doors ransomware uses.** Remote Desktop, VPN pages, file sharing, backup servers
   and forgotten vendor accounts: which ones are open on your systems and which have a flaw those
   groups already use. The page also says what it cannot see, such as a trap in an e-mail.

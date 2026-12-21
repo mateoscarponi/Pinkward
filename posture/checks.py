@@ -19,6 +19,8 @@ from django.conf import settings
 
 from core import netsafe
 
+from . import website
+
 PASS, WARN, FAIL, INFO, ERROR = "pass", "warn", "fail", "info", "error"
 NXDOMAIN = object()
 
@@ -451,6 +453,7 @@ def check_headers(hostname: str, fetch) -> Result:
             error=str(exc),
         )
     headers = response.headers
+    web = website.read(response.body, headers) if response.status == 200 else {}
     missing = [label for name, label in HEADER_RULES if not headers.get(name)]
     csp = headers.get("content-security-policy", "")
     if not headers.get("x-frame-options") and "frame-ancestors" not in csp:
@@ -465,6 +468,7 @@ def check_headers(hostname: str, fetch) -> Result:
             PASS,
             "All recommended security headers are present.",
             http_status=response.status,
+            web=web,
         )
     status = FAIL if "strict-transport-security" not in headers else WARN
     return _result(
@@ -474,6 +478,7 @@ def check_headers(hostname: str, fetch) -> Result:
         "Add: " + "; ".join(missing) + ".",
         missing=missing,
         http_status=response.status,
+        web=web,
     )
 
 
@@ -552,12 +557,19 @@ def run_domain_checks(domain: str, *, lookup=dns_lookup, fetch=netsafe.https_get
     ]
 
 
+def home_or_file(hostname: str, path: str) -> netsafe.FetchResult:
+    """A home page whole enough to see what it is built with; any other file, short."""
+    if path == "/":
+        return netsafe.https_get(hostname, path, max_bytes=website.HOME_BYTES)
+    return netsafe.https_get(hostname, path)
+
+
 def run_hostname_checks(
     hostname: str,
     *,
     cnames: list[str] | None = None,
     lookup: Callable = dns_lookup,
-    fetch: Callable = netsafe.https_get,
+    fetch: Callable = home_or_file,
     probe: Callable = netsafe.tls_probe,
     now: datetime | None = None,
 ) -> list[Result]:

@@ -552,6 +552,20 @@ Checked on 2026-12-20 against the publishers' pages.
 - `D26.2` The page always says what it cannot see, starting with e-mail, because the studies disagree on which way in comes first (R26.4). It gives no probability of an attack.
 - `D26.3` A flaw that CISA marks as used in ransomware campaigns, on a service the whole internet reaches, is Immediate. File sharing open to the internet is at least Urgent (R19.1, R26.1, R26.2).
 
+## 27. Web sites made with WordPress and similar software
+
+Checked on 2026-12-20 against the publishers' pages.
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R27.1 | [Artemis](https://github.com/CERT-Polska/Artemis) and [its results for 2023](https://cert.pl/en/posts/2024/01/artemis-security-scanner/) | CERT Polska | 2024-01-04 | V | Old versions of Joomla, WordPress and WordPress plugins were the largest group of problems it reported, about 78,700 of 184,800. Its source shows which marks of a page name the software and its version. |
+| R27.2 | [State of WordPress Security in 2026](https://patchstack.com/whitepaper/state-of-wordpress-security-in-2026/) | Patchstack | 2026-02-25 | V | Of 11,334 new flaws in 2025, 91 % were in plugins and 6 flaws in WordPress itself; 46 % had no fix when they were published. |
+
+**Design decisions.**
+- `D27.1` The software is read from the home page the posture checks already download. No list of plugins is tried, no other file is requested and no one signs in.
+- `D27.2` A site is compared with the newest release of its own line, two weeks after it came out, because these projects fix several lines at once. A page that hides its version is *not known*, never up to date.
+- `D27.3` The plugins a page uses are listed for the owner and are not looked up anywhere: asking about them one by one would tell others what a site runs. The fix comes first in plain words: fewer plugins, updated by themselves (R27.2).
+
 ---
 
 ## Glossary

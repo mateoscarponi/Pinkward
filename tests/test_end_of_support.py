@@ -111,7 +111,7 @@ def test_the_shipped_files_are_sound():
     assert set(shipped["products"]) == mapped
     for item in shipped["products"].values():
         for line in item["lines"]:
-            assert set(line) <= {"line", "ended", "ends", "extended"}
+            assert set(line) <= {"line", "ended", "ends", "extended", "latest", "latest_on"}
     for rows in support_dates.load().values():
         for row in rows:
             assert row.checked <= timezone.now().date()

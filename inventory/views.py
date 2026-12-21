@@ -132,7 +132,7 @@ def asset_detail(request, asset_id):
         {
             "organization": request.organization,
             "asset": asset,
-            "support": support.status(asset) if asset.is_service else None,
+            "support": support.status(asset) if asset.is_service or asset.product else None,
             "observations": asset.observations.all()[:10],
             "findings": asset.findings.all(),
             "form": AssetContextForm(instance=asset)

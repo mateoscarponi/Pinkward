@@ -100,7 +100,16 @@ def posture_sources(*, today: bool = True) -> dict:
         headers = dict(GOOD_HEADERS)
         if host == "vpn.example.com":
             headers.pop("content-security-policy")
-        return netsafe.FetchResult(200, b"", False, "192.0.2.1", headers)
+        page = b""
+        if host == "www.example.com":
+            page = (
+                b'<meta name="generator" content="WordPress 6.4.2">'
+                + "".join(
+                    f'<script src="/wp-content/plugins/{name}/a.js"></script>'
+                    for name in ("contact-form-7", "woocommerce")
+                ).encode()
+            )
+        return netsafe.FetchResult(200, page, False, "192.0.2.1", headers)
 
     def probe(host):
         days = CERTIFICATE_DAYS if host == "vpn.example.com" else 80

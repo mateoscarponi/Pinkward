@@ -419,9 +419,12 @@ def update_asset_context(
     if became_decoy:
         active.update(status=Finding.Status.ACCEPTED, status_note=DECOY_NOTE)
     else:
-        from . import end_of_support
+        from . import end_of_support, web_sites
 
-        end_of_support.refresh_asset(asset)
+        if asset.is_service:
+            end_of_support.refresh_asset(asset)
+        else:
+            web_sites.refresh(asset)
         reprioritize(active)
     record(
         "asset.context_updated",

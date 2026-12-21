@@ -26,6 +26,7 @@ from core import netsafe
 DOMAIN = "example.com"
 STATUS = "status.example.com"
 STATUS_PROVIDER = "saltmarsh.statuspage.example.net"
+NAME_SERVERS = ["ns1.dns-provider.example.net", "ns2.dns-provider.example.net"]
 LAST_WEEK = {
     "www.example.com": ["192.0.2.80"],
     "vpn.example.com": ["192.0.2.10"],
@@ -83,6 +84,10 @@ def posture_sources(*, today: bool = True) -> dict:
             return [f"v=DMARC1; {policy}; rua=mailto:dmarc@example.com"]
         if (name, rdtype) == (f"selector1._domainkey.{DOMAIN}", "TXT"):
             return ["v=DKIM1; k=rsa; p=MIIBIjANBgkqh"]
+        if (name, rdtype) == (DOMAIN, "NS"):
+            return list(NAME_SERVERS)
+        if name in NAME_SERVERS and rdtype == "A":
+            return ["203.0.113.53"]
         if (name, rdtype) == (STATUS_PROVIDER, "A"):
             return ["203.0.113.40"]
         if rdtype in ("A", "AAAA"):
@@ -112,7 +117,8 @@ def posture_sources(*, today: bool = True) -> dict:
         return netsafe.FetchResult(200, page, False, "192.0.2.1", headers)
 
     def dates(domain):
-        return {"domain": domain, "expiration": timezone.now() + timedelta(days=30)}
+        ends = timezone.now() + timedelta(days=30)
+        return {"domain": domain, "expiration": ends, "statuses": ["active"]}
 
     def probe(host):
         days = CERTIFICATE_DAYS if host == "vpn.example.com" else 80

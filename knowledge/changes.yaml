@@ -543,6 +543,18 @@ changes:
         automatable: true
         human_impact: high
         attack: {techniques: [T1584.001], mitigations: [M1056]}
+      domain_lock:
+        name: The domain lost its lock
+        exploitation: {level: public, evidence: [R11.9]}
+        automatable: false
+        human_impact: high
+        attack: {techniques: [T1584.001], mitigations: [M1032, M1056]}
+      name_servers:
+        name: A name server is missing
+        exploitation: {level: public, evidence: [R44.3]}
+        automatable: false
+        human_impact: high
+        attack: {techniques: [T1584.001], mitigations: [M1056]}
       mta_sts:
         name: MTA-STS got worse
         exploitation: {level: public, evidence: [R11.5]}

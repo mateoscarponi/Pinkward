@@ -78,6 +78,8 @@ controls:
 
 unmapped:
   "check:tls_reports": Reports about failed deliveries are not something it asks for.
+  "check:domain_lock": The rule does not speak to domain registrations.
+  "check:name_servers": The rule does not speak to name servers.
   "check:caa": It does not say who may issue certificates.
   "check:spf_lookups": It is a technical limit of SPF, which the rule does not name.
   "check:dmarc_reports": The rule does not name reports about mail.

@@ -1,5 +1,5 @@
-"""One organization's network search started from the page. The weekly search runs inside surface
-monitoring (``monitoring.services.run``)."""
+"""One organization's network search started from the page (the weekly one runs inside surface
+monitoring, ``monitoring.services.run``), and the daily look at the routes of verified networks."""
 
 import logging
 
@@ -7,11 +7,16 @@ from celery import shared_task
 
 from orgs.models import Organization
 
-from . import services
+from . import routes, services
 from .models import NetworkSearch
 
 logger = logging.getLogger(__name__)
 SEARCH_TIME_LIMIT = 15 * 60
+
+
+@shared_task(name="networks.check_routes", time_limit=SEARCH_TIME_LIMIT)
+def check_routes() -> int:
+    return routes.refresh()
 
 
 @shared_task(

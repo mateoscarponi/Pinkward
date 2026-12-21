@@ -37,6 +37,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Domain and routing control: two new settings checks (is the domain locked against being moved, do
+  its name servers exist and are they enough), every network that announces a block instead of only
+  the first, and whether the route of each verified network is authorized (RPKI). The last one is
+  off until an operator sets `ROUTE_AUTHORIZATIONS_URL`.
 - Package names: upload the file that lists the packages of your software and see which names nobody
   has published, which private ones a stranger could take over, which are one letter away from a
   very popular package and which appeared this month, with the fix. The whole lists of PyPI and npm

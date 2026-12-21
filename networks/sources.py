@@ -35,7 +35,7 @@ class Sources:
     """Where a search or an ownership check reads its answers: the internet, or recordings."""
 
     registry: Callable[[str], dict]  # address -> RDAP facts
-    routing: Callable[[str], dict]  # address -> {"asn", "prefix"}
+    routing: Callable[[str], dict]  # address -> {"asn", "asns", "prefix"}
     as_name: Callable[[int], str]
     announced: Callable[[int], list[str]]  # AS number -> prefixes
     dns: Callable[[str, str], list[str]]  # (name, record type) -> values
@@ -119,7 +119,12 @@ def routing_name(ip: str) -> str:
 
 
 def parse_routing(records: list[str]) -> dict:
-    """``64500 | 192.0.2.0/24 | ZZ | arin | 2026-01-01`` -> {"asn": 64500, "prefix": ...}."""
+    """``64500 | 192.0.2.0/24 | ZZ | arin | 2026-01-01`` -> {"asn": 64500, "prefix": ...}.
+
+    ``asns`` holds every AS that announces the prefix, in one record (``64500 64501 | ...``) or
+    several: a second one may be a second provider, or somebody announcing what is not theirs.
+    """
+    route: dict = {}
     for record in records:
         fields = [field.strip() for field in record.split("|")]
         if len(fields) < 2:
@@ -129,9 +134,11 @@ def parse_routing(records: list[str]) -> dict:
             prefix = str(ipaddress.ip_network(fields[1], strict=False))
         except ValueError:
             continue
-        if asns:
-            return {"asn": asns[0], "prefix": prefix}
-    return {}
+        if asns and not route:
+            route = {"asn": asns[0], "asns": [], "prefix": prefix}
+        if asns and prefix == route["prefix"]:
+            route["asns"] += [asn for asn in asns if asn not in route["asns"]]
+    return route
 
 
 def routing(ip: str, *, lookup=dns_lookup) -> dict:

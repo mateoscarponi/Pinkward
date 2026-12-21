@@ -120,14 +120,29 @@ def anchor_handles(organization) -> dict[str, str]:
     return anchors
 
 
+def origins(route: dict) -> list[int]:
+    """Every AS that announces the route."""
+    return route.get("asns") or ([route["asn"]] if route.get("asn") else [])
+
+
+def shared_provider(data: NetworkData, asns: list[int], names: tuple[str, ...]):
+    """The shared provider that any of the origins, or a name of the block, points to."""
+    for asn in asns or [None]:
+        provider = data.provider_for(asn=asn, names=names)
+        if provider is not None:
+            return provider
+    return None
+
+
 def classify(candidate: NetworkCandidate, organization, data: NetworkData) -> str:
     network = ipaddress.ip_network(candidate.network)
     if verified_network(organization, network) is not None:
         candidate.provider = ""
         return NetworkCandidate.Status.VERIFIED
-    provider = data.provider_for(
-        asn=candidate.origin_asn,
-        names=(candidate.holder, candidate.network_name, candidate.as_name),
+    provider = shared_provider(
+        data,
+        candidate.origin_asns or [candidate.origin_asn],
+        (candidate.holder, candidate.network_name, candidate.as_name),
     )
     candidate.provider = provider.name if provider else ""
     if provider is not None:
@@ -180,6 +195,7 @@ def collect(organization, src, *, data: NetworkData, search: NetworkSearch) -> d
                 "network_name": "",
                 "registry": "",
                 "origin_asn": None,
+                "origin_asns": [],
                 "as_name": "",
             },
         )
@@ -208,7 +224,8 @@ def collect(organization, src, *, data: NetworkData, search: NetworkSearch) -> d
             if ip not in entry["addresses"]:
                 entry["addresses"].append(ip)
             entry["origin_asn"] = route["asn"]
-            asns.setdefault(route["asn"], None)
+            entry["origin_asns"] = origins(route)
+            asns.update(dict.fromkeys(entry["origin_asns"]))
     names = {
         asn: _ask(errors, f"name of AS{asn}", src.as_name, asn, default="")
         for asn in list(asns)[: MAX_ASNS * 3]
@@ -234,6 +251,7 @@ def collect(organization, src, *, data: NetworkData, search: NetworkSearch) -> d
             for prefix in prefixes[: MAX_PREFIXES - listed]:
                 entry = block(prefix, "announced")
                 entry["origin_asn"] = asn
+                entry["origin_asns"] = list(dict.fromkeys([asn, *entry["origin_asns"]]))
                 entry["as_name"] = names.get(asn, "")
                 listed += 1
     # Blocks known only from routing records still need their registrant.
@@ -271,6 +289,7 @@ def store(organization, blocks: dict[str, dict], *, data: NetworkData, now) -> t
                 setattr(candidate, field, facts[field][:200])
         if facts["origin_asn"]:
             candidate.origin_asn = facts["origin_asn"]
+            candidate.origin_asns = facts["origin_asns"]
         candidate.last_seen = now
         candidate.status = classify(candidate, organization, data)
         candidate.save()
@@ -411,9 +430,7 @@ def check_ownership(organization, value: str, *, src=None, data: NetworkData | N
         _ask(errors, "AS name", src.as_name, route["asn"], default="") if route.get("asn") else ""
     )
     holder = facts.get("registrant") or facts.get("name", "")
-    provider = data.provider_for(
-        asn=route.get("asn"), names=(holder, facts.get("name", ""), as_label)
-    )
+    provider = shared_provider(data, origins(route), (holder, facts.get("name", ""), as_label))
     conditions.append(
         {
             "name": "not shared",

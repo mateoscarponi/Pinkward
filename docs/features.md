@@ -40,6 +40,11 @@ decision record where there is one; [`design.md`](design.md) describes the archi
   (the name each address points back to) leads to your verified domains. Then, inside your signed
   rules, a level-1 check walks the addresses nobody listed, a slice at a time, and marks every
   service it finds there as *Not in your inventory*.
+- **Tells you who could take your domain or your addresses.** Whether the domain is locked against
+  being moved, on hold or about to be released; whether its name servers exist and depend on one
+  account; every network that announces your verified blocks, and, if the operator turns it on,
+  whether the holder authorized it (RPKI). The public list is fetched whole, so nobody learns
+  which networks are yours.
 - **Needs no outside search engine.** Pinkward finds what is exposed with its own check, so no
   key, account or third party is needed, and your addresses are never sent to another company
   ([ADR 0020](adr/0020-no-outside-search-engine.md)).

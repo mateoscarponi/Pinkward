@@ -2,6 +2,7 @@ from django.conf import settings
 from django.db import models
 
 from orgs.models import Organization
+from scopes.models import Scope
 
 
 class NetworkCandidate(models.Model):
@@ -29,6 +30,8 @@ class NetworkCandidate(models.Model):
     network_name = models.CharField(max_length=120, blank=True)
     registry = models.CharField(max_length=200, blank=True, help_text="RDAP server that answered.")
     origin_asn = models.PositiveBigIntegerField(null=True, blank=True)
+    # Every AS that announces the block, ``origin_asn`` included: more than one is worth a look.
+    origin_asns = models.JSONField(default=list, blank=True)
     as_name = models.CharField(max_length=200, blank=True)
     addresses = models.JSONField(default=list, blank=True)  # the organization's addresses in it
     provider = models.CharField(max_length=100, blank=True)
@@ -53,6 +56,32 @@ class NetworkCandidate(models.Model):
     @property
     def version(self) -> int:
         return 6 if ":" in self.network else 4
+
+    @property
+    def other_asns(self) -> list[int]:
+        return [asn for asn in self.origin_asns if asn != self.origin_asn]
+
+
+class NetworkRoute(models.Model):
+    """The route that carries a verified network, and whether its holder authorized it (RPKI)."""
+
+    class State(models.TextChoices):
+        VALID = "valid", "Authorized"
+        INVALID = "invalid", "Against the authorization"
+        NOT_FOUND = "not_found", "No authorization"
+        UNKNOWN = "unknown", "Not known"
+
+    scope = models.OneToOneField(Scope, on_delete=models.CASCADE, related_name="route")
+    prefix = models.CharField(max_length=43, blank=True, help_text="Empty: no route was seen.")
+    origins = models.JSONField(default=list, blank=True)  # every AS that announces the prefix
+    state = models.CharField(max_length=9, choices=State.choices, default=State.UNKNOWN)
+    checked_at = models.DateTimeField()
+
+    class Meta:
+        ordering = ["scope__value"]
+
+    def __str__(self) -> str:
+        return f"{self.scope.value}: {self.get_state_display()}"
 
 
 class NetworkSearch(models.Model):

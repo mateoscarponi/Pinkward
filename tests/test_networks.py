@@ -322,7 +322,11 @@ def test_routing_records_are_read_from_team_cymru_dns_answers():
     assert sources.routing_name("192.0.2.10") == "10.2.0.192.origin.asn.cymru.com"
     assert sources.routing_name("2001:db8::1").endswith(".8.b.d.0.1.0.0.2.origin6.asn.cymru.com")
     records = ["junk", "64500 64501 | 192.0.2.0/24 | ZZ | arin | 2026-01-01"]
-    assert sources.parse_routing(records) == {"asn": 64500, "prefix": "192.0.2.0/24"}
+    assert sources.parse_routing(records) == {
+        "asn": 64500,
+        "asns": [64500, 64501],
+        "prefix": "192.0.2.0/24",
+    }
     assert sources.parse_routing(["64500 | not a prefix | ZZ"]) == {}
     assert sources.parse_routing(["NA | 192.0.2.0/24 | ZZ"]) == {}
     asked = []

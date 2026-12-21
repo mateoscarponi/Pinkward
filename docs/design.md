@@ -215,6 +215,8 @@ home page with its headers and two well-known files.
 | TLS reports | Domain | MTA-STS without them, or no valid address | RFC 8460 | Detect · 9 |
 | CAA | Domain | Informational when nothing limits who may issue certificates | RFC 8659 | Protect · 3 |
 | Domain registration | Domain | Ends within 45 days (warn) or 14 (fail); asked to the registry (RDAP) | RFC 9083 | Identify · 1 |
+| Domain lock | Domain | On hold or being released (fail); being moved, or not locked against it (warn). Same answer of the registry; country domains that say nothing are *not known* | RFC 8056, ICANN | Protect · 12 |
+| Name servers | Domain | One that does not exist (fail), only one (warn); informational when all are under one domain | RFC 2182 | Protect · 12 |
 | BIMI | Domain | Informational | BIMI Group | Protect · 9 |
 | DNSSEC | Domain | No DS record at the parent | RFC 4033 | Protect · 12 |
 | TLS | Host name | Untrusted or expiring certificate; TLS 1.0 or 1.1 still accepted; broken cipher suites accepted (NULL, export, anonymous, RC4: fail); weak suites accepted (3DES, static RSA) or no forward secrecy (warn) | RFC 9325 (BCP 195) | Protect · 3 |

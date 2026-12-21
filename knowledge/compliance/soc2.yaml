@@ -69,6 +69,8 @@ controls:
       - "check:spf"
       - "check:dkim"
       - "check:dmarc"
+      - "check:domain_lock"
+      - "check:name_servers"
       - "change:dmarc-sender-failing"
       - "change:name-servers-changed"
       - "change:mail-servers-changed"

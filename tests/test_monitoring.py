@@ -149,6 +149,8 @@ def test_the_change_types_match_the_code_and_the_frameworks():
         "dmarc_reports",
         "tls_reports",
         "domain_expiry",
+        "domain_lock",
+        "name_servers",
         "mta_sts",
         "dnssec",
         "tls",

@@ -73,7 +73,12 @@ controls:
     evidence: [service, known-vulnerability, verified-fix, "change:end-of-support", "check:security_txt"]
   - id: A.8.9
     title: Set, apply and watch secure configurations
-    evidence: ["check:headers", "change:name-servers-changed", "change:mail-servers-changed"]
+    evidence:
+      - "check:headers"
+      - "check:domain_lock"
+      - "check:name_servers"
+      - "change:name-servers-changed"
+      - "change:mail-servers-changed"
   - id: A.8.16
     title: Watch networks and systems for unusual behaviour
     evidence: [drill, "change:dmarc-spoofing"]

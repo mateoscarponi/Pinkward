@@ -61,7 +61,7 @@
               {% if candidate.network_name %}<br><span class="muted small">{{ candidate.network_name }}</span>{% endif %}</td>
             <td>{{ candidate.holder|default:"—" }}
               {% if candidate.provider %}<br><span class="muted small">{{ candidate.provider }}</span>{% endif %}</td>
-            <td>{% if candidate.origin_asn %}<span class="nowrap">AS{{ candidate.origin_asn }}</span>{% if candidate.as_name %}<br><span class="muted small">{{ candidate.as_name }}</span>{% endif %}{% else %}—{% endif %}</td>
+            <td>{% if candidate.origin_asn %}<span class="nowrap">AS{{ candidate.origin_asn }}</span>{% if candidate.as_name %}<br><span class="muted small">{{ candidate.as_name }}</span>{% endif %}{% for asn in candidate.other_asns %}<br><span class="small">also AS{{ asn }}</span>{% endfor %}{% else %}—{% endif %}</td>
             <td class="small">{% for address in candidate.addresses|slice:":3" %}<code>{{ address }}</code>{% if not forloop.last %}, {% endif %}{% empty %}<span class="muted">None yet: found through its AS</span>{% endfor %}{% if candidate.addresses|length > 3 %} and {{ candidate.addresses|length|add:"-3" }} more{% endif %}</td>
             <td>
               {% if candidate.status == "verified" %}<span class="badge badge-ok">Verified</span>
@@ -78,6 +78,32 @@
   </div>
 {% else %}
   <div class="empty"><p>No network found yet. {% if can_search %}Press "Find my networks", or wait for the weekly monitoring.{% else %}The weekly monitoring searches for them.{% endif %}</p></div>
+{% endif %}
+
+<div class="panel-head"><h2>Who may announce your networks</h2></div>
+<p class="section-note">The internet finds your addresses because a network announces them. The holder of a block can publish which network is allowed to (a route authorization, or ROA). Many large networks then drop an announcement by anybody else.</p>
+{% if not routes_on %}
+  <div class="empty"><p>Not known: whoever runs this platform has not turned on the public list of authorizations.</p></div>
+{% elif routes %}
+  <div class="table-wrap">
+    <table>
+      <caption class="visually-hidden">Routes of your verified networks</caption>
+      <thead><tr><th scope="col">Your network</th><th scope="col">Announced as</th><th scope="col">By</th><th scope="col">Authorization</th><th scope="col">What it means</th></tr></thead>
+      <tbody>
+        {% for route in routes %}
+          <tr>
+            <td><a href="{% url 'scopes:detail' organization.slug route.scope.pk %}"><code>{{ route.scope.value }}</code></a></td>
+            <td>{% if route.prefix %}<code>{{ route.prefix }}</code>{% else %}—{% endif %}</td>
+            <td>{% for asn in route.origins %}<span class="nowrap">AS{{ asn }}</span>{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</td>
+            <td><span class="badge badge-{{ route.tone }}">{{ route.label }}</span><br><span class="muted small">{{ route.checked_at|date:"Y-m-d" }}</span></td>
+            <td>{{ route.meaning }}{% if route.origins|length > 1 %} More than one network announces it: make sure you know them all.{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty"><p>Nothing yet. Your verified networks are looked at once a day.</p></div>
 {% endif %}
 
 <div class="panel-head"><h2>Recent searches</h2></div>

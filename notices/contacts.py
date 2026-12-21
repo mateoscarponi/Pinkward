@@ -175,7 +175,7 @@ def rdap_domain_base_url(domain: str, *, fetch=_get_json) -> str | None:
 
 
 def domain_dates(domain: str, *, fetch=_get_json) -> dict | None:
-    """When the registration of ``domain`` started and ends, as its registry says it.
+    """When the registration of ``domain`` started and ends, and its state, as its registry says.
 
     Only registered names have a record, so a subdomain asks for its parent next. None when the
     registry offers no public answer, as many country domains do.
@@ -190,7 +190,8 @@ def domain_dates(domain: str, *, fetch=_get_json) -> dict | None:
                 raise
             name = name.partition(".")[2]
             continue
-        dates = {"domain": name}
+        states = record.get("status") or []
+        dates = {"domain": name, "statuses": [str(state).lower()[:60] for state in states[:20]]}
         for event in record.get("events", []):
             action, when = event.get("eventAction"), str(event.get("eventDate", ""))
             if action in ("registration", "expiration"):

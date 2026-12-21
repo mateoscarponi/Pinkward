@@ -733,6 +733,28 @@ Checked on 2026-12-20 against the publisher's pages.
 
 ---
 
+## 44. Control of the domain and of its routes
+
+Checked on 2026-12-20 against the publishers' pages; the list was downloaded and measured.
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R44.1 | [EPP Status Codes](https://www.icann.org/resources/pages/epp-status-codes-2014-06-16-en) and [RFC 8056](https://www.rfc-editor.org/rfc/rfc8056) | ICANN; IETF | current; 2017-01 | V | What each state means (transfer prohibited, hold, redemption, pending delete or transfer) and how RDAP writes it. A state set by the registry may come from a lock service or from a dispute. |
+| R44.2 | [RFC 2182](https://www.rfc-editor.org/rfc/rfc2182) | IETF | 1997-07 | V | Name servers belong in different places; three are recommended for most organizations. |
+| R44.3 | [Who Knew? Domain Hijacking Is So Easy](https://www.infoblox.com/blog/threat-intelligence/who-knew-domain-hijacking-is-so-easy/) | Infoblox, Eclypsium | 2024-07-31 | V | Attackers take over domains whose name servers do not know them, without touching the owner's account: at least 35,000 since 2018. |
+| R44.4 | [RFC 6811](https://www.rfc-editor.org/rfc/rfc6811) | IETF | 2013-01 | V | A route is valid if one authorization names its AS and allows its length, invalid if some cover it and none does, not found if none covers it. |
+| R44.5 | [The RPKI Console](https://console.rpki-client.org/) | rpki-client maintainers | read 2026-12-20 | V | Every validated authorization as one CSV file, no key. Measured: 1,049,628 rows from five registries, 46 MB, 5.2 MB compressed. The page states no terms. |
+| R44.6 | [Relying Party Agreement](https://www.arin.net/resources/manage/rpki/rpa.pdf) | ARIN | 2023-02-13 | V | Must be accepted before use. Allows sharing for informational purposes; forbids redistribution for routing. |
+
+**Design decisions.**
+- `D44.1` The lock comes from the answer of the registry already read for the end date. Many country domains have no lock, so silence or an unlocked state there is *not known*; elsewhere no lock is a warning.
+- `D44.2` One provider for every name server is information: it is normal for a small organization, and names under several domains may still be one company. Nothing is sent to a name server; only whether its name exists is asked, to the usual resolver. So a server that exists but does not know the domain (R44.3) is not found.
+- `D44.3` A change of name servers was already watched (ADR 0007); no second alert was added.
+- `D44.4` No service is asked about one network: the whole list is fetched and compared here. A list that is short or lacks a registry is refused, because a missing row would read as "no authorization".
+- `D44.5` The list is off by default: accepting ARIN's agreement is the operator's decision (R44.6).
+- `D44.6` Every AS that announces a block is kept. If one of them is a shared provider, the block counts as shared, and if one is not authorized, the route is shown as against the authorization.
+- `D44.7` The route is a daily look at the one that carries the first address of each verified network. It is no alarm for a hijack that lasts minutes, and opens no finding.
+
 ## Glossary
 
 | Term | Meaning |

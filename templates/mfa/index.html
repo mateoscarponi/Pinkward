@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}My sign-in · {{ platform_name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">Your account</p>
+    <h1>A second step when you sign in</h1>
+    <p class="sub">After your password, you also show something only you have. Then a stolen password alone opens nothing.</p>
+  </div>
+</header>
+
+{% if asking %}
+  <div class="message{% if not is_mfa_enabled %} message-warning{% endif %}">
+    <p>{% if is_mfa_enabled %}These organizations ask for a second step, and you have one:{% else %}These organizations open only to people with a second step:{% endif %}</p>
+    <ul>{% for organization in asking %}<li>{{ organization.name }}, from {{ organization.second_step_due|date:"Y-m-d" }}</li>{% endfor %}</ul>
+  </div>
+{% endif %}
+
+<section class="card" aria-labelledby="app-title">
+  <h2 id="app-title">Authenticator app {% if authenticators.totp %}<span class="badge badge-ok">On</span>{% else %}<span class="badge badge-neutral">Not set up</span>{% endif %}</h2>
+  <p>An app on your phone shows a new six-digit code every 30 seconds. Any free one works, and it needs no signal.</p>
+  {% if authenticators.totp %}
+    <p class="muted small">Set up on {{ authenticators.totp.instance.created_at|date:"Y-m-d" }}. {% if authenticators.totp.instance.last_used_at %}Last used {{ authenticators.totp.instance.last_used_at|date:"Y-m-d H:i" }}.{% else %}Not used to sign in yet.{% endif %}</p>
+    <p><a class="button secondary" href="{% url 'mfa_deactivate_totp' %}">Remove the app</a></p>
+  {% else %}
+    <p><a class="button" href="{% url 'mfa_activate_totp' %}">Set up an app</a></p>
+  {% endif %}
+</section>
+
+<section class="card" aria-labelledby="passkeys-title">
+  <h2 id="passkeys-title">Passkeys {% if authenticators.webauthn %}<span class="badge badge-ok">On</span>{% else %}<span class="badge badge-neutral">Not set up</span>{% endif %}</h2>
+  <p>The safest way: your fingerprint, face or PIN on this device, or a security key you plug in. Unlike a code, nobody can trick you into giving it to a fake page.</p>
+  {% if authenticators.webauthn %}
+    <ul class="plain">
+      {% for passkey in authenticators.webauthn %}
+        <li><b>{{ passkey.name }}</b> <span class="muted small">added {{ passkey.instance.created_at|date:"Y-m-d" }}{% if passkey.instance.last_used_at %}, last used {{ passkey.instance.last_used_at|date:"Y-m-d H:i" }}{% endif %}</span>
+          <a href="{% url 'mfa_edit_webauthn' passkey.instance.pk %}" aria-label="Rename {{ passkey.name }}">Rename</a> ·
+          <a href="{% url 'mfa_remove_webauthn' passkey.instance.pk %}" aria-label="Remove {{ passkey.name }}">Remove</a></li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+  <p><a class="button{% if authenticators.webauthn %} secondary{% endif %}" href="{% url 'mfa_add_webauthn' %}">Add a passkey</a></p>
+</section>
+
+{% if authenticators.recovery_codes %}
+<section class="card" aria-labelledby="codes-title">
+  <h2 id="codes-title">Recovery codes</h2>
+  <p>Each one signs you in once if you lose your phone. {% with left=authenticators.recovery_codes.get_unused_codes|length %}<b>{{ left }} left.</b>{% if left < 4 %} Make new ones soon.{% endif %}{% endwith %}</p>
+  <p><a class="button secondary" href="{% url 'mfa_generate_recovery_codes' %}">Make new codes</a></p>
+</section>
+{% endif %}
+
+{% if sso_name and not user.is_staff and not user.is_superuser %}
+<section class="card" aria-labelledby="sso-title">
+  <h2 id="sso-title">Sign in with {{ sso_name }} {% if sso_link %}<span class="badge badge-ok">Linked</span>{% else %}<span class="badge badge-neutral">Not linked</span>{% endif %}</h2>
+  {% if sso_link %}
+    <p>You can sign in with it instead of your password. If you have a second step, we still ask for it.</p>
+    {% if user.has_usable_password %}
+      <form method="post" action="{% url 'sso_unlink' %}">
+        {% csrf_token %}
+        <button type="submit" class="secondary">Unlink it</button>
+      </form>
+    {% endif %}
+  {% else %}
+    <p>Link it once, and you can sign in with it instead of your password.</p>
+    <form method="post" action="{% url 'sso_start' %}">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="link">
+      <button type="submit" class="secondary">Link it</button>
+    </form>
+  {% endif %}
+</section>
+{% endif %}
+
+<details class="explain">
+  <summary>What if I lose my phone?</summary>
+  <p>Type a recovery code instead of the app's code, then set up the new phone here. With no codes left, ask the operator of this platform: they check it is you and remove the second step. Nobody will ever ask you for a code by phone or e-mail: whoever does is trying to get in.</p>
+</details>
+{% endblock %}

@@ -13,6 +13,10 @@
   </div>
 </header>
 
+{% if second_step_due %}
+  <p class="message message-warning" role="status">From {{ second_step_due|date:"Y-m-d" }}, {{ organization.name }} opens only to people with a second step at sign-in, and you have none yet. <a href="{% url 'mfa_index' %}">Set it up now</a>: it takes two minutes.</p>
+{% endif %}
+
 {% if scope_alerts %}
   <section class="message message-warning" role="status" aria-labelledby="scope-alerts-title">
     <h2 id="scope-alerts-title">We need you to confirm again that these are yours</h2>

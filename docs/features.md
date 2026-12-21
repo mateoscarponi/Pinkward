@@ -161,6 +161,10 @@ decision record where there is one; [`design.md`](design.md) describes the archi
   each control, open problems first by priority, what fixes and passed checks support, and where
   there is no evidence yet. Identifiers only, in our own words, and always marked as guidance,
   not a certification.
+- **Asks for more than a password.** A free authenticator app or a passkey (fingerprint, face, PIN
+  or security key) gives a second step at sign-in, with recovery codes for the day you lose it. An administrator can ask everyone in the
+  organization, consultants included, for it: people get days to prepare, and nobody is locked out.
+  If you already have a sign-in provider (OpenID Connect), people can use it here too.
 - **Keeps a log nobody can quietly rewrite.** Every audit event carries the hash of the one before
   it, per organization, so a changed, deleted or reordered event shows; the retention purge leaves
   an anchor, and `manage.py verify_audit_chain` and the *Audit log* page say where a chain breaks.

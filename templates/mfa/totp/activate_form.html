@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Set up an app · {{ platform_name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'mfa_index' %}">My sign-in</a></p>
+    <h1>Set up an authenticator app</h1>
+  </div>
+</header>
+<section class="card narrow">
+  <ol>
+    <li>Install an authenticator app on your phone, if you have none. Many phones and password managers already include one.</li>
+    <li>In the app, add an account and scan this square:</li>
+  </ol>
+  <p><img src="{{ totp_svg_data_uri }}" width="200" height="200" alt="QR code to scan with the app. The key in text is below."></p>
+  <p class="small">Cannot scan it? Type this key in the app: <code>{{ form.secret }}</code></p>
+  <form method="post" action="{% url 'mfa_activate_totp' %}" novalidate>
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <div class="field">
+      <label for="{{ form.code.id_for_label }}">The six digits the app shows now</label>
+      {{ form.code }}
+      {{ form.code.errors }}
+    </div>
+    <button type="submit">Turn it on</button>
+  </form>
+  <p class="muted small">Next you get recovery codes, for the day you lose the phone. Your other open sessions will ask you to sign in again.</p>
+</section>
+{% endblock %}

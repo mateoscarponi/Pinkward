@@ -103,7 +103,7 @@ def fake_pool(monkeypatch):
     monkeypatch.setattr(
         netsafe,
         "resolve_public_addresses",
-        lambda host, port=443: [ipaddress.ip_address("1.1.1.1")],
+        lambda host, port=443, own_network=False: [ipaddress.ip_address("1.1.1.1")],
     )
     monkeypatch.setattr(netsafe.urllib3, "HTTPSConnectionPool", FakePool)
     return calls

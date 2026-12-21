@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Going to {{ sso_name }} · {{ platform_name }}{% endblock %}
+{% block head %}<meta http-equiv="refresh" content="0;url={{ url }}">{% endblock %}
+{% block content %}
+<section class="auth card">
+  <h1>Going to {{ sso_name }}</h1>
+  <p><a class="button" href="{{ url }}">Go on</a></p>
+  <p class="muted">Use the button if nothing happens.</p>
+</section>
+{% endblock %}

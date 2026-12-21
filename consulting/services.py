@@ -15,6 +15,7 @@ from django.db import transaction
 from django.db.models import Count, Q
 from django.utils import timezone
 
+from accounts import second_step
 from core.audit import record
 
 from .models import Consultant, Grant, today
@@ -251,5 +252,10 @@ SORTS = {
 def portfolio(user, *, sort: str = "attention", now=None) -> list[dict]:
     """The organizations ``user`` advises through an active grant, compared side by side."""
     on = timezone.localdate(now) if now else today()
-    rows = [organization_row(grant, now=now) for grant in active_grants(user, on)]
+    rows = [
+        organization_row(grant, now=now)
+        for grant in active_grants(user, on)
+        # One that asks for a second step this person lacks shows no number (ADR 0023).
+        if not second_step.is_blocked(user, grant.organization)
+    ]
     return sorted(rows, key=SORTS.get(sort, SORTS["attention"]))

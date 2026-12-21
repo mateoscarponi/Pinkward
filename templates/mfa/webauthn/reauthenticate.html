@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% load scripts %}
+{% block title %}Confirm it is you · {{ platform_name }}{% endblock %}
+{% block content %}
+<section class="auth card">
+  <h1>Confirm it is you</h1>
+  <p class="muted">You are about to change how people sign in. Use your passkey.</p>
+  {% include "mfa/webauthn/_use.html" with label="Use a passkey" %}
+  {% include "mfa/webauthn/_others.html" %}
+</section>
+{% endblock %}
+{% block scripts %}{% script "js/passkeys.js" %}{% endblock %}

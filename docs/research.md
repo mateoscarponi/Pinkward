@@ -623,6 +623,30 @@ Checked on 2026-12-20 against the publishers' pages; the lists were downloaded a
 - `D30.7` The advice is scopes, one explicit index for each private package, and lock files with hashes. Never to register a name only to hold it (R30.8).
 - `D30.8` We did not verify any real attack that began with a name an AI model made up, so the page claims none: it says that a stranger *may be able to* publish the name.
 
+## 31. A second step at sign-in, and single sign-on
+
+Checked on 2026-12-20 against the publishers' pages.
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R31.1 | [SP 800-63B-4](https://pages.nist.gov/800-63-4/sp800-63b.html), sections 3.1.2 to 3.2.5 | NIST | 2025 | V | A one-time code is accepted once. Recovery codes work once and are stored hashed. At most 100 wrong tries in a row. E-mail is not a second step. Typed codes do not resist phishing; WebAuthn does. |
+| R31.2 | [RFC 6238](https://www.rfc-editor.org/rfc/rfc6238), sections 5.1 and 5.2 | IETF | 2011-05 | V | Codes every 30 seconds; the second use of a code is refused; at most one step of tolerance is recommended for delay; the keys should be stored encrypted. |
+| R31.3 | [django-allauth release notes](https://codeberg.org/allauth/django-allauth/src/branch/main/ChangeLog.rst) | django-allauth | 2026-12-17 | V | Fixes from 65.19.4 to 65.23.2 for reused codes, sign-ins mixed in one session, confirmation skipped for accounts without a password, and the text "false" read as a verified e-mail. |
+| R31.4 | [Web Authentication, Level 3](https://www.w3.org/TR/webauthn-3/), introduction | W3C | 2026-08-25 | V | The browser and the key only let the site that made a passkey use it. |
+| R31.5 | [parseCreationOptionsFromJSON](https://developer.mozilla.org/en-US/docs/Web/API/PublicKeyCredential/parseCreationOptionsFromJSON_static) | MDN | opened 2026-12-20 | V | Works in all current browsers since March 2025, and only over HTTPS. |
+| R31.6 | [OpenID Connect Core 1.0](https://openid.net/specs/openid-connect-core-1_0.html), sections 3.1.2.1, 3.1.3.7, 5.1 and 5.7 | OpenID Foundation | 2023-12-15 | V | Only the issuer and `sub` together identify a person; an e-mail address must not. What to check in an ID token, and that TLS can replace its signature when it comes straight from the provider. `max_age` makes the provider say when it last asked the person. |
+| R31.7 | [OpenID Connect in django-allauth](https://docs.allauth.org/en/latest/socialaccount/providers/openid_connect.html) | django-allauth | opened 2026-12-20 | V | The settings of a provider, PKCE among them, which is off unless asked for. |
+
+**Design decisions.**
+- `D31.1` A maintained library checks the codes, and its lowest accepted version holds every published security fix (R31.3).
+- `D31.2` No session exists until the second step is given, and a session that never gave it is closed wherever it came from.
+- `D31.3` Each code works once (R31.1, R31.2), and five wrong ones in fifteen minutes stop the page, far below NIST's limit.
+- `D31.4` An organization that asks for a second step gives days to get ready and then sends people to set it up, so nobody is locked out.
+- `D31.5` No e-mail, text message or security question ever replaces the second step (R31.1).
+- `D31.6` A passkey is offered before a code, because it resists fake pages (R31.1, R31.4), and always after the password.
+- `D31.7` Single sign-on links by issuer and `sub` (R31.6). A verified e-mail address links once, to one existing account that is not an operator's; it creates no accounts.
+- `D31.8` Single sign-on never counts as the second step, and its calls go through the guard for outside connections.
+
 ## 32. Fixes that last
 
 Checked on 2026-12-20 against the publishers' pages.

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Confirm it is you · {{ platform_name }}{% endblock %}
+{% block content %}
+<section class="auth card">
+  <h1>Confirm it is you</h1>
+  <p class="muted">You are about to change how people sign in. Type your password again.</p>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {{ redirect_field }}
+    {{ form.non_field_errors }}
+    {% include "vendors/_field.html" with field=form.password %}
+    <button type="submit" class="button">Continue</button>
+  </form>
+</section>
+{% endblock %}

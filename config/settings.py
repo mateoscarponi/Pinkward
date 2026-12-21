@@ -47,7 +47,12 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "django.contrib.humanize",
+    "allauth",
+    "allauth.account",
+    "allauth.mfa",
+    "allauth.socialaccount",
     "core",
+    "accounts",
     "orgs",
     "scopes",
     "knowledge",
@@ -88,6 +93,8 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "allauth.account.middleware.AccountMiddleware",
+    "accounts.middleware.SecondStepMiddleware",
 ]
 
 # --- Local mode -----------------------------------------------------------------------------
@@ -175,6 +182,51 @@ FILE_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "orgs:list"
 LOGOUT_REDIRECT_URL = "home"
+
+# --- Second step at sign-in (ADR 0023) ---------------------------------------------------------
+# django-allauth checks the codes and passkeys. Accounts are created by the operator, so its
+# sign-up, password reset and e-mail pages are off and have no address (accounts/urls.py).
+ACCOUNT_ADAPTER = "accounts.adapters.AccountAdapter"
+ACCOUNT_SIGNUP_ENABLED = False
+ACCOUNT_LOGIN_METHODS = {"username"}
+ACCOUNT_SIGNUP_FIELDS = ["username*", "password1*"]
+ACCOUNT_EMAIL_VERIFICATION = "none"
+ACCOUNT_REAUTHENTICATION_METHODS = ["password", "mfa"]
+# Seconds a confirmation counts for before a sensitive change asks again.
+ACCOUNT_REAUTHENTICATION_TIMEOUT = 5 * 60
+# Per person: whoever is asked for a code already gave the right password. A correct one clears it.
+ACCOUNT_RATE_LIMITS = {"login_failed": "5/15m/key", "reauthenticate": "10/15m/user"}
+MFA_ADAPTER = "accounts.adapters.SecondStepAdapter"
+MFA_SUPPORTED_TYPES = ["totp", "webauthn", "recovery_codes"]
+MFA_PASSKEY_LOGIN_ENABLED = False  # a passkey is the second step, never the only one
+MFA_ALLOW_UNVERIFIED_EMAIL = True  # nobody signs up, so there is no address to verify
+MFA_RECOVERY_CODES_SHOW_ONCE = True
+# Also take the code before and the one after: phones' clocks drift. Each still works only once.
+MFA_TOTP_TOLERANCE = 1
+
+# --- Single sign-on (ADR 0023) -----------------------------------------------------------------
+# Off unless the operator names a provider they already have. It needs all three.
+OIDC_ISSUER = (env_str("OIDC_ISSUER", "") or "").strip()
+OIDC_CLIENT_ID = (env_str("OIDC_CLIENT_ID", "") or "").strip()
+OIDC_CLIENT_SECRET = env_str("OIDC_CLIENT_SECRET", "") or ""
+if any([OIDC_ISSUER, OIDC_CLIENT_ID, OIDC_CLIENT_SECRET]):
+    if not all([OIDC_ISSUER, OIDC_CLIENT_ID, OIDC_CLIENT_SECRET]):
+        raise ImproperlyConfigured(
+            "Single sign-on needs OIDC_ISSUER, OIDC_CLIENT_ID and OIDC_CLIENT_SECRET, or none."
+        )
+    if not OIDC_ISSUER.startswith("https://"):
+        raise ImproperlyConfigured("OIDC_ISSUER must start with https://.")
+OIDC_NAME = env_str("OIDC_NAME", "") or "single sign-on"  # the words on the button
+# Other host names the provider answers from, when they are not the issuer's.
+OIDC_EXTRA_HOSTS = env_list("OIDC_EXTRA_HOSTS")
+# Only for a provider of your own on a private network.
+OIDC_PRIVATE_NETWORK = env_bool("OIDC_PRIVATE_NETWORK", False)
+SOCIALACCOUNT_ADAPTER = "accounts.sso.SingleSignOnAdapter"
+SOCIALACCOUNT_STORE_TOKENS = False
+SOCIALACCOUNT_EMAIL_AUTHENTICATION = False  # accounts/sso.py decides whom an e-mail links
+SOCIALACCOUNT_EMAIL_VERIFICATION = "none"
+if IS_PRODUCTION:
+    ACCOUNT_DEFAULT_HTTP_PROTOCOL = "https"
 
 ADMIN_URL = env_str("DJANGO_ADMIN_URL", "admin/")
 if not ADMIN_URL.endswith("/"):

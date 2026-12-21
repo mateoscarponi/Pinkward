@@ -15,6 +15,8 @@ class OrganizationAdmin(admin.ModelAdmin):
     list_filter = ("kind", "sector")
     search_fields = ("name", "slug")
     prepopulated_fields = {"slug": ("name",)}
+    # Changed on the organization's own page, which asks for a confirmation and writes it down.
+    readonly_fields = ("second_step_due",)
     inlines = [MembershipInline]
 
 

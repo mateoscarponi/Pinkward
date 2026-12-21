@@ -4,6 +4,8 @@ Everything here is optional: Pinkward works without any of it. Each feature read
 secrets from the server's environment (`.env`), never from the database, and needs a restart
 after you set them. Back to the [README](../README.md#quick-start).
 
+- [Second step at sign-in](#second-step-at-sign-in)
+- [Single sign-on](#single-sign-on)
 - [Mail in your name: DMARC reports from a mailbox](#dmarc-reports-from-a-mailbox)
 - [Remediation assistant](#remediation-assistant)
 - [Cloud connector (AWS)](#cloud-connector-aws)
@@ -11,6 +13,46 @@ after you set them. Back to the [README](../README.md#quick-start).
 
 No search-engine key is needed: *Find my networks* and the check of a whole network find the
 services nobody listed, from Pinkward itself.
+
+## Second step at sign-in
+
+Nothing to set: each person turns it on under *My sign-in*, and an organization's administrator can
+ask everyone for it under *Signing in*. Three things to know:
+
+- The secrets are encrypted with `DJANGO_SECRET_KEY`. If you change it, put the old one in
+  `DJANGO_SECRET_KEY_FALLBACKS` until everyone has signed in once with their second step.
+- A passkey works only at the address where it was added, over HTTPS (or on `localhost`). If you
+  move the platform to another host name, people sign in with a recovery code and add a new one.
+- With more than one web process, set `REDIS_URL` (the Docker setup does), so that a used code is
+  refused by all of them.
+
+If someone loses their phone and their recovery codes, make sure it is really them, then run
+`python manage.py reset_second_step <username>`.
+
+## Single sign-on
+
+Off by default. It works with any OpenID Connect provider you already have, including a free one you
+host yourself.
+
+1. At the provider, register an application (type *web*, *confidential*) with this return address:
+   `https://<your platform>/accounts/single-sign-on/callback/`.
+2. Set `OIDC_ISSUER` (the provider's address, starting with `https://`), `OIDC_CLIENT_ID` and
+   `OIDC_CLIENT_SECRET`, and restart. `OIDC_NAME` changes the words on the button.
+
+| Setting | When you need it |
+|---------|------------------|
+| `OIDC_EXTRA_HOSTS` | The provider answers from other host names too. Separate them with commas. |
+| `OIDC_PRIVATE_NETWORK=true` | The provider is yours and lives on a private network (10.x, 172.16.x to 172.31.x, 192.168.x). An address on this same computer (127.0.0.1) is always refused. |
+
+- It opens accounts that already exist and creates none. The first time, it finds the account by its
+  e-mail address, if the provider says it verified the address and only one account has it. Otherwise
+  the person signs in with their password and links it under *My sign-in*. So use it only with a
+  provider whose verified addresses you trust.
+- Operators (staff accounts) keep signing in with their password.
+- A second step set up here is still asked for.
+- The provider must answer on port 443 with a certificate that browsers trust.
+- For accounts without a password, the provider must send `auth_time` when asked with `max_age`, or
+  they cannot confirm a change to their sign-in.
 
 ## DMARC reports from a mailbox
 

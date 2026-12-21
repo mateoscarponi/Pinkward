@@ -127,10 +127,9 @@ its settings got better, the water utility slipping as new problems appeared.
   closed; at most 365 days without a new decision.
 - **Seen by the organization.** Every grant, change and end, and everything the consultant changes,
   is in the organization's tamper-evident record, marked as a consultant's.
-- **A second factor.** The platform leaves sign-in to the identity provider or reverse proxy in front
-  of it (see the threat model). Because a consultant account reaches several organizations, the
-  Consultants page asks administrators to require MFA for it, as CISA advises for provider accounts
-  (R18.1).
+- **A second factor.** A consultant account reaches several organizations, so an organization can
+  ask for a second step at sign-in that covers its consultants (ADR 0023), as CISA advises for
+  provider accounts (R18.1).
 - **One organization at a time.** The portfolio reads each organization separately and shows no
   figure that combines them.
 

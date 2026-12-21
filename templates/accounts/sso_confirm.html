@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Confirm it is you · {{ platform_name }}{% endblock %}
+{% block content %}
+<section class="auth card">
+  <h1>Confirm it is you</h1>
+  <p class="muted">You are about to change how people sign in. Sign in once more with {{ sso_name }}.</p>
+  <form method="post" action="{% url 'sso_start' %}">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="confirm">
+    <input type="hidden" name="next" value="{{ next }}">
+    <button type="submit" class="button">Sign in again</button>
+  </form>
+  <p class="small muted">If you keep coming back to this page, ask the operator of this platform for a password.</p>
+</section>
+{% endblock %}

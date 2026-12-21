@@ -17,3 +17,8 @@ defusedxml>=0.7,<1
 botocore>=1.44,<2
 gunicorn>=23,<24
 whitenoise>=6.7,<7
+# The second step at sign-in and single sign-on (ADR 0023): codes, passkeys and OpenID Connect from
+# one maintained library instead of cryptography of our own. The floor holds every published fix.
+django-allauth[mfa,socialaccount]>=65.23.2,<66
+# Encrypts the authenticator-app keys and recovery codes kept in the database.
+cryptography>=48

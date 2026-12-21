@@ -1224,7 +1224,7 @@ matching `validation.engine`.
 | A04 Cryptographic failures | TLS verification always on; HSTS; secure cookies; tokens from `secrets` |
 | A05 Injection | ORM only; auto-escaping everywhere (enforced by a test); strict CSP, and the only script the platform's own; banner sanitisation; YAML loaded with `safe_load`; XML parsed with defusedxml, without document types or entities; a language model's answers are checked and rendered escaped, never run |
 | A06 Insecure design | Threat model and abuse cases; scope lock; egress guard and testing levels (ADR 0006) |
-| A07 Authentication failures | Rate-limited login; strong password validators; short sessions; MFA via an SSO/reverse proxy recommended |
+| A07 Authentication failures | Rate-limited login; strong password validators; short sessions; second step at sign-in that an organization can require (ADR 0023) |
 | A08 Software or data integrity | Celery JSON only; the page's only script pinned by its SHA-384 (Subresource Integrity); signed releases on the roadmap |
 | A09 Logging and alerting | Tamper-evident audit log (a SHA-256 chain per organization, ADR 0008) for authentication, proofs, imports, notice transitions, risk acceptances and sensitive views |
 | A10 Exceptional conditions | Bounded timeouts and sizes on all I/O; importers report rejected rows instead of failing silently |

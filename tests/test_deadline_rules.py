@@ -132,7 +132,7 @@ def forti(member):
             ],
             source=ImportBatch.Source.ACTIVE,
         )
-        return Finding.objects.get(organization=org)
+        return Finding.objects.get(organization=org, fingerprint_id="ssl-vpn-gateway")
 
     return user, org, make
 

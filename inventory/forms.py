@@ -25,10 +25,29 @@ class ImportForm(forms.Form):
 class AssetContextForm(forms.ModelForm):
     class Meta:
         model = Asset
-        fields = ["criticality", "exposure_control", "is_decoy"]
+        fields = [
+            "vendor",
+            "product",
+            "version",
+            "support_ends",
+            "criticality",
+            "exposure_control",
+            "is_decoy",
+        ]
         labels = {
+            "vendor": "Maker",
+            "product": "Product",
+            "version": "Version",
+            "support_ends": "Support ends on (optional)",
             "criticality": "Criticality",
             "exposure_control": "Compensating control (optional)",
             "is_decoy": "This is a decoy (honeypot) I operate",
         }
-        widgets = {"exposure_control": forms.Textarea(attrs={"rows": 2})}
+        help_texts = {
+            "version": "As the device shows it, for example 7.4.8.",
+            "support_ends": "If your maker or your contract gives you another date than ours.",
+        }
+        widgets = {
+            "exposure_control": forms.Textarea(attrs={"rows": 2}),
+            "support_ends": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+        }

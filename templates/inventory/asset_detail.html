@@ -33,6 +33,13 @@
   <div class="empty"><p>No findings.{% if not asset.fingerprint_id %} The service was not matched to a known fingerprint.{% endif %}</p></div>
 {% endif %}
 
+{% if support %}
+  <h2>Does its maker still fix it?</h2>
+  <p><span class="badge badge-{{ support.tone }}">{{ support.label }}</span>
+    {% if support.state == "unknown" %}{{ support.why }}{% if form %} Write its maker, product and version, or the date, under "More about it".{% endif %}
+    {% else %}{{ support.product }} {{ support.line }}{% if support.ends %}: {% if support.state == "ended" %}no fixes since{% else %}fixes until{% endif %} {{ support.ends|date:"Y-m-d" }}{% elif support.state == "supported" %}: its maker has not set an end date{% endif %}, according to {% if support.url %}<a href="{{ support.url }}" rel="noopener noreferrer">{{ support.source }}</a>{% else %}{{ support.source }}{% endif %}.{% if support.extended and support.state == "ended" %} Its maker sells longer support until {{ support.extended|date:"Y-m-d" }}: if you pay for it, write that date below.{% endif %}{% endif %}</p>
+{% endif %}
+
 <h2>What the internet saw</h2>
 <div class="table-wrap">
   <table>
@@ -54,7 +61,7 @@
 
 {% if form %}
   <h2>More about it</h2>
-  <p class="section-note">Criticality and compensating controls change the priority. Decoys are left out of findings, notices and metrics.</p>
+  <p class="section-note">Criticality and compensating controls change the priority. Decoys are left out of findings, notices and metrics. What you write as maker, product and version stays: imports no longer change it{% if asset.identity_by_owner %} (written by someone here){% endif %}.</p>
   <form method="post" action="{% url 'inventory:asset_update' organization.slug asset.pk %}" class="card narrow">
     {% csrf_token %}
     {{ form.as_div }}

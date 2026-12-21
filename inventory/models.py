@@ -122,6 +122,12 @@ class Asset(models.Model):
     vendor = models.CharField(max_length=120, blank=True)
     product = models.CharField(max_length=120, blank=True)
     version = models.CharField(max_length=80, blank=True)
+    identity_by_owner = models.BooleanField(
+        default=False, help_text="Someone here wrote the three above: an import never changes them."
+    )
+    support_ends = models.DateField(
+        null=True, blank=True, help_text="Until when its maker fixes it, written by its owner."
+    )
     fingerprint_id = models.CharField(max_length=64, blank=True)
     confidence = models.PositiveSmallIntegerField(default=0)
     first_seen = models.DateTimeField()

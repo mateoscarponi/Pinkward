@@ -1,6 +1,7 @@
 from celery import shared_task
 from django.conf import settings
 
+from . import support
 from .context import sync_context
 from .sync import _ask_etag, kev_unchanged, link_products, sync_epss, sync_eu_kev, sync_kev
 
@@ -11,6 +12,9 @@ def sync_vulnerability_context() -> dict:
     from remediation.services import reprioritize
 
     kev, context, epss = sync_all()
+    from remediation import end_of_support
+
+    end_of_support.refresh_all()
     updated = reprioritize() if (kev.ok or epss.ok or context.records) else 0
     from remediation import kev_alerts
 
@@ -42,6 +46,8 @@ def sync_all() -> tuple:
     kev = sync_kev(ask=_ask_etag)
     if settings.EU_KEV_URL:
         sync_eu_kev()
+    if settings.SUPPORT_DATES_URL:
+        support.sync()
     context = sync_context()
     link_products()  # the CVE records name products that CISA's catalogue leaves out
     return kev, context, sync_epss()

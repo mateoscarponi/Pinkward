@@ -78,6 +78,7 @@ def test_the_rules_file_names_real_fingerprints_and_cited_sources():
         "cloud-firewall-opens-critical-port",
         "public-database-open-to-everyone",
         "ai-keys-without-a-spending-alert",
+        "attacked-and-never-fixed-again",
         "lapsed-vendor-access-on-remote-or-industrial-host",
     ]
     for rule in rules:

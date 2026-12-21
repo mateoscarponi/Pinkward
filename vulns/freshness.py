@@ -21,9 +21,14 @@ KEV_STALE_AFTER = timedelta(days=1)  # asked every two hours
 
 def sources() -> list[dict]:
     now = timezone.now()
+    off = set()
+    if not settings.EU_KEV_URL:
+        off.add(SyncRun.Source.EU_KEV)
+    if not settings.SUPPORT_DATES_URL:
+        off.add(SyncRun.Source.LIFECYCLE)
     result = []
     for source in SyncRun.Source:
-        if source == SyncRun.Source.EU_KEV and not settings.EU_KEV_URL:
+        if source in off:
             continue
         limit = KEV_STALE_AFTER if source == SyncRun.Source.KEV else STALE_AFTER
         runs = SyncRun.objects.filter(source=source)

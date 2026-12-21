@@ -88,6 +88,8 @@ def run_import(
         asset.last_seen = max(asset.last_seen, observed_at)
         asset.last_source = source
         for field in ("hostname", "country", "protocol", "vendor", "product", "version"):
+            if asset.identity_by_owner and field in ("vendor", "product", "version"):
+                continue  # what an owner wrote is worth more than a banner
             if getattr(item, field):
                 setattr(asset, field, getattr(item, field))
         if match and match.confidence >= asset.confidence:
@@ -128,8 +130,10 @@ def run_import(
 
     # A service only the network check had seen is in the inventory now (ADR 0011).
     resolve_inventoried(organization, list(seen_assets), source=source)
+    from remediation import end_of_support
     from remediation.combinations import apply as apply_combinations
 
+    end_of_support.refresh(organization)
     apply_combinations(organization)  # exposure chains across the organization's open findings
     from notices.workflow import refresh_outcomes
 

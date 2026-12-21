@@ -29,6 +29,8 @@ CSF_SUBCATEGORIES = {
     "ID.AM-01": "Inventories of hardware managed by the organization are maintained",
     "ID.AM-02": "Inventories of software, services, and systems managed by the organization are "
     "maintained",
+    "ID.AM-08": "Systems, hardware, software, services, and data are managed throughout their life "
+    "cycles",
     "ID.RA-01": "Vulnerabilities in assets are identified, validated, and recorded",
     "ID.RA-03": "Internal and external threats to the organization are identified and recorded",
     "ID.RA-08": "Processes for receiving, analyzing, and responding to vulnerability disclosures "
@@ -48,6 +50,7 @@ CSF_SUBCATEGORIES = {
 # licence (CC BY-NC-ND) that an Apache-2.0 project cannot pass on.
 CIS_CONTROLS = {
     1: "Know every device you have",
+    2: "Know every program you run",
     3: "Protect your data",
     4: "Set systems up safely",
     6: "Control who can get in",

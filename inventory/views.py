@@ -1,3 +1,4 @@
+from collections import Counter
 from datetime import timedelta
 
 from django.conf import settings
@@ -14,6 +15,7 @@ from orgs.access import org_member_required
 from orgs.models import Membership
 from remediation import services as remediation
 from remediation.models import Finding
+from vulns import support
 
 from . import discovery, tasks
 from .forms import AssetContextForm, ImportForm
@@ -108,10 +110,14 @@ def asset_list(request):
         .annotate(top_rank=Max("findings__priority_rank", filter=active))
         .order_by("-top_rank", "ip", "port")
     )
+    states = Counter()
+    for asset in assets:
+        asset.support = support.status(asset)
+        states[asset.support.state] += 1
     return render(
         request,
         "inventory/asset_list.html",
-        {"organization": request.organization, "assets": assets},
+        {"organization": request.organization, "assets": assets, "support": dict(states)},
     )
 
 
@@ -126,6 +132,7 @@ def asset_detail(request, asset_id):
         {
             "organization": request.organization,
             "asset": asset,
+            "support": support.status(asset) if asset.is_service else None,
             "observations": asset.observations.all()[:10],
             "findings": asset.findings.all(),
             "form": AssetContextForm(instance=asset)
@@ -146,6 +153,8 @@ def asset_update(request, asset_id):
             criticality=form.cleaned_data["criticality"],
             exposure_control=form.cleaned_data["exposure_control"],
             is_decoy=form.cleaned_data["is_decoy"],
+            identity={key: form.cleaned_data[key] for key in remediation.IDENTITY},
+            support_ends=form.cleaned_data["support_ends"],
             user=request.user,
             request=request,
         )

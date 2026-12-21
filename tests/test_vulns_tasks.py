@@ -47,7 +47,7 @@ def test_fetchers_use_timeouts_and_identify_the_client(monkeypatch):
 
 
 def test_task_and_command_run_both_syncs(monkeypatch, settings):
-    settings.EU_KEV_URL = ""
+    settings.EU_KEV_URL = settings.SUPPORT_DATES_URL = ""
 
     def fake_kev(ask=None):
         return SyncRun.objects.create(source="kev", ok=True, records=2)

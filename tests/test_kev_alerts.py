@@ -68,7 +68,7 @@ def listed(org_setup):
         )
         sync.link_products()
         reprioritize()
-        return Finding.objects.get(organization=org)
+        return Finding.objects.get(organization=org, fingerprint_id="ssl-vpn-gateway")
 
     return admin, org, scope, list_it
 

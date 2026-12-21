@@ -31,6 +31,7 @@ controls:
     title: Bring risks and weak points down to a reasonable level
     evidence:
       - "change:cloud-ai-keys"
+      - "change:end-of-support"
       - service
       - known-vulnerability
       - verified-fix

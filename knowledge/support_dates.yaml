@@ -1,0 +1,40 @@
+# Until when makers fix products that endoflife.date does not list, read on the makers' own pages.
+#
+#   product   an id of products.yaml
+#   line      a release line, as text ("9.16"), or
+#   models    the models that ended, in plain lower case (whole words)
+#   ends      the last day with security fixes. When the maker gives no such date, the day its
+#             support ends for good; when it gives only a month, the last day of that month
+#   source    the maker's page where the date was read, on the day "checked"
+#
+# A wrong date is worse than none: what could not be read on the maker's page is left out.
+dates:
+  - {product: cisco-asa, line: "9.12", ends: 2026-02-28, source: "https://www.cisco.com/c/en/us/products/collateral/security/asa-firepower-services/adaptive-security-appliance-9-12x-eol.html", checked: 2026-12-20}
+  - {product: cisco-asa, line: "9.14", ends: 2025-03-31, source: "https://www.cisco.com/c/en/us/products/collateral/security/asa-firepower-services/adaptive-security-appliance-eol.html", checked: 2026-12-20}
+  - {product: cisco-asa, line: "9.16", ends: 2026-11-18, source: "https://www.cisco.com/c/en/us/products/collateral/security/asa-firepower-services/asa-9-16-asav-asdm-release-7-16-eol.html", checked: 2026-12-20}
+  - {product: cisco-asa, line: "9.17", ends: 2025-12-31, source: "https://www.cisco.com/c/en/us/products/collateral/security/asa-firepower-services/adaptive-security-appliance-9-17x-eol.html", checked: 2026-12-20}
+  - {product: cisco-asa, line: "9.18", ends: 2026-11-18, source: "https://www.cisco.com/c/en/us/products/collateral/security/asa-firepower-services/asa-9-18-asav-asdm-release-7-18-eol.html", checked: 2026-12-20}
+  - {product: cisco-asa, line: "9.19", ends: 2026-05-18, source: "https://www.cisco.com/c/en/us/products/collateral/security/asa-firepower-services/asa-asav-asdm-release-eol.html", checked: 2026-12-20}
+  - {product: cisco-asa, line: "9.23", ends: 2027-09-29, source: "https://www.cisco.com/c/en/us/products/collateral/security/asa-firepower-services/asa-release-9-23-asav-asdm-release-7-23-eol.html", checked: 2026-12-20}
+  - {product: cisco-rv, models: [rv340, rv340w, rv345, rv345p], ends: 2022-10-28, source: "https://www.cisco.com/c/en/us/products/collateral/routers/small-business-rv-series-routers/small-business-rv340-rv345-series-eol.html", checked: 2026-12-20}
+  - {product: cisco-rv, models: [rv160, rv160w, rv260, rv260w, rv260p], ends: 2022-09-15, source: "https://www.cisco.com/c/en/us/products/collateral/routers/small-business-rv-series-routers/eos-eol-notice-c51-2655972.html", checked: 2026-12-20}
+  - {product: cisco-rv, models: [rv320, rv325], ends: 2025-01-31, source: "https://www.cisco.com/c/en/us/products/collateral/routers/small-business-rv-series-routers/eos-eol-notice-c51-743069.html", checked: 2026-12-20}
+  - {product: sonicwall-sma, models: [sma 200, sma200, sma 400, sma400], ends: 2025-06-18, source: "https://www.sonicwall.com/support/product-lifecycle-tables/secure-mobile-access-100-series/hardware", checked: 2026-12-20}
+  - {product: sonicwall-sma, models: [sma 210, sma210, sma 410, sma410, sma 500v, sma500v], ends: 2025-11-01, source: "https://www.sonicwall.com/support/product-lifecycle-tables/secure-mobile-access-100-series/hardware", checked: 2026-12-20}
+  - {product: netscaler, line: "13.0", ends: 2024-07-15, source: "https://support.citrix.com/external/article/241500", checked: 2026-12-20}
+  - {product: netscaler, line: "13.1", ends: 2027-09-15, source: "https://support.citrix.com/external/article/241500", checked: 2026-12-20}
+  - {product: checkpoint-gateway, line: "80.40", ends: 2024-04-30, source: "https://www.checkpoint.com/support-services/support-life-cycle-policy/", checked: 2026-12-20}
+  - {product: checkpoint-gateway, line: "81", ends: 2024-10-31, source: "https://www.checkpoint.com/support-services/support-life-cycle-policy/", checked: 2026-12-20}
+  - {product: checkpoint-gateway, line: "81.10", ends: 2026-03-31, source: "https://www.checkpoint.com/support-services/support-life-cycle-policy/", checked: 2026-12-20}
+  - {product: checkpoint-gateway, line: "81.20", ends: 2027-05-31, source: "https://www.checkpoint.com/support-services/support-life-cycle-policy/", checked: 2026-12-20}
+  - {product: checkpoint-gateway, line: "82", ends: 2029-04-30, source: "https://www.checkpoint.com/support-services/support-life-cycle-policy/", checked: 2026-12-20}
+  - {product: checkpoint-gateway, line: "82.10", ends: 2030-06-30, source: "https://www.checkpoint.com/support-services/support-life-cycle-policy/", checked: 2026-12-20}
+  - {product: sophos-firewall, line: "18.5", ends: 2025-04-30, source: "https://docs.sophos.com/nsg/product-retirement-calendar/index.html", checked: 2026-12-20}
+  - {product: sophos-firewall, line: "19.5", ends: 2025-04-30, source: "https://docs.sophos.com/nsg/product-retirement-calendar/index.html", checked: 2026-12-20}
+  - {product: sophos-firewall, line: "20.0", ends: 2026-09-30, source: "https://docs.sophos.com/nsg/product-retirement-calendar/index.html", checked: 2026-12-20}
+  - {product: sophos-firewall, line: "21.0", ends: 2026-03-31, source: "https://docs.sophos.com/nsg/product-retirement-calendar/index.html", checked: 2026-12-20}
+  - {product: sophos-firewall, models: [xg 86, xg86, xg 106, xg106, xg 115, xg115, xg 125, xg125, xg 135, xg135, xg 210, xg210, xg 230, xg230, xg 310, xg310, xg 330, xg330, xg 430, xg430, xg 450, xg450, xg 550, xg550, xg 650, xg650, xg 750, xg750], ends: 2025-03-31, source: "https://docs.sophos.com/nsg/product-retirement-calendar/index.html", checked: 2026-12-20}
+  - {product: sophos-firewall, models: [sg 105, sg105, sg 115, sg115, sg 125, sg125, sg 135, sg135, sg 210, sg210, sg 230, sg230, sg 310, sg310, sg 330, sg330, sg 430, sg430, sg 450, sg450, sg 550, sg550, sg 650, sg650], ends: 2026-06-30, source: "https://docs.sophos.com/nsg/product-retirement-calendar/index.html", checked: 2026-12-20}
+  - {product: zimbra, line: "8.8.15", ends: 2024-12-31, source: "https://wiki.zimbra.com/wiki/Zimbra_Releases", checked: 2026-12-20}
+  - {product: zimbra, line: "9.0", ends: 2025-06-30, source: "https://wiki.zimbra.com/wiki/Zimbra_Releases", checked: 2026-12-20}
+  - {product: zimbra, line: "10.0", ends: 2025-06-30, source: "https://wiki.zimbra.com/wiki/Zimbra_Releases", checked: 2026-12-20}

@@ -85,6 +85,10 @@ decision record where there is one; [`design.md`](design.md) describes the archi
   it back at once. Everything they do is in your activity record. A consultant gets a portfolio
   that compares the organizations they advise: open problems by priority, late ones, fixes made
   on time and how the Security score moves.
+- **Tells you what will never be fixed again.** For each service whose version we know, whether its
+  maker still publishes security fixes and until when, with the page that says so. Once the date
+  passes it becomes a problem with a plan: upgrade it, or replace it. You can write the maker,
+  product and version yourself, and imports will not change them.
 - **Lets you choose how fast is fast enough.** Set the days for each priority, follow the table of
   CISA's order for US agencies (BOD 26-04), or give yourself 24, 48 or 72 hours for what is open to
   the internet and attackers already use. When CISA asks to look for an intruder before patching,

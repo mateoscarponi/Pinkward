@@ -519,6 +519,23 @@ Checked on 2026-12-20 against the publishers' pages and the live files.
 - `D24.4` The clock starts when the finding was first seen, or on the day CISA lists the flaw if that comes later: a new listing must not make a finding late on arrival. The order counts from whichever comes first, and the page says which clock it used.
 - `D24.5` When CISA's catalogue asks for a forensic triage, or the table does, the page puts it before the patch and keeps what people found. The platform does not look inside any device.
 
+## 25. Products their maker no longer fixes
+
+Checked on 2026-12-20 against the publishers' pages and the live catalogue.
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R25.1 | [BOD 26-02: Mitigating Risk From End-of-Support Edge Devices](https://www.cisa.gov/news-events/directives/bod-26-02-mitigating-risk-end-support-edge-devices) | CISA | 2026-02-05 | V | US federal agencies must update devices that can run a supported version at once, and replace the ones that cannot. CISA keeps a list of such devices, which that page does not publish. |
+| R25.2 | [endoflife.date](https://endoflife.date/docs/api/v1/) | endoflife.date | read 2026-12-20 | V | A free catalogue of 490 products with the end date of each release line, under the MIT licence. It has FortiOS, PAN-OS, BIG-IP and IOS XE; it does not have Cisco ASA, NetScaler, SonicWall, Check Point or hardware models. |
+| R25.3 | [The state of network edge devices](https://www.vulncheck.com/blog/network-edge-device-report-2026) | VulnCheck | 2026-03-23 | V | 42.5 % of the edge-device flaws first exploited in 2025 were in products past, or likely past, their end of support. The post does not define "likely". |
+
+**Design decisions.**
+- `D25.1` The whole catalogue is fetched, at most once a day and only when it changed, so nobody learns what an organization runs. A copy ships with the platform (R25.2).
+- `D25.2` Dates for makers the catalogue lacks are read by hand on their own pages (`knowledge/support_dates.yaml`), each with its page and the day it was read. What could not be read there is left out.
+- `D25.3` A version belongs to a line only when its first numbers are the same. Without a version, or without a date, the answer is *not known*, which opens nothing and closes nothing.
+- `D25.4` The plan asks first whether the device can run a supported version, because an upgrade and a replacement are different purchases (R25.1).
+- `D25.5` What an owner writes about a device is kept when an import says otherwise, and an end date from their own contract wins over ours.
+
 ---
 
 ## Glossary

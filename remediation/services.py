@@ -17,6 +17,7 @@ from . import combinations, prioritization, sla
 from .lifecycle import end_acceptances
 from .models import Finding, PlanStep
 
+IDENTITY = ("vendor", "product", "version")
 DECOY_NOTE = "Marked as a decoy by the owner."
 # The one order of findings, everywhere: priority, then the highest EPSS probability, then the
 # score, then the oldest, then the database id, so two findings never swap places between pages.
@@ -377,14 +378,39 @@ def reopen(finding: Finding, *, user, request=None) -> None:
 
 @transaction.atomic
 def update_asset_context(
-    asset, *, criticality: str, exposure_control: str, is_decoy: bool, user, request=None
+    asset,
+    *,
+    criticality: str,
+    exposure_control: str,
+    is_decoy: bool,
+    user,
+    identity: dict[str, str] | None = None,
+    support_ends=None,
+    request=None,
 ) -> None:
     asset.criticality = criticality
     asset.exposure_control = exposure_control.strip()[:2000]
     became_decoy = is_decoy and not asset.is_decoy
     stopped_being_decoy = asset.is_decoy and not is_decoy
     asset.is_decoy = is_decoy
-    asset.save(update_fields=["criticality", "exposure_control", "is_decoy"])
+    if identity is not None:
+        written = {key: str(identity.get(key) or "").strip() for key in IDENTITY}
+        if written != {key: getattr(asset, key) for key in IDENTITY}:
+            # Nothing left in the three: the next import may fill them again.
+            asset.identity_by_owner = any(written.values())
+            for key, value in written.items():
+                setattr(asset, key, value)
+        asset.support_ends = support_ends
+    asset.save(
+        update_fields=[
+            "criticality",
+            "exposure_control",
+            "is_decoy",
+            "identity_by_owner",
+            "support_ends",
+            *IDENTITY,
+        ]
+    )
     if stopped_being_decoy:
         asset.findings.filter(status=Finding.Status.ACCEPTED, status_note=DECOY_NOTE).update(
             status=Finding.Status.OPEN, status_note="", opened_at=timezone.now(), overdue_since=None
@@ -393,6 +419,9 @@ def update_asset_context(
     if became_decoy:
         active.update(status=Finding.Status.ACCEPTED, status_note=DECOY_NOTE)
     else:
+        from . import end_of_support
+
+        end_of_support.refresh_asset(asset)
         reprioritize(active)
     record(
         "asset.context_updated",

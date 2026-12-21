@@ -10,30 +10,31 @@
 #   kev          entries of CISA's catalogue whose text does not name it ("Multiple Products"),
 #                as "vendor | product", exactly as CISA writes them;
 #   door         what kind of way in it is (see knowledge/products.py);
+#   eol          its name at endoflife.date, for the dates its maker stops fixing it;
 #   fingerprints the findings its flaws belong to.
 #
 # It never holds search queries, ports to look for elsewhere, or how a flaw is used.
 products:
   # --- Firewalls and VPN gateways ---------------------------------------------------------------
-  - {id: fortios, maker: Fortinet, name: FortiOS and FortiGate, door: vpn, names: [fortios, fortigate, fortinet ssl vpn], maker_only: [fortinet], kev: ["Fortinet | Multiple Products"], fingerprints: [ssl-vpn-gateway, firewall-management]}
+  - {id: fortios, maker: Fortinet, name: FortiOS and FortiGate, door: vpn, eol: fortios, names: [fortios, fortigate, fortinet ssl vpn], maker_only: [fortinet], kev: ["Fortinet | Multiple Products"], fingerprints: [ssl-vpn-gateway, firewall-management]}
   - {id: fortiproxy, maker: Fortinet, name: FortiProxy, door: vpn, names: [fortiproxy], fingerprints: [ssl-vpn-gateway, firewall-management]}
   - {id: fortiweb, maker: Fortinet, name: FortiWeb, door: firewall, names: [fortiweb], fingerprints: [firewall-management]}
   - {id: fortimanager, maker: Fortinet, name: FortiManager and FortiAnalyzer, door: firewall, names: [fortimanager, fortianalyzer], fingerprints: [firewall-management]}
   - {id: forticlient-ems, maker: Fortinet, name: FortiClient EMS, door: management, names: [forticlient ems, forticlientems], fingerprints: [exposed-business-server]}
-  - {id: pan-os, maker: Palo Alto Networks, name: PAN-OS and GlobalProtect, door: vpn, names: [pan-os, globalprotect, global protect], maker_only: [palo alto, palo alto networks], fingerprints: [ssl-vpn-gateway, firewall-management]}
+  - {id: pan-os, maker: Palo Alto Networks, name: PAN-OS and GlobalProtect, door: vpn, eol: panos, names: [pan-os, globalprotect, global protect], maker_only: [palo alto, palo alto networks], fingerprints: [ssl-vpn-gateway, firewall-management]}
   - {id: netscaler, maker: Citrix, name: NetScaler ADC and Gateway, door: vpn, names: [netscaler, citrix gateway, citrix adc, application delivery controller, application delivery controller (adc)], maker_only: [citrix], fingerprints: [ssl-vpn-gateway, firewall-management]}
   - {id: ivanti-connect-secure, maker: Ivanti, name: Connect Secure (Pulse Secure), door: vpn, names: [ivanti connect secure, connect secure, pulse connect secure, pulse secure, policy secure], fingerprints: [ssl-vpn-gateway, firewall-management]}
   - {id: sonicwall-sma, maker: SonicWall, name: SMA remote access, door: vpn, names: [sma100, sma 100, sma1000, sma 1000, sma200, sma400, sma500v, sonicwall sma, secure mobile access, secure remote access], fingerprints: [ssl-vpn-gateway, firewall-management]}
   - {id: sonicos, maker: SonicWall, name: SonicOS firewalls, door: vpn, names: [sonicos, sonicwall firewall, sonicwall tz, sonicwall nsa], maker_only: [sonicwall], fingerprints: [ssl-vpn-gateway, firewall-management]}
   - {id: cisco-asa, maker: Cisco, name: "Secure Firewall (ASA and FTD)", door: vpn, names: [cisco asa, adaptive security appliance, asa software, firepower threat defense, secure firewall threat defense, anyconnect, cisco ftd, cisco secure firewall, secure firewall asa], fingerprints: [ssl-vpn-gateway, firewall-management]}
   - {id: cisco-fmc, maker: Cisco, name: Secure Firewall Management Center, door: firewall, names: [firewall management center, firepower management center], fingerprints: [firewall-management]}
-  - {id: cisco-ios-xe, maker: Cisco, name: IOS XE web interface, door: firewall, names: [ios xe], fingerprints: [firewall-management]}
+  - {id: cisco-ios-xe, maker: Cisco, name: IOS XE web interface, door: firewall, eol: cisco-ios-xe, names: [ios xe], fingerprints: [firewall-management]}
   - {id: cisco-sdwan, maker: Cisco, name: Catalyst SD-WAN Manager, door: firewall, names: [sd-wan manager, sd-wan manger, sd-wan controller, catalyst sd-wan, cisco sd-wan, vmanage], fingerprints: [firewall-management]}
   - {id: cisco-rv, maker: Cisco, name: Small Business RV routers, door: vpn, names: [rv series, rv160, rv260, rv320, rv325, rv340, rv345, small business rv], fingerprints: [ssl-vpn-gateway, firewall-management]}
   - {id: checkpoint-gateway, maker: Check Point, name: Quantum Security Gateway, door: vpn, names: [check point, checkpoint, quantum security gateways, quantum security gateway], fingerprints: [ssl-vpn-gateway, firewall-management]}
   - {id: junos, maker: Juniper, name: Junos OS, door: firewall, names: [junos, juniper srx, juniper j-web], maker_only: [juniper, juniper networks], fingerprints: [firewall-management]}
   - {id: watchguard-firebox, maker: WatchGuard, name: Firebox, door: vpn, names: [firebox, fireware, watchguard xtm], maker_only: [watchguard], fingerprints: [ssl-vpn-gateway, firewall-management]}
-  - {id: big-ip, maker: F5, name: BIG-IP, door: vpn, names: [big-ip, bigip, f5 tmui], maker_only: [f5], fingerprints: [ssl-vpn-gateway, firewall-management]}
+  - {id: big-ip, maker: F5, name: BIG-IP, door: vpn, eol: big-ip, names: [big-ip, bigip, f5 tmui], maker_only: [f5], fingerprints: [ssl-vpn-gateway, firewall-management]}
   - {id: sophos-firewall, maker: Sophos, name: Sophos Firewall, door: vpn, names: [sophos firewall, sfos, xg firewall, sg utm, sophos utm, sophos xg, cyberoamos], kev: ["Sophos | Firewall"], fingerprints: [ssl-vpn-gateway, firewall-management]}
   - {id: zyxel-firewall, maker: Zyxel, name: ZLD firewalls, door: vpn, names: [zyxel zld, zyxel usg, zyxel atp, zyxel vpn, zywall, usg flex], kev: ["Zyxel | Multiple Firewalls"], fingerprints: [ssl-vpn-gateway, firewall-management]}
   - {id: draytek-vigor, maker: DrayTek, name: Vigor routers, door: vpn, names: [vigor, draytek vigor, multiple vigor routers], maker_only: [draytek], fingerprints: [ssl-vpn-gateway, firewall-management]}
@@ -56,26 +57,26 @@ products:
   - {id: ivanti-epmm, maker: Ivanti, name: Endpoint Manager Mobile (MobileIron), door: management, names: [endpoint manager mobile, epmm, mobileiron, ivanti sentry], kev: ["Ivanti | Sentry"], fingerprints: [exposed-business-server]}
   - {id: ivanti-epm, maker: Ivanti, name: Endpoint Manager, door: management, names: ["endpoint manager (epm)", ivanti endpoint manager, cloud services appliance, cloud service appliance], fingerprints: [exposed-business-server]}
   - {id: manageengine, maker: Zoho, name: ManageEngine, door: management, names: [manageengine, desktop central, servicedesk plus], fingerprints: [exposed-business-server]}
-  - {id: veeam, maker: Veeam, name: Backup & Replication, door: management, names: [veeam], fingerprints: [exposed-business-server]}
-  - {id: commvault, maker: Commvault, name: Commvault, door: management, names: [commvault], fingerprints: [exposed-business-server]}
-  - {id: vcenter, maker: VMware, name: vCenter Server, door: management, names: [vcenter], fingerprints: [exposed-business-server]}
-  - {id: esxi, maker: VMware, name: ESXi, door: management, names: [esxi], fingerprints: [exposed-business-server]}
+  - {id: veeam, maker: Veeam, name: Backup & Replication, door: management, eol: veeam-backup-and-replication, names: [veeam], fingerprints: [exposed-business-server]}
+  - {id: commvault, maker: Commvault, name: Commvault, door: management, eol: commvault, names: [commvault], fingerprints: [exposed-business-server]}
+  - {id: vcenter, maker: VMware, name: vCenter Server, door: management, eol: vcenter, names: [vcenter], fingerprints: [exposed-business-server]}
+  - {id: esxi, maker: VMware, name: ESXi, door: management, eol: esxi, names: [esxi], fingerprints: [exposed-business-server]}
   # --- Mail and collaboration ---------------------------------------------------------------------
-  - {id: exchange, maker: Microsoft, name: Exchange Server, door: mail, names: [microsoft exchange, exchange server, outlook web app, outlook web access], fingerprints: [exposed-business-server]}
-  - {id: sharepoint, maker: Microsoft, name: SharePoint Server, door: collaboration, names: [sharepoint], fingerprints: [exposed-business-server]}
+  - {id: exchange, maker: Microsoft, name: Exchange Server, door: mail, eol: msexchange, names: [microsoft exchange, exchange server, outlook web app, outlook web access], fingerprints: [exposed-business-server]}
+  - {id: sharepoint, maker: Microsoft, name: SharePoint Server, door: collaboration, eol: sharepoint, names: [sharepoint], fingerprints: [exposed-business-server]}
   - {id: zimbra, maker: Synacor, name: Zimbra, door: mail, names: [zimbra], fingerprints: [exposed-business-server]}
-  - {id: roundcube, maker: Roundcube, name: Roundcube Webmail, door: mail, names: [roundcube], fingerprints: [exposed-business-server]}
-  - {id: confluence, maker: Atlassian, name: Confluence, door: collaboration, names: [confluence], fingerprints: [exposed-business-server]}
-  - {id: jira, maker: Atlassian, name: Jira, door: collaboration, names: [jira], fingerprints: [exposed-business-server]}
+  - {id: roundcube, maker: Roundcube, name: Roundcube Webmail, door: mail, eol: roundcube, names: [roundcube], fingerprints: [exposed-business-server]}
+  - {id: confluence, maker: Atlassian, name: Confluence, door: collaboration, eol: confluence, names: [confluence], fingerprints: [exposed-business-server]}
+  - {id: jira, maker: Atlassian, name: Jira, door: collaboration, eol: jira-software, names: [jira], fingerprints: [exposed-business-server]}
   - {id: sap-netweaver, maker: SAP, name: NetWeaver, door: collaboration, names: [netweaver], fingerprints: [exposed-business-server]}
   # --- Build and code -----------------------------------------------------------------------------
-  - {id: jenkins, maker: Jenkins, name: Jenkins, door: build, names: [jenkins], kev: ["Jenkins | Matrix Project Plugin", "Jenkins | Script Security Plugin"], fingerprints: [build-server, web-admin-panel]}
+  - {id: jenkins, maker: Jenkins, name: Jenkins, door: build, eol: jenkins, names: [jenkins], kev: ["Jenkins | Matrix Project Plugin", "Jenkins | Script Security Plugin"], fingerprints: [build-server, web-admin-panel]}
   - {id: teamcity, maker: JetBrains, name: TeamCity, door: build, names: [teamcity], fingerprints: [build-server]}
-  - {id: gitlab, maker: GitLab, name: GitLab, door: build, names: [gitlab], kev: ["GitLab | Community Edition and Enterprise Edition", "GitLab | Community and Enterprise Editions"], fingerprints: [build-server]}
+  - {id: gitlab, maker: GitLab, name: GitLab, door: build, eol: gitlab, names: [gitlab], kev: ["GitLab | Community Edition and Enterprise Edition", "GitLab | Community and Enterprise Editions"], fingerprints: [build-server]}
   - {id: gogs, maker: Gogs, name: Gogs, door: build, names: [gogs], fingerprints: [build-server]}
   - {id: gitea, maker: Gitea, name: Gitea, door: build, names: [gitea], fingerprints: [build-server]}
-  - {id: nexus, maker: Sonatype, name: Nexus Repository, door: build, names: [sonatype nexus, nexus repository], fingerprints: [build-server]}
-  - {id: argo-cd, maker: Argo, name: Argo CD, door: build, names: [argo cd, argocd], fingerprints: [build-server]}
+  - {id: nexus, maker: Sonatype, name: Nexus Repository, door: build, eol: nexus, names: [sonatype nexus, nexus repository], fingerprints: [build-server]}
+  - {id: argo-cd, maker: Argo, name: Argo CD, door: build, eol: argo-cd, names: [argo cd, argocd], fingerprints: [build-server]}
   # --- AI services --------------------------------------------------------------------------------
   - {id: ollama, maker: Ollama, name: Ollama, door: ai, names: [ollama], fingerprints: [ai-model-server]}
   - {id: open-webui, maker: Open WebUI, name: Open WebUI, door: ai, names: [open webui, open-webui], fingerprints: [ai-model-server]}
@@ -91,9 +92,9 @@ products:
   - {id: weaviate, maker: Weaviate, name: Weaviate, door: ai, names: [weaviate], fingerprints: [vector-database]}
   - {id: milvus, maker: Milvus, name: Milvus, door: ai, names: [milvus], fingerprints: [vector-database]}
   # --- Web sites ----------------------------------------------------------------------------------
-  - {id: wordpress, maker: WordPress, name: WordPress, door: web-site, names: [wordpress], fingerprints: [outdated-web-site]}
-  - {id: joomla, maker: Joomla, name: Joomla, door: web-site, names: [joomla, joomla!], fingerprints: [outdated-web-site]}
-  - {id: drupal, maker: Drupal, name: Drupal, door: web-site, names: [drupal], fingerprints: [outdated-web-site]}
-  - {id: craft-cms, maker: Craft CMS, name: Craft CMS, door: web-site, names: [craft cms, craftcms], fingerprints: [outdated-web-site]}
+  - {id: wordpress, maker: WordPress, name: WordPress, door: web-site, eol: wordpress, names: [wordpress], fingerprints: [outdated-web-site]}
+  - {id: joomla, maker: Joomla, name: Joomla, door: web-site, eol: joomla, names: [joomla, joomla!], fingerprints: [outdated-web-site]}
+  - {id: drupal, maker: Drupal, name: Drupal, door: web-site, eol: drupal, names: [drupal], fingerprints: [outdated-web-site]}
+  - {id: craft-cms, maker: Craft CMS, name: Craft CMS, door: web-site, eol: craft-cms, names: [craft cms, craftcms], fingerprints: [outdated-web-site]}
   - {id: sitecore, maker: Sitecore, name: Sitecore, door: web-site, names: [sitecore], fingerprints: [outdated-web-site]}
-  - {id: magento, maker: Adobe, name: Adobe Commerce and Magento, door: web-site, names: [magento, adobe commerce, "commerce and magento"], fingerprints: [outdated-web-site]}
+  - {id: magento, maker: Adobe, name: Adobe Commerce and Magento, door: web-site, eol: magento, names: [magento, adobe commerce, "commerce and magento"], fingerprints: [outdated-web-site]}

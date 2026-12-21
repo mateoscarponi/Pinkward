@@ -428,6 +428,9 @@ KEV_FEED_URL = env_str(
 # The flaws ENISA and the EU's national teams confirmed attackers use: free, no key. The whole list
 # is fetched, so nobody learns what an organization runs. Empty: off.
 EU_KEV_URL = env_str("EU_KEV_URL", "https://euvdservices.enisa.europa.eu/api/kev/dump")
+# Until when makers fix each version: endoflife.date, free (MIT), no key. Empty: only the copy
+# shipped with the platform.
+SUPPORT_DATES_URL = env_str("SUPPORT_DATES_URL", "https://endoflife.date/api/v1/products/full")
 # CISA's Vulnrichment: free, public domain, no key. Empty: only the copy shipped with the platform.
 CVE_RECORDS_URL = env_str(
     "CVE_RECORDS_URL", "https://raw.githubusercontent.com/cisagov/vulnrichment/develop"

@@ -31,6 +31,7 @@ def test_a_recent_successful_sync_is_current():
     _run(EPSS, days_ago=1)
     _run(SyncRun.Source.CONTEXT, days_ago=1)
     _run(SyncRun.Source.EU_KEV, days_ago=1)
+    _run(SyncRun.Source.LIFECYCLE, days_ago=1)
     assert not any(source["stale"] for source in freshness.sources())
 
 

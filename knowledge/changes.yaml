@@ -380,6 +380,48 @@ changes:
       - title: "AWS Budgets: managing your costs"
         url: https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html
 
+  end-of-support:
+    name: Its maker no longer fixes it
+    summary: >
+      This service runs a version that its maker stopped updating. New flaws in it will never be
+      fixed, and attackers look for such devices: a large part of the flaws they used against
+      devices at the edge of networks in 2025 were in products past, or likely past, their end of
+      support (R25.3).
+    exploitation: {level: none, evidence: []}
+    automatable: false
+    human_impact: medium
+    attack: {techniques: [T1190], mitigations: [M1051]}
+    frameworks: {csf: [ID.AM-08, PR.PS-02], cis: [2]}
+    remediation:
+      - title: Find out whether the device can run a supported version
+        detail: >
+          {name} stopped getting fixes on {date}. {fix} Look up your exact model in the maker's
+          compatibility list. If it can run one of them, upgrade now. If it cannot, the device
+          itself has to be replaced.
+      - title: Take its administration and sign-in pages off the internet today
+        detail: >
+          Until it is upgraded or replaced, let only the addresses that need it reach it, and write
+          what you did under "Compensating control" on the page of this service, so that its
+          priority takes it into account.
+      - title: Choose the replacement by its end date
+        detail: >
+          Ask for the end-of-support date of the new model or version in writing, and prefer one at
+          least five years away. If the old one must stay for a while, record a risk acceptance
+          that ends on the day of the change.
+      - title: Change every secret it held
+        detail: >
+          Treat its administrator passwords, VPN keys, certificates and saved configuration as
+          known to others. Create new ones for the new device instead of copying them.
+      - title: Take the old one away and check
+        detail: >
+          Turn it off, wipe it, and remove its DNS records and firewall rules. Then use Retest, or
+          write the new version on the page of this service: this problem closes by itself.
+    references:
+      - title: "CISA BOD 26-02: Mitigating Risk From End-of-Support Edge Devices"
+        url: https://www.cisa.gov/news-events/directives/bod-26-02-mitigating-risk-end-support-edge-devices
+      - title: "endoflife.date"
+        url: https://endoflife.date/
+
   vendor-access-expired:
     name: Vendor access past its end date
     summary: >

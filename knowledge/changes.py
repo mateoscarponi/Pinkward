@@ -51,6 +51,7 @@ TYPES = (
     "cloud-firewall-open",
     "cloud-database-public",
     "cloud-ai-keys",
+    "end-of-support",
     "vendor-access-expired",
     "vendor-access-unreviewed",
 )

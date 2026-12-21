@@ -54,7 +54,7 @@ controls:
     evidence: [known-vulnerability]
   - id: "6.3.3"
     title: Security updates are installed, critical ones within a month of release
-    evidence: [known-vulnerability, verified-fix]
+    evidence: [known-vulnerability, verified-fix, "change:end-of-support"]
   - id: "6.5.1"
     title: Changes to live systems follow an agreed procedure
     evidence: ["change:name-servers-changed", "change:mail-servers-changed"]

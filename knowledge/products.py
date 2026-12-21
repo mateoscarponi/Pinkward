@@ -31,8 +31,8 @@ DOORS = {
     "ai": "AI services",
     "web-site": "Web site software",
 }
-_KEYS = {"id", "maker", "name", "door", "names", "maker_only", "kev", "fingerprints"}
-_REQUIRED = _KEYS - {"maker_only", "kev"}
+_KEYS = {"id", "maker", "name", "door", "names", "maker_only", "kev", "eol", "fingerprints"}
+_REQUIRED = _KEYS - {"maker_only", "kev", "eol"}
 
 
 def plain(text: str) -> str:
@@ -50,6 +50,7 @@ class Product:
     fingerprints: tuple[str, ...]
     maker_only: tuple[str, ...] = ()
     kev: tuple[str, ...] = ()
+    eol: str = ""
 
     @property
     def label(self) -> str:
@@ -155,6 +156,7 @@ def parse(data) -> Catalogue:
                 fingerprints=fingerprints,
                 maker_only=_texts(entry, "maker_only", lower=True),
                 kev=_texts(entry, "kev", lower=False),
+                eol=str(entry.get("eol", "")),
             )
         )
     return Catalogue(products)

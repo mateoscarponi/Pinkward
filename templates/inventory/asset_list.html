@@ -10,15 +10,17 @@
   <div class="actions"><a class="button secondary" href="{% url 'inventory:imports' organization.slug %}">Import data</a></div>
 </header>
 {% if assets %}
+  {% if support.ended or support.soon or support.unknown %}<p class="section-note">Fixes from their makers: {% if support.ended %}<b>{{ support.ended }}</b> past the end of support, {% endif %}{% if support.soon %}<b>{{ support.soon }}</b> with less than a year left, {% endif %}{{ support.unknown|default:0 }} not known. Open a service to write its maker, product and version: without them nobody can tell.</p>{% endif %}
   <div class="table-wrap">
     <table>
-      <thead><tr><th scope="col">Address</th><th scope="col">Service</th><th scope="col">Device type</th><th scope="col">Last seen</th></tr></thead>
+      <thead><tr><th scope="col">Address</th><th scope="col">Service</th><th scope="col">Device type</th><th scope="col">Fixes from its maker</th><th scope="col">Last seen</th></tr></thead>
       <tbody>
         {% for asset in assets %}
           <tr>
             <td><a class="row-link" href="{% url 'inventory:asset' organization.slug asset.pk %}"><code>{{ asset.endpoint }}</code></a></td>
             <td>{% if asset.fingerprint_id %}{{ asset.fingerprint_id }}{% else %}<span class="muted">Unclassified</span>{% endif %}{% if asset.is_decoy %} <span class="badge badge-monitor">Decoy</span>{% endif %}</td>
-            <td>{{ asset.vendor }} {{ asset.product }}</td>
+            <td>{{ asset.vendor }} {{ asset.product }} {{ asset.version }}</td>
+            <td>{% if asset.support.state == "unknown" %}<span class="muted">Not known</span>{% else %}<span class="badge badge-{{ asset.support.tone }}">{{ asset.support.label }}</span>{% if asset.support.ends %} <span class="nowrap">{{ asset.support.ends|date:"Y-m-d" }}</span>{% endif %}{% endif %}</td>
             <td class="nowrap">{{ asset.last_seen|date:"Y-m-d" }}</td>
           </tr>
         {% endfor %}

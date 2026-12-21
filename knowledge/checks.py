@@ -9,6 +9,7 @@ from .mail_senders import load as load_mail_senders
 from .networks import load as load_networks
 from .registry import load_directory
 from .schema import SchemaError
+from .support_dates import load as load_support_dates
 from .vendor_access import load as load_vendor_access
 
 
@@ -54,4 +55,8 @@ def knowledge_base_is_valid(app_configs=None, **kwargs):
         load_deadlines()
     except (SchemaError, OSError) as exc:
         errors.append(checks.Error(f"Invalid deadlines: {exc}", id="knowledge.E009"))
+    try:
+        load_support_dates()
+    except (SchemaError, OSError) as exc:
+        errors.append(checks.Error(f"Invalid support dates: {exc}", id="knowledge.E010"))
     return errors

@@ -35,6 +35,10 @@ Once a day it also reads the list that ENISA, the EU's cybersecurity agency, kee
 use. Both lists are free and need no key, and each is fetched whole, so neither agency learns what
 you run. `EU_KEV_URL=` (empty) turns the second one off.
 
+The dates until which makers fix each version come from endoflife.date, free and without a key: the
+whole catalogue once a day, only if it changed. `SUPPORT_DATES_URL=` (empty) leaves only the copy
+that ships with Pinkward.
+
 ## Remediation assistant
 
 The remediation assistant is off until an administrator turns it on for an organization, on the

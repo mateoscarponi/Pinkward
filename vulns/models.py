@@ -46,6 +46,18 @@ class EuKevEntry(models.Model):
         return self.cve_id
 
 
+class Lifecycle(models.Model):
+    """The release lines of one product, and until when each gets fixes (``vulns.support``)."""
+
+    product_id = models.CharField(max_length=64, unique=True)  # of knowledge/products.yaml
+    name = models.CharField(max_length=64)  # at the source
+    lines = models.JSONField(default=list)
+    fetched_at = models.DateTimeField()
+
+    def __str__(self) -> str:
+        return self.product_id
+
+
 class KevProduct(models.Model):
     """Which product of ``knowledge/products.yaml`` a KEV entry is about. Rebuilt on every sync."""
 
@@ -99,6 +111,7 @@ class SyncRun(models.Model):
     class Source(models.TextChoices):
         KEV = "kev", "CISA KEV"
         EU_KEV = "eu_kev", "ENISA EU KEV"
+        LIFECYCLE = "support", "Support dates"
         EPSS = "epss", "FIRST EPSS"
         CONTEXT = "context", "CISA Vulnrichment"
 

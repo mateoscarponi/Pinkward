@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added (programs that read your data)
+
+- A read-only API under `/api/v1/`, with an OpenAPI description. An administrator makes a pass for one
+  program: it reads one organization, only the parts ticked, for at most 90 days, and stops at once if
+  someone ends it or its maker leaves (ADR 0029).
+- `pinkward_mcp.py`, one file that joins an AI program on your computer to that API over MCP. It only
+  reads. The page says plainly that the maker of the AI program may receive what it reads.
+- Text that strangers or your people wrote is always in fields of its own, and banners are never given.
+- `API_ENABLED` turns it all off, and `API_REQUESTS_PER_MINUTE` sets the limit of each pass.
+
 ### Added (receipts of fixes, and rules nobody can change unnoticed)
 
 - Receipts of fixes: a small signed file that says a test found one problem gone, on which day and

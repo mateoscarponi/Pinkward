@@ -26,6 +26,7 @@ SECTIONS = (
             # Members only: never shown to a consultant (ADR 0019).
             ("Consultants", "consulting:grants", "consulting", ()),
             ("Signing in", "signin:overview", "signin", ()),
+            ("Programs", "api:overview", "api", ()),
         ),
     ),
     (

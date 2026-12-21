@@ -831,6 +831,29 @@ Checked on 2026-12-20 against the publishers' pages.
 - `D45.5` Whether a server offers a key exchange that resists quantum computers is left out: the Python versions in use cannot tell (R45.4), and a hand-made probe nobody tested against real servers would guess.
 - `D45.6` The TLS check stays with the other settings checks, outside the guard for tests: like them it runs only on confirmed names in a verified scope and connects only to the public address it checked. The guard needs signed rules of engagement and a test run, so moving it there would stop the daily check of every organization that signed none.
 
+## 46. Letting programs and AI assistants read
+
+Checked on 2026-12-20 against the publishers' pages.
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R46.1 | [MCP: versioning](https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning) and [overview](https://modelcontextprotocol.io/specification/2026-07-28/basic/index) | Model Context Protocol | 2026-07-28 | V | The current revision has no handshake: each request says its version and the client's capabilities in `_meta`. Missing ones are error -32602, an unknown version is -32022. A server may also answer the older `initialize`. Over standard input the credentials come from the environment. |
+| R46.2 | [MCP: stdio](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio) and [discovery](https://modelcontextprotocol.io/specification/2026-07-28/server/discover) | Model Context Protocol | 2026-07-28 | V | One JSON message a line, nothing else on the output, exit when the input closes. `server/discover` is mandatory. |
+| R46.3 | [MCP: tools](https://modelcontextprotocol.io/specification/2026-07-28/server/tools) | Model Context Protocol | 2026-07-28 | V | The shape of the list and of a call. Clients must not trust a tool's notes, such as "only reads", from a server they do not trust. Servers must check inputs, control access and limit the rate. |
+| R46.4 | [The lethal trifecta](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/) | Simon Willison | 2025-06-16 | V | Private data, text a stranger controls and a way to send things out, together in one AI agent, let a stranger steal the data. The advice is to avoid the combination. |
+| R46.5 | [Token formats](https://blog.github.com/engineering/platform-security/behind-githubs-new-authentication-token-formats/) | GitHub | 2021-04-05 | V | A fixed prefix lets a scan for leaked secrets recognise a token with few false alarms, and an underscore lets a double click select it whole. |
+
+**Design decisions.**
+- `D46.1` No framework and no MCP library: the answers existed, and the protocol is one JSON message a line (R46.2).
+- `D46.2` "Only reads" is enforced by the pass on the platform, never by the note of a tool (R46.3).
+- `D46.3` Pinkward gives the first part of R46.4 by nature. It labels the second and says that a label is not a cure. The third is up to whoever joins the tools, so the page says not to.
+- `D46.4` The older revisions 2025-11-25 and 2025-06-18 are answered too (R46.1). It was tested against the text of the current specification, not against each AI program.
+- `D46.5` Passes start with `pw_` (R46.5).
+
+See [ADR 0029](adr/0029-read-only-api-and-mcp.md).
+
+---
+
 ## 48. Three more frameworks, and what insurers ask
 
 Checked on 2026-12-20 against the publishers' pages.

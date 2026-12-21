@@ -203,3 +203,6 @@ decision record where there is one; [`design.md`](design.md) describes the archi
   by ATT&CK technique.
 - **Helps you defend what you cannot remove yet.** Suricata and Sigma rules generated for your own
   address ranges, and guidance for decoys inside your network.
+- **Lets your programs read, and only read.** A pass for one program, with an end date, opens a JSON API
+  with the score, the problems and why each one matters. One small file joins an AI program to it. Text
+  that others wrote comes labelled, and the page says who may end up with the data.

@@ -26,6 +26,7 @@ from django.test import RequestFactory, override_settings
 from django.urls import URLResolver, get_resolver, reverse
 from django.utils import timezone
 
+from api.models import ApiToken
 from assistant.models import Draft
 from brandaudit.models import BrandAnswer, BrandFact
 from cloud.models import CloudAccount
@@ -254,6 +255,7 @@ def object_ids(org) -> dict:
         "name_id": _first(PackageName, file__organization=org),
         "receipt_id": _first(Receipt, organization=org),
         "choice_id": _first(PackageChoice, organization=org),
+        "token_id": _first(ApiToken, organization=org),
         "key": f"f{finding.pk}" if finding else None,
     }
 

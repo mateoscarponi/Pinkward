@@ -111,6 +111,20 @@ key, and no registry is asked about one name, so none learns what you use.
 | `PYPI_NAMES_URL`, `NPM_NAMES_URL` | Every name in the registry | Whether a name exists is *not known* |
 | `PYPI_POPULAR_URL`, `NPM_POPULAR_URL` | The most downloaded packages | Mistyped names are not looked for |
 
+## Programs that read your data
+
+An administrator of an organization makes a pass on its page *Programs*. Nothing to set, but the
+operator of the platform can change two things.
+
+| Setting | What it does | Default |
+|---------|--------------|---------|
+| `API_ENABLED` | `false` turns the API off for everybody: no pass works | `true` |
+| `API_REQUESTS_PER_MINUTE` | Requests a minute for each pass | `60` |
+
+With more than one web process, set `REDIS_URL` so that they share the count.
+
+A proxy or a log in front of the platform must not keep the `Authorization` header: it has the pass.
+
 ## Proving that a domain is yours
 
 `OWNERSHIP_RESOLVERS` lists the public DNS servers asked for the proof, separated by commas

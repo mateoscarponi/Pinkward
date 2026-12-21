@@ -84,6 +84,7 @@ attack path map's, is the platform's own and is pinned by its hash (ADR 0017).
 | `lookalikes` | Domains that imitate the verified ones: certificate logs, public DNS, findings, takedown requests | 17 |
 | `brandaudit` | Addresses and phone numbers that AI assistants give as the organization's, read from pasted answers | 27 |
 | `receipts` | Signed receipts of verified fixes, the public page that checks them and the stand-alone program | 40 |
+| `api` | Passes for programs, the read-only JSON API and the stand-alone MCP program | 46 |
 | `packages` | Names in uploaded dependency files, compared with the whole public lists of PyPI and npm | 30 |
 | `disclosure` | The `security.txt` file and policy an organization publishes, and the reports people send it, written down by hand | 29 |
 | `leaks` | Breaches of other companies that hold the organization's addresses: counts written down by hand, no address kept | 37 |
@@ -726,6 +727,14 @@ match. When a run ends, `validation.connections` puts the hash of its probe log 
 `receipts.services` makes a receipt only from those records, and `receipts/check_receipt.py`, which
 imports nothing of the platform, checks one here and on anyone's computer.
 
+## Programs that read (`api`)
+
+Implements [ADR 0029](adr/0029-read-only-api-and-mcp.md). `api.access` checks a pass from the start on
+each request and gives the view its organization; `token_required` marks each view with its permission
+and method, and a test walks them all. `api.data` decides the words: ours, `from_outside` and
+`typed_by_people` never share a field. `reports.services.finding_row` is the same row the exports use.
+`api/pinkward_mcp.py` imports nothing of the platform: people download it from the page and run it.
+
 ## Knowledge base (`knowledge`)
 
 One YAML file per fingerprint in `knowledge/fingerprints/<pack>/`. The packs are `web`, `email`,
@@ -1299,3 +1308,4 @@ Valkey requires a password. Containers run as a non-root user.
 | [0023](adr/0023-second-step-and-single-sign-on.md) | A second step at sign-in and optional single sign-on |
 | [0025](adr/0025-signed-rules-and-receipts.md) | A signing key, signed rules of engagement and receipts of fixes |
 | [0027](adr/0027-declared-answers.md) | What a person declares is kept apart from what was checked |
+| [0029](adr/0029-read-only-api-and-mcp.md) | A read-only API and a small program that joins an AI to it |

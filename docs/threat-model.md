@@ -25,6 +25,7 @@ flowchart LR
   K -- "TB8 (ADR 0014)" --> AWS["Cloud provider API (AWS), read-only"]
   K -- "TB9 (ADR 0015)" --> TR["Trackers and chat: GitHub, Jira, Slack, Teams, signed webhooks"]
   TR -- "TB9: signed messages back" --> W
+  PR["Programs and AI assistants with a pass"] -- "TB10 (ADR 0029)" --> W
 ```
 
 | Boundary | What crosses it | Main concern |
@@ -38,6 +39,7 @@ flowchart LR
 | TB7 | Redacted finding sources sent to a language model, and its answers (ADR 0013) | Exposure data reaching a third party; prompt injection; invented advice |
 | TB8 | Signed read-only calls to the cloud provider's API with the platform's or a role's temporary keys, and its answers (ADR 0014) | Theft of the keys; reading another customer's account; changing the account; a failed read taken for a fix |
 | TB9 | Remediation tasks sent to a team's tracker or chat, their answers, and signed messages back about tickets (ADR 0015) | Theft of tokens and chat addresses; forged or replayed messages closing findings; the platform aimed at an internal service; flooding a tracker |
+| TB10 | Questions of programs with a pass, and the answers they take away (ADR 0029) | A stolen pass; another organization's data; planted text that gives an AI orders; the maker of an AI program receiving the data |
 
 ## Assets
 
@@ -118,6 +120,10 @@ flowchart LR
 | Probe log | **R**epudiation: connections of a test changed or deleted later | Hash of all the rows of each run in the organization's chain when it ends | `tests/test_signatures.py` |
 | Receipts of fixes | **T**ampering and **S**poofing: a changed or invented receipt, or a signature made for something else | DSSE envelope with a type of its own, strict reading, made only from sealed records after verifying the chain | `tests/test_receipts.py` |
 | Receipts of fixes | **I**nformation disclosure: which system it is, or that the problem is back | Address and name hidden by default; no hash that could be guessed; the public page never says whether it came back; tenant checks as on every page | `tests/test_receipts.py` |
+| API for programs (ADR 0029) | **S**poofing with a guessed, stolen or old pass | 256 random bits, only the hash kept, constant-time comparison; an end within 90 days; ended at once by an administrator, or when its maker leaves; first use of each day in the chain with its address | `tests/test_api.py` |
+| API for programs | **I**nformation disclosure across tenants, or through a browser session | The organization is the pass's own and no address names one; sessions open nothing; each address marked with its permission and walked by a test; traps left out | `tests/test_api.py` |
+| API for programs | **T**ampering: an order for an AI hidden in a name, a record or a note | Three kinds of text in separate fields; banners never given; typed text only if the maker of the pass ticked it; plans from the knowledge base. The labels lower the risk, they do not end it | `tests/test_api.py` |
+| MCP program (ADR 0029) | **I**nformation disclosure of the pass | One HTTPS address, checked; no redirect followed; the pass comes from the environment and is never printed | `tests/test_api.py` |
 | Risk acceptance | **E**levation and **R**epudiation: one person hides a finding by accepting its risk, for ever | A second administrator must approve; nobody approves their own request; at most 365 days; the finding reopens with a retest when it ends; every step audited | `tests/test_remediation_lifecycle.py` |
 | Response deadlines | **D**enial of service: missed deadlines trigger a burst of tests | One action per missed deadline; retests only within signed rules and their window, through the egress guard; none for training data | `tests/test_remediation_lifecycle.py` |
 

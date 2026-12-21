@@ -1,0 +1,8 @@
+<td class="num">{{ line.found }}</td>
+<td class="num">{{ line.open }}</td>
+<td class="num">{{ line.fixed }}</td>
+<td class="num">{{ line.verified }}</td>
+<td class="num">{{ line.accepted }}</td>
+<td class="num">{{ line.came_back }}</td>
+<td class="nowrap">{% for days, share in line.fixed_by.items %}{% if share is not None %}{% widthratio share 1 100 %}%{% else %}<span class="muted">not known yet</span>{% endif %}{% if not forloop.last %} · {% endif %}{% endfor %}</td>
+<td class="nowrap">{% if line.half_fixed_in_days is not None %}{{ line.half_fixed_in_days }} day{{ line.half_fixed_in_days|pluralize }}{% else %}<span class="muted">Not reached yet</span>{% endif %}</td>

@@ -43,16 +43,22 @@ def _rate_within(findings: list[Finding], days: int, now) -> float | None:
 
 
 def _time_to_fix(findings, first_fix: dict[int, datetime], accepted: dict[int, datetime], now):
-    """Share fixed by day N, counting the problems still open (Kaplan-Meier, R32.3).
-
-    A median of the closed ones alone looks good when the hard ones stay open. Here a problem that
-    is still open, or whose risk was accepted, counts for as long as it was watched and no more.
-    """
+    """The curve of these findings. One that is still open, or whose risk was accepted, counts for
+    as long as it was watched and no more."""
     lives = []
     for finding in findings:
         end = first_fix.get(finding.pk)
         until = end or accepted.get(finding.pk) or now
         lives.append((max(_days(until - finding.first_seen), 0.0), end is not None))
+    return time_to_fix(lives)
+
+
+def time_to_fix(lives: list[tuple[float, bool]]) -> dict:
+    """Share fixed by day N, counting the problems still open (Kaplan-Meier, R32.3).
+
+    A median of the closed ones alone looks good when the hard ones stay open. Each problem is the
+    days it was watched, and whether that ended with a fix.
+    """
     remaining, open_share, steps = len(lives), 1.0, []
     for day in sorted({days for days, _ in lives}):
         fixed = sum(1 for days, done in lives if days == day and done)

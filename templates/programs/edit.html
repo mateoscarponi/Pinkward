@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ participation.program.name }} · Help programs · {{ organization.name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'programs:overview' organization.slug %}">Help programs</a></p>
+    <h1>{{ participation.program.name }}</h1>
+    <p class="sub">Run by {{ participation.program.run_by }}. {{ organization.name }} joined on {{ participation.joined_at|date:"Y-m-d" }}.</p>
+  </div>
+</header>
+
+<div class="grid-2">
+  <section>
+    <div class="panel-head"><h2>Change what you decided</h2></div>
+    <form method="post" class="card form-card">
+      {% csrf_token %}
+      {% if form.errors %}<p class="form-errors" role="alert">Some answers need a second look: see the notes in red below.</p>{% endif %}
+      {% include "programs/_terms.html" %}
+      <p class="helptext">If you stop showing your name, your line is erased at once. If you start showing it, your line appears with the next month.</p>
+      <button type="submit">Save</button>
+    </form>
+  </section>
+  <section>
+    <div class="panel-head"><h2>Leave now</h2></div>
+    <form method="post" action="{% url 'programs:leave' organization.slug participation.pk %}" class="card form-card">
+      {% csrf_token %}
+      <p>The line with your name, if there is one, is erased at once. Monthly totals already made stay as they are, and you are not in the next one. You need no reason, and you can join again later.</p>
+      <button type="submit" class="danger">Leave the program</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

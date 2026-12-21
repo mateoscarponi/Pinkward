@@ -108,6 +108,7 @@ def prepare(stdout=None) -> list:
     _add_integrations(users[0])
     _add_receipt(users[0])
     _add_consulting(users[0])
+    _add_program(users[0])
     return users
 
 
@@ -293,6 +294,22 @@ def _add_consulting(user) -> None:
     for organization in organizations:
         record_training_scores(organization)
     record_training_grants(ensure_local_consultant(), organizations, granted_by=user)
+
+
+def _add_program(user) -> None:
+    """Let the logistics training scenario take part in a help program, once, also in a database
+    created before programs existed. The local consultant helps to run it."""
+    from inventory.management.commands.load_training_data import DEFAULT_NAMES
+    from programs.models import Program
+    from programs.training import NAME, record_training_program
+
+    organization = Organization.objects.filter(
+        name=DEFAULT_NAMES["logistics"], is_training=True
+    ).first()
+    if organization is not None:
+        record_training_program(organization, user)
+        for program in Program.objects.filter(name=NAME):
+            program.staff.add(ensure_local_consultant())
 
 
 def _end_interrupted_jobs() -> None:

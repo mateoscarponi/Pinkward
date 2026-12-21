@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}{{ program.name }} · {{ platform_name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'program_staff:mine' %}">Programs</a> · {{ program.run_by }}</p>
+    <h1>{{ program.name }}</h1>
+    <p class="sub">{{ taking_part }} organization{{ taking_part|pluralize }} {{ taking_part|pluralize:"takes,take" }} part today. Each one joined by its own decision and can leave at any moment.{% if program.is_training %} This is a training program: its numbers are made up.{% endif %}</p>
+  </div>
+  {% if months %}<a class="button secondary" href="{% url 'program_staff:csv' program.pk %}">Download the totals (CSV)</a>{% endif %}
+</header>
+
+<details class="explain">
+  <summary>How these numbers are made, and what they do not say</summary>
+  <ul>
+    <li>They are counted once a month and then stay as they are. An organization counts from the first month that begins after it joined.</li>
+    <li>A problem counts from the day the organization joined, or from the day it was found if that is later. What was fixed before is not counted.</li>
+    <li><strong>Fixed in 7, 30 and 90 days</strong> is an estimate that also counts the problems still open, so it does not look better than it is. “Not known yet” means that nothing has been watched for that long.</li>
+    <li><strong>Fixed</strong> includes problems that were only seen to be gone, or reported as fixed. <strong>Proven by a test</strong> is the part that a test or a check confirmed.</li>
+    <li>Totals need at least {{ min_organizations }} organizations with problems and {{ min_problems }} problems. Their counts are rounded to the nearest {{ round_to }}, so they may not add up exactly.</li>
+    <li>An organization with no problems may be one where nothing has been checked yet.</li>
+    <li>These organizations asked for help, so they may fix faster than others. The numbers do not prove that the program is the reason.</li>
+    <li>Each organization counted here sees in its activity record that you opened this page. To see its problems and help with them, it has to let you in as a consultant.</li>
+  </ul>
+</details>
+
+{% if month %}
+  <div class="panel-head"><h2>All together</h2><p class="muted small">As of {{ month.as_of|date:"Y-m-d" }}</p></div>
+  {% if month.unnamed_left_out %}<p class="section-note">The organizations that keep their name to themselves are too few this month, so they are left out: a total with them would show their numbers.</p>{% endif %}
+  <div class="table-wrap">
+    <table>
+      <caption class="visually-hidden">Totals of each month</caption>
+      <thead><tr><th scope="col">Month</th><th scope="col" class="num">Organizations counted</th>{% include "programs/_count_heads.html" %}</tr></thead>
+      <tbody>
+        {% for row in months %}
+          <tr>
+            <th scope="row" class="nowrap">{{ row.period }}</th>
+            {% if row.totals %}<td class="num">{{ row.organizations }}</td>{% include "programs/_counts.html" with line=row.totals %}
+            {% else %}<td colspan="9" class="muted">Too few organizations or problems to show a total without giving one of them away</td>{% endif %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="panel-head"><h2>Organizations that show their name</h2></div>
+  {% if lines %}
+    <div class="table-wrap">
+      <table>
+        <caption class="visually-hidden">Organizations that chose to show their name, in {{ month.period }}</caption>
+        <thead><tr><th scope="col">Organization</th>{% include "programs/_count_heads.html" %}</tr></thead>
+        <tbody>{% for row in lines %}<tr><th scope="row">{{ row.organization.name }}</th>{% include "programs/_counts.html" with line=row.own_figures %}</tr>{% endfor %}</tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty"><p>None this month. An organization decides this for itself, and its line appears with the next month.</p></div>
+  {% endif %}
+{% else %}
+  <div class="empty"><p>No numbers yet. The first ones appear on {{ next_month|date:"Y-m-d" }}, for the organizations that joined before that day.</p></div>
+{% endif %}
+
+<div class="panel-head"><h2>Invite organizations</h2></div>
+<div class="card">
+  <p>Invitation code: <code>{{ program.code }}</code></p>
+  <p>Give it yourself to organizations that asked for your help. An administrator of each one writes it in its own <em>Help programs</em> page, reads what you will see and decides. The code is the same for everybody, and this page never says who used it. Nothing is sent from here.</p>
+  <form method="post" action="{% url 'program_staff:new_code' program.pk %}">
+    {% csrf_token %}
+    <button type="submit" class="secondary">Make a new code</button>
+    <p class="helptext">Use it if the code reached the wrong people. The old one stops working, and nobody is removed.</p>
+  </form>
+</div>
+{% endblock %}

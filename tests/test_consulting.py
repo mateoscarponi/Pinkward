@@ -49,6 +49,7 @@ from orgs.access import get_membership
 from orgs.models import Membership, Organization
 from packages.models import PackageChoice, PackageFile, PackageName
 from pages.models import WatchedPage
+from programs.models import Participation
 from receipts.models import Receipt
 from remediation.models import Finding, PlanStep, RiskAcceptance
 from remediation.prioritization import PRIORITY_RANK
@@ -253,6 +254,7 @@ def object_ids(org) -> dict:
         "file_id": _first(PackageFile, organization=org),
         "name_id": _first(PackageName, file__organization=org),
         "receipt_id": _first(Receipt, organization=org),
+        "participation_id": _first(Participation, organization=org),
         "choice_id": _first(PackageChoice, organization=org),
         "key": f"f{finding.pk}" if finding else None,
     }

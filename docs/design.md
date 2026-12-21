@@ -96,6 +96,7 @@ attack path map's, is the platform's own and is pinned by its hash (ADR 0017).
 | `attack_paths` | The attack path map: hosts, services, problems and exposure chains laid out on the server, with the platform's own script pinned by its hash | 24 |
 | `vendors` | The vendor access register: vendors, their ways in, reviews, reminders, findings for lapsed accesses, evidence files kept and never opened | 25 |
 | `consulting` | Consultants across organizations: grants that each organization gives, the portfolio, the daily close of lapsed grants | 26 |
+| `programs` | Help programs that organizations join by themselves: consent, monthly counts that name nobody, totals in CSV | 52 |
 | `detection` | Suricata and Sigma rule generation | 5 |
 | `intel` | Decoy event import, STIX 2.1 export | 5, 16 |
 
@@ -112,6 +113,8 @@ attack path map's, is the platform's own and is pinned by its hash (ADR 0017).
   its administrators gives: the viewer or analyst role, never administrator, until a date
   ([ADR 0019](adr/0019-consultant-mode.md)). A test walks every organization URL and fails on a
   view without the check.
+- **Help programs:** an organization's administrator may let a program count its problems, never see
+  them ([ADR 0032](adr/0032-help-programs.md)). Running one opens no page of any organization.
 - **Accounts** are created by the instance operator. There is no self-service sign-up, which keeps
   the set of people who can hold verified scopes small and accountable.
 
@@ -1005,6 +1008,33 @@ the same, and no page or download of the consultant's organization may show anyt
 **Training data** (`consulting/training.py`). Twelve weekly Security scores per training
 organization, and the local consultant account (`local-consultant`) with a grant on each.
 
+## Help programs (`programs`)
+
+Implements [ADR 0032](adr/0032-help-programs.md): a program that helps many organizations, each of
+which joined by itself (D52.1 to D52.6).
+
+**Joining** (`programs/models.py`, `services.py`). The instance operator creates a `Program` and its
+staff in the admin site. A `Participation` is made only by an administrator of the organization, from
+the program's code, on `/orgs/<slug>/programs/`: until when (365 days at most) and whether to show the
+name. One open participation per organization and program. The steps go in the organization's chain:
+`programs.joined`, `changed`, `left`, `expired`, `program_closed` and `figures_read`. The operator's
+go in the platform's: `programs.program_saved` and `code_changed`.
+
+**Figures** (`programs/figures.py`). `watched` turns the findings an organization can see into
+problems with a length, from the later of joining and first seen, using the rows of `Fix` for fixes
+and returns. `metrics.compute.time_to_fix` makes the estimate for both pages. `totals` applies the
+thresholds of the public statistics and rounds to 5.
+
+**Months** (`services.publish`). Every day `programs.run_daily` ends the participations past their date
+and freezes last month's `ProgramMonth`, which the first look at the page also does. Organizations that
+show their name keep their own line in their participation, erased when they leave or hide it.
+
+**Program page** (`/programs/<id>/`). For the program's staff only, 404 for the rest: the totals of
+twelve months, the named lines, the code and `totals.csv`.
+
+**Training data** (`programs/training.py`). One training program that the logistics company joined with
+its name; its totals stay hidden, as one organization is too few.
+
 ## Remediation assistant (`assistant`)
 
 Implements [ADR 0013](adr/0013-remediation-assistant.md): a plain-language explanation of a
@@ -1299,3 +1329,4 @@ Valkey requires a password. Containers run as a non-root user.
 | [0023](adr/0023-second-step-and-single-sign-on.md) | A second step at sign-in and optional single sign-on |
 | [0025](adr/0025-signed-rules-and-receipts.md) | A signing key, signed rules of engagement and receipts of fixes |
 | [0027](adr/0027-declared-answers.md) | What a person declares is kept apart from what was checked |
+| [0032](adr/0032-help-programs.md) | Help programs that each organization joins by itself |

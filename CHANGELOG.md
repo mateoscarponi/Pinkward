@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added (help programs)
+
+- A CERT, a chamber of commerce, a university clinic or a consultant can run a program that helps
+  many organizations (ADR 0032). An organization is in it only if one of its administrators writes
+  the program's code, reads what it will see and says yes, until a date. It can leave at any moment.
+- The program sees counts, once a month: problems open, fixed, proven fixed and back again, and the
+  share fixed in 7, 30 and 90 days, which also counts the problems still open. An organization shows
+  its name only if it chose to, and small groups are never shown.
+- Each organization sees in its activity record who of the program opened the figures, and when.
+
 ### Added (receipts of fixes, and rules nobody can change unnoticed)
 
 - Receipts of fixes: a small signed file that says a test found one problem gone, on which day and

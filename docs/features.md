@@ -105,6 +105,11 @@ decision record where there is one; [`design.md`](design.md) describes the archi
   it back at once. Everything they do is in your activity record. A consultant gets a portfolio
   that compares the organizations they advise: open problems by priority, late ones, fixes made
   on time and how the Security score moves.
+- **Joins a help program, if you want to.** A chamber of commerce, a university clinic, a national
+  response team or a consultant can help many small organizations at once. With the code they give
+  you, an administrator reads what the program will see and decides. It gets counts once a month,
+  never your problems, and your name only if you choose so. You leave with one button, and your
+  activity record says who looked.
 - **Tells you when your web site needs an update.** It recognises WordPress, Drupal and Joomla from
   the home page, says which version it shows and whether a newer one has fixes, and lists the
   plugins it can see. It asks for nothing a visitor would not.

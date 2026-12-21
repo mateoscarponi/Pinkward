@@ -1,0 +1,39 @@
+id: kubernetes-control
+name: Kubernetes control port
+pack: ci-cd
+summary: >
+  Kubernetes runs a company's applications on a group of servers. This port gives the orders:
+  whoever is allowed in can start programs, read every setting and take the keys kept there.
+match:
+  transports: [tcp]
+  ports: [6443, 10250]
+  iana_registered: false
+  protocols: [kubernetes]
+  products: [kubernetes, kubelet]
+authentication: optional
+automatable: true
+exploitation:
+  level: none
+  evidence: []
+human_impact: high
+attack:
+  techniques: [T1190, T1133, T1610]
+  mitigations: [M1035, M1026, M1030, M1032]
+remediation:
+  - title: Stop exposing the control ports to the internet
+    detail: >
+      Close TCP 6443 and 10250 at the firewall and reach them through a VPN. Cloud providers also
+      offer a private endpoint, or a list of allowed addresses.
+  - title: Refuse requests without an identity
+    detail: >
+      On every node, turn off anonymous access to the kubelet and let the API server decide
+      (webhook authorization). In the cluster, check that no role is given to anonymous users.
+  - title: Look for programs nobody started
+    detail: >
+      List the running workloads, the accounts with administrator rights and the scheduled jobs.
+      Remove the ones you do not know and replace the keys stored in the cluster.
+references:
+  - title: "Kubernetes: Kubelet authentication and authorization"
+    url: https://kubernetes.io/docs/reference/access-authn-authz/kubelet-authn-authz/
+  - title: "CISA: BOD 23-02 Mitigating the Risk from Internet-Exposed Management Interfaces"
+    url: https://www.cisa.gov/news-events/directives/binding-operational-directive-23-02

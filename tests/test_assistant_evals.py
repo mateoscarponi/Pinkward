@@ -9,13 +9,13 @@
    nothing.
 """
 
-import pytest
+import json
 
-from assistant import checks, context, providers, recordings, services
+import pytest
+from django.core.management import CommandError, call_command
+
+from assistant import checks, context, evals, providers, recordings, services
 from assistant.models import Draft, Provider
-from knowledge.changes import PREFIX, TYPES, resolve
-from knowledge.registry import get_knowledge_base
-from remediation import prioritization
 from tests.test_assistant import hosted, ollama, redis  # noqa: F401  (fixtures)
 
 EXPECTED = {
@@ -70,80 +70,58 @@ def test_a_recorded_local_answer_passes_every_check(redis, ollama):  # noqa: F81
     assert ollama.requests[0]["body"]["messages"][1]["content"] == draft.sent
 
 
-def entries():
-    for fingerprint in get_knowledge_base().all():
-        yield pytest.param(fingerprint, id=fingerprint.id)
-    for type_id in TYPES:
-        change_type = resolve(PREFIX + type_id)
-        yield pytest.param(change_type, id=type_id)
-        for check_id in change_type.checks:
-            yield pytest.param(change_type.for_check(check_id), id=f"{type_id}:{check_id}")
-
-
-VALUES = {
-    "name": "example.com",
-    "before": "ns1.example.net",
-    "after": "ns1.example.org",
-    "date": "2026-12-01",
-    "fix": "Publish the record again.",
-}
-
-
-def sources_for(entry) -> context.Context:
-    if getattr(entry, "is_change", False):
-        steps = [(step.title, step.detail) for step in entry.steps(**VALUES)]
-        asset = context.Detected(endpoint="example.com", kind="domain")
-        change = {"text": "It changed on example.com.", "detected_at": "2026-12-01T00:00:00Z"}
-        cves, actions = [], {}
-    else:
-        steps = [(step.title, step.detail) for step in entry.remediation]
-        port = entry.ports[0] if entry.ports else 443
-        transport = entry.transports[0]
-        asset = context.Detected(
-            endpoint=f"192.0.2.10:{port}/{transport}",
-            address="192.0.2.10",
-            port=port,
-            transport=transport,
-            protocol=(entry.protocols or ("",))[0],
-            product=(entry.products or ("",))[0],
-            version="1.0",
-        )
-        change = {}
-        cves = [
-            {"id": cve.id, "kev": index == 0, "epss": 0.5} for index, cve in enumerate(entry.cves)
-        ]
-        actions = {cves[0]["id"]: "Apply mitigations per vendor instructions."} if cves else {}
-    decision = prioritization.decide(
-        exploitation=entry.exploitation,
-        exposure="open",
-        automatable=entry.automatable,
-        human_impact=entry.human_impact,
-        reasons=("Evidence.", "Reachable from the internet.", "Automatable.", "Impact."),
-    ).as_dict()
-    return context.compose(
-        title=entry.name,
-        priority=decision["priority"],
-        score=decision["score"],
-        entry=entry,
-        steps=steps,
-        asset=asset,
-        decision=decision,
-        change=change,
-        cves=cves,
-        kev_actions=actions,
-    )
-
-
-@pytest.mark.parametrize("entry", list(entries()))
+@pytest.mark.parametrize("entry", [pytest.param(e, id=name) for name, e in evals.cases()])
 def test_the_offline_draft_of_every_knowledge_entry_passes_every_check(entry):
-    built = sources_for(entry)
+    built = evals.sources_for(entry)
     written = providers.offline(built)
-    result = checks.run(
-        written,
-        sources=[source.as_dict() for source in built.sources],
-        steps=built.steps,
-        references=built.references,
-    )
+    result = evals.judge(written, built)
     assert checks.passed(result), [check for check in result if not check.passed]
     cited = {source for item in written["steps"] for source in item["sources"]}
     assert set(built.steps) <= cited  # every step of the knowledge base, in the plan
+
+
+def test_the_command_measures_the_built_in_rules(capsys, tmp_path):
+    output = tmp_path / "result.json"
+    call_command("evaluate_assistant", provider="offline", output=output)
+    shown = capsys.readouterr().out
+    count = len(list(evals.cases()))
+    assert f"Asked {count} times; {count} answers." in shown
+    assert "Refused by the checks: 0 " in shown
+    assert json.loads(output.read_text(encoding="utf-8"))["models"] == ["built-in rules"]
+
+
+def test_a_model_that_invents_is_counted_and_one_that_is_off_is_not():
+    answers = iter(["invent", "good", "off", "invent"])
+
+    def ask(built):
+        kind = next(answers)
+        if kind == "off":
+            raise providers.ProviderError("It is off.")
+        answer = providers.offline(built)
+        if kind == "invent":
+            first = answer["steps"][0]
+            first["text"] += " Run `pip install made-up-hardener`."
+        return answer, "made-up-model"
+
+    result = evals.run(ask, repeat=2, limit=2)
+    assert (result.asked, result.answered, result.refused) == (4, 3, 2)
+    assert result.failed == {"commands": 2}
+    assert result.no_answer == {"It is off.": 1}
+    assert result.always == 0
+
+
+def test_the_hosted_provider_is_never_measured():
+    """Hundreds of questions there would cost money."""
+    with pytest.raises(ValueError, match="cost money"):
+        evals.asker(Provider.HOSTED)
+    with pytest.raises(CommandError):
+        call_command("evaluate_assistant", "--provider", "hosted")
+
+
+def test_few_answers_give_a_wide_interval():
+    assert evals.interval(0, 0) == (0.0, 1.0)
+    low, high = evals.interval(0, 10)
+    assert low == 0
+    assert 0.25 < high < 0.3
+    low, high = evals.interval(50, 100)
+    assert 0.40 < low < 0.41 < 0.59 < high < 0.6

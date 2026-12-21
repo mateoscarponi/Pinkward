@@ -33,6 +33,9 @@ All notable changes to this project are documented here. The format follows
 - Deadlines can follow the full table of CISA's BOD 26-04, or a rule of 24, 48 or 72 hours for what
   is open to the internet and already attacked. Where CISA asks to look for an intrusion before
   patching, the finding says so first and keeps the answer.
+- Kubernetes control ports open to the internet are found, checked with one harmless question and
+  retested.
+- `evaluate_assistant` counts how many drafts of a model on your computer the checks refuse.
 - AI tools and connected apps in the vendor access register: what each one can do, whether a person
   approves it, and its own review checklist.
 - Emergency steps for VPNs and firewalls whose flaw attackers use (Fortinet, Citrix, Ivanti, Cisco

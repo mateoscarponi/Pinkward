@@ -692,6 +692,34 @@ def test_level2_checks_report_both_outcomes(org_setup, network):
         probes.http_request(guard, ip, 80, path="no-slash")
 
 
+@pytest.mark.parametrize(
+    ("port", "answer", "found"),
+    [
+        (6443, (200, b'{"major": "1", "gitVersion": "v1.38.0"}'), True),
+        (6443, (401, b'{"kind": "Status", "apiVersion": "v1"}'), True),
+        (6443, (401, b"<h1>Sign in</h1>"), False),
+        (6443, (200, b"ok"), False),
+        (10250, (200, b"ok"), True),
+        (10250, (200, b"<html>ok</html>"), False),
+    ],
+)
+def test_kubernetes_is_asked_one_harmless_question(
+    org_setup, network, monkeypatch, port, answer, found
+):
+    admin, _, scope, _ = org_setup
+    sign(scope, admin, Level.NON_INTRUSIVE, max_probes_per_minute=600)
+    asked = []
+
+    def request(guard, ip, port, **options):
+        asked.append(options["path"])
+        return probes.HttpResponse(answer[0], {}, answer[1], "", "", "")
+
+    monkeypatch.setattr(probes, "http_request", request)
+    guard = EgressGuard(new_run(scope, admin, Level.NON_INTRUSIVE))
+    assert probes.check_kubernetes(guard, "192.0.2.10", port).issue is found
+    assert asked == ["/healthz" if port == 10250 else "/version"]
+
+
 def test_tcp_connect_handles_timeouts_and_silent_services(org_setup, monkeypatch):
     admin, _, scope, _ = org_setup
     sign(scope, admin, max_probes_per_minute=600)

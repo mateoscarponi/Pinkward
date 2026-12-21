@@ -181,8 +181,10 @@ This is a self-review against the areas covered by OWASP ASVS 5.0, not a formal 
 - **Remediation assistant.** The built-in provider's draft for every knowledge entry (every
   fingerprint, every change type and each of its checks) passes all five checks and cites every
   step of the plan; recorded answers of a hosted and a local model are judged by the check made for
-  their mistake (`tests/test_assistant_evals.py`). No test calls a model: how well a real model's
-  drafts read has not been measured yet.
+  their mistake (`tests/test_assistant_evals.py`). No test calls a model.
+  `python manage.py evaluate_assistant --provider local` asks a model on your computer about the
+  same made-up findings and counts the drafts the checks refuse; no figure of a real model has been
+  published yet, and how well its drafts read is for people to say.
 - **Cloud connector.** Every recorded answer is checked against botocore's description of the call
   (`test_the_recordings_have_the_shapes_aws_answers_with`), and the same reader reads an account
   built in moto, an AWS simulator, through the real botocore clients

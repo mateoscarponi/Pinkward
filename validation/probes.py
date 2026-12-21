@@ -161,7 +161,8 @@ def http_request(
 # Where a plain web request makes sense: the usual web ports, and those of the products in
 # ``knowledge/signs.yaml`` that speak HTTP on a port of their own.
 HTTP_PORTS = (80, 3000, 5000, 5678, 6333, 7860, 8000, 8080, 8081, 8111, 8265, 8888, 11434)
-HTTPS_PORTS = (443, 4443, 8443, 9443, 10000, 10443)
+KUBELET_PORT = 10250
+HTTPS_PORTS = (443, 4443, 6443, 8443, 9443, 10000, KUBELET_PORT, 10443)
 
 
 class Seen(NamedTuple):
@@ -287,6 +288,24 @@ def check_docker_api_open(guard, ip, port, hostname=""):
         return Outcome(False, "The Docker API did not answer without authentication.")
 
     return _http_check(guard, ip, port, hostname, "/version", test, "http-docker-open")
+
+
+def check_kubernetes(guard, ip, port, hostname=""):
+    """One question each part of Kubernetes answers to anyone by design, so an answer proves that
+    the port can be reached and nothing about who may give orders."""
+    path = "/healthz" if port == KUBELET_PORT else "/version"
+
+    def test(response):
+        kubelet = port == KUBELET_PORT and response.body.strip() == b"ok"
+        if response.status == 200 and (kubelet or b'"gitVersion"' in response.body):
+            return Outcome(True, "Kubernetes answers from the internet.", protocol="kubernetes")
+        if response.status in (401, 403) and b'"apiVersion"' in response.body:
+            return Outcome(
+                True, "Kubernetes answers and asks for an identity.", protocol="kubernetes"
+            )
+        return Outcome(False, "Kubernetes did not answer.")
+
+    return _http_check(guard, ip, port, hostname, path, test, "http-kubernetes")
 
 
 def check_registry_open(guard, ip, port, hostname=""):
@@ -484,6 +503,7 @@ CHECKS_BY_FINGERPRINT = {
     "elasticsearch": (check_elasticsearch_open,),
     "docker-engine-api": (check_docker_api_open,),
     "redis": (check_redis_open,),
+    "kubernetes-control": (check_kubernetes,),
     "open-container-registry": (check_registry_open,),
     "mcp-server": (check_mcp_open,),
     "ai-model-server": (_product_check("ai-model-server"),),

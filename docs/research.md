@@ -670,6 +670,28 @@ Checked on 2026-12-20 against the publishers' pages.
 - `D34.2` The platform never calls the tool, its maker or its key. No key is stored, not even its last letters.
 - `D34.3` A warning appears when it can send, delete, run or spend and nobody approves it. It is not a finding: it is what someone declared, not something seen.
 
+## 35. Measuring the assistant
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R35.1 | [We Have a Package for You!](https://arxiv.org/abs/2406.10279) (abstract) | Spracklen et al. | 2024 | V | Models name packages that do not exist, some more than others: a figure belongs to one model, not to all. |
+
+**Design decisions.**
+- `D35.1` Every knowledge entry becomes one made-up finding, the same for every model, and no organization's data is read. The result is a count with a 95 % interval; no answer is counted apart from a refused one.
+- `D35.2` Only the built-in rules and a model on the same computer can be measured. The hosted provider is refused, because hundreds of questions would cost money.
+- `D35.3` The checks find what is invented, not what reads badly. The command says so next to the number.
+
+## 36. The control ports of Kubernetes
+
+Checked on 2026-12-20 against the publishers' pages.
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R36.1 | [Kubelet authentication and authorization](https://kubernetes.io/docs/reference/access-authn-authz/kubelet-authn-authz/) | Kubernetes | read 2026-12-20 | V | Anonymous requests to a node are on by default and, unless the cluster changes it, everything is allowed. |
+
+**Design decisions.**
+- `D36.1` One GET, to `/version` or `/healthz`, which Kubernetes answers to anyone by design. The finding says that the port can be reached, not that anyone may give orders. No list of programs, settings or keys is ever asked for.
+
 ---
 
 ## Glossary

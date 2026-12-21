@@ -747,6 +747,25 @@ Checked on 2026-12-20 against the source code and the documentation of each tool
 - `D41.3` From nmap we keep open ports and what answers. A reverse name does not make an address yours, because whoever holds the address chooses it. What scripts wrote is not read.
 - `D41.4` From Prowler we keep one line per check and account, with how many resources fail and in which regions. The names of the resources may be people's addresses, and their settings may hold passwords, so they stay in Prowler's report.
 
+## 42. Keys left in code
+
+Checked on 2026-12-20 against the source code of the tool and the pages of each provider.
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R42.1 | gitleaks 8.30.1: [README](https://github.com/gitleaks/gitleaks), [`finding.go`](https://github.com/gitleaks/gitleaks/blob/v8.30.1/report/finding.go), [`sarif.go`](https://github.com/gitleaks/gitleaks/blob/v8.30.1/report/sarif.go) and [`utils.go`](https://github.com/gitleaks/gitleaks/blob/v8.30.1/detect/utils.go) | gitleaks | 2026-03-21 | V | `gitleaks git` and `gitleaks dir` replace the older commands; `--redact` hides the whole key in the report too, and without it the report holds the key, the text around it, and the author's name, address and message. The same data is in its SARIF. |
+| R42.2 | [Remediating a leaked secret](https://docs.github.com/en/code-security/tutorials/remediate-leaked-secrets/remediating-a-leaked-secret) | GitHub | read 2026-12-20 | V | Removing the key from the code is not enough: revoking it is the most important step. |
+| R42.3 | [Removing sensitive data from a repository](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository) | GitHub | read 2026-12-20 | V | Once a key was revoked, rewriting the history is generally not needed, and it has side effects. |
+| R42.4 | How to change a key: [Amazon](https://docs.aws.amazon.com/IAM/latest/UserGuide/id-credentials-access-keys-update.html), [Google](https://docs.cloud.google.com/docs/security/compromised-credentials), [Microsoft](https://learn.microsoft.com/en-us/azure/storage/common/storage-account-keys-manage), [GitLab](https://docs.gitlab.com/user/profile/personal_access_tokens/), [npm](https://docs.npmjs.com/revoking-access-tokens/), [Slack](https://docs.slack.dev/concepts/security/), [Stripe](https://docs.stripe.com/keys-best-practices), [Let's Encrypt](https://letsencrypt.org/docs/revoking/) | Each provider | read 2026-12-20 | V | The steps on the page, by kind of key. |
+
+**Design decisions.**
+- `D42.1` The owner runs the tool on their own computer and uploads its report ([ADR 0026](adr/0026-files-of-other-tools.md)). No access to a code host is asked for.
+- `D42.2` We keep the rule, the path inside the repository, the line, ten characters of the commit and its date. Never the key, not even a part, nor the text around it, the author, the address or the message, also when the report was not redacted. A path that holds the key or an address is not kept.
+- `D42.3` The same key is recognised by a keyed fingerprint of where it is, never of the key itself.
+- `D42.4` No key is ever tried. "Changed" is what a person says, and the page says so.
+- `D42.5` First changed at the provider, then cleaned from the code. One that a newer report no longer lists is not closed: deleting the line does not stop who copied it.
+- `D42.6` It stays on its own page. A repository has no proof of ownership here, so it does not mix with the findings about verified assets.
+
 ---
 
 ## Glossary

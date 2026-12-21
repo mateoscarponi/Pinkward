@@ -67,6 +67,9 @@ decision record where there is one; [`design.md`](design.md) describes the archi
 - **Follows what your other tools found.** Upload the file of nuclei, nmap or Prowler, three free
   scanners. What is not proven to be yours is thrown away, passwords in the file are never kept,
   and each problem says *reported by a tool*: only a newer file of that tool closes it.
+- **Follows keys left in your code.** Run gitleaks, a free program, on your computer and upload its
+  report. You see where each key is and how to change it at its provider, first of all, and clean
+  the code after. The key itself is never kept, shown or tried, not even a part of it.
 - **Turns exposure data into a plan.** It imports the reports that ethical scanning projects
   already send to network owners (for example Shadowserver), or your own inventory. Findings are
   matched against the Known Exploited Vulnerabilities catalog of CISA (the US Cybersecurity and

@@ -131,6 +131,7 @@ def _add_lookalikes(user) -> None:
     from inventory.management.commands.load_training_data import DEFAULT_NAMES
     from leaks.training import record_training_leaks
     from lookalikes.training import record_training_check
+    from reposecrets.training import record_training_secrets
 
     organization = Organization.objects.filter(
         name=DEFAULT_NAMES["logistics"], is_training=True
@@ -140,6 +141,7 @@ def _add_lookalikes(user) -> None:
         record_training_answers(organization, user)
         record_training_disclosure(organization, user)
         record_training_leaks(organization, user)
+        record_training_secrets(organization, user)
 
 
 def _add_packages(user) -> None:

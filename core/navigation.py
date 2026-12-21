@@ -38,6 +38,7 @@ SECTIONS = (
             ("Look-alike domains", "lookalikes:list", "lookalikes", ()),
             ("What AI assistants say", "brandaudit:overview", "brandaudit", ()),
             ("Package names", "packages:overview", "packages", ()),
+            ("Keys left in code", "reposecrets:overview", "reposecrets", ()),
             ("Leaked passwords", "leaks:overview", "leaks", ()),
             ("Cloud accounts", "cloud:overview", "cloud", ()),
             ("Vendor access", "vendors:overview", "vendors", ()),

@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added (keys left in code)
+
+- *Keys left in code*: upload the report of gitleaks, in JSON or SARIF, and follow each key until it
+  is changed at its provider and then cleaned, with plain steps for each kind. Only the rule, file,
+  line, short commit and date are kept. The key, the text around it, and the name, address and
+  message of the author are not, even when the report was made without `--redact`.
+
 ### Added (files of other tools)
 
 - Scanner files: upload what nuclei, nmap or Prowler wrote on your computer (ADR 0026). Results about

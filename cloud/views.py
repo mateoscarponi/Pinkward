@@ -18,7 +18,7 @@ from remediation.models import Finding
 from . import analysis, services, tasks
 from .findings import KEYS
 from .models import CloudAccount, CloudCheck
-from .providers import aws
+from .providers import aws, aws_ai
 from .providers.base import Snapshot
 
 ANALYST = Membership.Role.ANALYST
@@ -158,6 +158,7 @@ def _read(snapshot: Snapshot | None) -> dict:
             {"database": database, "exposure": exposures.get(("hostname", database.host))}
             for database in snapshot.databases
         ],
+        "ai": analysis.ai_overview(snapshot),
         "idle_groups": analysis.idle_groups(snapshot),
         "calls": snapshot.calls,
         "errors": snapshot.errors,
@@ -206,8 +207,12 @@ def account_detail(request, account_id):
                 aws.trust_policy(principal or "<the platform's identity>", account.external_id),
                 indent=2,
             ),
-            "read_policy": json.dumps(aws.read_policy(), indent=2),
+            "read_policy": json.dumps(aws.read_policy(ai=account.read_ai), indent=2),
             "permissions": _permissions(),
+            "ai_permissions": [
+                {"action": action, "reads": aws_ai.WHAT_IT_READS[action]}
+                for action in aws.AI_ACTIONS
+            ],
             "regions": aws.known_regions(),
             "access_unavailable": options.get(account.access, ""),
             "can_check": request.membership.has_role(ANALYST),
@@ -271,6 +276,7 @@ def update(request, account_id):
             label=request.POST.get("label", ""),
             regions=request.POST.getlist("regions"),
             enabled=request.POST.get("enabled") == "on",
+            read_ai=request.POST.get("read_ai") == "on",
             role_arn=request.POST.get("role_arn") if "role_arn" in request.POST else None,
             user=request.user,
             request=request,

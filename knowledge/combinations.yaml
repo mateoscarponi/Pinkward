@@ -16,6 +16,10 @@
 #   new_certificate for a look-alike domain: its newest certificate is younger than 30 days
 #   enforced        for a DMARC finding (ADR 0012): the domain's policy asks receivers to quarantine
 #                   or reject failing mail, outside testing mode
+#   writable, critical_port, reachable, no_alert
+#                   what a cloud account exposes (ADR 0014): a bucket anyone can write to, a port of
+#                   remote administration or a database, a database its firewall opens, and keys
+#                   that can run AI models with no spending alert
 # A host rule matches when every condition is met by an open finding on the same address; every
 # finding that met one is raised. Placeholders in "explanation": {host}.
 # The loader (knowledge/combinations.py) rejects any other key, value or placeholder.
@@ -157,6 +161,18 @@ rules:
       The database at {host} has a public address and a security group that lets anyone on the
       internet try to connect to it.
     evidence: [R13.2]
+
+  - id: ai-keys-without-a-spending-alert
+    name: Keys that can run AI models, and no spending alert
+    scope: service
+    when:
+      - {fingerprint: [change:cloud-ai-keys], no_alert: true}
+    raise: {to: urgent}
+    explanation: >
+      Long-lived keys of {host} can run AI models, and no budget there would send an alert. If one
+      leaks, the bill grows until someone happens to look: some thefts cost more than 100,000
+      dollars in one day.
+    evidence: [R23.2]
 
   - id: lapsed-vendor-access-on-remote-or-industrial-host
     name: A lapsed vendor access lands on remote access or an industrial controller

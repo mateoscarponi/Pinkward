@@ -96,6 +96,7 @@ controls:
     note: Counts a report or attestation someone uploaded; the platform does not read it.
 
 unmapped:
+  "change:cloud-ai-keys": "It is about the bill of the cloud account, not about systems with card data."
   "check:bimi": A brand logo in inboxes is not a requirement.
   "check:dnssec": No requirement asks for signed DNS answers.
   "check:security_txt": No requirement asks for a public way to report vulnerabilities.

@@ -41,6 +41,7 @@ def record_training_check(organization, user=None) -> bool:
         access=CloudAccount.Access.ROLE,
         role_arn=ROLE_ARN,
         regions=REGIONS,
+        read_ai=True,
         external_id=f"training-{organization.pk}-recorded-account",
         verified_at=timezone.now(),
         identity=str(identity.get("Arn", "")),

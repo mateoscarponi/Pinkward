@@ -56,6 +56,7 @@ ROLE_IDENTITY = {
 ALL = {"Type": "Group", "URI": aws.ALL_USERS}
 AUTHENTICATED = {"Type": "Group", "URI": aws.AUTHENTICATED_USERS}
 ENFORCED = {"OwnershipControls": {"Rules": [{"ObjectOwnership": "BucketOwnerEnforced"}]}}
+AI = f"AWS account {ACCOUNT}"
 INVOICES = "example-saltmarsh-invoices"
 WEB = "SSH and Remote Desktop (RDP) on web-1"
 GATEWAY = "Modbus/TCP controller on warehouse-gateway"
@@ -148,7 +149,7 @@ class FakeAws:
         monkeypatch.setattr(aws, "assume_role", self.assume_role)
         monkeypatch.setattr(aws, "LiveCaller", self.caller)
 
-    def assume_role(self, keys, role_arn, external_id, session_name):
+    def assume_role(self, keys, role_arn, external_id, session_name, *, ai=False):
         self.assumed.append((role_arn, external_id, session_name))
         error = self.probe if external_id is None else self.assume
         if error is not None:
@@ -213,13 +214,16 @@ def test_the_guard_lets_through_aws_endpoints_only_while_the_connector_is_config
         "example-bucket.s3.eu-west-1.amazonaws.com",
         f"{ACCOUNT}.s3-control.us-east-1.amazonaws.com",
         "s3.amazonaws.com",
+        "iam.amazonaws.com",
+        "budgets.amazonaws.com",
+        "bedrock.eu-west-1.amazonaws.com",
         "example-bucket.s3.amazonaws.com",
         "EC2.EU-WEST-1.AMAZONAWS.COM.",
     ]:
         assert netsafe.api_allows("aws", host), host
     for host in [
         "sts.amazonaws.com",  # the global endpoint: sessions are asked for in a region
-        "iam.amazonaws.com",
+        "lambda.eu-west-1.amazonaws.com",
         "ec2.amazonaws.com",
         "a.b.s3.eu-west-1.amazonaws.com",  # one more label only, as in a TLS certificate
         "-bad.s3.eu-west-1.amazonaws.com",
@@ -236,7 +240,7 @@ def test_api_requests_reach_only_registered_hosts_and_keep_the_query(monkeypatch
     sent = []
     monkeypatch.setattr(netsafe, "https_request", lambda *args, **kwargs: sent.append(args))
     with pytest.raises(netsafe.UnsafeDestinationError, match="not an endpoint"):
-        netsafe.api_request("aws", "GET", "https://iam.amazonaws.com/")
+        netsafe.api_request("aws", "GET", "https://lambda.eu-west-1.amazonaws.com/")
     netsafe.api_request("aws", "GET", "https://example-bucket.s3.eu-west-1.amazonaws.com/?acl")
     assert sent == [("GET", "example-bucket.s3.eu-west-1.amazonaws.com", "/?acl")]
 
@@ -1267,7 +1271,7 @@ def test_the_training_check_fills_the_inventory_and_opens_prioritised_findings(t
     assert not training.record_training_check(org, user)  # once
     check = services.latest(account)
     assert (check.status, check.trigger) == (CloudCheck.Status.DONE, CloudCheck.Trigger.TRAINING)
-    assert check.findings_opened == 6
+    assert check.findings_opened == 7
     assert check.findings_resolved == 0
     counts = check.counts
     assert (counts["buckets"], counts["public_buckets"], counts["unknown_buckets"]) == (5, 2, 0)
@@ -1281,6 +1285,7 @@ def test_the_training_check_fills_the_inventory_and_opens_prioritised_findings(t
         GATEWAY,
         "orders-db",
         "reports-db",
+        AI,
     }
     assert findings[INVOICES].priority == Finding.Priority.IMMEDIATE
     assert findings[WEB].priority in (Finding.Priority.IMMEDIATE, Finding.Priority.URGENT)
@@ -1289,10 +1294,15 @@ def test_the_training_check_fills_the_inventory_and_opens_prioritised_findings(t
     assert findings[INVOICES].steps.count() >= 3
     assets = Asset.objects.filter(organization=org, cloud_account=account)
     assert set(assets.values_list("status", flat=True)) == {Asset.Status.CONFIRMED}
-    assert set(assets.values_list("kind", flat=True)) == {"cloud_storage", "ip", "hostname"}
+    assert set(assets.values_list("kind", flat=True)) == {
+        "cloud_storage",
+        "cloud_account",
+        "ip",
+        "hostname",
+    }
     assert set(assets.values_list("discovered_via", flat=True)) == {"aws"}
     assert Asset.objects.filter(visible(), organization=org).count() == assets.count()
-    assert visible_findings(org).count() == 6
+    assert visible_findings(org).count() == 7
     gateway = assets.get(identifier="203.0.113.20")
     assert gateway.details["cloud"]["elastic"] is True
     assert discovery.role(gateway) == ("In your AWS account")
@@ -1324,6 +1334,7 @@ def _fixed(data):
     ]
     for database in eu["rds.DescribeDBInstances"]["DBInstances"]:
         database["PubliclyAccessible"] = False
+    data["global"]["iam.GetAccountAuthorizationDetails"]["UserDetailList"] = []
 
 
 def test_a_later_complete_check_closes_what_was_fixed_and_reopens_what_returns(
@@ -1331,7 +1342,7 @@ def test_a_later_complete_check_closes_what_was_fixed_and_reopens_what_returns(
 ):
     _, org, account = trained
     check = check_again(account, recorded(tmp_path, _fixed), monkeypatch)
-    assert (check.status, check.findings_resolved, check.findings_opened) == ("done", 6, 0)
+    assert (check.status, check.findings_resolved, check.findings_opened) == ("done", 7, 0)
     findings = by_subject(org)
     assert {subject: f.resolution for subject, f in findings.items()} == {
         INVOICES: "The bucket is no longer open to the internet.",
@@ -1340,6 +1351,7 @@ def test_a_later_complete_check_closes_what_was_fixed_and_reopens_what_returns(
         GATEWAY: "The address is no longer used by a running instance of the account.",
         "orders-db": "The database no longer has a public address.",
         "reports-db": "The database is no longer in the account.",
+        AI: "No long-lived key of the account can run AI models anymore.",
     }
     for finding in findings.values():
         assert finding.status == Finding.Status.RESOLVED
@@ -1353,7 +1365,7 @@ def test_a_later_complete_check_closes_what_was_fixed_and_reopens_what_returns(
     # Only the latest check keeps what it read.
     assert account.checks.exclude(snapshot={}).get() == check
     check = check_again(account, aws.RecordedCaller(), monkeypatch)
-    assert check.findings_opened == 6
+    assert check.findings_opened == 7
     for finding in by_subject(org).values():
         assert finding.status == Finding.Status.OPEN
         assert finding.reopened_count == 1
@@ -1367,11 +1379,12 @@ def test_an_incomplete_read_closes_nothing(trained, tmp_path, monkeypatch):
             ("ec2", "eu-west-1", "DescribeInstances"): client_error("UnauthorizedOperation"),
             ("rds", "eu-west-1", "DescribeDBInstances"): client_error("AccessDenied"),
             ("s3", "ListBuckets"): client_error("AccessDenied"),
+            ("iam", "GetAccountAuthorizationDetails"): client_error("AccessDenied"),
         },
     )
     check = check_again(account, caller, monkeypatch)
     assert check.status == CloudCheck.Status.PARTIAL
-    assert check.counts["errors"] == 3
+    assert check.counts["errors"] == 4
     assert check.findings_resolved == 0
     assert {f.status for f in by_subject(org).values()} == {Finding.Status.OPEN}
     # Regions no longer read keep their findings open too.

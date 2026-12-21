@@ -27,6 +27,7 @@ from django.conf import settings
 
 from core import netsafe
 
+from . import aws_ai
 from .base import (
     Address,
     Balancer,
@@ -75,6 +76,9 @@ ACTIONS = {
 READ_ACTIONS = sorted(
     {action for action in ACTIONS.values() if action and action != "sts:AssumeRole"}
 )
+# Only for the accounts whose administrator asked who can spend on AI models.
+AI_ACTIONS = sorted(set(aws_ai.ACTIONS.values()))
+ACTIONS |= aws_ai.ACTIONS
 # What each permission lets the platform read, in plain words. None reads a file, a database row
 # or a secret.
 WHAT_IT_READS = {
@@ -131,8 +135,9 @@ ENDPOINTS = (
     "s3.{region}.amazonaws.com",
     "*.s3.{region}.amazonaws.com",
     "*.s3-control.{region}.amazonaws.com",
+    *aws_ai.ENDPOINTS,
 )
-GLOBAL_ENDPOINTS = ("s3.amazonaws.com", "*.s3.amazonaws.com")
+GLOBAL_ENDPOINTS = ("s3.amazonaws.com", "*.s3.amazonaws.com", *aws_ai.GLOBAL_ENDPOINTS)
 
 CONFIG = Config(
     retries={"mode": "standard", "max_attempts": 3},  # waits longer after each throttled try
@@ -187,6 +192,11 @@ def known_regions() -> tuple[str, ...]:
 
 
 @lru_cache(maxsize=1)
+def bedrock_regions() -> frozenset[str]:
+    return frozenset(_session().get_available_regions("bedrock", partition_name=PARTITION))
+
+
+@lru_cache(maxsize=1)
 def _all_endpoints() -> frozenset[str]:
     hosts = set(GLOBAL_ENDPOINTS)
     for region in known_regions():
@@ -199,19 +209,27 @@ def endpoint_hosts() -> frozenset[str]:
     return _all_endpoints() if configured() else frozenset()
 
 
-def read_policy() -> dict:
-    """The minimal permissions policy: the reads of ADR 0014, section 1, and nothing else."""
-    return {
-        "Version": "2012-10-17",
-        "Statement": [
+def read_policy(*, ai: bool = False) -> dict:
+    """The minimal permissions policy: the reads of ADR 0014, section 1, and nothing else. With
+    ``ai``, also the reads that tell who can spend on AI models."""
+    statements = [
+        {
+            "Sid": "ExposureReadOnly",
+            "Effect": "Allow",
+            "Action": READ_ACTIONS,
+            "Resource": "*",
+        }
+    ]
+    if ai:
+        statements.append(
             {
-                "Sid": "ExposureReadOnly",
+                "Sid": "AiSpendReadOnly",
                 "Effect": "Allow",
-                "Action": READ_ACTIONS,
+                "Action": AI_ACTIONS,
                 "Resource": "*",
             }
-        ],
-    }
+        )
+    return {"Version": "2012-10-17", "Statement": statements}
 
 
 def trust_policy(principal: str, external_id: str) -> dict:
@@ -355,14 +373,14 @@ class RecordedCaller:
 
 
 def assume_role(
-    keys: dict, role_arn: str, external_id: str | None, session_name: str
+    keys: dict, role_arn: str, external_id: str | None, session_name: str, *, ai: bool = False
 ) -> dict[str, str | None]:
     """Temporary keys for the role, limited to the reads by a session policy (R13.3)."""
     params = {
         "RoleArn": role_arn,
         "RoleSessionName": session_name,
         "DurationSeconds": SESSION_SECONDS,
-        "Policy": json.dumps(read_policy(), separators=(",", ":")),
+        "Policy": json.dumps(read_policy(ai=ai), separators=(",", ":")),
     }
     if external_id is not None:
         params["ExternalId"] = external_id
@@ -456,7 +474,9 @@ def _fatal_message(service: str, operation: str, code: str) -> str:
     return f"AWS could not answer {operation} ({code})."
 
 
-def read_account(caller, account_id: str, wanted: list[str] | None = None) -> Snapshot:
+def read_account(
+    caller, account_id: str, wanted: list[str] | None = None, *, ai: bool = False
+) -> Snapshot:
     """Everything ADR 0014 reads from one account, normalized."""
     snapshot = Snapshot(provider=NAME, account=account_id)
     reader = _Reader(caller, snapshot)
@@ -472,6 +492,9 @@ def read_account(caller, account_id: str, wanted: list[str] | None = None) -> Sn
         for region in snapshot.regions:
             _read_region(reader, snapshot, region)
         _read_storage(reader, snapshot, account_id)
+        if ai:
+            snapshot.ai_checked = True
+            aws_ai.read(reader, snapshot, account_id, bedrock_regions())
     finally:
         snapshot.calls = reader.calls
     for region in snapshot.regions:

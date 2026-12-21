@@ -31,6 +31,10 @@ class CloudAccount(models.Model):
         default=list, blank=True, help_text="Regions to read; empty means every enabled region."
     )
     enabled = models.BooleanField(default=True)
+    read_ai = models.BooleanField(
+        default=False,
+        help_text="Also read who can spend on AI models; needs more read permissions.",
+    )
     verified_at = models.DateTimeField(
         null=True, blank=True, help_text="When the last connection test passed."
     )

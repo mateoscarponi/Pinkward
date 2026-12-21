@@ -175,6 +175,33 @@
   <div class="empty"><p>No database.</p></div>
 {% endif %}
 
+{% if read.ai %}
+  <h3>Who can spend on AI models</h3>
+  {% if not read.ai.read %}
+    <p class="section-note"><span class="badge badge-warn">Could not judge</span> AWS did not let us read the users and their keys. Add the second part of the policy below to the role.</p>
+  {% else %}
+    {% if read.ai.long_lived %}
+      <div class="table-wrap">
+        <table>
+          <caption class="visually-hidden">Users whose long-lived keys can run AI models</caption>
+          <thead><tr><th scope="col">User</th><th scope="col">Access keys</th><th scope="col">Bedrock API keys</th><th scope="col">Last used for AI models</th></tr></thead>
+          <tbody>
+            {% for user in read.ai.long_lived %}
+              <tr><td><code>{{ user.name }}</code>{% if user.limited %} <span class="muted small">some models, or under a condition</span>{% endif %}</td><td class="small">{{ user.keys }}{% if user.oldest_key %}, oldest from {{ user.oldest_key }}{% endif %}</td><td class="small">{{ user.api_keys }}{% if user.endless_api_keys %} <span class="badge badge-warn">{{ user.endless_api_keys }} never expire{{ user.endless_api_keys|pluralize:"s," }}</span>{% endif %}</td><td class="small">{{ user.used_bedrock|default:"No record" }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="section-note"><span class="badge badge-ok">No long-lived key</span> can run AI models.</p>
+    {% endif %}
+    <p class="small">{% if read.ai.others %}{{ read.ai.others }} more identit{{ read.ai.others|pluralize:"y,ies" }} can too, without a long-lived key.{% endif %} An AWS organization may forbid it from above; the account does not show that.</p>
+    <p class="small"><b>Would you notice?</b> {% if not read.ai.budgets_read %}We could not read the budgets.{% elif read.ai.alerts %}Budgets that send an alert: {{ read.ai.alerts|join:", " }}.{% else %}No budget here covers AI models and sends an alert.{% endif %}
+      {% if read.ai.unlogged %}Calls to AI models are not logged in {{ read.ai.unlogged|join:", " }}.{% elif read.ai.logged %}Calls to AI models are logged in every region read.{% endif %}
+      AWS charges for asking about its cost anomaly alerts, so we do not ask.</p>
+  {% endif %}
+{% endif %}
+
 {% if read.idle_groups %}
   <h3>Unused firewalls open to everyone</h3>
   <p class="section-note">No running machine or public database uses them now, so they open no finding. Anything that starts using one is open at once: delete them, or close their rules.</p>
@@ -266,6 +293,9 @@
       </select>
       <p class="helptext">Leave empty to read every region the account has turned on. A finding in a region you stop reading stays open until you close it.</p>
       <div><input type="checkbox" id="enabled" name="enabled"{% if account.enabled %} checked{% endif %}><label for="enabled">Check this account every day</label></div>
+      <div><input type="checkbox" id="read_ai" name="read_ai"{% if account.read_ai %} checked{% endif %} aria-describedby="read_ai_help"><label for="read_ai">Also check who can spend on AI models</label></div>
+      <p class="helptext" id="read_ai_help">Stolen keys are used to run AI models on the owner's bill. This adds free, read-only permissions to the policy above: update the role in AWS after you turn it on.</p>
+      <details class="explain"><summary>What it reads</summary><ul class="small check-list">{% for permission in ai_permissions %}<li><code>{{ permission.action }}</code> <span class="muted">{{ permission.reads }}</span></li>{% endfor %}</ul></details>
       <button type="submit">Save</button>
     </form>
   </section>

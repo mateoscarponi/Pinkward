@@ -701,7 +701,7 @@ def test_the_training_scenario_has_a_week_of_monitoring(make_user):
     lookalikes = change_findings(org).filter(fingerprint_id__startswith="change:lookalike-domain:")
     mail = change_findings(org).filter(fingerprint_id__startswith="change:dmarc-")
     cloud = change_findings(org).filter(fingerprint_id__startswith="change:cloud-")
-    assert cloud.count() == 6  # what the recorded AWS account exposes (ADR 0014)
+    assert cloud.count() == 7  # what the recorded AWS account exposes (ADR 0014)
     register = change_findings(org).filter(fingerprint_id__startswith="change:vendor-access-")
     assert register.count() == 2  # what the vendor access register shows (ADR 0018)
     titles = set(

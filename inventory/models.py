@@ -68,6 +68,7 @@ class Asset(models.Model):
         CERTIFICATE = "certificate", "TLS certificate"
         EMAIL_DOMAIN = "email_domain", "Mail domain"
         CLOUD_STORAGE = "cloud_storage", "Cloud storage"
+        CLOUD_ACCOUNT = "cloud_account", "Cloud account"
         CODE_REPOSITORY = "code_repository", "Code repository"
 
     class Status(models.TextChoices):

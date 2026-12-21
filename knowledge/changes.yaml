@@ -344,6 +344,42 @@ changes:
       - title: "Amazon RDS: Working with a DB instance in a VPC"
         url: https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_VPC.WorkingWithRDSInstanceinaVPC.html
 
+  cloud-ai-keys:
+    name: Long-lived cloud keys can run AI models on your bill
+    summary: >
+      A connected cloud account has access keys that never expire and may run AI models. Thieves
+      look for such keys in code, chats and laptops, and sell the access: the owner pays for it.
+      One finding per account (R23).
+    exploitation: {level: public, evidence: [R23.1, R23.2]}
+    automatable: false
+    human_impact: low
+    attack: {techniques: [T1078, T1496], mitigations: [M1026, M1018]}
+    frameworks: {csf: [PR.AA-05], cis: [6]}
+    remediation:
+      - title: Take the permission or the key away
+        detail: "{fix}"
+      - title: Create a budget that sends an alert
+        detail: >
+          In AWS Billing, open Budgets and create a monthly cost budget with an e-mail alert, set a
+          little above what you normally spend. AWS does not charge for a budget that only alerts.
+      - title: Forbid AI models where you do not use them
+        detail: >
+          If you use no AI models in AWS, or only in one region, add a policy that denies
+          bedrock:InvokeModel everywhere else. With AWS Organizations, a service control policy
+          does it for every account.
+      - title: Decide whether to log the calls to AI models
+        detail: >
+          The log shows who asked what, which helps after a theft, but it also keeps the text of
+          the questions and answers. Where those hold personal or health data, keep the log
+          encrypted, for a short time, with few readers, or rely on CloudTrail alone.
+    references:
+      - title: "Sysdig: LLMjacking, stolen cloud credentials used in new AI attack"
+        url: https://sysdig.com/blog/llmjacking-stolen-cloud-credentials-used-in-new-ai-attack/
+      - title: "Amazon Bedrock: API keys"
+        url: https://docs.aws.amazon.com/bedrock/latest/userguide/api-keys.html
+      - title: "AWS Budgets: managing your costs"
+        url: https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html
+
   vendor-access-expired:
     name: Vendor access past its end date
     summary: >

@@ -38,6 +38,7 @@ _CONDITION_KEYS = {
     "writable",
     "critical_port",
     "reachable",
+    "no_alert",
 }
 # Facts about a look-alike domain (ADR 0010), about a domain's DMARC policy (ADR 0012) and about
 # what a cloud account exposes (ADR 0014); false for every other finding.
@@ -49,6 +50,7 @@ SIGNALS = (
     "writable",
     "critical_port",
     "reachable",
+    "no_alert",
 )
 
 
@@ -66,6 +68,7 @@ class Condition:
     writable: bool | None = None
     critical_port: bool | None = None
     reachable: bool | None = None
+    no_alert: bool | None = None
 
     def matches(self, facts: dict[str, Any]) -> bool:
         """``facts``: fingerprint, pack, authentication, kev, public and the signals of one

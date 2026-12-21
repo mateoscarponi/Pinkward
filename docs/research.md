@@ -486,6 +486,23 @@ Checked on 2026-12-20 against the publishers' pages.
 - `D22.1` People ask and paste; the platform calls no AI service. The advice is to ask more than once, and the page marks what repeats (R22.2).
 - `D22.2` An address in an answer is not evidence of abuse. It becomes a finding only through the look-alike rules, from public DNS facts.
 
+## 23. Stolen cloud keys used to run AI models
+
+Checked on 2026-12-20 against the publishers' pages.
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R23.1 | [LLMjacking: stolen cloud credentials used in new AI attack](https://sysdig.com/blog/llmjacking-stolen-cloud-credentials-used-in-new-ai-attack/) | Sysdig | 2024-05-06 | V | Thieves check stolen keys against ten AI services and sell the access; the publisher projects up to 46,080 dollars a day for one account. |
+| R23.2 | [Monetizing compromised cloud models](https://cloud.google.com/blog/topics/threat-intelligence/llmjacking-monetizing-compromised-cloud-models) | Google Threat Intelligence | 2026-11-02 | V | In several 2026 incidents the charges of one day passed 100,000 dollars; in some, the owner had never turned the AI service on. |
+| R23.3 | [Amazon Bedrock API keys](https://docs.aws.amazon.com/bedrock/latest/userguide/api-keys.html), [model invocation logging](https://docs.aws.amazon.com/bedrock/latest/userguide/model-invocation-logging.html), [Service Authorization Reference: Amazon Bedrock](https://docs.aws.amazon.com/service-authorization/latest/reference/list_amazonbedrock.html) | AWS | n/a | V | Long-term keys are IAM service-specific credentials, meant for exploration only; logging keeps the text of prompts and answers; the action names. |
+| R23.4 | [AWS Budgets: managing your costs](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html), [pricing](https://aws.amazon.com/aws-cost-management/aws-budgets/pricing/) | AWS | n/a | V | Budgets that only alert are free. A budget is visible to the account that created it. |
+
+**Design decisions.**
+- `D23.1` The reads are off until an administrator turns them on for an account, because they need six more permissions, among them the list of users and policies. Policies are judged in memory and never stored; key ids are never stored.
+- `D23.2` Only calls that AWS does not bill are made. The Cost Explorer API (0.01 dollars per request, and the only way to list cost anomaly alerts) and CloudWatch metrics stay out, and the page says so.
+- `D23.3` One finding per account, when keys that do not expire may run models: Planned, Urgent when the budgets were read and none alerts. It closes only after a complete read of IAM. What an AWS organization forbids from above is not visible, and the page says so.
+- `D23.4` Logging the calls is advice, not a finding: the log keeps the text of the questions, which may hold personal or health data.
+
 ---
 
 ## Glossary

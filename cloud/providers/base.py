@@ -87,6 +87,24 @@ class Database:
 
 
 @dataclass(frozen=True)
+class AiIdentity:
+    """A user or a role that may run AI models on the account's bill."""
+
+    kind: str  # "user" or "role"
+    name: str
+    limited: bool  # only some models, or only under a condition
+    keys: int = 0  # active access keys, which work until someone deletes them
+    oldest_key: str = ""  # the day it was created
+    used_bedrock: str = ""  # the last day a key was used for AI models, if that was its last use
+    api_keys: int = 0  # active Bedrock API keys
+    endless_api_keys: int = 0  # those that never expire
+
+    @property
+    def long_lived(self) -> int:
+        return self.keys + self.api_keys
+
+
+@dataclass(frozen=True)
 class Call:
     """One kind of read call in one region: how many requests, and the error if one failed."""
 
@@ -115,6 +133,10 @@ class Snapshot:
     rules: dict[str, list[OpenRule]] = field(default_factory=dict)
     group_names: dict[str, str] = field(default_factory=dict)
     storage_guardrails: list[str] = field(default_factory=list)  # account-wide settings
+    ai_checked: bool = False  # an administrator turned the AI spending reads on
+    ai_identities: list[AiIdentity] = field(default_factory=list)
+    ai_alerts: list[str] = field(default_factory=list)  # budgets that cover AI and send an alert
+    ai_logging: dict[str, bool] = field(default_factory=dict)  # by region
     calls: list[Call] = field(default_factory=list)
     # (service, region) pairs read without an error; ("s3", "") is the list of buckets.
     complete: set[tuple[str, str]] = field(default_factory=set)
@@ -156,6 +178,10 @@ class Snapshot:
             },
             group_names=dict(data.get("group_names") or {}),
             storage_guardrails=list(data.get("storage_guardrails") or []),
+            ai_checked=bool(data.get("ai_checked")),
+            ai_identities=many(AiIdentity, "ai_identities"),
+            ai_alerts=list(data.get("ai_alerts") or []),
+            ai_logging=dict(data.get("ai_logging") or {}),
             calls=[Call(**call) for call in data.get("calls") or []],
             complete={tuple(pair) for pair in data.get("complete") or []},
             truncated=list(data.get("truncated") or []),

@@ -92,6 +92,19 @@ policy:
 }
 ```
 
+An account can also be read for who may spend on AI models. It is off until an administrator turns
+it on in the account's settings; the account's page then shows the policy with these permissions
+added. None of these calls costs money:
+
+```text
+bedrock:GetModelInvocationLoggingConfiguration
+budgets:ViewBudget
+iam:GetAccessKeyLastUsed
+iam:GetAccountAuthorizationDetails
+iam:ListAccessKeys
+iam:ListServiceSpecificCredentials
+```
+
 ## Ticket and chat integrations
 
 Ticket and chat integrations read their secrets from the environment, under names that carry each

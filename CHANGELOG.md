@@ -23,6 +23,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Who can spend on AI models: a connected AWS account can also be read for long-lived keys that may
+  run AI models on its bill, and whether a budget would send an alert. Off until an administrator
+  turns it on, and only free calls.
 - What AI assistants say about you: paste an assistant's answer and see which addresses and phone
   numbers in it are not yours, and which names nobody owns. No AI service is called.
 - Alerts within hours: every two hours Pinkward asks CISA whether its catalogue of exploited flaws

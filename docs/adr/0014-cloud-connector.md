@@ -109,13 +109,14 @@ discovery found first, such as the alias target of one of the organization's nam
 the account when a check reports it. When the account is removed, what it reported stops being
 shown, like the data of a lapsed scope, and the activity record keeps what happened.
 
-Three change types (ADR 0007) open findings, with the model of ADR 0003 and three new signals:
+Four change types (ADR 0007) open findings, with the model of ADR 0003 and four new signals:
 
 | Finding | Base | Raised by |
 |---------|------|-----------|
 | `cloud-storage-public`: storage open to the internet | Urgent (exploitation active, R13.5) | `writable`: anyone can write or change permissions, to Immediate |
 | `cloud-firewall-open`: sensitive ports open to anyone on a machine | Planned | `critical_port`, to Urgent |
 | `cloud-database-public`: a database with a public address | Planned | `reachable`, to Urgent |
+| `cloud-ai-keys`: long-lived keys that can run AI models (added on 2026-12-20, only when an administrator turns on its extra reads; R23) | Planned | `no_alert`: no budget would send an alert, to Urgent |
 
 A finding closes, and counts as *verified fixed*, only when a later check of the same account
 read the same service and region completely and no longer sees the problem; a call that failed

@@ -85,6 +85,10 @@ decision record where there is one; [`design.md`](design.md) describes the archi
   it back at once. Everything they do is in your activity record. A consultant gets a portfolio
   that compares the organizations they advise: open problems by priority, late ones, fixes made
   on time and how the Security score moves.
+- **Tells you who can spend your money on AI models.** If you ask for it, the same connection lists
+  the long-lived keys of the account that can run AI models, and says whether any budget would send
+  an alert. Thieves use such keys to run up large bills. It makes only calls that AWS does not
+  charge for.
 - **Reads what your cloud account exposes, without changing anything in it.** Connect an Amazon
   Web Services (AWS) account through a read-only role, and it lists the storage buckets anyone can
   open, the firewall rules (security groups) that let the whole internet reach remote

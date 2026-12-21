@@ -30,6 +30,7 @@ controls:
   - id: "164.308(a)(1)(ii)(B)"
     title: Bring risks and weak points down to a reasonable level
     evidence:
+      - "change:cloud-ai-keys"
       - service
       - known-vulnerability
       - verified-fix

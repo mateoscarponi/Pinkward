@@ -37,6 +37,7 @@ controls:
   - id: CC6.1
     title: Restricts logical access to its information, starting from an inventory
     evidence:
+      - "change:cloud-ai-keys"
       - inventory
       - access-service
       - "change:new-host"

@@ -140,7 +140,15 @@ def connect(
 
 
 def update(
-    account: CloudAccount, *, label, regions, enabled, user, role_arn=None, request=None
+    account: CloudAccount,
+    *,
+    label,
+    regions,
+    enabled,
+    user,
+    role_arn=None,
+    read_ai=None,
+    request=None,
 ) -> CloudAccount:
     # The settings stay editable while the way in is unavailable (the platform's keys removed,
     # for example): turning an account off must always work, and a check says why it cannot read.
@@ -160,6 +168,9 @@ def update(
     account.label = (label or "").strip()[:80]
     account.regions = regions
     account.enabled = bool(enabled)
+    if read_ai is not None:
+        account.read_ai = bool(read_ai)
+        fields.append("read_ai")
     account.save(update_fields=fields)
     record(
         "cloud.account_updated",
@@ -169,6 +180,7 @@ def update(
         target=account,
         regions=regions,
         enabled=account.enabled,
+        read_ai=account.read_ai,
         role_arn=account.role_arn,
     )
     return account
@@ -225,7 +237,11 @@ def caller_for(account: CloudAccount):
         raise CloudError("Test the connection first: it proves the role requires the external ID.")
     try:
         temporary = aws.assume_role(
-            keys, account.role_arn, account.external_id, account.session_name
+            keys,
+            account.role_arn,
+            account.external_id,
+            account.session_name,
+            ai=account.read_ai,
         )
     except (ClientError, BotoCoreError, aws.Refused, aws.TooLarge) as exc:
         raise CloudError(_aws_message(exc, "let the platform assume the role")) from None
@@ -373,6 +389,7 @@ def summary(snapshot: Snapshot, found: list) -> dict:
         "databases": len(snapshot.databases),
         "public_databases": by_type[analysis.DATABASE],
         "idle_groups": len(analysis.idle_groups(snapshot)),
+        "ai_keys": sum(i.long_lived for i in snapshot.ai_identities),
         "calls": sum(call.count for call in snapshot.calls),
         "errors": len(snapshot.errors),
     }
@@ -383,7 +400,9 @@ def run_check(check: CloudCheck) -> CloudCheck:
     account = check.account
     try:
         caller = caller_for(account)
-        snapshot = aws.read_account(caller, account.account_id, account.regions or None)
+        snapshot = aws.read_account(
+            caller, account.account_id, account.regions or None, ai=account.read_ai
+        )
     except (CloudError, ProviderError) as exc:
         return _fail(check, str(exc))
     except SoftTimeLimitExceeded:

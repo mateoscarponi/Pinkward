@@ -20,7 +20,7 @@ from knowledge.registry import definition
 from remediation import services as remediation
 from remediation.models import Finding, PlanStep
 
-from .analysis import DATABASE, FIREWALL, STORAGE, TYPES, Exposure, reportable
+from .analysis import AI_KEYS, DATABASE, FIREWALL, STORAGE, TYPES, Exposure, reportable
 from .providers.base import Snapshot
 
 SOURCE = "aws"
@@ -145,6 +145,12 @@ def inventory(account, check, snapshot: Snapshot, when) -> dict[tuple[str, str],
                     "port": database.port,
                 },
             )
+    if snapshot.ai_identities:
+        put(
+            Asset.Kind.CLOUD_ACCOUNT,
+            f"{account.provider}:{account.account_id}",
+            {"type": "account", "label": account.label},
+        )
     return assets
 
 
@@ -228,6 +234,10 @@ def _reason_to_close(finding: Finding, snapshot: Snapshot) -> str | None:
         if database is None:
             return "The database is no longer in the account."
         return "The database no longer has a public address."
+    if kind == AI_KEYS:
+        if not snapshot.read("iam", ""):
+            return None
+        return "No long-lived key of the account can run AI models anymore."
     return None
 
 

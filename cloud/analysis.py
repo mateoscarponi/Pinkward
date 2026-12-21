@@ -18,7 +18,8 @@ from .providers.base import Database, Machine, OpenRule, Snapshot
 STORAGE = "cloud-storage-public"
 FIREWALL = "cloud-firewall-open"
 DATABASE = "cloud-database-public"
-TYPES = (STORAGE, FIREWALL, DATABASE)
+AI_KEYS = "cloud-ai-keys"
+TYPES = (STORAGE, FIREWALL, DATABASE, AI_KEYS)
 
 # Security Hub control EC2.19 (R13.2): the ports AWS calls high risk when a rule opens them to
 # 0.0.0.0/0 or ::/0, with plain names.
@@ -336,8 +337,69 @@ def storage_exposures(snapshot: Snapshot) -> list[Exposure]:
     return exposures
 
 
+def ai_overview(snapshot: Snapshot) -> dict:
+    """Who can spend on AI models, and whether anyone would notice; {} when nobody asked."""
+    if not snapshot.ai_checked:
+        return {}
+    long_lived = [i for i in snapshot.ai_identities if i.long_lived]
+    return {
+        "read": snapshot.read("iam", ""),
+        "long_lived": sorted(long_lived, key=lambda i: (i.oldest_key or "9", i.name)),
+        "others": len(snapshot.ai_identities) - len(long_lived),
+        "budgets_read": snapshot.read("budgets", ""),
+        "alerts": snapshot.ai_alerts,
+        "unlogged": sorted(r for r, logged in snapshot.ai_logging.items() if not logged),
+        "logged": sorted(r for r, logged in snapshot.ai_logging.items() if logged),
+    }
+
+
+def ai_exposures(snapshot: Snapshot) -> list[Exposure]:
+    """One finding for the account: keys that never expire and may run AI models."""
+    overview = ai_overview(snapshot)
+    owners = overview.get("long_lived") or []
+    if not owners:
+        return []
+    keys = sum(owner.long_lived for owner in owners)
+    oldest = min((owner.oldest_key for owner in owners if owner.oldest_key), default="")
+    silent = overview["budgets_read"] and not overview["alerts"]
+    text = (
+        f"{keys} long-lived key{'s' if keys != 1 else ''} of {len(owners)} "
+        f"user{'s' if len(owners) != 1 else ''} can run AI models on this account's bill"
+        + (f"; the oldest dates from {oldest}." if oldest else ".")
+    )
+    if silent:
+        text += (
+            " We see no budget in this account that would send an alert, so the bill would be the "
+            "first sign. If the main account of your AWS organization watches the spending, that "
+            "alert is not visible from here."
+        )
+    return [
+        Exposure(
+            type=AI_KEYS,
+            kind="cloud_account",
+            identifier=f"{snapshot.provider}:{snapshot.account}",
+            region="",
+            service="iam",
+            subject=f"AWS account {snapshot.account}",
+            text=text,
+            fix=(
+                "The account's page here lists the users. For each one, take away the permission "
+                "to run models (bedrock:InvokeModel) if it does not need it, or delete the key "
+                "and let the program use an IAM role, whose keys expire by themselves."
+            ),
+            signals={"no_alert": bool(silent)},
+            details={"keys": keys, "users": len(owners), "oldest": oldest},
+        )
+    ]
+
+
 def exposures(snapshot: Snapshot) -> list[Exposure]:
-    return storage_exposures(snapshot) + machine_exposures(snapshot) + database_exposures(snapshot)
+    return (
+        storage_exposures(snapshot)
+        + machine_exposures(snapshot)
+        + database_exposures(snapshot)
+        + ai_exposures(snapshot)
+    )
 
 
 def idle_groups(snapshot: Snapshot) -> list[dict]:

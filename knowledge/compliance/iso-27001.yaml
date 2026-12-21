@@ -57,6 +57,7 @@ controls:
   - id: A.5.23
     title: Use cloud services securely
     evidence:
+      - "change:cloud-ai-keys"
       - "change:cloud-storage-public"
       - "change:cloud-firewall-open"
       - "change:cloud-database-public"

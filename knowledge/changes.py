@@ -50,6 +50,7 @@ TYPES = (
     "cloud-storage-public",
     "cloud-firewall-open",
     "cloud-database-public",
+    "cloud-ai-keys",
     "vendor-access-expired",
     "vendor-access-unreviewed",
 )

@@ -49,7 +49,7 @@ from notices.models import Notice
 from orgs.access import get_membership
 from orgs.models import Membership, Organization
 from packages.models import PackageChoice, PackageFile, PackageName
-from pages.models import WatchedPage
+from pages.models import Chatbot, WatchedPage
 from receipts.models import Receipt
 from remediation.models import Finding, PlanStep, RiskAcceptance
 from remediation.prioritization import PRIORITY_RANK
@@ -251,6 +251,7 @@ def object_ids(org) -> dict:
         "leak_id": _first(LeakedLogins, check_of__organization=org),
         "fact_id": _first(BrandFact, organization=org),
         "page_id": _first(WatchedPage, organization=org),
+        "chatbot_id": _first(Chatbot, organization=org),
         "tripwire_id": _first(Tripwire, organization=org),
         "file_id": _first(PackageFile, organization=org),
         "name_id": _first(PackageName, file__organization=org),

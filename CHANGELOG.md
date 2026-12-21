@@ -66,6 +66,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Your chatbots, under Your web pages: which ones your pages have, who answers for each and six
+  questions to go through by hand. Pinkward never writes to them.
 - Tripwires, under Traps for attackers: a fake page, a fake list of tools for AI assistants or a fake
   AI key that you hide in a place of yours, and a problem to look into when somebody uses it
   (ADR 0031). No striking back is now a hard limit in `ETHICS.md`.

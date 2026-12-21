@@ -19,7 +19,7 @@ from validation import engine
 from validation.egress import EgressGuard, TestingStopped, WindowClosed, resolve
 from validation.models import Level, TestingControl, TestRun
 
-from . import findings, reader, signs, training
+from . import chatbots, findings, reader, signs, training
 from .models import PageItem, WatchedPage
 
 MOST_PAGES = 10
@@ -184,6 +184,8 @@ def read_page(page: WatchedPage, look: Look, is_ours, *, when: datetime | None =
         page.baseline_at = when  # nothing to decide about: whatever appears later is new
     page.save(update_fields=["tried_at", "read_at", "problem", "not_seen", "baseline_at"])
     _keep(page, found[: signs.MOST_ITEMS], whole=not cut, every_visit=not unanswered, when=when)
+    seen = [visited.page for visited in (*visitors, *others) if visited.page]
+    chatbots.follow(page, seen, whole=not cut and not unanswered, when=when)
     findings.sync(page, "It was missing from two readings, a day apart, from this server.")
 
 

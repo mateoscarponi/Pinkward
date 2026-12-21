@@ -33,6 +33,10 @@ decision record where there is one; [`design.md`](design.md) describes the archi
   hidden orders for AI assistants. It lists the scripts of each page, asks who answers for them and
   why, and warns when a new one appears or an integrity hash changes, as PCI DSS asks for payment
   pages. It never contacts the sites your pages use, and it says what it cannot see.
+- **Lists your chatbots.** It recognises some common chat products in the pages it already read, and you add
+  the rest. For each one it asks who answers for it, which company is behind it and six things to
+  check by hand, such as what it can read, what it can do and who turns it off. Pinkward never talks to
+  a chatbot, so the answers are what a person said.
 - **Tells you when somebody uses something fake.** Make a fake page of your site, a fake list of tools
   for AI assistants or a fake AI key, and hide it in a place of yours. If somebody uses the hidden
   ones, it opens a problem that a person closes with a note; robots that try public pages are shown as

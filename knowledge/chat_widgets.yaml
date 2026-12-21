@@ -1,0 +1,44 @@
+# Chat widgets that companies put in their web pages (research R50). Reviewed as data, validated at
+# start-up and in CI.
+#
+# A widget is recognised when a script of the organization's own page loads from one of its marks, or
+# when code written in the page names one. Nothing is asked to the widget or to its maker. A mark says
+# which product it is, never whether an AI model answers: only the owner's settings say that.
+#
+# marks:    host and beginning of the path, as the maker's own documentation gives them.
+# source:   that documentation, opened by whoever added the entry.
+# training: true for the training scenarios only, with a domain reserved for documentation (RFC 2606).
+version: 1
+
+widgets:
+  - name: Intercom
+    marks: [widget.intercom.io/]
+    source: https://developers.intercom.com/installing-intercom/web/installation
+  - name: Zendesk
+    marks: [static.zdassets.com/ekr/, assets.zendesk.com/embeddable_framework/]
+    source: https://developer.zendesk.com/documentation/classic-web-widget-sdks/web-widget/integrating-with-google/gtm/
+  - name: Tidio
+    marks: [code.tidio.co/]
+    source: https://developers.tidio.com/docs/widget-code-snipets
+  - name: tawk.to
+    marks: [embed.tawk.to/]
+    source: https://help.tawk.to/article/why-are-images-not-showing-up-in-the-widget
+  - name: Crisp
+    marks: [client.crisp.chat/]
+    source: https://docs.crisp.chat/guides/chatbox-sdks/web-sdk/npm/
+  - name: LiveChat
+    marks: [cdn.livechatinc.com/]
+    source: https://platform.text.com/docs/extending-chat-widget/javascript-api
+  - name: Chatbase
+    marks: [www.chatbase.co/]
+    source: https://www.chatbase.com/docs/developer-guides/javascript-embed
+  - name: Botpress
+    marks: [cdn.botpress.cloud/webchat/]
+    source: https://docs.botpress.com/webchat/get-started/quick-start/
+  - name: Dialogflow Messenger
+    marks: [www.gstatic.com/dialogflow-console/]
+    source: https://docs.cloud.google.com/dialogflow/cx/docs/concept/integration/dialogflow-messenger
+  - name: Harbor Chat (training)
+    marks: [cdn.example.org/widgets/chat.js]
+    source: https://www.rfc-editor.org/rfc/rfc2606
+    training: true

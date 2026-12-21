@@ -871,6 +871,23 @@ Checked on 2026-12-20.
 - `D49.4` No answer ever carries orders for the visitor's AI agent (R49.3). It is now a hard limit in `ETHICS.md`.
 - `D49.5` The web server sends only the token and an address, never the visitor's words (R49.5).
 
+## 50. Chatbots on your own site
+
+Checked on 2026-12-20.
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R50.1 | [Study of 17 chatbot plugins](https://arxiv.org/abs/2511.05797) | arXiv, listed as accepted at IEEE S&P 2026 | 2025-11-08 | V | Read the abstract. Used by more than 10,000 public sites. Eight do not check the history that the browser sends, which makes tricking them 3 to 8 times easier. Fifteen read the site's content without setting apart what strangers wrote, such as reviews. |
+| R50.2 | [Moffatt v. Air Canada](https://en.wikipedia.org/wiki/Moffatt_v._Air_Canada) | Wikipedia | 2024-02-14 | V | A tribunal of British Columbia held the airline responsible for what its chatbot told a customer. An encyclopedia's summary; the ruling itself was not read. |
+| R50.3 | [Data theft through Salesloft Drift](https://cloud.google.com/blog/topics/threat-intelligence/data-theft-salesforce-instances-via-salesloft-drift) | Google Threat Intelligence | August 2025 | V | Keys stolen from the maker of a chat product opened its customers' other systems. |
+| R50.4 | The page in `source` of each entry of [`chat_widgets.yaml`](../knowledge/chat_widgets.yaml) | Each maker | read 2026-12-20 | V | The address each widget's script loads from. Those of tawk.to and Chatbase list the domain that scripts may come from, not the whole script address. |
+
+**Design decisions.**
+- `D50.1` Only a list, from pages that were already read. Nobody writes to a chatbot: a message is stored in somebody's system, and most of them belong to another company.
+- `D50.2` No finding: a new script in a page already opens one (ADR 0024), and having a chatbot is not a problem.
+- `D50.3` The questions follow R50.1 (what it reads, whose data), R50.2 (it speaks for you) and R50.3 (the company behind it, with a link to the vendor access register). The answers are what a person said, shown as such.
+- `D50.4` No search for keys or instructions inside the page, and no list of what a chatbot answers.
+
 ---
 
 ## Glossary

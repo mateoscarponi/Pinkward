@@ -370,6 +370,8 @@ Implements [ADR 0024](adr/0024-reading-your-own-web-pages.md).
   Each domain's reading is a `TestRun` of kind `pages`, with its probe log.
 - `pages.check_due_pages` runs every hour and reads the pages not read since yesterday whose hours
   are open.
+- `chatbots.py` recognises chat widgets in the same reading, with the marks of
+  `knowledge/chat_widgets.yaml`, and keeps what a person said of each one (R50).
 - `findings.py` keeps at most two findings per page, `change:page-tampered:<id>` and
   `change:page-script-new:<id>`. They never repeat a word of the page.
 

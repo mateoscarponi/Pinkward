@@ -51,7 +51,7 @@ def look_last_week(page: WatchedPage, visit: Visit) -> Reading:
 
 def record_training_pages(organization, user) -> bool:
     """Once. Returns False if it already ran."""
-    from . import services
+    from . import chatbots, services
 
     if WatchedPage.objects.filter(organization=organization).exists():
         return False
@@ -74,4 +74,12 @@ def record_training_pages(organization, user) -> bool:
             when=last_week,
         )
         services.read_page(page, look_today, is_ours, when=now)
+    # The one in the shop waits for its answers; this one a person wrote down and went through.
+    chatbots.check(
+        chatbots.add(organization, name="Track my shipment", user=user),
+        owner="Customer service",
+        vendor=None,
+        answers={"reads": "yes", "private": "no", "acts": "yes", "tells": "yes"},
+        user=user,
+    )
     return True

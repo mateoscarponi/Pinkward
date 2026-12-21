@@ -20,6 +20,8 @@
   <li class="tile tone-{% if unread %}amber{% else %}gray{% endif %}"><span class="tile-label">Pages never read</span><span class="stat">{{ unread }}</span><span class="tile-foot">of {{ rows|length }} in the list</span></li>
 </ul>
 
+<p class="message">{% if chatbots %}{{ chatbots }} chatbot{{ chatbots|pluralize }} in your list.{% else %}No chatbot in your list yet.{% endif %} <a href="{% url 'pages:chatbots' organization.slug %}">See who answers for each one and what it can do</a>.</p>
+
 {% if not organization.is_training %}
   {% for rule in rules %}
     {% if not rule.allowed %}<p class="message message-warning">We cannot read the pages of {{ rule.scope.value }} yet. It needs <a href="{% url 'validation:policy' organization.slug rule.scope.pk %}">signed rules that allow tests at level 1</a>.</p>

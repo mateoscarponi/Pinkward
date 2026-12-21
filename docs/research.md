@@ -597,6 +597,32 @@ Checked on 2026-12-20 against the publishers' pages.
 - `D29.2` The record is written by hand. There is no public form, no attachment, no link is opened and the assistant never reads a report: its words are chosen by a stranger.
 - `D29.3` A report never makes a problem *verified fixed*. Only a new test does.
 
+## 30. Names of software packages
+
+Checked on 2026-12-20 against the publishers' pages; the lists were downloaded and measured.
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R30.1 | [We Have a Package for You!](https://arxiv.org/abs/2406.10279) (abstract) | Spracklen et al. | 2024 | V | In 576,000 samples of code from 16 models, at least 5.2 % of the packages named by commercial models and 21.7 % of those named by open ones did not exist. |
+| R30.2 | [Index API](https://docs.pypi.org/api/index-api/) | PyPI | read 2026-12-20 | V | `GET /simple/` returns every project, also as JSON. Measured: 973,248 names, 47.8 MB, 10.6 MB compressed. |
+| R30.3 | [all-the-package-names](https://github.com/nice-registry/all-the-package-names) | jsDelivr | version 2.0.2661, 2026-12-21 | V | Every public name of npm, published daily as an npm package under the MIT licence, with a SHA-512. Measured: 4,832,781 names, 29.2 MB, 126 MB decompressed. |
+| R30.4 | [npm-high-impact](https://www.npmjs.com/package/npm-high-impact) and [top-pypi-packages](https://github.com/hugovk/top-pypi-packages) | Their maintainers | 1.14.0, 2026-12-07; 2026-12-01 | V | The most downloaded packages, in order: 21,637 of npm (MIT) and 15,000 of PyPI, monthly. The second one states no licence, so it is fetched and never shipped. |
+| R30.5 | [pip install](https://pip.pypa.io/en/stable/cli/pip_install/) | PyPA | read 2026-12-20 | V | Using `--extra-index-url` for private packages is unsafe: the one from the public index may be chosen. |
+| R30.6 | [Package indexes](https://docs.astral.sh/uv/concepts/indexes/) | Astral | read 2026-12-20 | V | uv stops at the first index that has a package and asks PyPI last; `explicit` keeps an index for the packages tied to it; the `unsafe-` strategies mix them. |
+| R30.7 | [Repositories](https://python-poetry.org/docs/repositories/) | Poetry | read 2026-12-20 | V | A primary source turns the implicit PyPI off; tying a package to its source is what it advises against dependency confusion. |
+| R30.8 | [About scopes](https://docs.npmjs.com/about-scopes), [scope](https://docs.npmjs.com/cli/v11/using-npm/scope), [npm ci](https://docs.npmjs.com/cli/v11/commands/npm-ci) and [package name disputes](https://docs.npmjs.com/policies/disputes) | npm | read 2026-12-20 | V | A scope belongs to the user or organization of that name and can be sent to one registry (`@myco:registry`). `npm ci` follows the lock file and fails if it does not match. Registering a name only to reserve it is against the rules. |
+| R30.9 | [PEP 708](https://peps.python.org/pep-0708/) | Python | read 2026-12-20 | V | The proposal that would have let indexes guard against dependency confusion was rejected. |
+
+**Design decisions.**
+- `D30.1` Whole lists only. One request per name would tell a registry what an organization uses, private names included, so that check does not exist, not even as an option.
+- `D30.2` Six bytes of a hash per name, sorted, in 256 database rows per registry: 29 MB for both instead of millions of rows, one row read per question, and a wrong *it exists* once in tens of millions. In the database and not in a file, because the web server and the worker share no disk. Reading npm's list takes about 12 seconds and 31 MB of memory.
+- `D30.3` The lists are fetched only once somebody uploads a file for that registry, then daily. A list that lost a tenth of its names, or does not match its hash, is refused and the old one stays.
+- `D30.4` Neither whole list says when a name was first published. Its age comes from comparing one day with the next, so it is known only for names that appeared after the first reading, and the page says so.
+- `D30.5` Only the 1,000 most downloaded packages are compared for typing slips. On 60,000 random names of each registry, 0.27 % (PyPI) and 0.04 % (npm) resembled one; with 5,000 it was 0.85 % and 0.12 %. A person can say that a name is the right one; for a name that does not exist they cannot.
+- `D30.6` The results are not findings: a finding needs an asset with an address, and a name in a file has none. They stay on their own page, which says so.
+- `D30.7` The advice is scopes, one explicit index for each private package, and lock files with hashes. Never to register a name only to hold it (R30.8).
+- `D30.8` We did not verify any real attack that began with a name an AI model made up, so the page claims none: it says that a stranger *may be able to* publish the name.
+
 ## 32. Fixes that last
 
 Checked on 2026-12-20 against the publishers' pages.

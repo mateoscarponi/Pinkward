@@ -97,6 +97,7 @@ def prepare(stdout=None) -> list:
         users = ensure_local_users()
     _add_monitoring_history(users[0])
     _add_lookalikes(users[0])
+    _add_packages(users[0])
     _add_networks(users[0])
     _add_dmarc(users[0])
     _add_assistant(users[0])
@@ -137,6 +138,19 @@ def _add_lookalikes(user) -> None:
         record_training_check(organization, user)
         record_training_answers(organization, user)
         record_training_disclosure(organization, user)
+
+
+def _add_packages(user) -> None:
+    """Give the logistics training scenario its two dependency files, once, also in a database
+    created before package names were looked at."""
+    from inventory.management.commands.load_training_data import DEFAULT_NAMES
+    from packages.training import record_training_packages
+
+    organization = Organization.objects.filter(
+        name=DEFAULT_NAMES["logistics"], is_training=True
+    ).first()
+    if organization is not None:
+        record_training_packages(organization, user)
 
 
 def _add_networks(user) -> None:

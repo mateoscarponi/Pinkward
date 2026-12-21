@@ -82,6 +82,7 @@ attack path map's, is the platform's own and is pinned by its hash (ADR 0017).
 | `monitoring` | Dated photos of the surface, the changes between them, weekly monitoring and its findings | 12 |
 | `lookalikes` | Domains that imitate the verified ones: certificate logs, public DNS, findings, takedown requests | 17 |
 | `brandaudit` | Addresses and phone numbers that AI assistants give as the organization's, read from pasted answers | 27 |
+| `packages` | Names in uploaded dependency files, compared with the whole public lists of PyPI and npm | 30 |
 | `networks` | The organization's networks from registry and routing records, and their proof by registry record and reverse DNS | 18 |
 | `dmarc` | DMARC aggregate reports from uploads or a mailbox, who sends mail in the domain's name, the guided path to `p=reject`, findings | 19 |
 | `assistant` | Plain-language drafts of a finding and its fix from the knowledge base, with citations, checks, redaction and interchangeable providers | 20 |
@@ -328,6 +329,21 @@ nothing about the organization leaves the platform.
   never as a link.
 - *Watch it* hands a name to the look-alike domains below, with the technique `ai-answer`: weekly
   DNS, the usual finding when it can hold a site or send mail, and the takedown request.
+
+## Package names (`packages`)
+
+- `reading.py` reads a dependency file as data (`json`, `tomllib`, short patterns; 5 MB and 5,000
+  names at most) and says for each name where it comes from: the public registry, an own index,
+  several at once, or a folder or address. The file, the addresses in it and any password are not
+  kept.
+- `lists.py` fetches the whole list of names of a registry and keeps six bytes of hash for each, in
+  256 rows per registry (`PackageBucket`), with the day a name appeared for those that came after
+  the first reading. No registry is asked about one name (`D30.1`).
+- `resemblance.py` finds names one slip away from the 1,000 most downloaded packages.
+- `services.judge` writes the verdict of each name when a file arrives and after each daily refresh;
+  `verdicts.py` holds the words and the fix of each. What could not be compared is *not known*.
+- The results stay on their page. A `Finding` needs an asset, and a name in a file is not one
+  (`D30.6`).
 
 ## Look-alike domains (`lookalikes`)
 

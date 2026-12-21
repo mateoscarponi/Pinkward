@@ -74,6 +74,7 @@ INSTALLED_APPS = [
     "consulting",
     "brandaudit",
     "disclosure",
+    "packages",
 ]
 
 MIDDLEWARE = [
@@ -436,6 +437,15 @@ SUPPORT_DATES_URL = env_str("SUPPORT_DATES_URL", "https://endoflife.date/api/v1/
 CVE_RECORDS_URL = env_str(
     "CVE_RECORDS_URL", "https://raw.githubusercontent.com/cisagov/vulnrichment/develop"
 )
+# The names of every package in PyPI and npm, and the most downloaded ones, to compare dependency
+# files with: free, no key. Whole lists, once a day and only once somebody uploads a file, so no
+# registry learns what an organization uses. Empty: off, each on its own.
+PYPI_NAMES_URL = env_str("PYPI_NAMES_URL", "https://pypi.org/simple/")
+PYPI_POPULAR_URL = env_str(
+    "PYPI_POPULAR_URL", "https://hugovk.dev/top-pypi-packages/top-pypi-packages.min.json"
+)
+NPM_NAMES_URL = env_str("NPM_NAMES_URL", "https://registry.npmjs.org/all-the-package-names/latest")
+NPM_POPULAR_URL = env_str("NPM_POPULAR_URL", "https://registry.npmjs.org/npm-high-impact/latest")
 EPSS_CSV_URL = env_str(
     "EPSS_CSV_URL", "https://epss.empiricalsecurity.com/epss_scores-current.csv.gz"
 )
@@ -470,6 +480,11 @@ CELERY_BEAT_SCHEDULE = {
     "watch-exploited-flaws": {
         "task": "vulns.watch_kev",
         "schedule": 2 * 60 * 60,
+    },
+    # The public lists of package names, once somebody uploaded a dependency file.
+    "refresh-package-lists": {
+        "task": "packages.refresh_lists",
+        "schedule": 24 * 60 * 60,
     },
     "refresh-notice-outcomes": {
         "task": "notices.refresh_outcomes",

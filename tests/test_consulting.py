@@ -46,6 +46,7 @@ from networks.models import NetworkCandidate
 from notices.models import Notice
 from orgs.access import get_membership
 from orgs.models import Membership, Organization
+from packages.models import PackageChoice, PackageFile, PackageName
 from remediation.models import Finding, PlanStep, RiskAcceptance
 from remediation.prioritization import PRIORITY_RANK
 from remediation.views import deadline_counts, visible_findings
@@ -244,6 +245,9 @@ def object_ids(org) -> dict:
         "answer_id": _first(BrandAnswer, organization=org),
         "research_id": _first(ResearchReport, organization=org),
         "fact_id": _first(BrandFact, organization=org),
+        "file_id": _first(PackageFile, organization=org),
+        "name_id": _first(PackageName, file__organization=org),
+        "choice_id": _first(PackageChoice, organization=org),
         "key": f"f{finding.pk}" if finding else None,
     }
 

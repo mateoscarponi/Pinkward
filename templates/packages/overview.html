@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}Package names · {{ organization.name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">What is exposed</p>
+    <h1>Package names in your software</h1>
+    <p class="sub">Programs are built from packages that computers download by name. If a name is mistyped, made up or private, a stranger may publish something under it and your computers would install it. Give us the file that lists your packages and we tell you which names to look at.</p>
+  </div>
+</header>
+
+{% if files %}
+{% for item in registries %}
+  {% if not item.on %}
+    <p class="message message-warning">The list of {{ item.label }} is turned off on this server, so whether those names exist is <b>not known</b>.</p>
+  {% elif not item.list.read_at %}
+    <p class="message message-warning">The list of {{ item.label }} has not been read yet, so whether those names exist is <b>not known</b>.{% if item.list.error %} The last try failed: {{ item.list.error }}. We try again every day.{% else %} It is being fetched. Come back in a few minutes.{% endif %}</p>
+  {% else %}
+    <p class="section-note">{{ item.label }}: compared with its public list of {{ item.list.names }} names, read on {{ item.list.read_at|date:"Y-m-d" }}.{% if item.stale %} <b>That is old</b>, so newer names may be missing.{% endif %}{% if item.list.error %} The last try had a problem: {{ item.list.error }}.{% endif %} We know when a name appeared only for those that came after {{ item.list.since|date:"Y-m-d" }}, the first time we read it.</p>
+  {% endif %}
+  {% if not item.popular %}<p class="section-note">{{ item.label }}: we do not have the list of popular packages, so we did not look for mistyped names.</p>{% endif %}
+{% endfor %}
+
+{% for verdict, names in groups %}
+<section aria-labelledby="group-{{ verdict.key }}">
+  <h2 id="group-{{ verdict.key }}">{{ verdict.title }} <span class="badge badge-{{ verdict.badge }}">{{ verdict.label }}</span></h2>
+  <p>{{ verdict.why }}</p>
+  <div class="table-wrap">
+    <table>
+      <caption class="visually-hidden">{{ verdict.title }}</caption>
+      <thead><tr><th scope="col">Name</th><th scope="col">Where</th><th scope="col">What we saw</th>{% if can_edit and verdict.key in settled_by_person %}<th scope="col">What to do</th>{% endif %}</tr></thead>
+      <tbody>
+        {% for item in names|slice:":200" %}
+          <tr>
+            <th scope="row"><code>{{ item.name }}</code></th>
+            <td>{{ item.file.project }}, {{ item.file.get_kind_display }}</td>
+            <td>{% if verdict.key == "typo" %}Almost the same as <code>{{ item.resembles }}</code>{% if item.appeared %}, and new: first seen on {{ item.appeared|date:"Y-m-d" }}{% endif %}{% elif item.appeared %}First seen on {{ item.appeared|date:"Y-m-d" }}{% elif item.resembles %}Not in the public list. Did someone mean <code>{{ item.resembles }}</code>?{% else %}Not in the public list{% endif %}</td>
+            {% if can_edit and verdict.key in settled_by_person %}
+              <td><form method="post" action="{% url 'packages:name_confirm' organization.slug item.pk %}">{% csrf_token %}<button type="submit" class="secondary" aria-label="{{ item.name }} is the right one">It is the right one</button></form></td>
+            {% endif %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if names|length > 200 %}<p class="section-note">Showing 200 of {{ names|length }}.</p>{% endif %}
+  <details class="explain"{% if forloop.first %} open{% endif %}>
+    <summary>How to fix it</summary>
+    <ol>{% for step in verdict.steps %}<li>{{ step }}</li>{% endfor %}</ol>
+  </details>
+</section>
+{% empty %}
+  <div class="empty"><p>{% if counts.unknown %}Nothing to say yet: {{ counts.unknown }} of {{ total }} names could not be compared with a public list.{% else %}None of the {{ total }} names in your files needs a look today.{% endif %}</p></div>
+{% endfor %}
+{% if groups and counts.unknown %}<p><b>Not known:</b> {{ counts.unknown }} of {{ total }} names could not be compared with a public list.</p>{% endif %}
+{% endif %}
+
+{% if can_edit %}
+<section class="card" aria-labelledby="add-title">
+  <h2 id="add-title">Add a file</h2>
+  <p>Ask whoever makes your software for it. A lock file is best, because it also lists the packages that your packages use.</p>
+  <form method="post" enctype="multipart/form-data" action="{% url 'packages:file_add' organization.slug %}">
+    {% csrf_token %}
+    <p><label for="id_project">Which project it belongs to</label>
+      <input type="text" name="project" id="id_project" maxlength="80" required></p>
+    <p><label for="id_kind">Which file it is</label>
+      <select name="kind" id="id_kind"><option value="">Tell by the name of the file</option>{% for value, label in kinds %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></p>
+    <p><label for="id_file">The file</label>
+      <input type="file" name="file" id="id_file" aria-describedby="file-help"></p>
+    <p class="helptext" id="file-help">Up to {{ max_megabytes }} MB. We read the names in it and do not keep the file. Nothing in it is installed or run.</p>
+    <p><label for="id_text">Or paste its text, and choose above which file it is</label>
+      <textarea name="text" id="id_text" rows="6"></textarea></p>
+    <p><label class="check"><input type="checkbox" name="own_index"> This project gets every package from our own index, set outside this file (in pip.conf or .npmrc)</label></p>
+    <button type="submit">Read the file</button>
+  </form>
+</section>
+{% endif %}
+
+{% if files %}
+<section aria-labelledby="files-title">
+  <h2 id="files-title">Files we read</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Project</th><th scope="col">File</th><th scope="col">Read on</th><th scope="col">Worth knowing</th>{% if can_edit %}<th scope="col">Remove</th>{% endif %}</tr></thead>
+      <tbody>
+        {% for file in files %}
+          <tr>
+            <th scope="row">{{ file.project }}</th>
+            <td>{{ file.get_kind_display }}</td>
+            <td class="nowrap">{{ file.uploaded_at|date:"Y-m-d" }}</td>
+            <td>
+              {% if "password" in file.notes %}<p><span class="badge badge-fail">Password inside</span> An address in this file holds a password. Change that password, and keep the new one out of the file. We did not keep it.</p>{% endif %}
+              {% if "extra-index" in file.notes %}<p><span class="badge badge-warn">Several indexes</span> It looks for every package in more than one place, so a public package can take the place of a private one.</p>{% endif %}
+              {% if "other-files" in file.notes %}<p>It points to other files, which we did not see. Add them too.</p>{% endif %}
+              {% if file.skipped %}<p>{{ file.skipped }} line{{ file.skipped|pluralize }} could not be read and {{ file.skipped|pluralize:"was,were" }} not checked.</p>{% endif %}
+              {% if file.own_index %}<p>You said that it uses only your own index.</p>{% endif %}
+            </td>
+            {% if can_edit %}<td><form method="post" action="{% url 'packages:file_delete' organization.slug file.pk %}">{% csrf_token %}<button type="submit" class="secondary" aria-label="Remove {{ file }}">Remove</button></form></td>{% endif %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if counts.own %}<p class="section-note">{{ counts.own }} name{{ counts.own|pluralize }} not in public come{{ counts.own|pluralize:"s," }} only from your own index, which is right.</p>{% endif %}
+  {% if counts.local %}<p class="section-note">{{ counts.local }} package{{ counts.local|pluralize }} come{{ counts.local|pluralize:"s," }} from a folder or a fixed address and not from an index, so {{ counts.local|pluralize:"its name was,their names were" }} not compared.</p>{% endif %}
+</section>
+{% endif %}
+
+{% if choices %}
+<details class="explain">
+  <summary>Names you said are right ({{ choices|length }})</summary>
+  <ul class="plain">
+    {% for choice in choices %}
+      <li><code>{{ choice.name }}</code> <span class="muted small">{{ choice.get_ecosystem_display }}, {{ choice.chosen_at|date:"Y-m-d" }}</span>
+        {% if can_edit %}<form method="post" class="inline" action="{% url 'packages:choice_delete' organization.slug choice.pk %}">{% csrf_token %}<button type="submit" class="secondary" aria-label="Look at {{ choice.name }} again">Look at it again</button></form>{% endif %}</li>
+    {% endfor %}
+  </ul>
+</details>
+{% endif %}
+
+<details class="explain">
+  <summary>What we compare, and what we cannot see</summary>
+  <ul>
+    <li>We fetch the whole public list of names, the same for everybody, and compare your files with it here. PyPI and npm never learn which packages you use, and we never ask them about one name.</li>
+    <li>A name that exists is not a safe package. This page looks at names, not at what is inside.</li>
+    <li>If a private package of yours has the same name as a public one, we cannot tell which of the two a computer installs.</li>
+    <li>These results stay on this page. They are about names in a file and not about something of yours on the internet, so they are not in <i>Problems to fix</i>.</li>
+  </ul>
+</details>
+{% endblock %}

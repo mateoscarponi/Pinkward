@@ -23,6 +23,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Package names: upload the file that lists the packages of your software and see which names nobody
+  has published, which private ones a stranger could take over, which are one letter away from a
+  very popular package and which appeared this month, with the fix. The whole lists of PyPI and npm
+  are compared here, so no registry learns what you use (`PYPI_NAMES_URL`, `NPM_NAMES_URL`,
+  `PYPI_POPULAR_URL`, `NPM_POPULAR_URL`; empty turns each off).
 - Priorities also listen to ENISA's EU KEV and to CISA's analysts, and each finding says who
   reports that attackers use its flaw.
 - Deadlines can follow the full table of CISA's BOD 26-04, or a rule of 24, 48 or 72 hours for what

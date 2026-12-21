@@ -1,0 +1,13 @@
+Un consultor ve cada organización que lo dejó entrar. Actuá como uno acá.
+
+El portafolio pone cada organización una al lado de la otra.
+
+Un acceso termina pronto. Si el trabajo sigue, pedile a esa organización que lo extienda.
+
+Cada fila: problemas abiertos por urgencia, atrasados, arreglos a tiempo y el puntaje.
+
+Ordená por más tareas, menor puntaje, más atrasos o nombre.
+
+Nada se suma: cada fila se lee con su propio acceso.
+
+Abrí una fila para trabajar dentro de esa organización, con el acceso que te dio.

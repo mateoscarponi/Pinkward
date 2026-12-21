@@ -1,0 +1,17 @@
+Open services: los programas de tus máquinas que cualquiera en internet puede alcanzar.
+
+Lo más urgente primero: dónde responde, qué es y cuándo se vio por última vez.
+
+Como esta base de datos: quien llegue a ella podría leer o cambiar sus datos.
+
+Su página muestra los problemas que tiene, con su prioridad.
+
+Y lo que vio internet: cuándo, y de qué fuente.
+
+Decile a Pinkward qué tan crítico es, y sus problemas se reordenan.
+
+No lo dejes vacío. Un equipo Safety-critical sube de prioridad.
+
+Un administrador puede anotar una protección que ya existe. Eso baja la prioridad.
+
+¿Es una trampa que pusiste a propósito? Marcá esta casilla, y queda fuera de los problemas.

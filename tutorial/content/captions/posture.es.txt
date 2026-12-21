@@ -1,0 +1,13 @@
+Security settings revisa los ajustes públicos que protegen tu correo, tu web y tu dominio.
+
+El puntaje es la parte de controles que pasan. Una advertencia cuenta la mitad.
+
+Una tabla por nombre: qué se revisó, el resultado, qué significa y qué hacer.
+
+Como este: el correo falso a tu nombre todavía llega. El arreglo está en palabras simples.
+
+Empezá por lo que falla, como un certificado por vencer. Después, las advertencias.
+
+Vuelve a revisar todos los días. ¿Cambiaste algo? Run checks now.
+
+Solo lee lo que tu dominio ya le muestra a todos.

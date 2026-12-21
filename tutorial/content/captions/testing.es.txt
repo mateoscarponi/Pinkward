@@ -1,0 +1,23 @@
+Las pruebas seguras revisan tus sistemas como lo haría un atacante, sin dañarlos.
+
+Cada red muestra el nivel que firmaste y el nivel permitido ahora.
+
+Cuatro niveles: desde 0, que no manda nada, hasta 3, que prueba un ingreso.
+
+Las reglas de cada red dicen hasta dónde, cuándo, qué tan rápido y a quién llamar.
+
+Estas reglas están vigentes: nivel 2, y solo dentro de este horario.
+
+Cambiar algo obliga a firmar de nuevo. El nivel 3 además necesita otro administrador.
+
+Corré una prueba. Revisa las direcciones que ya conocés, al ritmo firmado.
+
+Cuatro números: controles enviados, frenados por la guardia, servicios abiertos y problemas.
+
+Cada control queda anotado. La guardia frena los equipos delicados antes de mandar nada.
+
+¿Algo anda mal? La parada de emergencia termina todas las pruebas de una vez.
+
+Frenado: no sale nada hasta que un administrador reanude.
+
+Reanudá las pruebas cuando vuelva a ser seguro.

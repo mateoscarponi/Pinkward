@@ -1,0 +1,37 @@
+WEBVTT
+
+1
+00:00:00.582 --> 00:00:07.130
+Pinkward reads your Amazon cloud account to see what it puts on the internet.
+
+2
+00:00:07.130 --> 00:00:12.939
+One row per account: open storage, open addresses and public databases.
+
+3
+00:00:12.939 --> 00:00:19.789
+It may only read: 13 permissions, each explained in one sentence.
+
+4
+00:00:19.789 --> 00:00:28.001
+Open an account: four numbers show what it leaves open.
+
+5
+00:00:28.001 --> 00:00:33.310
+Each problem gets a priority and a plan, like any other.
+
+6
+00:00:33.310 --> 00:00:40.291
+Below, all it read: storage, machines, databases and firewall rules.
+
+7
+00:00:40.291 --> 00:00:46.914
+Check now reads the account again and compares it with last time.
+
+8
+00:00:46.914 --> 00:00:54.614
+No key is stored. The owner creates a read-only role, lent for 15 minutes.
+
+9
+00:00:54.614 --> 00:00:58.432
+It never changes anything, and never opens what is stored inside.

@@ -1,0 +1,15 @@
+Every problem explains its place in the list. This one is number 1.
+
+Four questions add points, up to 7. More points, sooner to fix.
+
+Attackers already use its flaw: that alone adds 2 points.
+
+Open, easy to automate, high human impact: 7 of 7 points. Immediate.
+
+The chance of attack adds no points. It only sorts problems of equal priority.
+
+Ransomware groups use this same flaw, and that makes it worse. That is a chain.
+
+So does a vendor access that should have ended.
+
+A chain only raises a priority, never lowers it. Two public lists update it daily.

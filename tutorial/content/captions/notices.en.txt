@@ -1,0 +1,15 @@
+A warning tells whoever can fix a problem about it. Two people check it first.
+
+Pick the problem to warn about.
+
+Then who can fix it, and where you found that contact. Here, an example address.
+
+The message is written for you: short, and without attack details.
+
+Submit it. Whoever wrote it can't approve it.
+
+Another administrator approves it, or sends it back to draft.
+
+Then a person sends it. Here, the email stays on this computer.
+
+Every step is kept with its date: drafted, submitted, approved, sent.

@@ -1,0 +1,13 @@
+Security settings checks the public settings that protect your mail, website and domain.
+
+The score is the share of checks that pass. A warning counts half.
+
+One table per name: what was checked, the result, what it means and what to do.
+
+Like this one: fake mail in your name still arrives. The fix is in plain words.
+
+Start with what fails, like a certificate about to expire. Then the warnings.
+
+It checks again every day. Changed something? Run checks now.
+
+It only reads what your domain already shows to everyone.

@@ -1,0 +1,15 @@
+Cada problema explica su lugar en la lista. Este es el número 1.
+
+Cuatro preguntas suman puntos, hasta 7. Más puntos, más urgente.
+
+Los atacantes ya usan su falla: eso solo suma 2 puntos.
+
+Abierto, fácil de automatizar, alto impacto humano: 7 de 7 puntos. Immediate.
+
+La probabilidad de ataque no suma puntos. Solo ordena problemas de igual prioridad.
+
+Grupos de ransomware usan esta misma falla, y eso la empeora. Eso es una cadena.
+
+También un acceso de proveedor que ya tendría que haber terminado.
+
+Una cadena solo sube una prioridad, nunca la baja. Dos listas públicas la actualizan cada día.

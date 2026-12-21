@@ -1,0 +1,17 @@
+El asistente explica un problema en palabras simples, y dice de dónde sale cada oración.
+
+Un administrador elige quién escribe. El redactor incorporado no manda nada afuera.
+
+En la página de cualquier problema, debajo del plan: Explain this finding.
+
+Tres partes cortas: qué pasa, por qué esta prioridad y qué hacer.
+
+Cada oración termina con sus fuentes, como S1 y S2.
+
+Cada respuesta se revisa primero. Una que falla nunca se muestra como consejo.
+
+También dice qué salió de la plataforma. Acá, nada.
+
+Decide una persona: Mark as reviewed, o Discard. Las dos quedan registradas.
+
+Un borrador nunca cambia el problema, su plan ni su prioridad.

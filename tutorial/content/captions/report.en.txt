@@ -1,0 +1,17 @@
+One page with your security score, your top risks and your progress, ready to print.
+
+A score from 0 to 100. It only compares you with yourself.
+
+Three parts: how hidden you are, your settings, and alarms that work.
+
+How hidden starts at 100. Each open problem takes points away.
+
+How the score moved over the last weeks.
+
+Fix these first, each one linked to known security standards.
+
+Export spreadsheets, a data file, or the evidence pack for your auditor.
+
+The evidence pack is a ZIP with a fingerprint of each file, so any change shows.
+
+To save the page as a PDF, use your browser's print dialog.

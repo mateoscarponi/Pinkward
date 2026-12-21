@@ -1,0 +1,15 @@
+My domains and networks: lo que probaste que es tuyo. Pinkward mira solo esto.
+
+Cada uno muestra su estado. Verified quiere decir probado, hasta esta fecha.
+
+Para agregar un dominio o una red, completá este formulario.
+
+Abrí uno para ver su prueba. A este lo confirmó una persona del equipo.
+
+Para probarlo de otra forma, elegí un método.
+
+Con DNS, Pinkward te da una línea para publicar en tu proveedor de DNS.
+
+Cuando está publicada, Check now la busca. En la práctica, salteá este paso.
+
+Lo que no probaste se descarta antes de guardarse.

@@ -1,0 +1,15 @@
+My domains and networks: what you proved is yours. Pinkward looks only at these.
+
+Each one shows its status. Verified means proven, until this date.
+
+To add a domain or a network, fill in this form.
+
+Open one to see its proof. A staff member confirmed this one.
+
+To prove it another way, choose a method.
+
+With DNS, Pinkward gives you one line to publish at your DNS provider.
+
+Once it is live, Check now looks it up. In practice, skip this step.
+
+Anything you have not proved is thrown away before it is stored.

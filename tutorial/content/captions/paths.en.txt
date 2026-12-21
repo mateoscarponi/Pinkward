@@ -1,0 +1,13 @@
+Attack paths: a map of how your problems connect, and where to cut the path.
+
+Filter by urgency, by machine, or only problems that are part of a chain.
+
+Machines, their services, their problems, and the chains between them.
+
+Each box takes the color of its most urgent problem.
+
+Choose a box: its path lights up, and the panel explains it.
+
+Alone, the old vendor access was Urgent. Next to the VPN, it is Immediate.
+
+Fix the problem at the center of the chain: one fix lowers several.

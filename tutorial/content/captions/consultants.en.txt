@@ -1,0 +1,13 @@
+Consultants: let an outside expert see your organization, for a purpose and until a date.
+
+Read only, or read and work. Never an administrator.
+
+Who can see it now: what each consultant can do, and until when.
+
+Change or end an access at any time. Every step is written down.
+
+To let one in: their user name, what they may do, why, and until when.
+
+Choose Read only whenever reading is enough.
+
+Access ends on its last day, and lasts a year at most.

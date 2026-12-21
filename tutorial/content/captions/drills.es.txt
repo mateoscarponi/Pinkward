@@ -1,0 +1,17 @@
+Un simulacro revisa que tus alarmas de verdad suenen, como un simulacro de incendio.
+
+Tres números: trucos detectados, trucos con alarma y el tiempo habitual hasta la alerta.
+
+Una fila por servicio que podés probar, con la regla de alarma que debería saltar.
+
+Un Synthetic log event no manda tráfico: solo una línea falsa para tu alarma.
+
+Después contale a Pinkward qué pasó: Alert received, o No alert.
+
+Mide cuánto tardó la alarma, y cuenta el truco como detectado.
+
+Esta tabla muestra qué trucos detectan tus alarmas, cuáles no y cuáles nunca se probaron.
+
+Tu sistema de alarmas también puede confirmar los simulacros solo, con un mensaje firmado.
+
+Respondé cada simulacro. Después de 24 horas, sin respuesta cuenta como no detectado.

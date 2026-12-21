@@ -1,0 +1,11 @@
+Mientras arreglás un problema, vigilalo. Estas reglas de alarma vienen listas para usar.
+
+Una fila por cada tipo de servicio que todavía exponés.
+
+Remote Desktop: una máquina tuya, y una regla para un sensor de red.
+
+Hay reglas para sensores de red, y para registros del firewall si no tenés sensor.
+
+Download bundle: un solo archivo ZIP, con tus redes verificadas ya completas.
+
+Dáselo a quien maneja tu monitoreo. Cerrar la puerta sigue siendo el arreglo.

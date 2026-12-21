@@ -1,0 +1,21 @@
+Cada problema encontrado, lo más urgente primero, con un plan y un plazo.
+
+Filtros: abiertos, vencidos, por vencer, esperando aprobación, aceptados y resueltos.
+
+Siempre el mismo orden: urgencia, después qué tan probable es un ataque, después antigüedad.
+
+El plazo muestra los días que quedan, o cuánto lleva vencido.
+
+Su página dice qué está mal, en qué máquina y qué tan urgente es.
+
+Cómo arreglarlo: pasos simples, primero cerrar la puerta. Marcá cada uno al avanzar.
+
+Volvé a probarlo, o prepará un aviso para quien pueda arreglarlo.
+
+¿Listo? Reportalo como arreglado. Espera que un nuevo control lo confirme.
+
+Tickets and chat: a dónde fue este problema en las herramientas de tu equipo.
+
+Los administradores eligen cuántos días tiene cada nivel de urgencia.
+
+Pasado el plazo, se vuelve a probar. Un arreglo que nadie confirmó vuelve a abrirse.

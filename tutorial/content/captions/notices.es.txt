@@ -1,0 +1,15 @@
+Un aviso le cuenta un problema a quien puede arreglarlo. Antes lo revisan dos personas.
+
+Elegí el problema del que querés avisar.
+
+Después, quién puede arreglarlo y dónde encontraste ese contacto. Acá, una dirección de ejemplo.
+
+El mensaje ya viene escrito: corto, y sin detalles de ataque.
+
+Mandalo a aprobar. Quien lo escribió no puede aprobarlo.
+
+Otro administrador lo aprueba, o lo devuelve a borrador.
+
+Después una persona lo envía. Acá, el correo no sale de esta computadora.
+
+Cada paso queda con su fecha: borrador, enviado a aprobar, aprobado, enviado.

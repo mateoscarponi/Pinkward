@@ -1,0 +1,17 @@
+Pinkward finds what your company left open on the internet, and helps you close it.
+
+The first page lists the organizations you look after. Two are for practice.
+
+New here? This card opens a five-minute tour of the tutorial.
+
+The Tutorial button is on every page. It opens the lesson for that screen.
+
+Saltmarsh Logistics is made up. It answers from recordings, so nothing real is touched.
+
+The menu on the left has one screen per task, in the order you work.
+
+Home shows your week at a glance, in five numbers.
+
+Fix these first: the most urgent problems, each with a plan in plain words.
+
+Some decisions need two people. This button lets you act as the second administrator.

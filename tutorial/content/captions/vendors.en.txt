@@ -1,0 +1,17 @@
+Vendor access: the outside companies that can get into your systems, and until when.
+
+Add the company first, then record each way it gets in.
+
+Four numbers: vendors, active accesses, past their end date, and late reviews.
+
+Needs attention: an access past its end date, a late review, or one ending soon.
+
+This VPN account should already have ended.
+
+The facts: how it gets in, who answers for it, until when, and its last review.
+
+What it reaches, and the problem it opened. Remote access raises the priority.
+
+Still needed? Review now records that someone checked it. If not, mark it as ended.
+
+Two weeks before a review or an end date, the person in charge gets an email.

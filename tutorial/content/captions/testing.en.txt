@@ -1,0 +1,23 @@
+Safe tests try your own systems the way an attacker would, without harming them.
+
+Each network shows the level you signed and the level allowed right now.
+
+Four levels: from 0, which sends nothing, to 3, which tries one login.
+
+The rules of each network say how far, when, how fast, and who to call.
+
+These rules are in force: level 2, and only inside these hours.
+
+Changing anything means signing again. Level 3 also needs a second administrator.
+
+Run a test. It checks the addresses you already know, at the signed pace.
+
+Four numbers: checks sent, refused by the guard, open services and problems.
+
+Every check is logged. The guard refuses delicate equipment before sending anything.
+
+Something looks wrong? The emergency stop ends every test at once.
+
+Stopped: nothing is sent until an administrator resumes.
+
+Resume testing when it is safe again.

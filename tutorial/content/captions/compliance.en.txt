@@ -1,0 +1,13 @@
+The report links what Pinkward saw to seven more standards and laws.
+
+It is guidance, not a certification. It never says a control is met.
+
+Open problems count against a control. Confirmed fixes and passed checks count for it.
+
+Each standard says who it is for, and links its official source.
+
+Each control: its number, what it is about in our words, and its evidence.
+
+Open this to see what counts for each control.
+
+An accepted risk never counts in your favor. An auditor makes the final call.

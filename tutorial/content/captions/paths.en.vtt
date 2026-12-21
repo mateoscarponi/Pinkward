@@ -1,0 +1,29 @@
+WEBVTT
+
+1
+00:00:00.583 --> 00:00:07.164
+Attack paths: a map of how your problems connect, and where to cut the path.
+
+2
+00:00:07.164 --> 00:00:12.841
+Filter by urgency, by machine, or only problems that are part of a chain.
+
+3
+00:00:12.841 --> 00:00:20.770
+Machines, their services, their problems, and the chains between them.
+
+4
+00:00:20.770 --> 00:00:26.139
+Each box takes the color of its most urgent problem.
+
+5
+00:00:26.139 --> 00:00:33.462
+Choose a box: its path lights up, and the panel explains it.
+
+6
+00:00:33.462 --> 00:00:39.376
+Alone, the old vendor access was Urgent. Next to the VPN, it is Immediate.
+
+7
+00:00:39.376 --> 00:00:43.782
+Fix the problem at the center of the chain: one fix lowers several.

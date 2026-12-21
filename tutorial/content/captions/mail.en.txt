@@ -1,0 +1,17 @@
+Anyone can put your domain in an email's From line. Mail providers check it.
+
+Each domain shows its policy now, its step, and what needs attention.
+
+Providers send a report every day. Upload them here, up to 20 files at a time.
+
+The last 14 days: messages seen, how many pass, and fake mail delivered.
+
+Six steps, from only watching to refusing fake mail. This domain is on step 3.
+
+The next record comes ready to copy, once the evidence is enough.
+
+Your own server fails. Fix it first, or your real mail gets blocked.
+
+Nobody recognized these. Mark each one as yours or not yours.
+
+Pinkward never changes your DNS. You publish each record.

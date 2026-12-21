@@ -1,0 +1,13 @@
+Attack paths: un mapa de cómo se conectan tus problemas, y dónde cortar el camino.
+
+Filtrá por urgencia, por máquina, o solo problemas que forman parte de una cadena.
+
+Máquinas, sus servicios, sus problemas y las cadenas entre ellos.
+
+Cada caja toma el color de su problema más urgente.
+
+Elegí una caja: su camino se ilumina, y el panel lo explica.
+
+Solo, el acceso vencido del proveedor era Urgent. Junto a la VPN, es Immediate.
+
+Arreglá el problema del centro de la cadena: un solo arreglo baja varios.

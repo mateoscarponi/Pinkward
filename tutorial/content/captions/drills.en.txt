@@ -1,0 +1,17 @@
+A drill checks that your alarms really go off, like a fire drill.
+
+Three numbers: tricks caught, tricks with an alarm, and the usual time to alert.
+
+One row per service you can drill, with the alarm rule it should trigger.
+
+A synthetic log event sends no traffic: just one fake line for your alarm.
+
+Then tell Pinkward what happened: Alert received, or No alert.
+
+It times how long the alarm took, and counts the trick as caught.
+
+This table shows which attack tricks your alarms catch, miss, or never tried.
+
+Your alarm system can also confirm drills by itself, with a signed message.
+
+Answer every drill. After 24 hours, no answer counts as missed.

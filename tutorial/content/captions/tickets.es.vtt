@@ -1,0 +1,37 @@
+WEBVTT
+
+1
+00:00:00.586 --> 00:00:07.107
+Mandá cada problema adonde ya trabaja tu equipo: un gestor de tareas, o un chat.
+
+2
+00:00:07.107 --> 00:00:12.681
+Tus integraciones: adónde manda cada una, su estado y sus tickets.
+
+3
+00:00:12.681 --> 00:00:20.730
+Solo los administradores agregan una: GitHub, Jira, Slack, Teams o un webhook firmado.
+
+4
+00:00:20.730 --> 00:00:29.455
+Acá es GitHub. En la práctica no sale nada: las respuestas son grabaciones.
+
+5
+00:00:29.455 --> 00:00:37.024
+Test the connection revisa que funcione. Send now manda lo que está esperando.
+
+6
+00:00:37.024 --> 00:00:42.341
+Sus números: tickets abiertos, cerrados, y mensajes en espera o fallidos.
+
+7
+00:00:42.341 --> 00:00:49.190
+Cada ticket sigue a su problema: se actualiza, se cierra tras otra prueba, se reabre si vuelve.
+
+8
+00:00:49.190 --> 00:00:55.871
+¿Lo cerraron en GitHub sin arreglarlo? Acá, el problema sigue abierto.
+
+9
+00:00:55.871 --> 00:01:02.649
+Para practicar, hacé de GitHub con este panel.

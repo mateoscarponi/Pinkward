@@ -136,6 +136,7 @@ class Command(BaseCommand):
                 from lookalikes.training import record_training_check
                 from monitoring.training import record_training_history
                 from networks.training import record_training_search
+                from packages.training import record_training_packages
                 from validation.training import record_training_sweep
                 from vendors.training import record_training_vendors
 
@@ -147,6 +148,8 @@ class Command(BaseCommand):
                     )
                 if record_training_answers(organization, user):
                     self.stdout.write("What AI assistants say: two answers, already read.")
+                if record_training_packages(organization, user):
+                    self.stdout.write("Package names: two dependency files, already read.")
                 if record_training_search(organization, user):
                     self.stdout.write("Find my networks: recorded registry and routing records.")
                 if record_training_sweep(organization):

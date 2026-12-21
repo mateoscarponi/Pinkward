@@ -39,6 +39,18 @@ The dates until which makers fix each version come from endoflife.date, free and
 whole catalogue once a day, only if it changed. `SUPPORT_DATES_URL=` (empty) leaves only the copy
 that ships with Pinkward.
 
+## Package names
+
+*Package names* compares the dependency files people upload with the whole list of names of PyPI and
+npm. The lists are fetched once somebody uploads a file for that registry, and then once a day:
+about 11 MB for PyPI and 30 MB for npm, kept as about 30 MB in the database. All are free and need no
+key, and no registry is asked about one name, so none learns what you use.
+
+| Setting | What it is | Empty |
+|---------|------------|-------|
+| `PYPI_NAMES_URL`, `NPM_NAMES_URL` | Every name in the registry | Whether a name exists is *not known* |
+| `PYPI_POPULAR_URL`, `NPM_POPULAR_URL` | The most downloaded packages | Mistyped names are not looked for |
+
 ## Remediation assistant
 
 The remediation assistant is off until an administrator turns it on for an organization, on the

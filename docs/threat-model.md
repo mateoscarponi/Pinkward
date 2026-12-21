@@ -16,7 +16,7 @@ flowchart LR
   W --> DB[("PostgreSQL")]
   W --> Q[("Valkey: broker + cache")]
   Q --> K["Workers (Celery)"]
-  K -- "TB2" --> EXT["Public services: KEV, EPSS, RDAP, DNS, Team Cymru, RIPEstat"]
+  K -- "TB2" --> EXT["Public services: KEV, EPSS, lists of package names, RDAP, DNS, Team Cymru, RIPEstat"]
   K -- "TB3" --> OWN["Owner HTTPS origins (ownership proofs, security.txt)"]
   K -- "TB4" --> SMTP["SMTP relay"]
   F["Uploaded CSV / JSON files"] -- "TB5" --> W

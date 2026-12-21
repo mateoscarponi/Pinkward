@@ -27,6 +27,12 @@ decision record where there is one; [`design.md`](design.md) describes the archi
   paste the answer, and Pinkward tells you which addresses and phone numbers are not yours, and
   which names nobody owns yet, so an attacker could register them. It calls no AI service and keeps
   none of the text. A wrong name can be watched like any look-alike domain.
+- **Looks at the names of the packages in your software.** Upload `requirements.txt`,
+  `pyproject.toml`, `poetry.lock`, `uv.lock`, `package.json` or `package-lock.json` and see names
+  nobody has published (made up, or private and unprotected), private names a stranger could take
+  over, names one letter away from a very popular package and names that appeared this month, each
+  with its fix. The file is not kept, and PyPI and npm never learn what you use: their whole lists
+  are fetched and compared here.
 - **Finds your networks, with no account anywhere.** From the addresses you already have, it
   reads public registry records (RDAP) and routing records (BGP, through Team Cymru and RIPEstat)
   to list the address blocks that may be yours, and leaves out cloud and hosting blocks shared

@@ -41,6 +41,7 @@ from drills.models import Drill
 from integrations.models import Integration
 from inventory.management.commands.load_training_data import DEFAULT_NAMES
 from inventory.models import Asset, ImportBatch
+from leaks.models import LeakedLogins
 from lookalikes.models import Lookalike
 from networks.models import NetworkCandidate
 from notices.models import Notice
@@ -244,6 +245,7 @@ def object_ids(org) -> dict:
         "grant_id": _first(Grant, organization=org),
         "answer_id": _first(BrandAnswer, organization=org),
         "research_id": _first(ResearchReport, organization=org),
+        "leak_id": _first(LeakedLogins, check_of__organization=org),
         "fact_id": _first(BrandFact, organization=org),
         "file_id": _first(PackageFile, organization=org),
         "name_id": _first(PackageName, file__organization=org),

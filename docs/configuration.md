@@ -48,6 +48,7 @@ key, and no registry is asked about one name, so none learns what you use.
 
 | Setting | What it is | Empty |
 |---------|------------|-------|
+| `BREACH_LIST_URL` | Every breach in the public list of Have I Been Pwned | Leaks cannot be written down by name |
 | `PYPI_NAMES_URL`, `NPM_NAMES_URL` | Every name in the registry | Whether a name exists is *not known* |
 | `PYPI_POPULAR_URL`, `NPM_POPULAR_URL` | The most downloaded packages | Mistyped names are not looked for |
 

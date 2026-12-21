@@ -94,6 +94,9 @@ decision record where there is one; [`design.md`](design.md) describes the archi
 - **Tells you when your web site needs an update.** It recognises WordPress, Drupal and Joomla from
   the home page, says which version it shows and whether a newer one has fixes, and lists the
   plugins it can see. It asks for nothing a visitor would not.
+- **Follows passwords other companies lost.** It explains how to look your domain up for free, says
+  what to do about each breach (an infected computer comes first) and tells you when to look again.
+  It keeps counts, never addresses or passwords.
 - **Keeps a list of AI tools and connected apps.** What each one may do, whether a person approves
   it, who answers for it and when it is reviewed. It lists what you write down: from outside nobody
   can see them.

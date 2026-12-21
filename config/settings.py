@@ -75,6 +75,7 @@ INSTALLED_APPS = [
     "brandaudit",
     "disclosure",
     "packages",
+    "leaks",
 ]
 
 MIDDLEWARE = [
@@ -445,6 +446,9 @@ PYPI_POPULAR_URL = env_str(
     "PYPI_POPULAR_URL", "https://hugovk.dev/top-pypi-packages/top-pypi-packages.min.json"
 )
 NPM_NAMES_URL = env_str("NPM_NAMES_URL", "https://registry.npmjs.org/all-the-package-names/latest")
+# Every breach Have I Been Pwned lists, once a day: free, no key, and the same list for everybody,
+# so it learns nothing about who asks. Empty: off.
+BREACH_LIST_URL = env_str("BREACH_LIST_URL", "https://haveibeenpwned.com/api/v3/breaches")
 NPM_POPULAR_URL = env_str("NPM_POPULAR_URL", "https://registry.npmjs.org/npm-high-impact/latest")
 EPSS_CSV_URL = env_str(
     "EPSS_CSV_URL", "https://epss.empiricalsecurity.com/epss_scores-current.csv.gz"
@@ -484,6 +488,10 @@ CELERY_BEAT_SCHEDULE = {
     # The public lists of package names, once somebody uploaded a dependency file.
     "refresh-package-lists": {
         "task": "packages.refresh_lists",
+        "schedule": 24 * 60 * 60,
+    },
+    "refresh-breaches": {
+        "task": "leaks.refresh_breaches",
         "schedule": 24 * 60 * 60,
     },
     "refresh-notice-outcomes": {

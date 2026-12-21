@@ -134,6 +134,7 @@ class Command(BaseCommand):
                 from disclosure.training import record_training_disclosure
                 from dmarc.training import record_training_reports
                 from integrations.training import record_training_integrations
+                from leaks.training import record_training_leaks
                 from lookalikes.training import record_training_check
                 from monitoring.training import record_training_history
                 from networks.training import record_training_search
@@ -149,6 +150,8 @@ class Command(BaseCommand):
                     )
                 if record_training_answers(organization, user):
                     self.stdout.write("What AI assistants say: two answers, already read.")
+                if record_training_leaks(organization, user):
+                    self.stdout.write("Leaked passwords: two public breaches, made-up counts.")
                 if record_training_disclosure(organization, user):
                     self.stdout.write("Reports from outside: two reports and what is promised.")
                 if record_training_packages(organization, user):

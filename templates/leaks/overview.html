@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Leaked passwords · {{ organization.name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">What is exposed</p>
+    <h1>Leaked passwords</h1>
+    <p class="sub">When another company loses its data, the addresses and passwords of your people may be in it. Whoever has them tries them on your mail and your VPN.</p>
+  </div>
+</header>
+
+<ul class="cards" aria-label="Leaks in numbers">
+  <li class="tile tone-{% if open %}red{% else %}gray{% endif %}"><span class="tile-label">Leaks to deal with</span><span class="stat">{{ open }}</span><span class="tile-foot">in {{ rows|length }} domain{{ rows|length|pluralize }}</span></li>
+  <li class="tile tone-{% if infected %}red{% else %}gray{% endif %}"><span class="tile-label">From infected computers</span><span class="stat">{{ infected }}</span><span class="tile-foot">Clean the computer first</span></li>
+</ul>
+
+{% for row in rows %}
+  <h2>{{ row.domain }}</h2>
+  {% for breach in row.own %}
+    <p class="message message-warning">Your own site is in the public list: “{{ breach.title }}”{% if breach.happened_on %}, {{ breach.happened_on|date:"Y-m-d" }}{% endif %}. If you did not know, treat it as an incident: find out what was taken and who must be told.</p>
+  {% endfor %}
+  {% if not row.check %}
+    <div class="empty"><p>Nobody has looked yet. The steps are below; they are free.</p></div>
+  {% else %}
+    {% if row.newer %}<p class="message">New in the public list: {{ row.newer }} breach{{ row.newer|pluralize:"es" }} published since you looked on {{ row.check.checked_on|date:"Y-m-d" }}. Look again.</p>{% endif %}
+    {% if row.leaks %}
+      <div class="table-wrap">
+        <table>
+          <caption class="visually-hidden">Breaches with addresses of {{ row.domain }}</caption>
+          <thead><tr><th scope="col">Where it leaked</th><th scope="col">Your addresses</th><th scope="col">What to do</th><th scope="col">State</th></tr></thead>
+          <tbody>
+            {% for leak in row.leaks %}
+              <tr>
+                <td><strong>{{ leak.breach.title }}</strong>{% if leak.breach.happened_on %}<br><span class="muted small">{{ leak.breach.happened_on|date:"Y-m-d" }}</span>{% endif %}</td>
+                <td>{{ leak.addresses }}</td>
+                <td class="small">{% if leak.breach.from_infected_computers %}A program on someone's computer took it. Clean or replace that computer first. Then close its open sessions and change every password used on it.{% elif leak.breach.has_passwords %}Change that password everywhere it was used, and turn on a second step at sign-in.{% else %}No password in it. Expect more convincing fake messages, and warn those people.{% endif %}</td>
+                <td>{% if leak.handled_on %}<span class="badge badge-ok">Dealt with</span><br><span class="muted small">{{ leak.handled_on|date:"Y-m-d" }}</span>{% else %}<span class="badge badge-{% if leak.breach.from_infected_computers %}fail{% else %}warn{% endif %}">Pending</span>{% endif %}
+                  {% if can_edit %}<form method="post" action="{% url 'leaks:handled' organization.slug leak.pk %}">{% csrf_token %}<button type="submit" class="secondary small">{% if leak.handled_on %}Undo{% else %}Dealt with{% endif %}</button></form>{% endif %}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="muted">No address of yours in the breaches known on {{ row.check.checked_on|date:"Y-m-d" }}.</p>
+    {% endif %}
+  {% endif %}
+{% empty %}
+  <div class="empty"><p>First prove that a domain is yours. We only write down leaks of domains you proved.</p></div>
+{% endfor %}
+
+<details class="explain"{% if not open %} open{% endif %}>
+  <summary>How to look, for free</summary>
+  <ol>
+    <li>Open <a href="https://haveibeenpwned.com/DomainSearch" rel="noreferrer noopener" target="_blank">the domain search of Have I Been Pwned</a> and prove to them that the domain is yours. Their proof is a different one from ours.</li>
+    <li>Look at the breaches it shows and how many of your addresses each one has. It is free while your domain has ten leaked addresses or fewer.</li>
+    <li>Does it have more? You do not need to pay: ask each person to look up their own address on the first page of that site.</li>
+    <li>Write the counts here. Do not write addresses.</li>
+  </ol>
+</details>
+
+{% if can_edit and rows %}
+  <form method="post" action="{% url 'leaks:write_down' organization.slug %}" class="card form-card">
+    {% csrf_token %}
+    <h2>Write down what you saw</h2>
+    <label for="id_domain">Domain</label>
+    <select name="domain" id="id_domain" required>{% for row in rows %}<option value="{{ row.domain }}">{{ row.domain }}</option>{% endfor %}</select>
+    <label for="id_text">Each breach and how many addresses</label>
+    <textarea name="text" id="id_text" rows="6" aria-describedby="id_text_help" placeholder="Adobe: 3"></textarea>
+    <p class="helptext" id="id_text_help">One per line, such as “Adobe: 3”. Leave it empty if it showed none. If you use their domain search from a program, you can paste its answer: we count the addresses and do not keep them.</p>
+    <button type="submit">Write it down</button>
+  </form>
+{% endif %}
+
+<details class="explain">
+  <summary>What this does not say</summary>
+  <ul>
+    <li>Being in a leak is not a fault of the person: another company lost the data. Someone may even have typed an address that is not theirs.</li>
+    <li>We never see, keep or try a password. Nobody should try one to see if it still works.</li>
+    <li>A leak that nobody published does not appear anywhere. None found is not the same as none.</li>
+  </ul>
+</details>
+
+<p class="muted small">Data from <a href="https://haveibeenpwned.com/" rel="noreferrer noopener" target="_blank">Have I Been Pwned</a>, under <a href="https://creativecommons.org/licenses/by/4.0/" rel="noreferrer noopener" target="_blank">CC BY 4.0</a>.
+  {% if not list_is_on %}The public list of breaches is turned off on this server.{% elif list.read_at %}List of breaches read on {{ list.read_at|date:"Y-m-d" }}.{% else %}The list of breaches has not been read yet: it is read once a day.{% endif %}{% if list.error %} The last try failed.{% endif %}</p>
+{% endblock %}

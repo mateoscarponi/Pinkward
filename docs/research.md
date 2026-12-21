@@ -692,6 +692,21 @@ Checked on 2026-12-20 against the publishers' pages.
 **Design decisions.**
 - `D36.1` One GET, to `/version` or `/healthz`, which Kubernetes answers to anyone by design. The finding says that the port can be reached, not that anyone may give orders. No list of programs, settings or keys is ever asked for.
 
+## 37. Passwords other companies lost
+
+Checked on 2026-12-20 against the publisher's pages.
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R37.1 | [API v3](https://haveibeenpwned.com/API/v3) | Have I Been Pwned | read 2026-12-20 | V | The list of breaches needs no key; its data is CC BY 4.0 and must be credited; the domain search answers with the first part of each address and its breaches, and never with a password. Measured: 1,063 breaches, 1.1 MB. |
+| R37.2 | [Subscription](https://haveibeenpwned.com/subscription) | Have I Been Pwned | read 2026-12-20 | V | The owner of a domain with ten leaked addresses or fewer sees them for free on the web site; the key for programs is paid. |
+
+**Design decisions.**
+- `D37.1` No paid key and no connection to one: a person looks on the web site and writes the counts down. The platform fetches only the public list, whole, so nobody learns which domain asks.
+- `D37.2` Counts only. An address in a pasted answer is counted and forgotten, and an error message never repeats it.
+- `D37.3` No leaked password is searched, bought, kept or tried, not even to see if it still works. Nothing here feeds the login test of level 3.
+- `D37.4` The page says how many breaches were published since the last look, because one look grows old.
+
 ---
 
 ## Glossary

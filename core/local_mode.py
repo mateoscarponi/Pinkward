@@ -129,6 +129,7 @@ def _add_lookalikes(user) -> None:
     from brandaudit.training import record_training_answers
     from disclosure.training import record_training_disclosure
     from inventory.management.commands.load_training_data import DEFAULT_NAMES
+    from leaks.training import record_training_leaks
     from lookalikes.training import record_training_check
 
     organization = Organization.objects.filter(
@@ -138,6 +139,7 @@ def _add_lookalikes(user) -> None:
         record_training_check(organization, user)
         record_training_answers(organization, user)
         record_training_disclosure(organization, user)
+        record_training_leaks(organization, user)
 
 
 def _add_packages(user) -> None:

@@ -223,7 +223,7 @@ def test_the_triage_comes_before_the_patch_and_is_kept(forti, client, member):
     page_url = reverse("remediation:detail", args=[org.slug, finding.pk])
     url = reverse("remediation:triage", args=[org.slug, finding.pk])
     client.force_login(user)
-    assert "Look for an intrusion before you patch" in client.get(page_url).content.decode()
+    assert "Was somebody already inside?" in client.get(page_url).content.decode()
     client.post(url, {"outcome": "clean", "note": " "})
     client.post(url, {"outcome": "maybe", "note": "Looked"})
     finding.refresh_from_db()

@@ -13,7 +13,7 @@ from knowledge.products import identify
 from knowledge.registry import definition, get_knowledge_base
 from vulns.models import CveContext, EpssScore, EuKevEntry, KevEntry, KevProduct
 
-from . import combinations, prioritization, sla
+from . import combinations, intrusion, prioritization, sla
 from .lifecycle import end_acceptances
 from .models import Finding, PlanStep
 
@@ -254,6 +254,9 @@ def resolve_unseen(organization, scopes, seen_asset_ids, *, source: str, as_of) 
     )
     resolved = 0
     for finding in candidates:
+        if intrusion.holds(finding):
+            finding.save(update_fields=["status", "status_note", "updated_at"])
+            continue
         finding.status = Finding.Status.RESOLVED
         finding.resolved_at = max(as_of, finding.first_seen)
         finding.resolution = "No longer seen in a complete snapshot from the same source."
@@ -339,7 +342,24 @@ def record_triage(finding: Finding, *, outcome: str, note: str, user, request=No
         "by": user.get_username(),
         "at": timezone.now().isoformat(),
     }
-    finding.save(update_fields=["triage", "updated_at"])
+    now = timezone.now()
+    if outcome == "confirmed":
+        if finding.status == Finding.Status.RESOLVED:
+            finding.mark_reopened(now)
+            sla.refresh(finding)
+        finding.status, finding.status_note = Finding.Status.OPEN, intrusion.FOUND
+    elif (
+        outcome == "clean"
+        and finding.status == Finding.Status.MITIGATED
+        and finding.verification.get("result") == "fixed"
+    ):
+        # A retest had already seen the door closed: this was the last thing missing.
+        finding.status = Finding.Status.RESOLVED
+        finding.resolved_at = finding.verified_fixed_at = now
+        finding.resolution = "Verified fixed by retest, and no sign of an intrusion found"
+        finding.status_note = ""
+    finding.save()
+    combinations.apply(finding.organization)
     record(
         "finding.triage_recorded",
         request=request,

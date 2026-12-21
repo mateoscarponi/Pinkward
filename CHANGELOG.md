@@ -28,6 +28,9 @@ All notable changes to this project are documented here. The format follows
 - Deadlines can follow the full table of CISA's BOD 26-04, or a rule of 24, 48 or 72 hours for what
   is open to the internet and already attacked. Where CISA asks to look for an intrusion before
   patching, the finding says so first and keeps the answer.
+- Emergency steps for VPNs and firewalls whose flaw attackers use (Fortinet, Citrix, Ivanti, Cisco
+  and a general list). Those problems count as verified fixed only after somebody looked for an
+  intrusion.
 - Fixes that last: a fix proven by a retest is tested once more after 30 days, each fix keeps its
   dates, and *Numbers over time* says how many came back and how long problems stay open, counting
   the ones still open.

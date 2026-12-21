@@ -88,6 +88,9 @@ decision record where there is one; [`design.md`](design.md) describes the archi
 - **Tells you when your web site needs an update.** It recognises WordPress, Drupal and Joomla from
   the home page, says which version it shows and whether a newer one has fixes, and lists the
   plugins it can see. It asks for nothing a visitor would not.
+- **Asks whether somebody was already inside.** When attackers use a flaw of your VPN or firewall,
+  it gives the steps in order, each with its source, and does not call the problem fixed until
+  someone looked for an intrusion.
 - **Checks that a fix lasts.** A month after a test proved a fix, it tests again. You see which
   problems came back and how long yours stay open, without hiding the ones nobody closed.
 - **Lets honest strangers warn you.** It writes the `security.txt` file and a plain policy for the

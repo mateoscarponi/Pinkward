@@ -74,10 +74,31 @@
       </section>
     {% endif %}
 
+    {% if playbook %}
+      <section class="card" aria-labelledby="playbook-title">
+        <h2 id="playbook-title">Attackers use this flaw: do this, in this order</h2>
+        <p>Closing the door does not remove someone who is already inside. Read the maker's notice first: <a href="{{ playbook.advisory.url }}" rel="noreferrer noopener" target="_blank">{{ playbook.advisory.title }}</a>.</p>
+        {% if playbook_is_stale %}<p class="message message-warning">Nobody has reviewed these steps since {{ playbook.reviewed|date:"Y-m-d" }}. The maker's notice may say something newer.</p>{% endif %}
+        <ol class="steps">
+          {% for step in playbook.steps %}
+            <li><div>
+              <p class="eyebrow">{{ step.phase_label }}</p>
+              <strong>{{ step.title }}</strong>
+              <p>{{ step.detail }}</p>
+              {% if step.commands %}<pre>{% for command in step.commands %}{{ command }}
+{% endfor %}</pre>{% endif %}
+              <p class="small"><a href="{{ step.source }}" rel="noreferrer noopener" target="_blank">Where this comes from</a></p>
+            </div></li>
+          {% endfor %}
+        </ol>
+        <p class="muted small">Steps reviewed on {{ playbook.reviewed|date:"Y-m-d" }}. We never sign in to your device: you or your provider do each step.</p>
+      </section>
+    {% endif %}
+
     {% if needs_triage %}
       <section class="card" aria-labelledby="triage-title">
-        <h2 id="triage-title">Look for an intrusion before you patch</h2>
-        <p>Attackers already use this flaw, and patching does not throw out someone who got in before. A patch or a restart can also wipe out the signs.</p>
+        <h2 id="triage-title">Was somebody already inside?</h2>
+        <p>Attackers already use this flaw, and patching does not throw out someone who got in before. A patch or a restart can also wipe out the signs, so look first. The problem counts as fixed only when a test sees the door closed and someone writes the result here.</p>
         <ol class="small">
           <li>Save the device's logs, its running configuration and, if it can export one, a diagnostic file. Keep them on another system.</li>
           <li>Look for administrators, tasks or programs that nobody recognizes, and for sign-ins at odd hours or from odd places.</li>

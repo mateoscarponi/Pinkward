@@ -612,6 +612,23 @@ Checked on 2026-12-20 against the publishers' pages.
 - `D32.2` Each fix keeps its own row, so a second one does not erase the first. Fixes made before this change have no earlier history to recover.
 - `D32.3` *Came back within 90 days* counts only proven fixes that are at least 90 days old. The figures are about problems and organizations, never about people.
 
+## 33. When attackers use a flaw of your VPN or firewall
+
+Checked on 2026-12-20 against the publishers' pages.
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R33.1 | [ED 24-01](https://www.cisa.gov/news-events/directives/ed-24-01-mitigate-ivanti-connect-secure-and-ivanti-policy-secure-vulnerabilities) (Ivanti) | CISA | 2024 | V | Factory reset and rebuild, new certificates, keys and passwords; attackers have limited what the external integrity checker sees. |
+| R33.2 | [ED 25-03](https://www.cisa.gov/news-events/directives/ed-25-03-identify-and-mitigate-potential-compromise-cisco-devices) (Cisco) | CISA | revised 2026-04 | V | Memory copy and hunt first; if compromised, disconnect and keep it powered on; a restart does not remove the malware, unplugging does. |
+| R33.3 | [Analysis of threat actor activity](https://www.fortinet.com/blog/psirt-blogs/analysis-of-threat-actor-activity) | Fortinet | 2025-04-10 | V | Attackers kept read access after the patch through a symbolic link; which releases remove it. |
+| R33.4 | [CitrixBleed: invalidate sessions](https://www.tenable.com/blog/cve-2023-4966-citrixbleed-invalidate-sessions-to-prevent-compromise) | Tenable, quoting Citrix | 2023-12 | V | Sessions stolen before the patch keep working; the commands that end them. |
+| R33.5 | [Incident and Vulnerability Response Playbooks](https://www.cisa.gov/sites/default/files/2024-03/Federal_Government_Cybersecurity_Incident_and_Vulnerability_Response_Playbooks_508C.pdf) | CISA | 2021-11 | V | For an exploited flaw: fix it, and also find out whether it was used. |
+
+**Design decisions.**
+- `D33.1` The steps are reviewed data (`knowledge/playbooks.yaml`): each cites its page, commands are copied word for word, and after 120 days without a review the page says so.
+- `D33.2` A gateway with a flaw attackers use is not *verified fixed* until a person writes down that they looked for an intrusion and found no sign. The words are *no sign*, never *clean* or *safe*.
+- `D33.3` The platform never signs in to a device, runs a maker's tool or looks for traces from outside.
+
 ---
 
 ## Glossary

@@ -8,6 +8,7 @@ from .doors import load as load_doors
 from .lookalikes import load as load_lookalikes
 from .mail_senders import load as load_mail_senders
 from .networks import load as load_networks
+from .playbooks import load as load_playbooks
 from .registry import load_directory
 from .schema import SchemaError
 from .support_dates import load as load_support_dates
@@ -64,4 +65,8 @@ def knowledge_base_is_valid(app_configs=None, **kwargs):
         load_doors()
     except (SchemaError, OSError) as exc:
         errors.append(checks.Error(f"Invalid ransomware doors: {exc}", id="knowledge.E011"))
+    try:
+        load_playbooks()
+    except (SchemaError, OSError) as exc:
+        errors.append(checks.Error(f"Invalid playbooks: {exc}", id="knowledge.E012"))
     return errors

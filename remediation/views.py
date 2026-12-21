@@ -9,13 +9,14 @@ from core.audit import record
 from inventory.models import visible
 from knowledge.changes import is_recorded
 from knowledge.deadlines import get_table
+from knowledge.playbooks import for_finding
 from knowledge.registry import definition
 from orgs.access import org_member_required
 from orgs.models import Membership
 from reports import frameworks
 from vulns import freshness
 
-from . import kev_alerts, lifecycle, prioritization, services, sla
+from . import intrusion, kev_alerts, lifecycle, prioritization, services, sla
 from .forms import (
     AcceptanceDecisionForm,
     AcceptanceRequestForm,
@@ -110,6 +111,7 @@ def finding_list(request):
 @org_member_required()
 def finding_detail(request, finding_id):
     finding = get_object_or_404(visible_findings(request.organization), pk=finding_id)
+    playbook = for_finding(finding) if finding.is_active else None
     record("finding.viewed", request=request, organization=request.organization, target=finding)
     pending = lifecycle.pending_acceptance(finding)
     is_admin = request.membership.has_role(ADMIN)
@@ -134,7 +136,9 @@ def finding_detail(request, finding_id):
             "targets": targets,
             "basis": sla.basis(finding, targets) if finding.due_at or finding.is_active else None,
             "needs_triage": bool(finding.triage)
-            or (finding.is_active and sla.needs_triage(finding, targets)),
+            or (finding.is_active and intrusion.is_asked(finding, targets)),
+            "playbook": playbook,
+            "playbook_is_stale": bool(playbook and playbook.is_stale(timezone.localdate())),
             "triage_outcomes": services.TRIAGE_OUTCOMES,
             "pending": pending,
             "current": lifecycle.current_acceptance(finding),

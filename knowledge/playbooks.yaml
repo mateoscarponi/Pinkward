@@ -1,0 +1,139 @@
+# What to do when attackers use a flaw of a VPN or firewall you run (R33).
+#
+# Patching closes the door; it does not remove whoever is already inside. Each step cites the page
+# it comes from. "products" are ids of products.yaml; the playbook without products is for the
+# rest. "reviewed" is the day somebody last read the sources: after 120 days the page says so.
+playbooks:
+  - id: fortinet
+    products: [fortios, fortiproxy]
+    reviewed: "2026-12-20"
+    advisory: {title: Fortinet security advisories, url: "https://www.fortiguard.com/psirt"}
+    steps:
+      - phase: close
+        title: Turn off the VPN page until it is updated
+        detail: >
+          If the business cannot stop, allow it only from addresses you know. Never leave the
+          administration page open to the internet.
+        source: https://www.cisa.gov/news-events/directives/binding-operational-directive-23-02
+      - phase: patch
+        title: Install a release that also cleans what attackers left
+        detail: >
+          In 2025 some attackers kept reading files after the patch, through a hidden link in the
+          VPN's language folder. Releases from 7.6.2, 7.4.7, 7.2.11, 7.0.17 and 6.4.16 remove that
+          link. Check the maker's advisories for the flaw you have today.
+        source: https://www.fortinet.com/blog/psirt-blogs/analysis-of-threat-actor-activity
+      - phase: secrets
+        title: Change every password and key the device knew
+        detail: >
+          Treat its saved configuration as read by the attacker: administrators, VPN users, the
+          account it uses for your directory, certificates and pre-shared keys.
+        source: https://www.fortinet.com/blog/psirt-blogs/analysis-of-threat-actor-activity
+      - phase: look
+        title: Look for what they may have changed
+        detail: >
+          Compare the configuration with an old copy. Look for administrators, VPN users, rules or
+          scheduled jobs nobody in your team created.
+        source: https://www.fortinet.com/blog/psirt-blogs/analysis-of-threat-actor-activity
+  - id: netscaler
+    products: [netscaler]
+    reviewed: "2026-12-20"
+    advisory: {title: Citrix security bulletins, url: "https://support.citrix.com/"}
+    steps:
+      - phase: patch
+        title: Install the fixed release
+        detail: >
+          Use the bulletin of the flaw you have today. Releases the maker no longer supports get
+          no fix: replace them.
+        source: https://www.tenable.com/blog/cve-2023-4966-citrixbleed-invalidate-sessions-to-prevent-compromise
+      - phase: sessions
+        title: End every open session after the update
+        detail: >
+          Some flaws let attackers steal sessions that are already signed in, and those keep
+          working after the patch. Everyone will have to sign in again.
+        commands:
+          - kill aaa session -all
+          - kill icaconnection -all
+          - kill rdp connection -all
+          - kill pcoipConnection -all
+          - clear lb persistentSessions
+        source: https://www.tenable.com/blog/cve-2023-4966-citrixbleed-invalidate-sessions-to-prevent-compromise
+      - phase: look
+        title: Look for files and accounts nobody recognises
+        detail: >
+          Ask whoever looks after it to review its web folders, scheduled jobs and shell history
+          since the day the flaw was published, or a specialist if nobody can.
+        source: https://www.cisa.gov/sites/default/files/2024-03/Federal_Government_Cybersecurity_Incident_and_Vulnerability_Response_Playbooks_508C.pdf
+  - id: ivanti
+    products: [ivanti-connect-secure]
+    reviewed: "2026-12-20"
+    advisory: {title: Ivanti security advisories, url: "https://www.ivanti.com/blog/topics/security-advisory"}
+    steps:
+      - phase: look
+        title: Run the maker's integrity checker before you change anything
+        detail: >
+          Use the external one, downloaded today. Attackers have hidden from it before, so a clean
+          result is good news and not proof. Save the result.
+        source: https://www.cisa.gov/news-events/directives/ed-24-01-mitigate-ivanti-connect-secure-and-ivanti-policy-secure-vulnerabilities
+      - phase: patch
+        title: Reset it to factory settings, then update it
+        detail: >
+          Export the configuration, do a factory reset with the maker's instructions, install a
+          supported release and import the configuration again.
+        source: https://www.cisa.gov/news-events/directives/ed-24-01-mitigate-ivanti-connect-secure-and-ivanti-policy-secure-vulnerabilities
+      - phase: secrets
+        title: Replace its certificates, keys and passwords
+        detail: >
+          The administrator password, saved keys for other programs, local users and the account it
+          uses for your directory. Revoke the old certificates.
+        source: https://www.cisa.gov/news-events/directives/ed-24-01-mitigate-ivanti-connect-secure-and-ivanti-policy-secure-vulnerabilities
+  - id: cisco-firewall
+    products: [cisco-asa]
+    reviewed: "2026-12-20"
+    advisory: {title: Cisco security advisories, url: "https://sec.cloudapps.cisco.com/security/center/publicationListing.x"}
+    steps:
+      - phase: look
+        title: Save a memory copy before you update
+        detail: >
+          Follow CISA's core dump and hunt instructions: anyone may use them. If it says the
+          device is compromised, take it off the network but do not turn it off.
+        source: https://www.cisa.gov/news-events/directives/ed-25-03-identify-and-mitigate-potential-compromise-cisco-devices
+      - phase: patch
+        title: Update it and check the version afterwards
+        detail: >
+          CISA found devices marked as patched that still ran a vulnerable version. Compare the
+          number the device shows with the maker's advisory.
+        source: https://www.cisa.gov/news-events/directives/ed-25-03-identify-and-mitigate-potential-compromise-cisco-devices
+      - phase: patch
+        title: On Firepower and Secure Firewall, unplug it from the power
+        detail: >
+          Restarting is not enough to remove the malicious program CISA described in 2026. Do this
+          after the update, and only if the memory copy showed nothing.
+        source: https://www.cisa.gov/news-events/directives/ed-25-03-identify-and-mitigate-potential-compromise-cisco-devices
+  - id: other-gateway
+    products: []
+    reviewed: "2026-12-20"
+    advisory: {title: "CISA: exploited flaws, with a link to each maker", url: "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"}
+    steps:
+      - phase: close
+        title: Limit who can reach it, or turn it off
+        detail: >
+          Until it is updated, allow only addresses you know. If nobody needs it this week, turn
+          the service off.
+        source: https://www.cisa.gov/news-events/directives/binding-operational-directive-23-02
+      - phase: patch
+        title: Update it with the maker's advisory in hand
+        detail: >
+          Follow every step the advisory asks for, not only the update, and check the version
+          number afterwards.
+        source: https://www.cisa.gov/sites/default/files/2024-03/Federal_Government_Cybersecurity_Incident_and_Vulnerability_Response_Playbooks_508C.pdf
+      - phase: secrets
+        title: Change its passwords and end its open sessions
+        detail: >
+          Administrators, users and the accounts it uses to reach other systems.
+        source: https://www.cisa.gov/sites/default/files/2024-03/Federal_Government_Cybersecurity_Incident_and_Vulnerability_Response_Playbooks_508C.pdf
+      - phase: look
+        title: Find out whether somebody used the flaw
+        detail: >
+          Review sign-ins, new accounts and changes since the day the flaw was published. Ask the
+          maker whether it has a tool for this flaw.
+        source: https://www.cisa.gov/sites/default/files/2024-03/Federal_Government_Cybersecurity_Incident_and_Vulnerability_Response_Playbooks_508C.pdf

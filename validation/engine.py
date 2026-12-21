@@ -18,7 +18,7 @@ from inventory.services import run_import
 from knowledge import signs
 from knowledge.changes import is_recorded
 from knowledge.registry import get_knowledge_base
-from remediation import sla
+from remediation import intrusion, sla
 from remediation.models import Finding
 from scopes.models import Scope
 
@@ -665,14 +665,16 @@ def retest(finding: Finding, *, user, request=None, sleep=lambda _: None, resolv
     now = timezone.now()
     evidence["result"] = result.value
     if result is RetestResult.FIXED:
-        if finding.status == Finding.Status.RESOLVED and finding.verified_fixed_at:
+        if finding.status != Finding.Status.RESOLVED and intrusion.holds(finding):
+            finding.verification = evidence  # gone from outside; a person still has to look
+        elif finding.status == Finding.Status.RESOLVED and finding.verified_fixed_at:
             # Proven before: the date of the fix stays, and this is one more proof of it.
             finding.verification = {**finding.verification, "checked_again": evidence["at"]}
         else:
             finding.verification = evidence
             finding.resolved_at = finding.verified_fixed_at = now
             finding.resolution = "Verified fixed by retest"
-        finding.status = Finding.Status.RESOLVED
+            finding.status = Finding.Status.RESOLVED
     elif result is RetestResult.PRESENT:
         finding.verification = evidence
         if finding.status == Finding.Status.RESOLVED:

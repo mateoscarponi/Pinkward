@@ -24,6 +24,13 @@ DMARC_IMAP_USER=dmarc-reports@your-domain.example
 DMARC_IMAP_PASSWORD=change-me
 ```
 
+## Alerts about newly exploited flaws
+
+Every two hours Pinkward asks CISA whether its catalogue of exploited flaws changed (one small
+request, about nothing you run). When a new entry is about something in your inventory, the home
+page says so and the organization's administrators get an e-mail. `KEV_ALERT_EMAILS=false` turns the
+e-mails off; the notice on the home page stays.
+
 ## Remediation assistant
 
 The remediation assistant is off until an administrator turns it on for an organization, on the

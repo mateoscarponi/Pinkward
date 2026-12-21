@@ -21,6 +21,13 @@ All notable changes to this project are documented here. The format follows
 - Tests recognise those products from what they say about themselves (`knowledge/signs.yaml`), with
   GET requests only: no prompt is sent, no tool is called and no list of models is kept.
 
+### Added
+
+- Alerts within hours: every two hours Pinkward asks CISA whether its catalogue of exploited flaws
+  changed. When something you run is in what is new, or ransomware groups start using it, the home
+  page says so, administrators get an e-mail (`KEV_ALERT_EMAILS`), and the service is looked at
+  once more, within the signed rules, without ever closing the problem by itself.
+
 ### Security
 
 - Level 2 looks for eleven files that should never be on a web site: settings files, the `.git`

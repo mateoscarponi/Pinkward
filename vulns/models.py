@@ -91,6 +91,10 @@ class SyncRun(models.Model):
     detail = models.CharField(max_length=255, blank=True)
     # KEV only: what this run added since the one before (empty on the first).
     new_cves = models.JSONField(default=list, blank=True)
+    # KEV only: entries CISA has just tied to ransomware.
+    now_ransomware = models.JSONField(default=list, blank=True)
+    # The version mark of the file we read, to ask only whether it changed.
+    etag = models.CharField(max_length=128, blank=True)
 
     class Meta:
         ordering = ["-started_at"]

@@ -174,6 +174,55 @@ class RiskAcceptance(models.Model):
         return f"Risk acceptance of {self.finding} until {self.expires_on}"
 
 
+class KevAlert(models.Model):
+    """CISA said attackers use a flaw of what is behind this finding. Raised once per flaw."""
+
+    class Reason(models.TextChoices):
+        LISTED = "listed", "New in CISA's catalogue"
+        RANSOMWARE = "ransomware", "Now used by ransomware groups"
+
+    organization = models.ForeignKey(
+        "orgs.Organization", on_delete=models.CASCADE, related_name="kev_alerts"
+    )
+    finding = models.ForeignKey(Finding, on_delete=models.CASCADE, related_name="kev_alerts")
+    cve_id = models.CharField(max_length=24)
+    reason = models.CharField(max_length=10, choices=Reason.choices, default=Reason.LISTED)
+    created_at = models.DateTimeField(auto_now_add=True)
+    seen_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    seen_at = models.DateTimeField(null=True, blank=True)
+    # The one look at the service after the alert, or why there was none.
+    recheck_run = models.ForeignKey(
+        "validation.TestRun", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    recheck_note = models.CharField(max_length=255, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["finding", "cve_id", "reason"], name="one_kev_alert_per_flaw"
+            )
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.cve_id} on {self.finding}"
+
+    def _flaw(self) -> dict:
+        return next((c for c in self.finding.cves if c["id"] == self.cve_id), {})
+
+    @property
+    def certain(self) -> bool:
+        """The version we know is an affected one, or the source reported the flaw itself."""
+        return bool(self._flaw().get("active"))
+
+    @property
+    def concerned(self) -> bool:
+        flaw = self._flaw()
+        return bool(flaw) and flaw.get("version") != "fixed"
+
+
 class PlanStep(models.Model):
     finding = models.ForeignKey(Finding, on_delete=models.CASCADE, related_name="steps")
     order = models.PositiveSmallIntegerField()

@@ -27,6 +27,26 @@
   </section>
 {% endif %}
 
+{% if kev_alerts %}
+  <section class="message message-warning" role="status" aria-labelledby="kev-alerts-title">
+    <h2 id="kev-alerts-title">Attackers are using a flaw that may affect you</h2>
+    <ul>
+      {% for alert in kev_alerts|slice:":8" %}
+        <li><a href="{% url 'remediation:detail' organization.slug alert.finding_id %}">{{ alert.finding.title }}</a> on <code>{{ alert.finding.asset }}</code>:
+          {% if alert.reason == "ransomware" %}ransomware groups are now known to use {{ alert.cve_id }}.{% else %}CISA added {{ alert.cve_id }} to its list of flaws used in attacks.{% endif %}
+          {% if alert.certain %}<b>Your version is affected.</b>{% else %}We could not tell whether your version is affected: check it first.{% endif %}
+          {% if alert.recheck_note %}<span class="muted">{{ alert.recheck_note }}</span>{% endif %}</li>
+      {% endfor %}
+    </ul>
+    {% if kev_alerts|length > 8 %}<p>And {{ kev_alerts|length|add:"-8" }} more, in the list of problems.</p>{% endif %}
+    {% if can_analyse %}
+      <form method="post" action="{% url 'remediation:alerts_seen' organization.slug %}">
+        {% csrf_token %}<button type="submit" class="secondary">Got it, hide this</button>
+      </form>
+    {% endif %}
+  </section>
+{% endif %}
+
 {% if onboarding %}
   <section class="card tone-blue" aria-labelledby="start-title">
     <h2 id="start-title">Get started in three steps</h2>

@@ -133,6 +133,7 @@ class TestRun(models.Model):
         SCOPE = "scope", "Scope test"
         RETEST = "retest", "Retest of one finding"
         SWEEP = "sweep", "Check of a whole network"
+        RECHECK = "recheck", "New look after a CISA alert"
 
     organization = models.ForeignKey(
         Organization, on_delete=models.CASCADE, related_name="test_runs"

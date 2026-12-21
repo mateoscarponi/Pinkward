@@ -16,6 +16,7 @@ from datetime import date
 import requests
 from django.conf import settings
 from django.db import transaction
+from django.utils import timezone
 
 from .models import CveContext, EpssScore, KevEntry, KevProduct, SyncRun
 
@@ -92,10 +93,46 @@ def link_products() -> None:
         KevProduct.objects.bulk_create(links, batch_size=500)
 
 
-def sync_kev(*, url: str | None = None, fetch: Callable[[str], dict] = fetch_json) -> SyncRun:
+def fetch_etag(url: str) -> str:
+    """The version mark of a file, without downloading it."""
+    response = requests.head(url, headers=_headers(), timeout=(10, 20), allow_redirects=True)
+    response.raise_for_status()
+    return response.headers.get("ETag", "")[:128]
+
+
+def kev_unchanged(*, ask: Callable[[str], str] = fetch_etag) -> bool:
+    """Whether CISA's file is the one we already have; the last sync then counts as current."""
+    last = SyncRun.objects.filter(source=SyncRun.Source.KEV, ok=True).first()
+    if last is None or not last.etag:
+        return False
+    try:
+        same = ask(settings.KEV_FEED_URL) == last.etag
+    except requests.RequestException:
+        return False  # the sync itself records what went wrong
+    if same:
+        SyncRun.objects.filter(pk=last.pk).update(started_at=timezone.now())
+    return same
+
+
+def _ask_etag(url: str) -> str:
+    try:
+        return fetch_etag(url)
+    except requests.RequestException:
+        return ""
+
+
+def sync_kev(
+    *,
+    url: str | None = None,
+    fetch: Callable[[str], dict] = fetch_json,
+    ask: Callable[[str], str] | None = None,
+) -> SyncRun:
     run = SyncRun(source=SyncRun.Source.KEV)
     try:
-        data = fetch(url or settings.KEV_FEED_URL)
+        address = url or settings.KEV_FEED_URL
+        # Asked first: if the file changes in between, the next pass simply reads it again.
+        run.etag = ask(address) if ask else ""
+        data = fetch(address)
         items = data.get("vulnerabilities") if isinstance(data, dict) else None
         if not isinstance(items, list):
             raise SyncError("feed has no vulnerabilities list")
@@ -120,7 +157,8 @@ def sync_kev(*, url: str | None = None, fetch: Callable[[str], dict] = fetch_jso
             )
         if not entries:
             raise SyncError("feed contained no valid entries")
-        known = set(KevEntry.objects.values_list("cve_id", flat=True))
+        used = dict(KevEntry.objects.values_list("cve_id", "known_ransomware_use"))
+        known = set(used)
         if len(entries) < len(known) / 2:
             raise SyncError(f"feed shrank from {len(known)} to {len(entries)} entries")
         first = not SyncRun.objects.filter(source=SyncRun.Source.KEV, ok=True).exists()
@@ -136,6 +174,13 @@ def sync_kev(*, url: str | None = None, fetch: Callable[[str], dict] = fetch_jso
             )
             link_products()
         run.new_cves = [] if first else sorted(set(entries) - known)
+        run.now_ransomware = sorted(
+            cve
+            for cve, before in used.items()
+            if cve in entries
+            and before not in ("Known", "")
+            and entries[cve].known_ransomware_use == "Known"
+        )
         run.ok, run.records = True, len(entries)
         run.detail = f"catalog {data.get('catalogVersion', 'unknown')}"[:255]
     except (requests.RequestException, ValueError, SyncError) as exc:

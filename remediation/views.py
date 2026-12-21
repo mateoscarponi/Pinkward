@@ -14,7 +14,7 @@ from orgs.models import Membership
 from reports import frameworks
 from vulns import freshness
 
-from . import lifecycle, prioritization, services, sla
+from . import kev_alerts, lifecycle, prioritization, services, sla
 from .forms import (
     AcceptanceDecisionForm,
     AcceptanceRequestForm,
@@ -143,6 +143,24 @@ def finding_detail(request, finding_id):
             "vendor_access": _vendor_access(finding),
         },
     )
+
+
+@require_POST
+@org_member_required(ANALYST)
+def alerts_seen(request):
+    """Take the alerts about newly exploited flaws off the home page; the findings stay open."""
+    alerts = kev_alerts.current(request.organization)
+    for alert in alerts:
+        alert.seen_by, alert.seen_at = request.user, timezone.now()
+        alert.save(update_fields=["seen_by", "seen_at"])
+    record(
+        "finding.kev_alerts_seen",
+        request=request,
+        organization=request.organization,
+        target=request.organization,
+        alerts=len(alerts),
+    )
+    return redirect("orgs:dashboard", request.organization.slug)
 
 
 def _vendor_access(finding) -> dict | None:

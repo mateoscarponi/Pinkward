@@ -405,6 +405,10 @@ VENDOR_EVIDENCE_UPLOADS_PER_HOUR = env_int("VENDOR_EVIDENCE_UPLOADS_PER_HOUR", 3
 # either passes. Never for training organizations; false turns them off everywhere.
 VENDOR_REMINDER_EMAILS = env_bool("VENDOR_REMINDER_EMAILS", True)
 
+# E-mail to an organization's administrators when CISA adds a flaw of something it runs to its
+# catalogue of exploited flaws. Never for training organizations; false turns it off everywhere.
+KEV_ALERT_EMAILS = env_bool("KEV_ALERT_EMAILS", True)
+
 # --- Consultants (ADR 0019) -------------------------------------------------------------------
 # The longest an organization's administrator can let a consultant in at once; they can extend it.
 CONSULTANT_GRANT_MAX_DAYS = env_int("CONSULTANT_GRANT_MAX_DAYS", 365)
@@ -449,6 +453,11 @@ CELERY_BEAT_SCHEDULE = {
     "sync-vulnerability-context": {
         "task": "vulns.sync_vulnerability_context",
         "schedule": 24 * 60 * 60,
+    },
+    # Asks CISA only whether the catalogue changed, and syncs at once when it did.
+    "watch-exploited-flaws": {
+        "task": "vulns.watch_kev",
+        "schedule": 2 * 60 * 60,
     },
     "refresh-notice-outcomes": {
         "task": "notices.refresh_outcomes",

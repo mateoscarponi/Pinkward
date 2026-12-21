@@ -1,8 +1,9 @@
 """How current the exploitation data behind every priority are.
 
 Priorities lean on CISA's catalog of exploited flaws (KEV) and FIRST's exploit predictions (EPSS).
-Both sync daily. If a sync keeps failing, priorities quietly drift out of date, so the findings
-page says when each source last updated and warns once one falls behind.
+The catalog is asked every two hours whether it changed, and both sync daily. If a sync keeps
+failing, priorities quietly drift out of date, so the findings page says when each source last
+updated and warns once one falls behind.
 """
 
 from __future__ import annotations
@@ -14,12 +15,14 @@ from django.utils import timezone
 from .models import SyncRun
 
 STALE_AFTER = timedelta(days=3)  # a daily job: allow a couple of failed runs before warning
+KEV_STALE_AFTER = timedelta(days=1)  # asked every two hours
 
 
 def sources() -> list[dict]:
     now = timezone.now()
     result = []
     for source in SyncRun.Source:
+        limit = KEV_STALE_AFTER if source == SyncRun.Source.KEV else STALE_AFTER
         runs = SyncRun.objects.filter(source=source)
         last_ok = runs.filter(ok=True).values_list("started_at", flat=True).first()
         latest = runs.first()
@@ -27,7 +30,7 @@ def sources() -> list[dict]:
             {
                 "label": source.label,
                 "last_ok": last_ok,
-                "stale": last_ok is None or now - last_ok > STALE_AFTER,
+                "stale": last_ok is None or now - last_ok > limit,
                 "last_error": latest.detail if latest is not None and not latest.ok else "",
             }
         )

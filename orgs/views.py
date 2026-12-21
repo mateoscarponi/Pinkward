@@ -4,6 +4,7 @@ from django.shortcuts import render
 from django.views.decorators.http import require_GET
 
 from .access import org_member_required
+from .models import Membership
 
 
 @require_GET
@@ -47,6 +48,7 @@ def dashboard(request):
     from inventory.models import Asset, DiscoveryRun
     from inventory.views import visible_assets, visible_services
     from monitoring.views import context_for as monitoring_context
+    from remediation import kev_alerts
     from remediation.models import Finding
     from remediation.services import ranked
     from remediation.views import deadline_counts, visible_findings
@@ -88,6 +90,8 @@ def dashboard(request):
         .select_related("scope")
         .first(),
         "onboarding": _onboarding(organization, scopes),
+        "kev_alerts": kev_alerts.current(organization),
+        "can_analyse": request.membership.has_role(Membership.Role.ANALYST),
         # A lapse hides a scope's data and stops collection and tests: say so where people look.
         "scope_alerts": [
             (scope, alert)

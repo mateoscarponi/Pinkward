@@ -6,6 +6,7 @@ app_name = "remediation"
 
 urlpatterns = [
     path("", views.finding_list, name="list"),
+    path("alerts/seen", views.alerts_seen, name="alerts_seen"),
     path("targets", views.response_targets, name="targets"),
     path("<int:finding_id>/", views.finding_detail, name="detail"),
     path("<int:finding_id>/steps/<int:step_id>/toggle", views.step_toggle, name="step_toggle"),

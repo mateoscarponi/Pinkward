@@ -220,8 +220,15 @@ def _issues(run, step, checks, guard, ip, port, hostname="") -> list[Row]:
 def _execute(run: TestRun, guard: EgressGuard, sleep) -> list[Row]:
     level = run.level
     rows: list[Row] = []
-    addresses, web = targets(run.scope)
-    plan = port_plan()
+    if run.kind == TestRun.Kind.RECHECK:
+        # One service, named by the finding: nothing else is touched.
+        asset = run.finding.asset
+        by_name = run.scope.kind == Scope.Kind.DOMAIN
+        addresses, plan = ([], {}) if by_name else ([asset.ip], {asset.port: False})
+        web = [(asset.hostname, asset.ip)] if by_name and asset.port == 443 else []
+    else:
+        addresses, web = targets(run.scope)
+        plan = port_plan()
     assets = {
         (a.ip, a.port): a
         for a in Asset.objects.filter(organization=run.organization, kind=Asset.Kind.SERVICE)
@@ -279,7 +286,12 @@ def _execute(run: TestRun, guard: EgressGuard, sleep) -> list[Row]:
             if seen and seen.sign:
                 rows.append(_seen_row(ip, 443, seen, "", hostname=hostname))
 
-    if level >= Level.NON_INTRUSIVE and web and nuclei.configured():
+    if (
+        level >= Level.NON_INTRUSIVE
+        and web
+        and run.kind != TestRun.Kind.RECHECK
+        and nuclei.configured()
+    ):
         authorized = []
         for hostname, ip in web:
             grant = step(

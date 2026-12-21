@@ -47,7 +47,7 @@ def test_fetchers_use_timeouts_and_identify_the_client(monkeypatch):
 
 
 def test_task_and_command_run_both_syncs(monkeypatch):
-    def fake_kev():
+    def fake_kev(ask=None):
         return SyncRun.objects.create(source="kev", ok=True, records=2)
 
     def fake_epss():
@@ -66,6 +66,7 @@ def test_task_and_command_run_both_syncs(monkeypatch):
         "context": 3,
         "epss": 1,
         "reprioritised": 0,
+        "alerts": 0,
     }
 
     out = io.StringIO()

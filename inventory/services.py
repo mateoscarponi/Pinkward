@@ -19,7 +19,13 @@ from .scope_lock import ScopeIndex
 
 MAX_ERROR_SAMPLES = 20
 # Files about a whole cloud account or office suite, which need no address of yours to be useful.
-BY_ACCOUNT = frozenset({ImportBatch.Source.PROWLER})
+BY_ACCOUNT = frozenset(
+    {
+        ImportBatch.Source.PROWLER,
+        ImportBatch.Source.SCUBAGEAR,
+        ImportBatch.Source.SCUBAGOGGLES,
+    }
+)
 
 
 def _note_error(batch: ImportBatch, line: int, reason: str) -> None:

@@ -17,6 +17,8 @@ class ImportBatch(models.Model):
         NMAP = "nmap", "nmap (XML)"
         NUCLEI = "nuclei", "nuclei (JSON Lines)"
         PROWLER = "prowler", "Prowler (JSON-OCSF)"
+        SCUBAGEAR = "scubagear", "ScubaGear, for Microsoft 365 (JSON)"
+        SCUBAGOGGLES = "scubagoggles", "ScubaGoggles, for Google Workspace (JSON)"
 
     organization = models.ForeignKey(
         Organization, on_delete=models.CASCADE, related_name="import_batches"
@@ -54,7 +56,7 @@ class ImportBatch(models.Model):
 
 # Sources that are cloud accounts (ADR 0014): what they report is confirmed by the account's own
 # API, not by a scope, and is never tested or looked up.
-CLOUD_SOURCES = frozenset({"aws"})
+CLOUD_SOURCES = frozenset({"aws", "azure", "gcp"})
 
 
 class Asset(models.Model):

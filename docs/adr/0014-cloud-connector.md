@@ -1,6 +1,7 @@
 # ADR 0014: A read-only cloud connector, AWS first
 
 - **Status:** accepted
+- **Extended by:** [ADR 0026](0026-files-of-other-tools.md), for Azure and Google Cloud
 - **Date:** 2026-12-05
 
 ## Context

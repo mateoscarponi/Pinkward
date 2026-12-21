@@ -249,7 +249,7 @@ changes:
     name: A cloud storage bucket is open to the internet
     summary: >
       A connected cloud account reports a storage bucket that anyone on the internet can use,
-      through its bucket policy or its access control list, and no Block Public Access setting
+      through its policy or its access control list, and no setting against public access
       stops it. Anyone who guesses or finds its name can list and download its files. One
       finding per bucket (ADR 0014).
     exploitation: {level: active, evidence: [R13.1, R13.5]}
@@ -267,13 +267,13 @@ changes:
         detail: "{fix}"
       - title: Turn on Block Public Access for the whole account
         detail: >
-          In the S3 console, turn on all four Block Public Access settings for the account, so a
-          new bucket cannot be opened by mistake. Buckets that must stay public then need a
-          separate account.
+          On AWS, turn on all four Block Public Access settings for the account in the S3 console.
+          On Google Cloud, enforce public access prevention for the project. A new bucket then
+          cannot be opened by mistake. Buckets that must stay public need a separate account.
       - title: Check who downloaded its files
         detail: >
-          If the bucket held anything private, look at its access logs (server access logging or
-          CloudTrail data events) for downloads from addresses you do not know, and treat the
+          If the bucket held anything private, look at its access logs (on AWS, server access
+          logging or CloudTrail data events; on Google Cloud, data access logs) for downloads from addresses you do not know, and treat the
           files as leaked if you find any.
     references:
       - title: "Amazon S3: Blocking public access to your Amazon S3 storage"
@@ -286,8 +286,8 @@ changes:
   cloud-firewall-open:
     name: A cloud firewall opens a sensitive port to everyone
     summary: >
-      A connected cloud account reports a running machine with a public address whose security
-      group (the machine's firewall in the cloud) lets anyone on the internet reach a sensitive
+      A connected cloud account reports a machine with a public address whose firewall in the
+      cloud (a security group or a firewall rule) lets anyone on the internet reach a sensitive
       port: remote administration, a database, file sharing, mail or an industrial protocol.
       One finding per public address (ADR 0014).
     exploitation: {level: public, evidence: [R13.2, R13.5]}
@@ -301,8 +301,9 @@ changes:
       - title: Allow only the addresses that need them
         detail: >
           If people or partners need these ports, add inbound rules for their own addresses only,
-          or reach the machine through a VPN or AWS Systems Manager Session Manager instead of
-          opening remote administration to the internet.
+          or reach the machine through a VPN or your provider's own way in (Session Manager on AWS,
+          Bastion on Azure, Identity-Aware Proxy on Google Cloud) instead of opening remote
+          administration to the internet.
       - title: Check the machine for unknown sign-ins
         detail: >
           While the ports were open, anyone could try passwords on {name}. Look at its sign-in

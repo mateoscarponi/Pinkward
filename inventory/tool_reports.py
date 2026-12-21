@@ -21,6 +21,8 @@ from .scanners import ToolRow
 NAMES = {
     ImportBatch.Source.NUCLEI: "nuclei",
     ImportBatch.Source.PROWLER: "Prowler",
+    ImportBatch.Source.SCUBAGEAR: "ScubaGear",
+    ImportBatch.Source.SCUBAGOGGLES: "ScubaGoggles",
 }
 SERIOUS = frozenset({"critical", "high"})
 
@@ -32,12 +34,12 @@ def finding_key(source: str, key: str) -> str:
 
 
 def connected(organization) -> dict[str, CloudAccount]:
-    """The cloud accounts whose results are accepted: the ones that proved to be yours."""
+    """The cloud accounts whose results are accepted: the ones that passed their test, and the
+    ones an administrator declared to be yours."""
+    accounts = CloudAccount.objects.filter(organization=organization, enabled=True)
     return {
         f"{account.provider}:{account.account_id}": account
-        for account in CloudAccount.objects.filter(
-            organization=organization, enabled=True, verified_at__isnull=False
-        )
+        for account in accounts.exclude(verified_at=None, access__in=("role", "keys"))
     }
 
 

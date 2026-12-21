@@ -1,4 +1,5 @@
-"""Reads the files of scanners the owner ran (ADR 0026, research R41): nuclei, nmap, Prowler.
+"""Reads the files of scanners the owner ran (ADR 0026, research R41): nuclei, nmap, Prowler and
+CISA's ScubaGear and ScubaGoggles.
 
 Everything in them is untrusted and much of it is dangerous to keep: requests, answers, commands
 and the settings of a cloud account may hold passwords. So nothing is copied by default; each
@@ -13,6 +14,8 @@ import re
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
+from functools import partial
+from html import unescape
 from urllib.parse import urlsplit
 from xml.etree.ElementTree import Element, ParseError
 
@@ -296,4 +299,57 @@ def parse_prowler(stream: io.TextIOBase) -> Iterator[ToolRow | Information | Row
         yield entry.row(account, check)
 
 
-PARSERS = {"nuclei": parse_nuclei, "nmap": parse_nmap, "prowler": parse_prowler}
+# --- ScubaGear and ScubaGoggles ---------------------------------------------------------------
+
+
+def _tenant_domains(data: dict) -> list[str]:
+    """The mail domains of the tenant, to find the one that is verified here."""
+    raw = record_of(data.get("Raw"))
+    names = [record_of(data["MetaData"]).get("DomainName")]
+    names += [record_of(item).get("domain") for item in listed(raw.get("spf_records"))]
+    names += [name for name in listed(raw.get("domains")) if isinstance(name, str)]
+    return sorted({clean_text(name, 253).lower() for name in names if name})
+
+
+def _scuba(stream: io.TextIOBase, tool: str, suite: str) -> Iterator[ToolRow | Information]:
+    """The settings of a tenant against CISA's baselines, one row per rule (R43.8). What the
+    settings are (``Raw``) holds people's names and addresses, so only the domains are read."""
+    data = record_of(read_json(stream.read()))
+    meta = record_of(data.get("MetaData"))
+    if meta.get("Tool") != tool or not isinstance(data.get("Results"), dict):
+        raise ImportFormatError(f"This is not a {tool} report. Upload its ScubaResults JSON file.")
+    names = tuple(_tenant_domains(data))
+    try:
+        when = parse_time(meta.get("TimestampZulu"))
+    except ValueError:
+        raise ImportFormatError("The report does not say when it was made.") from None
+    groups = [record_of(group) for product in data["Results"].values() for group in listed(product)]
+    controls = [record_of(item) for group in groups for item in listed(group.get("Controls"))]
+    for number, control in enumerate(controls, start=1):
+        if control.get("Result") not in ("Pass", "Fail", "Warning"):
+            yield Information()  # not checked, left out by its owner, or for a person to look at
+            continue
+        try:
+            check = _check_id(control.get("Control ID"))
+        except ValueError as exc:
+            yield RowError(number, str(exc))
+            continue
+        # The text of the rule comes with the marks of a web page behind it.
+        rule = clean_text(unescape(str(control.get("Requirement") or "").partition("<")[0]), 180)
+        yield ToolRow(
+            key=check,
+            title=f"Not met: {rule or check}",
+            names=names,
+            where=suite,
+            observed_at=when,
+            present=control["Result"] != "Pass",
+        )
+
+
+PARSERS = {
+    "nuclei": parse_nuclei,
+    "nmap": parse_nmap,
+    "prowler": parse_prowler,
+    "scubagear": partial(_scuba, tool="ScubaGear", suite="Microsoft 365"),
+    "scubagoggles": partial(_scuba, tool="ScubaGoggles", suite="Google Workspace"),
+}

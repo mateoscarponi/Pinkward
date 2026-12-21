@@ -13,16 +13,22 @@ class CloudAccount(models.Model):
 
     class Provider(models.TextChoices):
         AWS = "aws", "Amazon Web Services (AWS)"
+        AZURE = "azure", "Microsoft Azure"
+        GOOGLE = "gcp", "Google Cloud"
 
     class Access(models.TextChoices):
         ROLE = "role", "A read-only role that the platform assumes"
         KEYS = "keys", "The platform's own keys, which belong to this account"
+        FILE = "file", "Lists that its owner uploads (ADR 0026)"
 
     organization = models.ForeignKey(
         Organization, on_delete=models.CASCADE, related_name="cloud_accounts"
     )
     provider = models.CharField(max_length=8, choices=Provider.choices, default=Provider.AWS)
-    account_id = models.CharField(max_length=12, help_text="The 12-digit AWS account number.")
+    account_id = models.CharField(
+        max_length=64,
+        help_text="The 12-digit AWS account number, the Azure subscription or the Google project.",
+    )
     label = models.CharField(max_length=80, blank=True)
     access = models.CharField(max_length=4, choices=Access.choices, default=Access.ROLE)
     role_arn = models.CharField(max_length=600, blank=True)
@@ -71,6 +77,7 @@ class CloudCheck(models.Model):
         SCHEDULE = "schedule", "Daily check"
         MANUAL = "manual", "Started by a person"
         TRAINING = "training", "Training data"
+        UPLOAD = "upload", "Uploaded lists"
 
     class Status(models.TextChoices):
         RUNNING = "running", "Running"

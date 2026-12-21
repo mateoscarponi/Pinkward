@@ -328,3 +328,52 @@ def test_the_page_takes_the_file_and_shows_where_a_finding_came_from(client, mem
     assert "Reported by a tool" in page
     assert response["Location"] in page
     assert "Retest this finding" not in page
+
+
+def scuba(result="Fail", domain="example.com", day=1, tool="ScubaGear", **changes):
+    """The parts of a ScubaResults file that matter, and some that must not be kept."""
+    control = {
+        "Control ID": "MS.AAD.1.1v1",
+        "Requirement": "Legacy sign-in SHALL be blocked &amp; logged.<div>Automated</div>",
+        "Result": result,
+        "Criticality": "Shall",
+        "Details": SECRET,
+        **changes,
+    }
+    odd = [{"Control ID": "MS.AAD.2.1v1", "Result": "N/A"}, {"Result": "Fail"}, None]
+    return json.dumps(
+        {
+            "MetaData": {
+                "Tool": tool,
+                "DomainName": "example.onmicrosoft.com",
+                "DisplayName": SECRET,
+                "TimestampZulu": f"2026-12-{day:02}T10:00:00Z",
+            },
+            "Results": {"AAD": [{"GroupName": "x", "Controls": [control, *odd]}]},
+            "Raw": {"spf_records": [{"domain": domain}], "users": [SECRET]},
+        }
+    )
+
+
+@pytest.mark.parametrize(
+    ("source", "tool"), [("scubagear", "ScubaGear"), ("scubagoggles", "ScubaGoggles")]
+)
+def test_a_tenant_counts_only_with_a_verified_domain(org, source, tool):
+    batch = load(org, source, scuba(tool=tool))
+    assert (batch.findings_opened, batch.rows_information, batch.rows_invalid) == (1, 2, 1)
+    finding = Finding.objects.get()
+    assert finding.asset.identifier == "example.com"
+    assert finding.title == "Not met: Legacy sign-in SHALL be blocked & logged."
+    assert f"{tool} reported" in finding.change["text"]
+    assert SECRET not in everything_stored()
+    load(org, source, scuba("Pass", tool=tool, day=2))
+    finding.refresh_from_db()
+    assert finding.status == Finding.Status.RESOLVED
+    stranger = load(org, source, scuba(domain="example.net", tool=tool, day=3))
+    assert stranger.rows_out_of_scope == 1
+    assert "example.net" not in everything_stored()
+
+
+def test_a_report_of_the_other_tool_is_refused(org):
+    with pytest.raises(ImportFormatError, match="ScubaGoggles"):
+        load(org, "scubagoggles", scuba())

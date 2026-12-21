@@ -70,6 +70,11 @@ decision record where there is one; [`design.md`](design.md) describes the archi
 - **Follows keys left in your code.** Run gitleaks, a free program, on your computer and upload its
   report. You see where each key is and how to change it at its provider, first of all, and clean
   the code after. The key itself is never kept, shown or tried, not even a part of it.
+- **Looks at Azure and Google Cloud without a key.** You run a few read-only commands of the
+  provider and upload what they print. You see the public addresses nobody listed, the doors open to
+  everyone once all the rules are applied, and what cannot be known from the lists. The reports of
+  ScubaGear and ScubaGoggles, CISA's free checks of Microsoft 365 and Google Workspace, can be
+  uploaded too.
 - **Turns exposure data into a plan.** It imports the reports that ethical scanning projects
   already send to network owners (for example Shadowserver), or your own inventory. Findings are
   matched against the Known Exploited Vulnerabilities catalog of CISA (the US Cybersecurity and

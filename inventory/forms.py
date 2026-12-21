@@ -8,6 +8,8 @@ UPLOADED = (
     ImportBatch.Source.NMAP,
     ImportBatch.Source.NUCLEI,
     ImportBatch.Source.PROWLER,
+    ImportBatch.Source.SCUBAGEAR,
+    ImportBatch.Source.SCUBAGOGGLES,
 )
 
 

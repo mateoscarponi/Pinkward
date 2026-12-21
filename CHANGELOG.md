@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added (Azure, Google Cloud and office suites)
+
+- *Cloud accounts* now takes Azure subscriptions and Google Cloud projects from lists that you make
+  with the provider's own read-only commands (ADR 0026). No key and no connection. It shows public
+  addresses that are not in the inventory, doors open to everyone after all the rules are applied,
+  and Google Cloud buckets open to the internet. What the lists do not say is *not known*, and what a
+  newer list closes is not called verified.
+- *Upload data* reads the reports of ScubaGear (Microsoft 365) and ScubaGoggles (Google Workspace).
+  Only the rules and whether they are met are kept, on a domain you verified.
+
 ### Added (keys left in code)
 
 - *Keys left in code*: upload the report of gitleaks, in JSON or SARIF, and follow each key until it

@@ -54,6 +54,12 @@ class Machine:
     state: str
     addresses: tuple[str, ...]  # public IPv4 and IPv6 addresses
     groups: tuple[str, ...]  # firewall group ids
+    rules_known: bool = True  # False: something that decides what is open could not be read
+
+    @property
+    def may_answer(self) -> bool:
+        """Running, or nobody told us."""
+        return self.state in ("running", "unknown")
 
 
 @dataclass(frozen=True)
@@ -138,7 +144,8 @@ class Snapshot:
     ai_alerts: list[str] = field(default_factory=list)  # budgets that cover AI and send an alert
     ai_logging: dict[str, bool] = field(default_factory=dict)  # by region
     calls: list[Call] = field(default_factory=list)
-    # (service, region) pairs read without an error; ("s3", "") is the list of buckets.
+    # (service, region) pairs read without an error; ("s3", "") is the list of buckets, and "*"
+    # every region at once.
     complete: set[tuple[str, str]] = field(default_factory=set)
     truncated: list[str] = field(default_factory=list)
 
@@ -147,7 +154,13 @@ class Snapshot:
         return [call for call in self.calls if call.error]
 
     def read(self, service: str, region: str) -> bool:
-        return (service, region) in self.complete
+        return not self.complete.isdisjoint({(service, region), (service, "*")})
+
+    def storage_id(self, storage: Storage) -> str:
+        """The bucket's address, which names its asset."""
+        if self.provider == "azure":
+            return f"https://{storage.name}.blob.core.windows.net"
+        return f"{'gs' if self.provider == 'gcp' else 's3'}://{storage.name}"
 
     def as_dict(self) -> dict[str, Any]:
         data = asdict(self)

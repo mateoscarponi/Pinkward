@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}{{ account }} · Cloud accounts · {{ organization.name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'cloud:overview' organization.slug %}">Cloud accounts</a></p>
+    <h1>{{ account.label|default:kind }}</h1>
+    <p class="sub">{{ kind }} <code>{{ account.account_id }}</code>, read from the lists you upload. We have no key to it and never connect to it.</p>
+  </div>
+</header>
+
+{% if latest %}
+<ul class="cards" aria-label="What the last lists show">
+  <li class="tile tone-{% if latest.counts.open_addresses %}red{% else %}gray{% endif %}"><span class="tile-label">Addresses with a door open to everyone</span><span class="stat">{{ latest.counts.open_addresses|default:0 }}<small> of {{ latest.counts.addresses|default:0 }}</small></span><span class="tile-foot">remote administration, databases and similar</span></li>
+  <li class="tile tone-{% if unlisted %}amber{% else %}gray{% endif %}"><span class="tile-label">Not in your inventory</span><span class="stat">{{ unlisted }}</span><span class="tile-foot">public addresses nobody told us about</span></li>
+  <li class="tile tone-{% if latest.counts.public_buckets %}red{% else %}gray{% endif %}"><span class="tile-label">Storage open to the internet</span><span class="stat">{{ latest.counts.public_buckets|default:0 }}<small> of {{ latest.counts.buckets|default:0 }}</small></span><span class="tile-foot">{% if latest.counts.unknown_buckets %}{{ latest.counts.unknown_buckets }} not known{% else %}storage in the lists{% endif %}</span></li>
+</ul>
+<p class="section-note">From the lists uploaded on {{ latest.started_at|date:"Y-m-d H:i" }} UTC. What changed after that is not known.</p>
+{% else %}
+  <div class="empty"><p>No list yet, so what this account shows to the internet is <b>not known</b>. The commands are below.</p></div>
+{% endif %}
+
+{% if findings %}
+<h2>Problems found in this account</h2>
+<div class="table-wrap">
+  <table>
+    <caption class="visually-hidden">Open findings from this account</caption>
+    <thead><tr><th scope="col">Priority</th><th scope="col">Problem</th><th scope="col">Where</th></tr></thead>
+    <tbody>
+      {% for finding in findings %}
+        <tr>
+          <td><span class="badge badge-{{ finding.priority }}">{{ finding.get_priority_display }}</span></td>
+          <td><a class="row-link" href="{% url 'remediation:detail' organization.slug finding.pk %}">{{ finding.title }}</a></td>
+          <td class="small"><code>{{ finding.asset.identifier }}</code></td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+{% if snapshot %}
+<h2>Public addresses</h2>
+{% if addresses %}
+  {% if unlisted %}<p class="section-note">An address that is not in your inventory is one we do not watch. If it is yours, <a href="{% url 'scopes:list' organization.slug %}">prove it</a>, so that we can. If nobody knows what it is for, find out who created it.</p>{% endif %}
+  <div class="table-wrap">
+    <table>
+      <caption class="visually-hidden">Public addresses of the account</caption>
+      <thead><tr><th scope="col">Address</th><th scope="col">Used by</th><th scope="col">In your inventory?</th><th scope="col">Open to everyone?</th></tr></thead>
+      <tbody>
+        {% for row in addresses|slice:":500" %}
+          <tr>
+            <th scope="row"><code>{{ row.ip }}</code><br><span class="muted small">{{ row.region }}</span></th>
+            <td>{{ row.holder|default:"Nothing" }}</td>
+            <td>{% if row.listed %}<span class="badge badge-ok">Yes</span>{% else %}<span class="badge badge-warn">No</span>{% endif %}</td>
+            <td class="small">{% if row.state == "open" %}<span class="badge badge-{% if row.critical %}fail{% else %}warn{% endif %}">Yes</span> {{ row.ports|slice:":6"|join:", " }}{% if row.ports|length > 6 %} and more{% endif %}{% elif row.state == "closed" %}<span class="badge badge-ok">No sensitive door</span>{% elif row.state == "off" %}<span class="badge badge-neutral">The machine is off</span>{% elif row.state == "free" %}<span class="badge badge-neutral">Nobody uses it</span>{% else %}<span class="badge badge-neutral">Not known</span>{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if addresses|length > 500 %}<p class="section-note">Showing 500 of {{ addresses|length }}.</p>{% endif %}
+{% else %}
+  <div class="empty"><p>No public address in the lists you uploaded.</p></div>
+{% endif %}
+
+{% if snapshot.storage %}
+<h2>Storage</h2>
+<div class="table-wrap">
+  <table>
+    <caption class="visually-hidden">Storage of the account</caption>
+    <thead><tr><th scope="col">Name</th><th scope="col">Open to the internet?</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      {% for bucket in snapshot.storage|slice:":500" %}
+        <tr>
+          <th scope="row"><code>{{ bucket.name }}</code><br><span class="muted small">{{ bucket.region }}</span></th>
+          <td>{% if not bucket.complete %}<span class="badge badge-neutral">Not known</span>{% elif bucket.write %}<span class="badge badge-fail">Yes, anyone can write</span>{% elif bucket.public %}<span class="badge badge-warn">Yes, anyone can read</span>{% else %}<span class="badge badge-ok">No</span>{% endif %}</td>
+          <td class="small">{% for reason in bucket.reasons %}{{ reason }} {% endfor %}{% for reason in bucket.blocked %}{{ reason }} {% endfor %}{% if not bucket.complete %}{% if account.provider == "azure" %}This storage account allows public containers, and the list does not say if it has one. If you publish no files from it, turn off “Allow Blob anonymous access” in its configuration.{% else %}Each file in it may have its own permissions, or a list is missing. Turn on uniform access and upload all the lists.{% endif %}{% endif %}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if snapshot.storage|length > 500 %}<p class="section-note">Showing 500 of {{ snapshot.storage|length }}.</p>{% endif %}
+{% endif %}
+
+{% if idle_groups %}
+<h2>Firewalls that nothing uses yet</h2>
+<p class="section-note">They open doors to everyone. Whatever starts to use one is open at once: delete them, or close their rules.</p>
+<ul>{% for group in idle_groups %}<li><b>{{ group.name }}</b> <span class="muted small">{{ group.region }}</span>: {{ group.ports }}</li>{% endfor %}</ul>
+{% endif %}
+{% endif %}
+
+<section class="card" aria-labelledby="upload-title">
+  <h2 id="upload-title">Upload the lists</h2>
+  <ol>
+    <li>Open <a href="{{ shell_url }}" rel="noreferrer noopener" target="_blank">{{ shell_name }}</a>, or a terminal with the provider's program. Sign in as somebody who may see the whole account: what that person cannot see is not in the lists.</li>
+    <li>Run each command. They only read, and each one writes a file.</li>
+    <li>Upload all the files together. Then delete them.</li>
+  </ol>
+  <form method="post" enctype="multipart/form-data" action="{% url 'cloud:upload' organization.slug account.pk %}">
+    {% csrf_token %}
+    {% for list in lists %}
+      <p><label for="id_{{ list.id }}">{{ list.label }}</label></p>
+      <pre id="command-{{ list.id }}"><code>{{ list.command }}</code></pre>
+      {% if can_check %}<p><input type="file" name="{{ list.id }}" id="id_{{ list.id }}" aria-describedby="command-{{ list.id }}"></p>{% endif %}
+    {% endfor %}
+    {% if can_check %}<p class="helptext">Up to {{ max_megabytes }} MB each. Without one of them we can say less, and we do not close any problem that it covers.</p>
+    <button type="submit">Read the lists</button>{% endif %}
+  </form>
+</section>
+
+<details class="explain">
+  <summary>What the lists do not show</summary>
+  <ul>
+    {% if account.provider == "azure" %}
+      <li>Rules that a network manager sets above the firewalls of the subscription. They may close, or open, more than you see here.</li>
+      <li>What load balancers, gateways, web apps, scale sets and databases show to the internet. Their addresses are in the table when the list has them, as not known.</li>
+      <li>If a machine is on now.</li>
+    {% else %}
+      <li>Firewall policies of the organization, a folder or a network. They may close, or open, more than you see here.</li>
+      <li>What load balancers, clusters, web apps and databases show to the internet. Their addresses are in the table when the list has them, as not known.</li>
+    {% endif %}
+    <li>Whether the lists are complete or true: we believe the person who uploads them. That is why a problem that closes here is never called <i>verified fixed</i>.</li>
+  </ul>
+  {% if latest %}<p class="small">In the last upload: {% for call in snapshot.calls %}{{ call.service }}: {% if call.error %}<b>not uploaded</b>{% else %}{{ call.count }}{% endif %}{% if not forloop.last %}; {% endif %}{% endfor %}.</p>{% endif %}
+</details>
+
+{% if can_admin %}
+<section aria-labelledby="remove-title">
+  <h2 id="remove-title">Remove the account</h2>
+  <form method="post" action="{% url 'cloud:remove' organization.slug account.pk %}" class="card form-card">
+    {% csrf_token %}
+    <p class="small">What it reported is no longer shown and its lists are deleted. The activity record keeps what happened.</p>
+    <button type="submit" class="danger">Remove</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

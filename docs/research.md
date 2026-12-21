@@ -766,6 +766,30 @@ Checked on 2026-12-20 against the source code of the tool and the pages of each 
 - `D42.5` First changed at the provider, then cleaned from the code. One that a newer report no longer lists is not closed: deleting the line does not stop who copied it.
 - `D42.6` It stays on its own page. A repository has no proof of ownership here, so it does not mix with the findings about verified assets.
 
+## 43. Azure, Google Cloud and office suites, from files
+
+Checked on 2026-12-20 against the documentation of each provider and tool.
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R43.1 | Azure CLI: [public addresses](https://learn.microsoft.com/en-us/cli/azure/network/public-ip), [network cards](https://learn.microsoft.com/en-us/cli/azure/network/nic), [firewalls](https://learn.microsoft.com/en-us/cli/azure/network/nsg), [storage accounts](https://learn.microsoft.com/en-us/cli/azure/storage/account) | Microsoft | read 2026-12-20 | V | The four `list` commands, and `--subscription` and `--output json`. |
+| R43.2 | [Network security groups](https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview) | Microsoft | read 2026-12-20 | V | The lowest priority number decides and the reading stops there; what no rule allows is blocked; the group of the subnet and the one of the network card must both allow. |
+| R43.3 | [Public IP addresses](https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/public-ip-addresses) | Microsoft | read 2026-12-20 | V | A Standard address is closed until a group allows traffic; Basic addresses were retired on 2025-09-30. |
+| R43.4 | [Prevent anonymous access to blobs](https://learn.microsoft.com/en-us/azure/storage/blobs/anonymous-read-access-prevent) | Microsoft | read 2026-12-20 | V | `allowBlobPublicAccess` true, or not set, lets a container be public; it does not say that one is. |
+| R43.5 | gcloud: [machines](https://docs.cloud.google.com/sdk/gcloud/reference/compute/instances/list), [firewall rules](https://docs.cloud.google.com/sdk/gcloud/reference/compute/firewall-rules/list), [addresses](https://docs.cloud.google.com/sdk/gcloud/reference/compute/addresses/list), [buckets](https://docs.cloud.google.com/sdk/gcloud/reference/storage/buckets/list), [permissions](https://docs.cloud.google.com/sdk/gcloud/reference/asset/search-all-iam-policies) | Google | read 2026-12-20 | V | The commands, `--format` to choose fields, and `--raw` for the API's own names of a bucket's fields. |
+| R43.6 | [VPC firewall rules](https://docs.cloud.google.com/firewall/docs/firewalls) | Google | read 2026-12-20 | V | The lowest number decides, and at the same number a block wins; targets by tag or service account; policies of the organization are read apart. |
+| R43.7 | [Public access prevention](https://docs.cloud.google.com/storage/docs/using-public-access-prevention) and [uniform access](https://docs.cloud.google.com/storage/docs/using-uniform-bucket-level-access) | Google | read 2026-12-20 | V | Prevention stops any public permission; without uniform access each file can have its own. |
+| R43.8 | [ScubaGear 2.0.0](https://github.com/cisagov/ScubaGear/tree/v2.0.0) with its sample report, and the [output schema](https://github.com/cisagov/ScubaGoggles/blob/v1.1.0/docs/misc/tooloutputschema.md) of ScubaGoggles 1.1.0 | CISA | read 2026-12-20 | V | The documented fields of each rule and its result; the raw settings in the same file hold people's data; the domains of the tenant are listed there. |
+
+**Design decisions.**
+- `D43.1` The owner runs the provider's own read-only commands and uploads what they print ([ADR 0026](adr/0026-files-of-other-tools.md)). No application is registered and no key is kept.
+- `D43.2` An administrator declares the account and says it belongs to the organization, and that is audited. Entries of another account are left out and counted, and then nothing closes.
+- `D43.3` What is open is computed: the rules in the provider's order, the blocks, and in Azure the two groups in line. In doubt a rule opens and a block does not close.
+- `D43.4` A list that was not uploaded, a network shared by another project, a load balancer or an Azure storage account that allows public containers is *not known*, never fine.
+- `D43.5` The command for Google's machines picks its fields, because the whole answer holds start-up scripts, where keys are common.
+- `D43.6` What a newer list no longer shows is closed, but not as verified: a list is somebody's word.
+- `D43.7` From ScubaGear and ScubaGoggles we keep the rule and whether it is met, on a verified domain of the tenant. CISA's *Shall* and *Should* are not a severity, so none is shown.
+
 ---
 
 ## Glossary

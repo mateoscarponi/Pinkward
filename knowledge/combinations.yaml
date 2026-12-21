@@ -149,7 +149,7 @@ rules:
       - {fingerprint: [change:cloud-firewall-open], critical_port: true}
     raise: {to: urgent}
     explanation: >
-      A security group lets anyone on the internet reach remote administration, a database or an
+      A cloud firewall lets anyone on the internet reach remote administration, a database or an
       industrial protocol on {host}: the ports attackers scan for and try passwords on first.
     evidence: [R13.2, R13.5]
 

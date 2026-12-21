@@ -20,6 +20,8 @@ when a deadline or an acceptance runs out.
 * A retest of a network service runs through the egress guard at the next moment the scope's
   rules of engagement allow; a finding opened by surface monitoring is checked again by the next
   monitoring run. Every step is written to the audit log.
+* A fix proven by a retest is tested once more 30 days later, under the same rules
+  (``remediation.history``).
 """
 
 from __future__ import annotations
@@ -35,7 +37,7 @@ from core.audit import record
 from inventory.models import visible
 from knowledge.changes import is_recorded
 
-from . import combinations, sla
+from . import combinations, history, sla
 from .models import Finding, ResponseTargets, RiskAcceptance
 
 logger = logging.getLogger(__name__)
@@ -409,6 +411,7 @@ def enforce(now=None) -> dict[str, int]:
     summary = {"expired": expire_acceptances(now), "overdue": enforce_deadlines(now)}
     try:
         summary.update(run_due_retests(now))
+        summary.update(history.run_due_rechecks(now))
     except Exception:  # a retest failure must not undo the state changes above
         logger.exception("Scheduled retests failed")
     return summary

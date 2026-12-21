@@ -19,7 +19,7 @@ from django.utils import timezone
 
 from knowledge.registry import get_knowledge_base
 from notices.models import Notice
-from remediation.models import Finding
+from remediation.models import Finding, Fix
 
 DAY = 86_400
 
@@ -40,6 +40,51 @@ def _rate_within(findings: list[Finding], days: int, now) -> float | None:
         and _days(f.resolved_at - f.first_seen) <= days
     ]
     return round(len(fixed) / len(eligible), 3)
+
+
+def _time_to_fix(findings, first_fix: dict[int, datetime], accepted: dict[int, datetime], now):
+    """Share fixed by day N, counting the problems still open (Kaplan-Meier, R32.3).
+
+    A median of the closed ones alone looks good when the hard ones stay open. Here a problem that
+    is still open, or whose risk was accepted, counts for as long as it was watched and no more.
+    """
+    lives = []
+    for finding in findings:
+        end = first_fix.get(finding.pk)
+        until = end or accepted.get(finding.pk) or now
+        lives.append((max(_days(until - finding.first_seen), 0.0), end is not None))
+    remaining, open_share, steps = len(lives), 1.0, []
+    for day in sorted({days for days, _ in lives}):
+        fixed = sum(1 for days, done in lives if days == day and done)
+        if fixed:
+            open_share *= 1 - fixed / remaining
+            steps.append((day, open_share))
+        remaining -= sum(1 for days, _ in lives if days == day)
+    longest = max((days for days, _ in lives), default=0)
+
+    def fixed_by(limit):
+        if longest < limit and open_share > 0:
+            return None  # nothing has been watched for that long
+        return round(1 - min([1.0, *(share for day, share in steps if day <= limit)]), 3)
+
+    half = next((day for day, share in steps if share <= 0.5), None)
+    return {
+        "half_fixed_in_days": round(half, 1) if half is not None else None,
+        "fixed_by": {str(limit): fixed_by(limit) for limit in (7, 30, 90)},
+    }
+
+
+def _durability(fixes: list[Fix], now) -> dict:
+    """Of the proven fixes at least 90 days old, how many came back within those 90 days."""
+    window = timedelta(days=90)
+    old = [fix for fix in fixes if fix.proven and fix.fixed_at <= now - window]
+    return {
+        "judged": len(old),
+        "came_back": sum(
+            1 for fix in old if fix.came_back_at and fix.came_back_at - fix.fixed_at <= window
+        ),
+        "tested_again": sum(1 for fix in fixes if fix.rechecked_at),
+    }
 
 
 def _hours_since_listed(finding) -> float | None:
@@ -85,6 +130,12 @@ def organization_summary(organization) -> dict:
         if acceptance.decided_by_id and (known is None or acceptance.decided_at < known.decided_at):
             first_acceptance[acceptance.finding_id] = acceptance
     tta = [_days(a.decided_at - a.finding.first_seen) for a in first_acceptance.values()]
+    fixes = list(Fix.objects.filter(finding__in=findings))
+    first_fix: dict[int, datetime] = {}
+    for fix in fixes:  # oldest first
+        first_fix.setdefault(fix.finding_id, fix.fixed_at)
+    accepted_at = {pk: a.decided_at for pk, a in first_acceptance.items()}
+    month = now - timedelta(days=30)
     by_priority = defaultdict(int)
     for finding in findings:
         if finding.status in Finding.ACTIVE_STATUSES:
@@ -123,6 +174,12 @@ def organization_summary(organization) -> dict:
         "median_days_to_accept": round(median(tta), 1) if tta else None,
         "remediated_within_30_days": _rate_within(findings, 30, now),
         "remediated_within_90_days": _rate_within(findings, 90, now),
+        "time_to_fix": _time_to_fix(findings, first_fix, accepted_at, now),
+        "durability": _durability(fixes, now),
+        "last_30_days": {
+            "found": sum(1 for f in findings if f.first_seen >= month),
+            "fixed": sum(1 for fix in fixes if fix.fixed_at >= month),
+        },
         "notice_channels": channels,
     }
 

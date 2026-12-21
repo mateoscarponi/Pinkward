@@ -28,6 +28,9 @@ All notable changes to this project are documented here. The format follows
 - Deadlines can follow the full table of CISA's BOD 26-04, or a rule of 24, 48 or 72 hours for what
   is open to the internet and already attacked. Where CISA asks to look for an intrusion before
   patching, the finding says so first and keeps the answer.
+- Fixes that last: a fix proven by a retest is tested once more after 30 days, each fix keeps its
+  dates, and *Numbers over time* says how many came back and how long problems stay open, counting
+  the ones still open.
 - Reports from outside: the `security.txt` file and policy to publish, written for the domains you
   proved, and a record of what strangers report with the day an answer is due. The check of that
   file follows redirects inside the same site and notices dates too far away.

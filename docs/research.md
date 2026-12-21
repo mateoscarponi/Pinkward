@@ -597,6 +597,21 @@ Checked on 2026-12-20 against the publishers' pages.
 - `D29.2` The record is written by hand. There is no public form, no attachment, no link is opened and the assistant never reads a report: its words are chosen by a stranger.
 - `D29.3` A report never makes a problem *verified fixed*. Only a new test does.
 
+## 32. Fixes that last
+
+Checked on 2026-12-20 against the publishers' pages.
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R32.1 | [A Large-Scale Empirical Study of Security Patches](https://faculty.cc.gatech.edu/~frankli/papers/li-ccs2017.pdf) | Li and Paxson, ACM CCS | 2017 | V | In open-source code, about 7 % of security fixes were incomplete and about 5 % broke something. They are code patches, not an owner's repairs. |
+| R32.2 | [ED 25-03](https://www.cisa.gov/news-events/directives/ed-25-03-identify-and-mitigate-potential-compromise-cisco-devices) | CISA | note of 2025-11-12 | V | Some agencies reported devices as patched that still ran a vulnerable version. |
+| R32.3 | [Why your MTTR is probably bogus](https://www.cyentia.com/why-your-mttr-is-probably-bogus/) | Cyentia Institute | 2023-06-05 | V | An average of the closed problems hides the open ones; survival analysis counts both. |
+
+**Design decisions.**
+- `D32.1` A fix proven by a retest is tested once more after 30 days, under the same signed rules, hours and limits. Without a clear answer it is tried for a week and then left as *not tested again*, never as *still fixed*. Monitoring and cloud checks already look every day.
+- `D32.2` Each fix keeps its own row, so a second one does not erase the first. Fixes made before this change have no earlier history to recover.
+- `D32.3` *Came back within 90 days* counts only proven fixes that are at least 90 days old. The figures are about problems and organizations, never about people.
+
 ---
 
 ## Glossary

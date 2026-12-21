@@ -18,6 +18,22 @@
   <li class="tile tone-blue"><span class="tile-label">Fixed within 30 / 90 days</span><span class="stat">{% if summary.remediated_within_30_days is not None %}{% widthratio summary.remediated_within_30_days 1 100 %}%{% else %}—{% endif %}<small> / {% if summary.remediated_within_90_days is not None %}{% widthratio summary.remediated_within_90_days 1 100 %}%{% else %}—{% endif %}</small></span><span class="tile-foot">Accepted risks count as not fixed</span></li>
 </ul>
 
+<section aria-labelledby="lasting">
+  <h2 id="lasting">Do the fixes last?</h2>
+  <p class="section-note">Some problems come back: a restored backup, a new server built like the old one, a patch that did not hold. A fix that a test proved is tested once more after a month.</p>
+  <div class="table-wrap">
+    <table>
+      <tbody>
+        <tr><th scope="row">Fixed in 7, 30 and 90 days</th><td>{% for days, share in summary.time_to_fix.fixed_by.items %}{% if share is not None %}{% widthratio share 1 100 %}%{% else %}not known yet{% endif %}{% if not forloop.last %} · {% endif %}{% endfor %}<br><span class="muted small">Counts the problems still open too, so it does not look better than it is</span></td></tr>
+        <tr><th scope="row">Half of the problems are fixed in</th><td>{% if summary.time_to_fix.half_fixed_in_days is not None %}{{ summary.time_to_fix.half_fixed_in_days }} days{% else %}Less than half have been fixed{% endif %}</td></tr>
+        <tr><th scope="row">Came back within 90 days</th><td>{% if summary.durability.judged %}{{ summary.durability.came_back }} of {{ summary.durability.judged }} proven fixes{% else %}No proven fix is 90 days old yet{% endif %}</td></tr>
+        <tr><th scope="row">Tested again and still fixed</th><td>{{ summary.durability.tested_again }}</td></tr>
+        <tr><th scope="row">In the last 30 days</th><td>{{ summary.last_30_days.found }} found, {{ summary.last_30_days.fixed }} fixed</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
 <div class="grid-2">
   <section>
     <div class="panel-head"><h2>Problems to fix, by urgency</h2></div>

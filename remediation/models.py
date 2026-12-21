@@ -87,6 +87,13 @@ class Finding(models.Model):
     def __str__(self) -> str:
         return f"{self.title} on {self.asset}"
 
+    def save(self, *args, update_fields=None, **kwargs):
+        from .history import follow
+
+        super().save(*args, update_fields=update_fields, **kwargs)
+        if update_fields is None or "status" in update_fields:
+            follow(self)
+
     def mark_reopened(self, when) -> None:
         """The problem is back (in place, not saved): a new open period, with nothing left over
         from the last one. An old "Verified fixed" must never outlive the fix it was about."""
@@ -107,6 +114,34 @@ class Finding(models.Model):
         if self.resolved_at is None:
             return None
         return self.resolved_at - self.first_seen
+
+
+class Fix(models.Model):
+    """One time a finding was closed, and what became of it (``remediation.history``)."""
+
+    finding = models.ForeignKey(Finding, on_delete=models.CASCADE, related_name="fixes")
+    fixed_at = models.DateTimeField()
+    proven = models.BooleanField(help_text="A test or a check saw that it is gone.")
+    came_back_at = models.DateTimeField(null=True, blank=True)
+    recheck_due_at = models.DateTimeField(null=True, blank=True)
+    rechecked_at = models.DateTimeField(
+        null=True, blank=True, help_text="When a second test found it still fixed."
+    )
+
+    class Meta:
+        ordering = ["fixed_at"]
+        verbose_name_plural = "fixes"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["finding"],
+                condition=models.Q(came_back_at__isnull=True),
+                name="one_current_fix",
+            )
+        ]
+        indexes = [models.Index(fields=["recheck_due_at"], name="fix_recheck_due")]
+
+    def __str__(self) -> str:
+        return f"{self.finding.title}: fixed {self.fixed_at:%Y-%m-%d}"
 
 
 class ResponseTargets(models.Model):

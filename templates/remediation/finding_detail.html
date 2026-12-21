@@ -56,6 +56,10 @@
   <p class="message message-warning"><span class="badge badge-urgent">Still present</span> at the last retest ({{ finding.verification.at|slice:":16" }}).</p>
 {% endif %}
 
+{% with fixes=finding.fixes.all %}{% if fixes|length > 1 or fixes.0.came_back_at or fixes.0.rechecked_at %}
+  <p class="message">{% for fix in fixes %}Fixed on {{ fix.fixed_at|date:"Y-m-d" }}{% if fix.rechecked_at %}, tested again on {{ fix.rechecked_at|date:"Y-m-d" }} and still fixed{% endif %}{% if fix.came_back_at %}, came back on {{ fix.came_back_at|date:"Y-m-d" }}{% endif %}. {% endfor %}{% if finding.is_active %}Before you fix it again, find out why it returned: a restored copy, a script that recreates it, or a second machine like this one.{% endif %}</p>
+{% endif %}{% endwith %}
+
 <div class="detail-grid">
   <div>
     {% if fingerprint %}<p class="lead">{{ fingerprint.summary }}</p>{% endif %}

@@ -66,6 +66,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Call back to check, under Safety checks: a written rule for changes in payments, password resets and
+  remote help, and a drill by hand to practise it. Nothing is sent to anybody and no names are kept.
 - Your chatbots, under Your web pages: which ones your pages have, who answers for each and six
   questions to go through by hand. Pinkward never writes to them.
 - Tripwires, under Traps for attackers: a fake page, a fake list of tools for AI assistants or a fake

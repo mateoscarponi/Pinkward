@@ -888,6 +888,25 @@ Checked on 2026-12-20.
 - `D50.3` The questions follow R50.1 (what it reads, whose data), R50.2 (it speaks for you) and R50.3 (the company behind it, with a link to the vendor access register). The answers are what a person said, shown as such.
 - `D50.4` No search for keys or instructions inside the page, and no list of what a chatbot answers.
 
+## 51. Checking a request by another way
+
+Checked on 2026-12-20.
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R51.1 | [Business e-mail compromise](https://www.ic3.gov/PSA/2024/PSA240911) | FBI IC3 | 2024-09-11 | V | $55.5 billion in reported exposed losses from October 2013 to December 2023. Check a change of account through a second way. |
+| R51.2 | [Criminals use generative AI](https://www.ic3.gov/PSA/2024/PSA241203) | FBI IC3 | 2024-12-03 | V | Agree on a secret word. Hang up, find the number yourself and call. |
+| R51.3 | [Scattered Spider, AA23-320A](https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-320a) | CISA and FBI | 2023-11-16, updated later | V | They pose as the help desk to get codes and to have remote tools installed, and as employees to have a sign-in reset. |
+| R51.4 | [Phishing guidance](https://www.ncsc.gov.uk/guidance/phishing) | NCSC UK | read 2026-12-20 | V | Check important requests by a second kind of communication. Blaming people does not work and stops them from reporting; simulated attacks can bring legal trouble. |
+| R51.5 | [Spearphishing Voice, T1566.004](https://attack.mitre.org/techniques/T1566/004/) | MITRE ATT&CK | read 2026-12-20 | V | The technique; its mitigation is training people. |
+
+**Design decisions.**
+- `D51.1` One rule for three situations, from R51.1 to R51.3: hang up, and call a number you already had. The organization fills in six blanks with roles and places; e-mail addresses, numbers and keys are refused.
+- `D51.2` A drill in the room, announced, with a scene read aloud (R51.4). Nothing is sent to anybody and there is no setting that would.
+- `D51.3` The word is random and is told only to whoever answers at the known number, so bringing it back shows that the call was made. It is erased with the result, never goes to the activity record and a viewer never sees it.
+- `D51.4` Only the area, the result and the minutes are kept. There is no field for who took part, and the page says that with few people in an area everybody knows.
+- `D51.5` No finding and no support for a compliance control: a drill is what a person wrote down, not something the platform saw.
+
 ---
 
 ## Glossary

@@ -130,6 +130,7 @@ class Command(BaseCommand):
             if options["history"]:
                 from assistant.training import record_training_drafts
                 from brandaudit.training import record_training_answers
+                from callbacks.training import record_training_callbacks
                 from cloud.training import record_training_check as record_training_cloud
                 from disclosure.training import record_training_disclosure
                 from dmarc.training import record_training_reports
@@ -166,6 +167,8 @@ class Command(BaseCommand):
                     self.stdout.write("Your web pages: two pages, read twice a week apart.")
                 if record_training_tripwires(organization, user):
                     self.stdout.write("Tripwires: one that robots touch and one that matters.")
+                if record_training_callbacks(organization, user):
+                    self.stdout.write("Call back to check: a rule and seven drills by hand.")
                 if record_training_search(organization, user):
                     self.stdout.write("Find my networks: recorded registry and routing records.")
                 if record_training_sweep(organization):

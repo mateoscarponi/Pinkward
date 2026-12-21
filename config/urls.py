@@ -48,6 +48,7 @@ urlpatterns = [
     path("orgs/<slug:org_slug>/drills/", include("drills.urls")),
     path("orgs/<slug:org_slug>/reports/", include("reports.urls")),
     path("orgs/<slug:org_slug>/receipts/", include("receipts.urls")),
+    path("orgs/<slug:org_slug>/call-back/", include("callbacks.urls")),
     path("orgs/<slug:org_slug>/insurance/", include("insurance.urls")),
     path("orgs/<slug:org_slug>/sign-in/", include("accounts.org_urls")),
     path("orgs/<slug:org_slug>/consultants/", include("consulting.urls")),

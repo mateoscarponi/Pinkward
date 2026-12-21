@@ -28,6 +28,7 @@ from django.utils import timezone
 
 from assistant.models import Draft
 from brandaudit.models import BrandAnswer, BrandFact
+from callbacks.models import CallbackDrill
 from cloud.models import CloudAccount
 from config.settings import CELERY_BEAT_SCHEDULE
 from consulting import access, services, tasks, training
@@ -251,6 +252,7 @@ def object_ids(org) -> dict:
         "leak_id": _first(LeakedLogins, check_of__organization=org),
         "fact_id": _first(BrandFact, organization=org),
         "page_id": _first(WatchedPage, organization=org),
+        "callback_id": _first(CallbackDrill, organization=org, done_at=None),
         "chatbot_id": _first(Chatbot, organization=org),
         "tripwire_id": _first(Tripwire, organization=org),
         "file_id": _first(PackageFile, organization=org),

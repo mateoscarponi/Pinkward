@@ -59,6 +59,7 @@ SECTIONS = (
             ("Mail in your name", "dmarc:overview", "dmarc", ()),
             ("Safe tests", "validation:overview", "validation", ()),
             ("Alarm drills", "drills:overview", "drills", ()),
+            ("Call back to check", "callbacks:overview", "callbacks", ()),
         ),
     ),
     (

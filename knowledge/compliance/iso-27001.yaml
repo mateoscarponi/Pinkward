@@ -70,7 +70,13 @@ controls:
     note: The platform sees a way in from the internet; it cannot tell how sign-in is checked.
   - id: A.8.8
     title: Learn about technical vulnerabilities, judge the exposure and act on it
-    evidence: [service, known-vulnerability, verified-fix, "change:end-of-support", "check:security_txt"]
+    evidence:
+      - service
+      - known-vulnerability
+      - verified-fix
+      - "change:end-of-support"
+      - "change:reported-by-tool"
+      - "check:security_txt"
   - id: A.8.9
     title: Set, apply and watch secure configurations
     evidence: ["check:headers", "change:name-servers-changed", "change:mail-servers-changed"]

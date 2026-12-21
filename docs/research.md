@@ -731,6 +731,22 @@ Checked on 2026-12-20 against the publisher's pages.
 - `D37.3` No leaked password is searched, bought, kept or tried, not even to see if it still works. Nothing here feeds the login test of level 3.
 - `D37.4` The page says how many breaches were published since the last look, because one look grows old.
 
+## 41. Files of scanners
+
+Checked on 2026-12-20 against the source code and the documentation of each tool.
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R41.1 | [nuclei 3.11.1: `output.go`](https://github.com/projectdiscovery/nuclei/blob/v3.11.1/pkg/output/output.go), [`model.go`](https://github.com/projectdiscovery/nuclei/blob/v3.11.1/pkg/model/model.go) and [README](https://github.com/projectdiscovery/nuclei) | ProjectDiscovery | 2026-08-08 | V | The fields of a result and their names; one JSON object per line with `-jsonl`; requests and answers are written unless `-omit-raw` is given. |
+| R41.2 | [nmap XML output](https://nmap.org/book/output-formats-xml-output.html) and [`nmap.dtd`](https://github.com/nmap/nmap/blob/master/docs/nmap.dtd) | Nmap | read 2026-12-20 | V | Hosts, addresses, names (`user` when somebody asked for it, `PTR` when it is a reverse name), ports with their state, and a service that is `probed` or only looked up in a table. |
+| R41.3 | [Prowler reporting](https://github.com/prowler-cloud/prowler/blob/5.55.0/docs/user-guide/cli/tutorials/reporting.mdx) and [`ocsf.py`](https://github.com/prowler-cloud/prowler/blob/master/prowler/lib/outputs/ocsf/ocsf.py) | Prowler | 2026-12-11 (5.55.0) | V | JSON-OCSF fields; `status_code` is PASS or FAIL, a muted result has the status Suppressed; the documentation's own example holds a database password inside `resources`. |
+
+**Design decisions.**
+- `D41.1` nuclei, nmap and Prowler first: free, common, and with a documented format. The rules for all of them are in [ADR 0026](adr/0026-files-of-other-tools.md).
+- `D41.2` From nuclei we keep the check, its name, severity, flaws and advice, and the path without what follows the question mark. Requests, answers, commands and extracted values are never read. Lines of severity *info* are counted and not kept.
+- `D41.3` From nmap we keep open ports and what answers. A reverse name does not make an address yours, because whoever holds the address chooses it. What scripts wrote is not read.
+- `D41.4` From Prowler we keep one line per check and account, with how many resources fail and in which regions. The names of the resources may be people's addresses, and their settings may hold passwords, so they stay in Prowler's report.
+
 ---
 
 ## Glossary

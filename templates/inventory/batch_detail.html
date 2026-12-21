@@ -18,6 +18,7 @@
       <tr><th scope="row">Kept (inside verified scopes)</th><td class="num">{{ batch.rows_accepted }}</td></tr>
       <tr><th scope="row">Discarded (outside verified scopes, never stored)</th><td class="num">{{ batch.rows_out_of_scope }}</td></tr>
       <tr><th scope="row">Invalid rows</th><td class="num">{{ batch.rows_invalid }}</td></tr>
+      {% if batch.rows_information %}<tr><th scope="row">Not about a problem (counted, not kept)</th><td class="num">{{ batch.rows_information }}</td></tr>{% endif %}
       <tr><th scope="row">Not matched to a known service</th><td class="num">{{ batch.rows_unclassified }}</td></tr>
       <tr><th scope="row">New services</th><td class="num">{{ batch.assets_new }}</td></tr>
       <tr><th scope="row">Findings opened</th><td class="num">{{ batch.findings_opened }}</td></tr>

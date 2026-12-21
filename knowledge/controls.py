@@ -83,7 +83,7 @@ def evidence_kinds() -> dict[str, str]:
     the vendor register says so."""
     from posture.checks import CHECKS
 
-    from .changes import PREFIX, RECORDED, TYPES, resolve
+    from .changes import PREFIX, RECORDED, REPORTED, TYPES, resolve
 
     kinds = dict(BASE_EVIDENCE)
     for check_id, check in CHECKS.items():
@@ -91,11 +91,11 @@ def evidence_kinds() -> dict[str, str]:
     for type_id in TYPES:
         if type_id != "check-regressed":
             name = _lower_first(resolve(PREFIX + type_id).name)
-            kinds[f"change:{type_id}"] = (
-                f"the vendor access register shows a {name}"
-                if type_id in RECORDED
-                else f"a change found by monitoring: {name}"
-            )
+            if type_id in RECORDED:
+                name = f"the vendor access register shows a {name}"
+            elif type_id != REPORTED:
+                name = f"a change found by monitoring: {name}"
+            kinds[f"change:{type_id}"] = name
     return kinds
 
 

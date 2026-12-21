@@ -64,6 +64,7 @@ controls:
     title: Spots configuration changes that add weaknesses, and newly found vulnerabilities
     evidence:
       - known-vulnerability
+      - "change:reported-by-tool"
       - "change:end-of-support"
       - "check:headers"
       - "check:spf"

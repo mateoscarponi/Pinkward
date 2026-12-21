@@ -5,7 +5,7 @@
   <div>
     <p class="eyebrow">What is exposed</p>
     <h1>Upload data</h1>
-    <p class="sub">Upload a report from Shadowserver (a free service that scans the internet) or your own list of machines. Anything that is not yours is thrown away before it is saved.</p>
+    <p class="sub">Upload a report from Shadowserver (a free service that scans the internet), your own list of machines or the file of a scanner you ran. Anything that is not yours is thrown away before it is saved.</p>
   </div>
 </header>
 
@@ -18,9 +18,30 @@
       <button type="submit">Import</button>
     </form>
   {% else %}
-    <div class="empty"><p>Verify at least one scope before importing.</p><p><a href="{% url 'scopes:list' organization.slug %}">Manage scopes</a></p></div>
+    <div class="empty"><p>Verify at least one scope, or connect a cloud account, before importing.</p><p><a href="{% url 'scopes:list' organization.slug %}">Manage scopes</a></p></div>
   {% endif %}
 {% endif %}
+
+<section class="card" aria-labelledby="scanner-title">
+  <h2 id="scanner-title">How to make the file of a scanner</h2>
+  <p>These programs are free and run on your own computer. Run them only on what is yours. What they report is kept here as <b>reported by a tool</b>: we did not check it, and only a newer file of the same tool closes it.</p>
+  <details class="explain">
+    <summary>nuclei: known problems in web sites and services</summary>
+    <p>Put your addresses in <code>mine.txt</code>, one per line, and run:</p>
+    <pre><code>nuclei -l mine.txt -jsonl -omit-raw -omit-template -o nuclei.jsonl</code></pre>
+    <p class="small"><code>-omit-raw</code> leaves out what your systems answered, which may hold passwords. If the file has it anyway, we do not keep it. Lines that are only information are counted and not kept.</p>
+  </details>
+  <details class="explain">
+    <summary>nmap: which doors are open</summary>
+    <pre><code>nmap -sV -iL mine.txt -oX nmap.xml</code></pre>
+    <p class="small">We read the open ports and the program behind each one. If you gave nmap a name, it counts as yours when it is inside a domain you verified.</p>
+  </details>
+  <details class="explain">
+    <summary>Prowler: how a cloud account is set up</summary>
+    <pre><code>prowler aws -M json-ocsf</code></pre>
+    <p class="small">Upload the file that ends in <code>.ocsf.json</code>. We accept results only for the cloud accounts you connected here, one line per check with how many resources fail. Their names stay in Prowler's own report. Upload the report of the whole account: a check that passes there closes the problem here.</p>
+  </details>
+</section>
 
 <section class="card" aria-labelledby="outside-title">
   <h2 id="outside-title">What the internet sees</h2>

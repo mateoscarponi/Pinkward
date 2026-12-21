@@ -64,6 +64,9 @@ decision record where there is one; [`design.md`](design.md) describes the archi
 - **Finds AI services left open.** Model servers, workflow tools, vector databases and MCP servers
   on your own addresses are recognised with plain read requests. Pinkward never sends a prompt,
   never calls a tool, and never keeps the names of your models.
+- **Follows what your other tools found.** Upload the file of nuclei, nmap or Prowler, three free
+  scanners. What is not proven to be yours is thrown away, passwords in the file are never kept,
+  and each problem says *reported by a tool*: only a newer file of that tool closes it.
 - **Turns exposure data into a plan.** It imports the reports that ethical scanning projects
   already send to network owners (for example Shadowserver), or your own inventory. Findings are
   matched against the Known Exploited Vulnerabilities catalog of CISA (the US Cybersecurity and

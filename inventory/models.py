@@ -14,6 +14,9 @@ class ImportBatch(models.Model):
         INVENTORY = "inventory", "Own inventory (CSV)"
         ACTIVE = "active", "Owner-authorized active test"
         SWEEP = "sweep", "Check of a whole verified network"
+        NMAP = "nmap", "nmap (XML)"
+        NUCLEI = "nuclei", "nuclei (JSON Lines)"
+        PROWLER = "prowler", "Prowler (JSON-OCSF)"
 
     organization = models.ForeignKey(
         Organization, on_delete=models.CASCADE, related_name="import_batches"
@@ -33,6 +36,9 @@ class ImportBatch(models.Model):
     rows_out_of_scope = models.PositiveIntegerField(default=0)
     rows_invalid = models.PositiveIntegerField(default=0)
     rows_unclassified = models.PositiveIntegerField(default=0)
+    rows_information = models.PositiveIntegerField(
+        default=0, help_text="Results of a tool that are not about a problem: not kept."
+    )
     assets_new = models.PositiveIntegerField(default=0)
     findings_opened = models.PositiveIntegerField(default=0)
     findings_reopened = models.PositiveIntegerField(default=0)

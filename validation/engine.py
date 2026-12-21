@@ -16,7 +16,7 @@ from inventory.importers import Row, clean_text
 from inventory.models import Asset, ImportBatch, Observation
 from inventory.services import run_import
 from knowledge import signs
-from knowledge.changes import is_recorded
+from knowledge.changes import is_recorded, is_reported
 from knowledge.registry import get_knowledge_base
 from remediation import intrusion, sla
 from remediation.models import Finding
@@ -646,6 +646,12 @@ def retest(finding: Finding, *, user, request=None, sleep=lambda _: None, resolv
         raise ValidationError(
             "This problem comes from the vendor access register: it closes when the access is "
             "reviewed or ended there, not by a retest."
+        )
+    if is_reported(finding.fingerprint_id):
+        # A closed port or a silent one says nothing of what another tool looked at (ADR 0026).
+        raise ValidationError(
+            "Another tool reported this, so a retest here cannot say whether it is fixed. Run "
+            "that tool again and upload its new file."
         )
     asset = finding.asset
     if asset.kind != Asset.Kind.SERVICE or asset.scope is None:

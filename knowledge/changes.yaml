@@ -485,6 +485,31 @@ changes:
       - title: "CIS Critical Security Control 15: Service Provider Management"
         url: https://www.cisecurity.org/controls/service-provider-management
 
+  reported-by-tool:
+    name: A problem another tool reported
+    summary: >
+      A scanner that you or your provider ran reported this, and someone uploaded its file. We
+      follow it here until it is fixed, but we did not see it ourselves: scanners are sometimes
+      wrong. One finding per check on each asset (ADR 0026).
+    exploitation: {level: none, evidence: []}
+    automatable: false
+    human_impact: low
+    frameworks: {csf: [ID.RA-01, PR.PS-01], cis: [7]}
+    remediation:
+      - title: Confirm that it is real
+        detail: >
+          Open the report of the tool and look at {name} with the person who takes care of it. If
+          the tool is wrong, write down why.
+      - title: Fix it
+        detail: "{fix}"
+      - title: Run the tool again and upload the new file
+        detail: >
+          This closes only when a newer file of the same tool shows that it is gone. Until then,
+          reporting it as fixed only says that somebody worked on it.
+    references:
+      - title: "NIST SP 800-115: Technical Guide to Information Security Testing and Assessment"
+        url: https://csrc.nist.gov/pubs/sp/800/115/final
+
   check-regressed:
     name: A posture check got worse
     summary: >

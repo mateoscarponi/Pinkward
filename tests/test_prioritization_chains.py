@@ -82,6 +82,7 @@ def test_the_rules_file_names_real_fingerprints_and_cited_sources():
         "ransomware-flaw-on-public-address",
         "file-sharing-on-public-address",
         "lapsed-vendor-access-on-remote-or-industrial-host",
+        "tool-calls-it-serious",
     ]
     for rule in rules:
         for condition in rule.when:

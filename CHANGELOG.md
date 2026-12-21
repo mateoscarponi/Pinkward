@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added (files of other tools)
+
+- Scanner files: upload what nuclei, nmap or Prowler wrote on your computer (ADR 0026). Results about
+  what is not proven to be yours are counted and never stored, and so are requests, answers and
+  settings, which may hold passwords. A problem from a file says *reported by a tool*, no retest
+  marks it verified, and only a newer file of the same tool closes it.
+
 ### Added (a second step at sign-in, and single sign-on)
 
 - After the password, a code from an authenticator app, with ten recovery codes for a lost phone

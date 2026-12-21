@@ -17,11 +17,12 @@ from remediation import services as remediation
 from remediation.models import Finding
 from vulns import support
 
-from . import discovery, tasks
+from . import discovery, scanners, tasks
 from .forms import AssetContextForm, ImportForm
 from .importers import PARSERS, ImportFormatError, decode_upload
 from .models import Asset, DiscoveryRun, visible
 from .services import run_import
+from .tool_reports import connected
 
 ANALYST = Membership.Role.ANALYST
 ADMIN = Membership.Role.ADMIN
@@ -44,7 +45,8 @@ def _imports_context(request, form=None):
         "organization": request.organization,
         "batches": request.organization.import_batches.all()[:20],
         "form": form,
-        "has_scope": request.organization.scopes.active().exists(),
+        "has_scope": request.organization.scopes.active().exists()
+        or bool(connected(request.organization)),
     }
 
 
@@ -73,7 +75,7 @@ def import_upload(request):
     try:
         batch = run_import(
             request.organization,
-            PARSERS[source](stream),
+            {**PARSERS, **scanners.PARSERS}[source](stream),
             source=source,
             uploaded_by=request.user,
             filename=upload.name,

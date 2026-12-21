@@ -51,7 +51,7 @@ controls:
       - "change:lookalike-domain"
   - id: "6.3.1"
     title: New vulnerabilities are found, ranked by risk and handled
-    evidence: [known-vulnerability]
+    evidence: [known-vulnerability, "change:reported-by-tool"]
   - id: "6.3.3"
     title: Security updates are installed, critical ones within a month of release
     evidence: [known-vulnerability, verified-fix, "change:end-of-support"]

@@ -66,7 +66,7 @@ def test_only_the_home_page_is_asked_for_whole(monkeypatch):
     )
     checks.home_or_file("www.example.com", "/")
     checks.home_or_file("www.example.com", "/.well-known/security.txt")
-    assert asked == [("/", website.HOME_BYTES), ("/.well-known/security.txt", 4096)]
+    assert asked == [("/", website.HOME_BYTES), ("/.well-known/security.txt", 32768)]
 
 
 # --- The finding ---------------------------------------------------------------------------------

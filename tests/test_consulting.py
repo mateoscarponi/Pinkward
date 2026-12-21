@@ -35,6 +35,7 @@ from consulting.forms import GrantForm
 from consulting.models import Consultant, Grant, today
 from core import audit_chain, local_mode, navigation
 from core.models import AuditEvent
+from disclosure.models import ResearchReport
 from dmarc.models import MailDomain, Report
 from drills.models import Drill
 from integrations.models import Integration
@@ -241,6 +242,7 @@ def object_ids(org) -> dict:
         "drill_id": _first(Drill, organization=org),
         "grant_id": _first(Grant, organization=org),
         "answer_id": _first(BrandAnswer, organization=org),
+        "research_id": _first(ResearchReport, organization=org),
         "fact_id": _first(BrandFact, organization=org),
         "key": f"f{finding.pk}" if finding else None,
     }

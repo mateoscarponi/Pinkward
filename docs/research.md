@@ -583,6 +583,20 @@ Checked on 2026-12-20 against the publishers' pages.
 - `D28.2` The date is the registry's, not the shop's: it does not say whether automatic renewal is on, and registries that publish no date give *not known*.
 - `D28.3` An unknown answer is an error of the check, never a missing record. Only the owner's proven domains are asked about.
 
+## 29. People who report a problem
+
+Checked on 2026-12-20 against the publishers' pages.
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R29.1 | [RFC 9116](https://www.rfc-editor.org/rfc/rfc9116) | IETF | 2022-04 | V | Fields of `security.txt`; an expiry less than a year ahead is recommended; redirects are allowed but one can lead to somebody else's file. |
+| R29.2 | [Vulnerability Disclosure Policy Template](https://www.cisa.gov/vulnerability-disclosure-policy-template) | CISA | current | V | What a policy says: scope, allowed methods, how to report, what the organization promises, and the authorization for research in good faith. |
+
+**Design decisions.**
+- `D29.1` The policy covers only confirmed names inside a domain proven today, and its promise not to sue appears only when an administrator says they can make it. The words are our own and no legal advice.
+- `D29.2` The record is written by hand. There is no public form, no attachment, no link is opened and the assistant never reads a report: its words are chosen by a stranger.
+- `D29.3` A report never makes a problem *verified fixed*. Only a new test does.
+
 ---
 
 ## Glossary

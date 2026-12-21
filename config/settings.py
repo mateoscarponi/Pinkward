@@ -73,6 +73,7 @@ INSTALLED_APPS = [
     "vendors",
     "consulting",
     "brandaudit",
+    "disclosure",
 ]
 
 MIDDLEWARE = [

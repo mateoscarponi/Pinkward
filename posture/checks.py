@@ -12,6 +12,7 @@ import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
+from urllib.parse import urljoin, urlsplit
 
 import dns.exception
 import dns.resolver
@@ -784,9 +785,27 @@ def check_headers(hostname: str, fetch) -> Result:
     )
 
 
+def _fetch_security_txt(hostname: str, fetch) -> tuple[netsafe.FetchResult, str]:
+    """The file, after at most two redirects inside the same site, or the other site's name.
+
+    RFC 9116 allows redirects and warns that one can lead to somebody else's file.
+    """
+    host, path = hostname, "/.well-known/security.txt"
+    for _ in range(3):
+        response = fetch(host, path)
+        target = response.headers.get("location", "")
+        if response.status not in (301, 302, 303, 307, 308) or not target:
+            break
+        url = urlsplit(urljoin(f"https://{host}{path}", target))
+        host, path = (url.hostname or "").lower(), url.path or "/"
+        if url.scheme != "https" or url.port not in (None, 443) or not _related(host, hostname):
+            return response, host or "an address without a name"
+    return response, ""
+
+
 def check_security_txt(hostname: str, fetch, now: datetime) -> Result:
     try:
-        response = fetch(hostname, "/.well-known/security.txt")
+        response, elsewhere = _fetch_security_txt(hostname, fetch)
     except (netsafe.FetchError, netsafe.UnsafeDestinationError) as exc:
         return _result(
             "security_txt",
@@ -795,6 +814,13 @@ def check_security_txt(hostname: str, fetch, now: datetime) -> Result:
             "Check that the site loads over HTTPS, then publish /.well-known/security.txt with "
             "Contact and Expires lines.",
             error=str(exc),
+        )
+    if elsewhere:
+        return _result(
+            "security_txt",
+            INFO,
+            f"The file is on another site ({elsewhere[:120]}), which was not visited.",
+            "Check that the other site is yours and that its file is up to date.",
         )
     text = response.body.decode("utf-8", errors="replace")
     fields = {}
@@ -820,6 +846,20 @@ def check_security_txt(hostname: str, fetch, now: datetime) -> Result:
             WARN,
             "security.txt has no valid Expires date or has expired.",
             "Add or update the Expires line (at most a year ahead).",
+        )
+    if expires > now + timedelta(days=370):
+        return _result(
+            "security_txt",
+            WARN,
+            "security.txt expires more than a year from now, so nobody will review it in time.",
+            "Set Expires to at most a year ahead.",
+        )
+    if not response.headers.get("content-type", "text/plain").lower().startswith("text/plain"):
+        return _result(
+            "security_txt",
+            WARN,
+            "security.txt is not served as plain text, so some tools do not read it.",
+            "Serve it with the content type text/plain.",
         )
     return _result(
         "security_txt",
@@ -886,10 +926,10 @@ def run_domain_checks(
 
 
 def home_or_file(hostname: str, path: str) -> netsafe.FetchResult:
-    """A home page whole enough to see what it is built with; any other file, short."""
+    """A home page whole enough to see what it is built with; any other file, up to 32 KB."""
     if path == "/":
         return netsafe.https_get(hostname, path, max_bytes=website.HOME_BYTES)
-    return netsafe.https_get(hostname, path)
+    return netsafe.https_get(hostname, path, max_bytes=32 * 1024)
 
 
 def run_hostname_checks(

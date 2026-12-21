@@ -64,6 +64,7 @@ SECTIONS = (
             ("Ransomware doors", "attack_paths:doors", "attack_paths", ("doors",)),
             ("Remediation assistant", "assistant:overview", "assistant", ()),
             ("Tickets and chat", "integrations:overview", "integrations", ()),
+            ("Reports from outside", "disclosure:overview", "disclosure", ()),
             ("Warnings sent", "notices:list", "notices", ()),
             ("Alarm rules", "detection:overview", "detection", ()),
             ("Traps for attackers", "intel:overview", "intel", ()),

@@ -126,6 +126,7 @@ def _add_lookalikes(user) -> None:
     """Give the logistics training scenario its look-alike domains and the assistants' answers,
     once, also in a database created before they existed."""
     from brandaudit.training import record_training_answers
+    from disclosure.training import record_training_disclosure
     from inventory.management.commands.load_training_data import DEFAULT_NAMES
     from lookalikes.training import record_training_check
 
@@ -135,6 +136,7 @@ def _add_lookalikes(user) -> None:
     if organization is not None:
         record_training_check(organization, user)
         record_training_answers(organization, user)
+        record_training_disclosure(organization, user)
 
 
 def _add_networks(user) -> None:

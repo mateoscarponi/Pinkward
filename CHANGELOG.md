@@ -28,6 +28,9 @@ All notable changes to this project are documented here. The format follows
 - Deadlines can follow the full table of CISA's BOD 26-04, or a rule of 24, 48 or 72 hours for what
   is open to the internet and already attacked. Where CISA asks to look for an intrusion before
   patching, the finding says so first and keeps the answer.
+- Reports from outside: the `security.txt` file and policy to publish, written for the domains you
+  proved, and a record of what strangers report with the day an answer is due. The check of that
+  file follows redirects inside the same site and notices dates too far away.
 - Five new mail and domain checks: SPF within its limit of lookups, where DMARC reports go, reports
   of failed encrypted mail, who may issue certificates, and when the domain registration ends.
   MTA-STS is compared with the real mail servers. DNS that does not answer no longer counts as a

@@ -131,6 +131,7 @@ class Command(BaseCommand):
                 from assistant.training import record_training_drafts
                 from brandaudit.training import record_training_answers
                 from cloud.training import record_training_check as record_training_cloud
+                from disclosure.training import record_training_disclosure
                 from dmarc.training import record_training_reports
                 from integrations.training import record_training_integrations
                 from lookalikes.training import record_training_check
@@ -147,6 +148,8 @@ class Command(BaseCommand):
                     )
                 if record_training_answers(organization, user):
                     self.stdout.write("What AI assistants say: two answers, already read.")
+                if record_training_disclosure(organization, user):
+                    self.stdout.write("Reports from outside: two reports and what is promised.")
                 if record_training_search(organization, user):
                     self.stdout.write("Find my networks: recorded registry and routing records.")
                 if record_training_sweep(organization):

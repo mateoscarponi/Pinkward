@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Reports from outside · {{ organization.name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">Fix it</p>
+    <h1>Reports from outside</h1>
+    <p class="sub">Sometimes a stranger notices a problem before you do. Tell them where to write, and keep track of what they told you.</p>
+  </div>
+  {% if can_edit %}<div class="actions"><a class="button" href="{% url 'disclosure:report_new' organization.slug %}">Write down a report</a></div>{% endif %}
+</header>
+
+<ul class="cards" aria-label="The reports in numbers">
+  <li class="tile tone-{% if late %}red{% elif waiting %}amber{% else %}gray{% endif %}"><span class="tile-label">Waiting for an answer</span><span class="stat">{{ waiting }}</span><span class="tile-foot">{% if late %}{{ late }} past the promised day{% else %}None late{% endif %}</span></li>
+  <li class="tile tone-blue"><span class="tile-label">Open</span><span class="stat">{{ open }}</span><span class="tile-foot">of {{ reports|length }} received</span></li>
+</ul>
+
+<h2>What they told you</h2>
+{% if reports %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Received</th><th scope="col">Report</th><th scope="col">Your system</th><th scope="col">Where it stands</th></tr></thead>
+      <tbody>
+        {% for report in reports %}
+          <tr>
+            <td class="small nowrap">{{ report.received_on|date:"Y-m-d" }}</td>
+            <td>{% if can_edit %}<a class="row-link" href="{% url 'disclosure:report' organization.slug report.pk %}">{{ report.summary }}</a>{% else %}{{ report.summary }}{% endif %}{% if report.finding %}<br><a class="small" href="{% url 'remediation:detail' organization.slug report.finding.pk %}">Problem to fix: {{ report.finding.title }}</a>{% if report.finding.verified_fixed_at %} <span class="badge badge-ok">Verified fixed</span>{% endif %}{% endif %}</td>
+            <td class="small">{% if report.asset %}<code>{{ report.asset.endpoint }}</code>{% else %}<span class="muted">Not known</span>{% endif %}</td>
+            <td><span class="badge badge-{% if report.late %}fail{% elif report.is_open %}warn{% else %}neutral{% endif %}">{{ report.get_state_display }}</span>{% if report.state == "new" %}<br><span class="muted small">Answer by {{ report.due|date:"Y-m-d" }}</span>{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty"><p>Nobody has reported anything yet, or nobody wrote it down here.</p></div>
+{% endif %}
+
+<details class="explain">
+  <summary>How to treat a report</summary>
+  <ul>
+    <li>Answer that you received it, even when you do not know yet whether it is true. Silence is why some people publish what they found.</li>
+    <li>Do not open attached files or links. Ask for the steps in plain text.</li>
+    <li>A real report says where and how. One that asks for money before it says anything is not a report: do not pay.</li>
+    <li>Check it yourself, or link it to the problem to fix it belongs to. A fix counts as verified only when a new test proves it, not because somebody says so.</li>
+  </ul>
+</details>
+
+<h2>What you publish</h2>
+{% if results %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Web site</th><th scope="col">security.txt</th><th scope="col">What we saw</th></tr></thead>
+      <tbody>
+        {% for result in results %}
+          <tr><td><code>{{ result.asset.identifier }}</code></td><td><span class="badge badge-{{ result.status }}">{{ result.get_status_display }}</span></td><td class="small">{{ result.summary }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <p class="muted">Not checked yet. The security settings are checked every day.</p>
+{% endif %}
+
+{% if can_admin %}
+  <h2>What you promise</h2>
+  <form method="post" action="{% url 'disclosure:policy_save' organization.slug %}" class="card form-card">
+    {% csrf_token %}
+    {% include "vendors/_field.html" with field=form.contact %}
+    {% include "vendors/_field.html" with field=form.answer_days %}
+    {% include "vendors/_field.html" with field=form.policy_url %}
+    {% include "vendors/_field.html" with field=form.may_test %}
+    <button type="submit">Save and write the texts</button>
+  </form>
+{% endif %}
+
+{% if policy %}
+  {% for file in files %}
+    <section class="card" aria-labelledby="file-{{ forloop.counter }}">
+      <h3 id="file-{{ forloop.counter }}">The file for {{ file.host }}</h3>
+      <p>Save this as a plain text file at <code>https://{{ file.host }}/.well-known/security.txt</code>. It expires in six months: come back for a new one before then.</p>
+      <pre>{{ file.text }}</pre>
+    </section>
+  {% empty %}
+    <p class="muted">Prove a domain is yours to get its file.</p>
+  {% endfor %}
+  <section class="card" aria-labelledby="policy-text">
+    <h3 id="policy-text">The policy, to put on a page of your site</h3>
+    <p>It only covers systems you proved are yours. It is a starting point, not legal advice: have someone who can speak for the organization read it.</p>
+    <pre>{{ policy_text }}</pre>
+  </section>
+{% endif %}
+{% endblock %}

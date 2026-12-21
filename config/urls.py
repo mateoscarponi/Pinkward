@@ -24,6 +24,7 @@ urlpatterns = [
     path("orgs/<slug:org_slug>/changes/", include("monitoring.urls")),
     path("orgs/<slug:org_slug>/lookalikes/", include("lookalikes.urls")),
     path("orgs/<slug:org_slug>/ai-answers/", include("brandaudit.urls")),
+    path("orgs/<slug:org_slug>/reports-from-outside/", include("disclosure.urls")),
     path("orgs/<slug:org_slug>/networks/", include("networks.urls")),
     path("orgs/<slug:org_slug>/mail/", include("dmarc.urls")),
     path("orgs/<slug:org_slug>/cloud/", include("cloud.urls")),

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{% if report %}{{ report.summary }}{% else %}Write down a report{% endif %} · {{ organization.name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'disclosure:overview' organization.slug %}">Reports from outside</a></p>
+    <h1>{% if report %}{{ report.summary }}{% else %}Write down a report{% endif %}</h1>
+    <p class="sub">Copy what they wrote as text. Nothing you paste here is opened, visited or read by the assistant.</p>
+  </div>
+</header>
+
+<form method="post" class="card form-card narrow-form">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  {% for field in form %}{% include "vendors/_field.html" %}{% endfor %}
+  <button type="submit">Save</button>
+</form>
+
+{% if report and can_admin %}
+  <form method="post" action="{% url 'disclosure:report_delete' organization.slug report.pk %}" class="card">
+    {% csrf_token %}
+    <h2>Delete it</h2>
+    <p>For example, when the person who reported it asks you to forget their name.</p>
+    <button type="submit" class="danger">Delete this report</button>
+  </form>
+{% endif %}
+{% endblock %}

@@ -27,6 +27,7 @@ from django.urls import URLResolver, get_resolver, reverse
 from django.utils import timezone
 
 from assistant.models import Draft
+from brandaudit.models import BrandAnswer, BrandFact
 from cloud.models import CloudAccount
 from config.settings import CELERY_BEAT_SCHEDULE
 from consulting import access, services, tasks, training
@@ -239,6 +240,8 @@ def object_ids(org) -> dict:
         "run_id": _first(TestRun, organization=org),
         "drill_id": _first(Drill, organization=org),
         "grant_id": _first(Grant, organization=org),
+        "answer_id": _first(BrandAnswer, organization=org),
+        "fact_id": _first(BrandFact, organization=org),
         "key": f"f{finding.pk}" if finding else None,
     }
 

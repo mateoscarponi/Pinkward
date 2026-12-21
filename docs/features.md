@@ -23,6 +23,10 @@ decision record where there is one; [`design.md`](design.md) describes the archi
   can host a site or send mail. The dangerous ones become findings with the usual priority model;
   you mark the rest as yours or harmless, and prepare a takedown request for the registrar that a
   second person approves. Nothing is ever sent to the look-alike itself.
+- **Checks what AI assistants say about you.** Ask any assistant where to sign in or whom to call,
+  paste the answer, and Pinkward tells you which addresses and phone numbers are not yours, and
+  which names nobody owns yet, so an attacker could register them. It calls no AI service and keeps
+  none of the text. A wrong name can be watched like any look-alike domain.
 - **Finds your networks, with no account anywhere.** From the addresses you already have, it
   reads public registry records (RDAP) and routing records (BGP, through Team Cymru and RIPEstat)
   to list the address blocks that may be yours, and leaves out cloud and hosting blocks shared

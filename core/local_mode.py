@@ -123,8 +123,9 @@ def _add_monitoring_history(user) -> None:
 
 
 def _add_lookalikes(user) -> None:
-    """Give the logistics training scenario its look-alike domains, once, also in a database
-    created before the look-alike check existed."""
+    """Give the logistics training scenario its look-alike domains and the assistants' answers,
+    once, also in a database created before they existed."""
+    from brandaudit.training import record_training_answers
     from inventory.management.commands.load_training_data import DEFAULT_NAMES
     from lookalikes.training import record_training_check
 
@@ -133,6 +134,7 @@ def _add_lookalikes(user) -> None:
     ).first()
     if organization is not None:
         record_training_check(organization, user)
+        record_training_answers(organization, user)
 
 
 def _add_networks(user) -> None:

@@ -23,6 +23,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- What AI assistants say about you: paste an assistant's answer and see which addresses and phone
+  numbers in it are not yours, and which names nobody owns. No AI service is called.
 - Alerts within hours: every two hours Pinkward asks CISA whether its catalogue of exploited flaws
   changed. When something you run is in what is new, or ransomware groups start using it, the home
   page says so, administrators get an e-mail (`KEV_ALERT_EMAILS`), and the service is looked at

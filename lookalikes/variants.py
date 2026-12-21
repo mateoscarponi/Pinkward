@@ -28,6 +28,7 @@ TECHNIQUES = {
     "extra": "A letter added",
     "word": "Your name with another word",
     "ending": "Another ending",
+    "ai-answer": "Given by an AI assistant",
 }
 # Found by the name search for brands of ``min_search_length`` letters or more: the name contains
 # the brand, so exact look-ups for these would only repeat it.

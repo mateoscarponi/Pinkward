@@ -81,6 +81,7 @@ attack path map's, is the platform's own and is pinned by its hash (ADR 0017).
 | `reports` | Posture score history, executive report, NIST CSF 2.0 and CIS v8 mapping, HIPAA, PCI DSS, SOC 2 and ISO/IEC 27001 view, exports | 11, 23 |
 | `monitoring` | Dated photos of the surface, the changes between them, weekly monitoring and its findings | 12 |
 | `lookalikes` | Domains that imitate the verified ones: certificate logs, public DNS, findings, takedown requests | 17 |
+| `brandaudit` | Addresses and phone numbers that AI assistants give as the organization's, read from pasted answers | 27 |
 | `networks` | The organization's networks from registry and routing records, and their proof by registry record and reverse DNS | 18 |
 | `dmarc` | DMARC aggregate reports from uploads or a mailbox, who sends mail in the domain's name, the guided path to `p=reject`, findings | 19 |
 | `assistant` | Plain-language drafts of a finding and its fix from the knowledge base, with citations, checks, redaction and interchangeable providers | 20 |
@@ -305,6 +306,22 @@ discovery and posture checks answer from recordings (`inventory/training.py`) in
 internet, so synthetic data never mix with live answers about the real `example.com`. The
 logistics scenario can carry a week of monitoring (`--history`), recorded through the same
 pipeline; local mode adds it.
+
+## What AI assistants say (`brandaudit`)
+
+Assistants sometimes answer "where do I sign in?" with an address that belongs to nobody (R22.1).
+The page offers five fixed questions with the organization's name in them. A person asks them in any
+assistant and pastes the answer. **Pinkward calls no AI service**: there is no key, no cost, and
+nothing about the organization leaves the platform.
+
+- `reading.py` finds domains and phone numbers with regular expressions. The text of the answer is
+  read once and not stored; `BrandClaim` keeps each address and number.
+- `services.places` compares them with the verified domains and what people declared as theirs
+  (`BrandFact`), and public DNS says whether the others have an owner. Names on services where
+  anyone can publish are set apart. Nothing is sent to a suggested site, and pages show it as text,
+  never as a link.
+- *Watch it* hands a name to the look-alike domains below, with the technique `ai-answer`: weekly
+  DNS, the usual finding when it can hold a site or send mail, and the takedown request.
 
 ## Look-alike domains (`lookalikes`)
 

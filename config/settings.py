@@ -72,6 +72,7 @@ INSTALLED_APPS = [
     "attack_paths",
     "vendors",
     "consulting",
+    "brandaudit",
 ]
 
 MIDDLEWARE = [
@@ -408,6 +409,10 @@ VENDOR_REMINDER_EMAILS = env_bool("VENDOR_REMINDER_EMAILS", True)
 # E-mail to an organization's administrators when CISA adds a flaw of something it runs to its
 # catalogue of exploited flaws. Never for training organizations; false turns it off everywhere.
 KEV_ALERT_EMAILS = env_bool("KEV_ALERT_EMAILS", True)
+
+# --- What AI assistants say ------------------------------------------------------------------
+# Pasted answers read per organization and hour; each may ask public DNS about up to 20 names.
+BRAND_ANSWERS_PER_HOUR = env_int("BRAND_ANSWERS_PER_HOUR", 30)
 
 # --- Consultants (ADR 0019) -------------------------------------------------------------------
 # The longest an organization's administrator can let a consultant in at once; they can extend it.

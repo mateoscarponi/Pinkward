@@ -473,6 +473,19 @@ Checked on 2026-12-20 against the publishers' pages.
 - `D21.1` The list of paths is short and fixed. There are no word lists, no names derived from the host, and nothing is followed further (R21.3).
 - `D21.2` A file is recognised by its first bytes, which are never stored or shown; a secret found is never tried.
 
+## 22. What AI assistants tell your customers
+
+Checked on 2026-12-20 against the publishers' pages.
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R22.1 | [Large Language Models Are Falling for Phishing Scams](https://www.netcraft.com/blog/large-language-models-are-falling-for-phishing-scams) | Netcraft | 2025-07-01 | V | Asked where to sign in to 50 brands, one family of models gave 97 domains: 64 were the brand's, 28 had no owner or no content, 5 belonged to unrelated businesses. |
+| R22.2 | [Non-Determinism of "Deterministic" LLM Settings](https://arxiv.org/abs/2408.04667) | Atil et al. | 2024 | V | The same question gives different answers, even with settings meant to prevent it, so one answer proves little. |
+
+**Design decisions.**
+- `D22.1` People ask and paste; the platform calls no AI service. The advice is to ask more than once, and the page marks what repeats (R22.2).
+- `D22.2` An address in an answer is not evidence of abuse. It becomes a finding only through the look-alike rules, from public DNS facts.
+
 ---
 
 ## Glossary

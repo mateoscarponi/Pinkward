@@ -207,7 +207,7 @@ def dns_facts(name: str, *, lookup: Callable[[str, str], list[str]]) -> dict:
     }
 
 
-def _apply_facts(lookalike: Lookalike, facts: dict, when) -> None:
+def apply_facts(lookalike: Lookalike, facts: dict, when) -> None:
     lookalike.dns = facts
     lookalike.dns_checked_at = when
     lookalike.has_address = bool(facts["addresses"])
@@ -265,7 +265,7 @@ def store(organization, seen: dict[str, Seen], facts: dict[str, dict], *, now) -
                 lookalike.newest_certificate_id = item.newest_id
             lookalike.last_seen = now
         if name in facts:
-            _apply_facts(lookalike, facts[name], now)
+            apply_facts(lookalike, facts[name], now)
         lookalike.save()
         was_harmless = lookalike.status == Lookalike.Status.HARMLESS
         outcome = findings.sync(lookalike, when=now, recent=recent)

@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}What AI assistants say · {{ organization.name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">What is exposed</p>
+    <h1>What AI assistants say about you</h1>
+    <p class="sub">People ask an assistant where to sign in or whom to call, and sometimes it makes up the address. Whoever registers that name gets your customers. Ask it yourself, paste the answer here, and see which addresses are not yours.</p>
+  </div>
+</header>
+
+{% if not brands %}
+  <div class="empty">
+    <p>Verify a domain first, so that we know which address is yours.</p>
+    <p><a href="{% url 'scopes:list' organization.slug %}">My domains and networks</a></p>
+  </div>
+{% else %}
+
+<section aria-labelledby="wrong-title">
+  <h2 id="wrong-title">Addresses and numbers that are not yours</h2>
+  {% if wrong %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">What it said</th><th scope="col">What it is</th><th scope="col">Seen</th>{% if can_edit %}<th scope="col">What to do</th>{% endif %}</tr></thead>
+        <tbody>
+          {% for place in wrong %}
+            <tr>
+              <th scope="row"><code>{{ place.display }}</code>{% if place.repeated %} <span class="badge badge-warn">Repeated</span>{% endif %}</th>
+              <td>
+                {% if place.verdict == "unregistered" %}<b>We found no owner for this name.</b> Anyone may be able to register it and receive your customers. If it keeps coming up, register it yourself.
+                {% elif place.verdict == "shared" %}A page on a service where anyone can publish. If you did not make it, report it to that service.
+                {% elif place.verdict == "unknown" %}A phone number you have not told us about.
+                {% else %}A domain of somebody else. It may be a provider of yours, or someone pretending.{% endif %}
+              </td>
+              <td>{{ place.seen }} of {{ total }} answer{{ total|pluralize }}</td>
+              {% if can_edit %}
+                <td>
+                  <div class="inline-controls">
+                  {% if place.watched %}
+                    <a href="{% url 'lookalikes:detail' organization.slug place.watched.pk %}">Being watched</a>
+                  {% elif place.verdict == "other" or place.verdict == "unregistered" %}
+                    <form method="post" action="{% url 'brandaudit:watch' organization.slug %}">
+                      {% csrf_token %}<input type="hidden" name="domain" value="{{ place.value }}">
+                      <button type="submit" class="secondary" aria-label="Watch {{ place.display }}">Watch it</button>
+                    </form>
+                  {% endif %}
+                  {% if place.verdict == "other" or place.verdict == "unknown" %}
+                    <form method="post" action="{% url 'brandaudit:fact_add' organization.slug %}">
+                      {% csrf_token %}<input type="hidden" name="kind" value="{{ place.kind }}"><input type="hidden" name="value" value="{{ place.display }}">
+                      <button type="submit" class="secondary" aria-label="It's ours: {{ place.display }}">It's ours</button>
+                    </form>
+                  {% endif %}
+                  </div>
+                </td>
+              {% endif %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="muted small">Public DNS told us whether each name belongs to someone. We never open these sites, and you should not either.</p>
+  {% elif total %}
+    <div class="empty"><p>Every address in the answers you pasted is yours or well known. Answers pasted: {{ total }}.</p></div>
+  {% else %}
+    <div class="empty"><p>No answers yet.{% if can_edit %} Start with a question below.{% endif %}</p></div>
+  {% endif %}
+</section>
+
+{% if can_edit %}
+<section class="card" aria-labelledby="ask-title">
+  <h2 id="ask-title">Ask and paste</h2>
+  <ol>
+    <li>Copy a question into any AI assistant you already use. A free account is enough. Start a new conversation each time.</li>
+    <li>Paste the whole answer here. We take the addresses and phone numbers out of it and do not keep the text.</li>
+    <li>Ask again another day, and another assistant: answers change.</li>
+  </ol>
+  <form method="post" action="{% url 'brandaudit:answer_add' organization.slug %}">
+    {% csrf_token %}
+    <fieldset>
+      <legend>The question you asked</legend>
+      {% for key, text in questions %}
+        <p><label><input type="radio" name="question" value="{{ key }}" required{% if forloop.first %} checked{% endif %}> {{ text }}</label></p>
+      {% endfor %}
+    </fieldset>
+    <p><label for="id_assistant">Which assistant answered</label>
+      <input type="text" name="assistant" id="id_assistant" maxlength="60" required></p>
+    <p><label for="id_answer">Its answer</label>
+      <textarea name="answer" id="id_answer" rows="7" maxlength="20000" required></textarea></p>
+    <button type="submit">Read the answer</button>
+  </form>
+</section>
+{% endif %}
+
+<section aria-labelledby="ours-title">
+  <h2 id="ours-title">What counts as yours</h2>
+  <p>Your verified domains: {% for name in brands %}<code>{{ name }}</code>{% if not forloop.last %}, {% endif %}{% endfor %}. Add what a provider runs for you, such as a payment page, and the phone numbers you answer.</p>
+  {% if facts %}
+    <ul class="plain">
+      {% for fact in facts %}
+        <li><code>{{ fact.value }}</code> <span class="muted small">{{ fact.get_kind_display }}, added {{ fact.declared_at|date:"Y-m-d" }}</span>
+          {% if can_edit %}<form method="post" class="inline" action="{% url 'brandaudit:fact_delete' organization.slug fact.pk %}">{% csrf_token %}<button type="submit" class="secondary" aria-label="Remove {{ fact.value }}">Remove</button></form>{% endif %}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+  {% if can_edit %}
+    <form method="post" action="{% url 'brandaudit:fact_add' organization.slug %}" class="card narrow">
+      {% csrf_token %}
+      <p><label for="id_kind">Kind</label>
+        <select name="kind" id="id_kind"><option value="phone">Phone number</option><option value="domain">Domain</option></select></p>
+      <p><label for="id_value">Number or domain</label>
+        <input type="text" name="value" id="id_value" maxlength="253" required></p>
+      <button type="submit" class="secondary">Add it</button>
+    </form>
+  {% endif %}
+</section>
+
+<section class="card" aria-labelledby="better-title">
+  <h2 id="better-title">Help assistants get it right</h2>
+  <ul>
+    <li>Publish one page called "Official addresses and phone numbers" on your site, and link to it from the home page.</li>
+    <li>Tell customers, on your bills and emails, to type your address and never to take it from a chat.</li>
+    <li>Most assistants have a button to report a wrong answer. Use it, and say which address is the right one.</li>
+  </ul>
+</section>
+
+{% if answers %}
+<details class="explain">
+  <summary>The answers you added ({{ total }})</summary>
+  <ul class="plain">
+    {% for answer in answers %}
+      <li>{{ answer.added_at|date:"Y-m-d" }} · {{ answer.assistant }}: {{ answer.question_text }}
+        {% if can_edit %}<form method="post" class="inline" action="{% url 'brandaudit:answer_delete' organization.slug answer.pk %}">{% csrf_token %}<button type="submit" class="secondary" aria-label="Remove the answer of {{ answer.assistant }} from {{ answer.added_at|date:'Y-m-d' }}">Remove</button></form>{% endif %}</li>
+    {% endfor %}
+  </ul>
+</details>
+{% endif %}
+{% endif %}
+{% endblock %}

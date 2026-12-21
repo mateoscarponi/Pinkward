@@ -32,7 +32,7 @@
         <dt>Registry</dt>
         <dd>{% if candidate.registry %}<code class="small">{{ candidate.registry }}</code>{% else %}—{% endif %}</dd>
         <dt>Carried by</dt>
-        <dd>{% if candidate.origin_asn %}AS{{ candidate.origin_asn }}{% if candidate.as_name %} <span class="small">{{ candidate.as_name }}</span>{% endif %}{% else %}—{% endif %}</dd>
+        <dd>{% if candidate.origin_asn %}AS{{ candidate.origin_asn }}{% if candidate.as_name %} <span class="small">{{ candidate.as_name }}</span>{% endif %}{% for asn in candidate.other_asns %}, AS{{ asn }}{% endfor %}{% else %}—{% endif %}</dd>
         <dt>Found through</dt>
         <dd>{% for how in candidate.found_via %}{% if how == "rdap" %}the registry record of your addresses{% elif how == "routing" %}the routing record of your addresses{% elif how == "announced" %}the blocks your AS announces (RIPEstat){% else %}{{ how }}{% endif %}{% if not forloop.last %}; {% endif %}{% endfor %}</dd>
         <dt>Your addresses in it</dt>

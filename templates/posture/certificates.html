@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Certificates · {{ organization.name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">Safety checks</p>
+    <h1>Certificates</h1>
+    <p class="sub">A certificate is what puts the lock next to your address. When it ends, browsers turn people away. This is every current one we know for your names, from the public logs where companies must write them down and from what your servers show.</p>
+  </div>
+</header>
+
+<ul class="cards">
+  <li class="tile tone-blue"><span class="tile-label">Current</span><span class="stat">{{ rows|length }}</span></li>
+  <li class="tile tone-red"><span class="tile-label">End within 30 days</span><span class="stat">{{ soon }}</span></li>
+  <li class="tile tone-amber"><span class="tile-label">Look renewed by hand</span><span class="stat">{{ by_hand }}</span></li>
+</ul>
+
+<div class="panel-head"><h2>They will last less and less</h2></div>
+<p class="section-note">Browsers and certificate companies agreed to shorten them. Renewing by hand gets harder each time, so make it automatic before the next step.</p>
+<div class="table-wrap">
+  <table>
+    <caption class="visually-hidden">The longest a new certificate may last</caption>
+    <thead><tr><th scope="col">Issued from</th><th scope="col" class="num">Longest it may last</th><th scope="col" class="num">Renewals a year, at least</th></tr></thead>
+    <tbody>
+      {% for step in calendar %}
+        <tr><td class="nowrap">{{ step.since|date:"Y-m-d" }}{% if not step.ahead %} <span class="muted small">(today's rule)</span>{% endif %}</td><td class="num">{{ step.days }} days</td><td class="num">{{ step.times }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="panel-head"><h2>Your certificates</h2></div>
+{% if rows %}
+  <p class="section-note">How each one is renewed is a guess from who issued it and how long it lasts. Nobody can see it from outside.</p>
+  <div class="table-wrap">
+    <table>
+      <caption class="visually-hidden">Current certificates for your names</caption>
+      <thead><tr><th scope="col">Names</th><th scope="col">Issued by</th><th scope="col">Ends</th><th scope="col">Renewal</th><th scope="col">What to do</th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            <td>{% for name in row.names|slice:":4" %}<code>{{ name }}</code>{% if not forloop.last %}<br>{% endif %}{% endfor %}{% if row.names|length > 4 %}<br><span class="muted small">and {{ row.names|length|add:"-4" }} more</span>{% endif %}
+              {% if row.shown_by %}<br><span class="muted small">Shown now by {{ row.shown_by|join:", " }}</span>{% endif %}</td>
+            <td>{{ row.issuer }}</td>
+            <td class="nowrap">{{ row.not_after|date:"Y-m-d" }}<br>{% if row.days < 30 %}<span class="badge badge-warn">in {{ row.days }} day{{ row.days|pluralize }}</span>{% else %}<span class="muted small">in {{ row.days }} days</span>{% endif %}</td>
+            <td><span class="badge badge-{{ row.tone }}">{{ row.label }}</span><br><span class="muted small">{{ row.why }}</span></td>
+            <td>{{ row.advice }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="helptext">When a company that never issued a certificate for one of your names does so, it appears in <a href="{% url 'monitoring:changes' organization.slug %}">What changed</a> and opens a problem to look at.</p>
+{% else %}
+  <div class="empty"><p>None known yet. The weekly look at your domains reads the public logs; you can also start one from <a href="{% url 'inventory:surface' organization.slug %}">What the internet sees</a>.</p></div>
+{% endif %}
+{% endblock %}

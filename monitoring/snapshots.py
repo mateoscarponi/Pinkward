@@ -11,6 +11,7 @@ observe this time:
 * a name is dropped only after two discoveries in a row miss it (``REMOVE_AFTER_MISSES``);
 * a name that was not resolved this time keeps the addresses it had;
 * an empty MX or NS answer keeps the previous servers until a second run confirms it;
+* a company that issued a certificate for a name stays known after the certificate ended;
 * a posture check that could not run keeps its previous verdict as its *settled* status.
 """
 
@@ -105,6 +106,13 @@ def with_discovery(
         if ip not in addresses and still_named:
             addresses[ip] = {**before, "in_scope": _in_scope(scopes, ip=ip) is not None}
 
+    # Every company that ever issued a certificate for each name: a photo never forgets one.
+    issuers = {name: set(known) for name, known in old.get("issuers", {}).items()}
+    for certificate in found.certificates:
+        for name in certificate["names"]:
+            if name in names:
+                issuers.setdefault(name, set()).add(certificate["issuer"])
+
     zone = found.records.get(seed, {})
     section = {
         "scope": scope_id,
@@ -113,6 +121,7 @@ def with_discovery(
         "ct_ok": bool(found.ct_ok),
         "names": dict(sorted(names.items())),
         "addresses": dict(sorted(addresses.items())),
+        "issuers": {name: sorted(known) for name, known in sorted(issuers.items())},
     }
     for rdtype in ("mx", "ns"):
         current = _names(zone.get(rdtype.upper(), []))

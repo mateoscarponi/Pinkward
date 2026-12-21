@@ -48,8 +48,8 @@ from notices.models import Notice
 from orgs.access import get_membership
 from orgs.models import Membership, Organization
 from packages.models import PackageChoice, PackageFile, PackageName
-from receipts.models import Receipt
 from pages.models import WatchedPage
+from receipts.models import Receipt
 from remediation.models import Finding, PlanStep, RiskAcceptance
 from remediation.prioritization import PRIORITY_RANK
 from remediation.views import deadline_counts, visible_findings

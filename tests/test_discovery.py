@@ -46,7 +46,7 @@ def fake_rdap(ip):
 
 
 SOURCES = {
-    "ct": lambda d: discovery.ct_hostnames(d, fetch=lambda _: CT),
+    "ct": lambda _: CT,
     "lookup": fake_lookup,
     "rdap": fake_rdap,
 }
@@ -61,7 +61,7 @@ def org_with_domain(member):
 
 
 def test_ct_names_are_normalised_and_limited_to_the_domain():
-    names = discovery.ct_hostnames("example.com", fetch=lambda _: CT)
+    names = discovery.ct_hostnames(CT, "example.com")
     assert names == {"example.com", "www.example.com", "shop.example.com", "vpn.example.com"}
 
 
@@ -264,7 +264,7 @@ def test_txt_and_cname_records_feed_discovery(org_with_domain):
     run = discovery.run_discovery(
         domain,
         user=user,
-        ct=lambda d: discovery.ct_hostnames(d, fetch=lambda _: CT),
+        ct=lambda _: CT,
         lookup=lambda name, rdtype: records.get((name, rdtype), []),
         rdap=fake_rdap,
     )
@@ -293,7 +293,7 @@ def test_address_blocks_group_rdap_and_spf_ranges(org_with_domain):
     discovery.run_discovery(
         domain,
         user=user,
-        ct=lambda d: discovery.ct_hostnames(d, fetch=lambda _: CT),
+        ct=lambda _: CT,
         lookup=lambda name, rdtype: records.get((name, rdtype), []),
         rdap=fake_rdap,
     )
@@ -386,7 +386,7 @@ def test_surface_page_shows_blocks_providers_and_roles(client, org_with_domain):
     discovery.run_discovery(
         domain,
         user=user,
-        ct=lambda d: discovery.ct_hostnames(d, fetch=lambda _: CT),
+        ct=lambda _: CT,
         lookup=lambda name, rdtype: records.get((name, rdtype), []),
         rdap=fake_rdap,
     )

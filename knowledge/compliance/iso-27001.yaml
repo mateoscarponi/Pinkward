@@ -73,7 +73,12 @@ controls:
     evidence: [service, known-vulnerability, verified-fix, "change:end-of-support", "check:security_txt"]
   - id: A.8.9
     title: Set, apply and watch secure configurations
-    evidence: ["check:headers", "change:name-servers-changed", "change:mail-servers-changed"]
+    evidence:
+      - "check:headers"
+      - "check:domain_lock"
+      - "check:name_servers"
+      - "change:name-servers-changed"
+      - "change:mail-servers-changed"
   - id: A.8.16
     title: Watch networks and systems for unusual behaviour
     evidence: [drill, "change:dmarc-spoofing", "change:page-tampered"]
@@ -88,7 +93,7 @@ controls:
     evidence: [data-store, "change:cloud-database-public"]
   - id: A.8.24
     title: Use encryption and manage keys under defined rules
-    evidence: ["check:tls", "check:caa", "check:mta_sts", "change:certificate-expiring"]
+    evidence: ["check:tls", "check:caa", "check:mta_sts", "change:certificate-expiring", "change:certificate-new-issuer"]
   - id: A.8.26
     title: Set security requirements for applications
     evidence: ["check:headers", "change:page-script-new"]

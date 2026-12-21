@@ -74,6 +74,8 @@ POSTURE_MAP = {
     "tls_reports": (["PR.PS-01"], [9]),
     "caa": (["PR.PS-01"], [3]),
     "domain_expiry": (["ID.AM-02"], [1]),
+    "domain_lock": (["PR.PS-01"], [12]),
+    "name_servers": (["PR.PS-01"], [12]),
     "bimi": (["PR.PS-01"], [9]),
     "mta_sts": (["PR.DS-02"], [3, 9]),
     "dnssec": (["PR.PS-01"], [12]),

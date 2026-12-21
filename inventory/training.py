@@ -12,20 +12,25 @@ Between last week and today:
 * ``www.example.com`` moved from 192.0.2.80 to 198.51.100.7;
 * DMARC went from ``p=reject`` to ``p=none``;
 * ``www.example.com`` published its security.txt;
-* the certificate of ``vpn.example.com`` is twelve days from expiry (it always is).
+* the certificate of ``vpn.example.com`` is twelve days from expiry (it always is);
+* a company that never issued one for ``shop.example.com`` before did so today.
 """
 
 from __future__ import annotations
 
-from datetime import timedelta
+import hashlib
+from datetime import UTC, datetime, timedelta
 
 from django.utils import timezone
 
 from core import netsafe
 
+from .discovery import issuer_company
+
 DOMAIN = "example.com"
 STATUS = "status.example.com"
 STATUS_PROVIDER = "saltmarsh.statuspage.example.net"
+NAME_SERVERS = ["ns1.dns-provider.example.net", "ns2.dns-provider.example.net"]
 LAST_WEEK = {
     "www.example.com": ["192.0.2.80"],
     "vpn.example.com": ["192.0.2.10"],
@@ -51,13 +56,34 @@ def names(*, today: bool = True) -> set[str]:
     return set(TODAY if today else LAST_WEEK) | ({STATUS} if today else set())
 
 
+def certificate(name: str, *, new_company: bool = False) -> dict:
+    """The recorded certificate of ``name``, as the certificate logs list it."""
+    issuer, lifetime, left = "C=US, O=Let's Encrypt, CN=R11", 90, 80
+    if name == "vpn.example.com":
+        issuer, lifetime, left = "O=Example Certificates Ltd", 199, CERTIFICATE_DAYS
+    elif new_company:
+        issuer, lifetime, left = "O=Another Example Authority", 90, 89
+    ends = timezone.now().astimezone(UTC) + timedelta(days=left)
+    kind = "new" if new_company else "old"
+    return {
+        "issuer_name": issuer,
+        "name_value": name,
+        "serial_number": hashlib.sha256(f"{kind} {name}".encode()).hexdigest()[:32],
+        "not_before": (ends - timedelta(days=lifetime)).isoformat(),
+        "not_after": ends.isoformat(),
+    }
+
+
 def discovery_sources(*, today: bool = True) -> dict:
     """Certificate logs, DNS and RDAP, as ``inventory.discovery.collect`` expects them."""
     addresses = TODAY if today else LAST_WEEK
 
     def ct(domain):
         found = {name for name in names(today=today) if name.endswith("." + domain)}
-        return (found - {"mx.example.com"}) | {domain}
+        listed = [certificate(name) for name in sorted((found - {"mx.example.com"}) | {domain})]
+        if today:
+            listed.append(certificate("shop.example.com", new_company=True))
+        return listed
 
     def lookup(name, rdtype):
         if name == DOMAIN:
@@ -83,6 +109,10 @@ def posture_sources(*, today: bool = True) -> dict:
             return [f"v=DMARC1; {policy}; rua=mailto:dmarc@example.com"]
         if (name, rdtype) == (f"selector1._domainkey.{DOMAIN}", "TXT"):
             return ["v=DKIM1; k=rsa; p=MIIBIjANBgkqh"]
+        if (name, rdtype) == (DOMAIN, "NS"):
+            return list(NAME_SERVERS)
+        if name in NAME_SERVERS and rdtype == "A":
+            return ["203.0.113.53"]
         if (name, rdtype) == (STATUS_PROVIDER, "A"):
             return ["203.0.113.40"]
         if rdtype in ("A", "AAAA"):
@@ -112,15 +142,19 @@ def posture_sources(*, today: bool = True) -> dict:
         return netsafe.FetchResult(200, page, False, "192.0.2.1", headers)
 
     def dates(domain):
-        return {"domain": domain, "expiration": timezone.now() + timedelta(days=30)}
+        ends = timezone.now() + timedelta(days=30)
+        return {"domain": domain, "expiration": ends, "statuses": ["active"]}
 
     def probe(host):
-        days = CERTIFICATE_DAYS if host == "vpn.example.com" else 80
+        shown = certificate(host)
         return netsafe.TlsInfo(
             trusted=True,
             version="TLSv1.3",
             cipher="TLS_AES_128_GCM_SHA256",
-            not_after=timezone.now() + timedelta(days=days),
+            not_before=datetime.fromisoformat(shown["not_before"]),
+            not_after=datetime.fromisoformat(shown["not_after"]),
+            issuer=issuer_company(shown["issuer_name"]),
+            serial=shown["serial_number"].lstrip("0"),
         )
 
     return {"lookup": lookup, "fetch": fetch, "probe": probe, "dates": dates}

@@ -54,6 +54,11 @@ def describe(change) -> str:
         if not change.before:
             return f"Now receives mail at {_list(change.after)}."
         return f"Mail now goes to {_list(change.after)} (was {_list(change.before)})."
+    if kind == "issuer_added":
+        return (
+            "A company that had never issued a certificate for these names just did: "
+            f"{_list(change.after)}."
+        )
     if kind == "mail_servers_removed":
         return f"No longer lists a mail server (was {_list(change.before)})."
     if kind == "certificate_expiring":
@@ -109,6 +114,11 @@ def first_fix(change) -> str:
             return "Confirm that this domain should receive mail."
         return (
             "Confirm that you moved your mail. If you did not, restore the previous MX records now."
+        )
+    if kind == "issuer_added":
+        return (
+            "Ask whoever runs your site or mail whether they requested it. A move to a new "
+            "provider usually explains it. If nobody did, ask that company to revoke it."
         )
     if kind == "mail_servers_removed":
         return (

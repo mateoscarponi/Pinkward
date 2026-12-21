@@ -71,12 +71,14 @@ controls:
       - "check:spf"
       - "check:dkim"
       - "check:dmarc"
+      - "check:domain_lock"
+      - "check:name_servers"
       - "change:dmarc-sender-failing"
       - "change:name-servers-changed"
       - "change:mail-servers-changed"
   - id: CC7.2
     title: Watches its systems for signs of attacks, errors and failures
-    evidence: [drill, "change:dmarc-spoofing", "change:lookalike-domain"]
+    evidence: [drill, "change:dmarc-spoofing", "change:lookalike-domain", "change:certificate-new-issuer"]
   - id: CC8.1
     title: Authorises, tests and approves changes before they take effect
     evidence: ["change:name-servers-changed", "change:mail-servers-changed"]

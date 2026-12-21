@@ -164,7 +164,8 @@ def test_the_registry_is_asked_for_the_registered_name():
         return {"events": [{"eventAction": "expiration", "eventDate": "2027-08-13T04:00:00Z"}]}
 
     found = contacts.domain_dates("shop.example.com", fetch=fetch)
-    assert found == {"domain": D, "expiration": datetime(2027, 8, 13, 4, tzinfo=UTC)}
+    ends = datetime(2027, 8, 13, 4, tzinfo=UTC)
+    assert found == {"domain": D, "expiration": ends, "statuses": []}
     assert asked[1:] == [
         "https://rdap.test/domain/shop.example.com",
         "https://rdap.test/domain/example.com",
@@ -186,7 +187,9 @@ def test_dns_silence_is_not_a_missing_record(monkeypatch):
 
     monkeypatch.setattr(checks, "_resolver", Silent)
     results = checks.run_domain_checks(D, dates=lambda name: None, now=NOW)
-    assert {r.status for r in results if r.check.id != "domain_expiry"} == {checks.ERROR}
+    assert {r.status for r in results if r.check.id not in ("domain_expiry", "domain_lock")} == {
+        checks.ERROR
+    }
     assert (
         checks.run_hostname_checks("www.example.com", cnames=["x.test"], fetch=down, probe=down)[
             0

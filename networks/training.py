@@ -41,6 +41,9 @@ ROUTES = {
     "2001:db8:5a17::/48": 64500,
     "203.0.113.0/24": 64510,
 }
+# Who the holders authorized, as rows of the public list of route authorizations (RPKI). The web
+# network has none, so the scenario shows both answers.
+AUTHORIZATIONS = {"192.0.2.0/24": [{"asn": 64500, "prefix": "192.0.2.0/24", "max_length": 24}]}
 AS_NAMES = {
     64500: "SALTMARSH-AS - Saltmarsh Logistics Ltd, ZZ",
     64510: "EXAMPLE-HOSTING - Example Hosting Ltd, ZZ",
@@ -95,7 +98,7 @@ def registry(ip: str) -> dict:
 
 def routing(ip: str) -> dict:
     block = _block(ip)
-    return {"asn": ROUTES[block], "prefix": block} if block else {}
+    return {"asn": ROUTES[block], "asns": [ROUTES[block]], "prefix": block} if block else {}
 
 
 def sources() -> Sources:
@@ -133,7 +136,7 @@ def add_addresses(organization) -> int:
 
 def record_training_search(organization, user) -> bool:
     """The scenario's first network search, once, through the real pipeline."""
-    from . import services
+    from . import routes, services
     from .models import NetworkSearch
 
     if NetworkSearch.objects.filter(organization=organization).exists():
@@ -144,4 +147,5 @@ def record_training_search(organization, user) -> bool:
     services.search_networks(
         organization, trigger=NetworkSearch.Trigger.TRAINING, user=user, src=sources()
     )
+    routes.store(routes.seen(organization.scopes.active(), routing=routing), AUTHORIZATIONS)
     return True

@@ -140,8 +140,8 @@ class Command(BaseCommand):
                 from monitoring.training import record_training_history
                 from networks.training import record_training_search
                 from packages.training import record_training_packages
-                from receipts.training import record_training_receipt
                 from pages.training import record_training_pages
+                from receipts.training import record_training_receipt
                 from validation.training import record_training_sweep
                 from vendors.training import record_training_vendors
 

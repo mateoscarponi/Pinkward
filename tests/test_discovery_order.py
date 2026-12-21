@@ -13,7 +13,8 @@ def _sources(ct_names, resolved):
             return []
         return []
 
-    return {"ct": lambda _: set(ct_names), "lookup": lookup, "rdap": lambda _: {}}
+    entries = [{"name_value": name} for name in ct_names]
+    return {"ct": lambda _: entries, "lookup": lookup, "rdap": lambda _: {}}
 
 
 def test_the_domain_its_dns_hosts_and_short_names_are_resolved_first(monkeypatch):

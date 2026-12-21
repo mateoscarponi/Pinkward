@@ -22,6 +22,7 @@ import json
 import re
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 
 import dns.exception
 import dns.resolver
@@ -63,6 +64,7 @@ class Found:
     mail_providers: set[str] = field(default_factory=set)  # SPF includes outside the domain
     spf_networks: set[str] = field(default_factory=set)  # SPF ip4/ip6 ranges
     errors: list[str] = field(default_factory=list)
+    certificates: list[dict] = field(default_factory=list)  # as ``logged_certificates`` reads them
     ct_ok: bool = (
         True  # certificate logs answered (names missing from a failed answer are not gone)
     )
@@ -111,17 +113,58 @@ def ct_search(query: str) -> list[dict]:
     return data if isinstance(data, list) else []
 
 
-def ct_hostnames(domain: str, *, fetch: Callable[[str], list[dict]] = _fetch_ct) -> set[str]:
+def _names_of(entry: dict, domain: str) -> set[str]:
+    names = {normalise_hostname(raw) for raw in str(entry.get("name_value", "")).splitlines()}
+    return {name for name in names if name == domain or name.endswith("." + domain)}
+
+
+def ct_hostnames(entries: list[dict], domain: str) -> set[str]:
     """Host names under *domain* that appear in certificate transparency logs."""
     names: set[str] = set()
-    for entry in fetch(domain):
+    for entry in entries:
+        if isinstance(entry, dict):
+            names |= _names_of(entry, domain)
+    return names
+
+
+def ct_time(value) -> datetime | None:
+    """A crt.sh time (``2026-12-01T10:00:00``, UTC), or None."""
+    try:
+        moment = datetime.fromisoformat(str(value))
+    except (TypeError, ValueError):
+        return None
+    return moment if moment.tzinfo else moment.replace(tzinfo=UTC)
+
+
+def issuer_company(distinguished_name: str) -> str:
+    """The company in an issuer's name: ``C=US, O="DigiCert, Inc.", CN=...`` is DigiCert, Inc."""
+    for part in ("O", "CN"):
+        found = re.search(rf'(?:^|,)\s*{part}=("[^"]*"|[^,]*)', distinguished_name)
+        if found:
+            return found[1].strip('" ')[:120]
+    return ""
+
+
+def logged_certificates(entries: list[dict], domain: str) -> list[dict]:
+    """Issuer, dates and names under *domain* of each certificate in the logs, once each: a
+    certificate is logged twice, before and after it is issued."""
+    found: dict[tuple[str, str], dict] = {}
+    for entry in entries:
         if not isinstance(entry, dict):
             continue
-        for raw in str(entry.get("name_value", "")).splitlines():
-            name = normalise_hostname(raw)
-            if name and (name == domain or name.endswith("." + domain)):
-                names.add(name)
-    return names
+        names = _names_of(entry, domain)
+        issuer = issuer_company(str(entry.get("issuer_name", "")))
+        serial = str(entry.get("serial_number", "")).lower().lstrip("0")[:80]
+        starts, ends = ct_time(entry.get("not_before")), ct_time(entry.get("not_after"))
+        if names and issuer and serial and starts and ends:
+            found[issuer, serial] = {
+                "issuer": issuer,
+                "serial": serial,
+                "names": sorted(names)[:100],
+                "not_before": starts,
+                "not_after": ends,
+            }
+    return list(found.values())
 
 
 def _resolver() -> dns.resolver.Resolver:
@@ -242,15 +285,17 @@ def is_reportable_address(address) -> bool:
 def collect(
     domain: str,
     *,
-    ct: Callable[[str], set[str]] = ct_hostnames,
+    ct: Callable[[str], list[dict]] = _fetch_ct,
     lookup: Callable[[str, str], list[str]] = dns_lookup,
     rdap: Callable[[str], dict[str, str]] = rdap_network,
 ) -> Found:
     found = Found()
     found.add_hostname(domain, "seed")
     try:
-        for name in sorted(ct(domain)):
+        entries = ct(domain)
+        for name in sorted(ct_hostnames(entries, domain)):
             found.add_hostname(name, "ct")
+        found.certificates = logged_certificates(entries, domain)
     except (requests.RequestException, ValueError, DiscoveryError) as exc:
         found.ct_ok = False
         found.errors.append(f"Certificate transparency unavailable: {exc.__class__.__name__}.")

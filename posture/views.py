@@ -8,7 +8,7 @@ from orgs.access import org_member_required
 from orgs.models import Membership
 from reports import frameworks
 
-from . import services
+from . import certificates, services
 
 ORDER = {"fail": 0, "warn": 1, "error": 2, "info": 3, "pass": 4}
 
@@ -32,6 +32,23 @@ def overview(request):
             "counts": counts,
             "score": services.score(organization),
             "can_run": request.membership.has_role(Membership.Role.ANALYST),
+        },
+    )
+
+
+@require_GET
+@org_member_required()
+def certificate_list(request):
+    rows = certificates.overview(request.organization)
+    return render(
+        request,
+        "posture/certificates.html",
+        {
+            "organization": request.organization,
+            "rows": rows,
+            "by_hand": sum(row.label == "Looks renewed by hand" for row in rows),
+            "soon": sum(row.days < 30 for row in rows),
+            "calendar": certificates.calendar(),
         },
     )
 

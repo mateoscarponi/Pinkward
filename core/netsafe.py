@@ -331,7 +331,10 @@ class TlsInfo:
     error: str = ""
     version: str = ""
     cipher: str = ""
+    not_before: datetime | None = None
     not_after: datetime | None = None
+    issuer: str = ""  # the company that issued the certificate
+    serial: str = ""
     legacy_versions: tuple[str, ...] = ()
     weak_ciphers: tuple[str, ...] = ()  # families the server accepted
     forward_secrecy: bool = True  # the normal handshake used an ephemeral key exchange
@@ -460,6 +463,12 @@ def _handshake(address: str, hostname: str, context: ssl.SSLContext, timeout: fl
             return tls.version(), (tls.cipher() or ("",))[0], tls.getpeercert()
 
 
+def _certificate_time(cert: dict, field: str) -> datetime | None:
+    if not cert.get(field):
+        return None
+    return datetime.fromtimestamp(ssl.cert_time_to_seconds(cert[field]), tz=UTC)
+
+
 def tls_probe(hostname: str, *, timeout: float = 5.0) -> TlsInfo:
     """Read what a visitor's browser sees of the TLS service on port 443 of *hostname*.
 
@@ -488,9 +497,8 @@ def tls_probe(hostname: str, *, timeout: float = 5.0) -> TlsInfo:
         raise FetchError(f"TLS connection to {hostname} failed: {exc.__class__.__name__}.") from exc
     except OSError as exc:
         raise FetchError(f"TLS connection to {hostname} failed: {exc.__class__.__name__}.") from exc
-    not_after = None
-    if cert and cert.get("notAfter"):
-        not_after = datetime.fromtimestamp(ssl.cert_time_to_seconds(cert["notAfter"]), tz=UTC)
+    cert = cert or {}
+    issuer = dict(pair for part in cert.get("issuer", ()) for pair in part)
     legacy = []
     for name, protocol in (("TLSv1", ssl.TLSVersion.TLSv1), ("TLSv1.1", ssl.TLSVersion.TLSv1_1)):
         old = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
@@ -510,7 +518,10 @@ def tls_probe(hostname: str, *, timeout: float = 5.0) -> TlsInfo:
         trusted=True,
         version=version or "",
         cipher=cipher or "",
-        not_after=not_after,
+        not_before=_certificate_time(cert, "notBefore"),
+        not_after=_certificate_time(cert, "notAfter"),
+        issuer=issuer.get("organizationName") or issuer.get("commonName", ""),
+        serial=cert.get("serialNumber", "").lower().lstrip("0"),
         legacy_versions=tuple(legacy),
         weak_ciphers=weak,
         forward_secrecy=_has_forward_secrecy(version or "", cipher or ""),

@@ -9,12 +9,13 @@ What counts as a change:
   photo of a domain is its baseline, so verifying a domain never reports its whole surface as new);
 * **DNS changes**: a name that now points elsewhere (the alias target when it has one, its
   addresses otherwise), and new mail (MX) or name (NS) servers for a verified domain;
+* **certificates** from a company that had never issued one for that name;
 * **certificates** that expire within 30 days of the newer photo, and those renewed since;
 * **posture checks** that got worse (pass, then needs attention or fails) or were fixed.
 
 A change is *important* when it opens a finding (``key``): a new name inside a verified scope, new
-name or mail servers, a certificate about to expire, or a check that got worse. Names outside the
-verified scopes are reported as candidates and never open a finding.
+name or mail servers, a certificate from a new company or about to expire, or a check that got
+worse. Names outside the verified scopes are reported as candidates and never open a finding.
 """
 
 from __future__ import annotations
@@ -34,6 +35,7 @@ ORDER = (
     "certificate_expiring",
     "name_servers_changed",
     "mail_servers_changed",
+    "issuer_added",
     "host_added",
     "dns_changed",
     "mail_servers_removed",
@@ -47,6 +49,7 @@ LABELS = {
     "name_servers_changed": "Name servers",
     "mail_servers_changed": "Mail servers",
     "mail_servers_removed": "Mail servers",
+    "issuer_added": "New certificate company",
     "host_added": "New host",
     "dns_changed": "DNS change",
     "host_removed": "Gone",
@@ -141,6 +144,23 @@ def _points_to(entry: dict) -> list[str]:
     return entry.get("cname") or sorted(entry.get("a", []) + entry.get("aaaa", []))
 
 
+def _new_issuers(before: dict[str, list[str]], after: dict[str, list[str]]) -> list[str]:
+    """Names with a certificate from a company never seen for them, as ``name (company)``.
+
+    The first certificate of a name is only news when the company is new to the whole domain, and
+    the first ones of a domain are the baseline.
+    """
+    known = {issuer for issuers in before.values() for issuer in issuers}
+    if not known:
+        return []
+    return [
+        f"{name} ({issuer})"
+        for name, issuers in after.items()
+        for issuer in issuers
+        if issuer not in before.get(name, []) and (name in before or issuer not in known)
+    ]
+
+
 def _host_changes(old: dict, new: dict) -> list[Change]:
     changes = []
     old_domains, new_domains = old.get("domains", {}), new.get("domains", {})
@@ -215,6 +235,17 @@ def _host_changes(old: dict, new: dict) -> list[Change]:
                     key=key_for("name-servers-changed"),
                     before=before["ns"],
                     after=after["ns"],
+                )
+            )
+        issued = _new_issuers(before.get("issuers", {}), after.get("issuers", {}))
+        if issued:
+            changes.append(
+                Change(
+                    "issuer_added",
+                    seed,
+                    scope=scope,
+                    key=key_for("certificate-new-issuer"),
+                    after=issued[:20],
                 )
             )
         if after.get("mx") and before.get("mx", []) != after["mx"]:

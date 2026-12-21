@@ -391,6 +391,10 @@ LOOKALIKE_PACE_SECONDS = 2.0
 # (``sourceapp``) above 1000 requests a day; leave it empty below that.
 NETWORK_ANNOUNCED_PREFIXES = env_bool("NETWORK_ANNOUNCED_PREFIXES", True)
 RIPESTAT_SOURCEAPP = env_str("RIPESTAT_SOURCEAPP", "")
+# Every route authorization in the world (RPKI), as one CSV file: free, no key, and the same file
+# for everybody, so it learns nothing about who asks. Empty, the default: off, because ARIN asks
+# whoever uses the authorizations of North America to read and accept its agreement first.
+ROUTE_AUTHORIZATIONS_URL = env_str("ROUTE_AUTHORIZATIONS_URL", "")
 
 # --- DMARC aggregate reports (ADR 0012) ----------------------------------------------------
 # Limits for every report, uploaded or read from the mailbox: one file as received, one report
@@ -543,6 +547,11 @@ CELERY_BEAT_SCHEDULE = {
     # The public lists of package names, once somebody uploaded a dependency file.
     "refresh-package-lists": {
         "task": "packages.refresh_lists",
+        "schedule": 24 * 60 * 60,
+    },
+    # Whether the holders of the verified networks authorized the routes that carry them (RPKI).
+    "check-network-routes": {
+        "task": "networks.check_routes",
         "schedule": 24 * 60 * 60,
     },
     "refresh-breaches": {

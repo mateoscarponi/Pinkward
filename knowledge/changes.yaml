@@ -123,6 +123,36 @@ changes:
       - title: "RFC 8555: Automatic Certificate Management Environment (ACME)"
         url: https://www.rfc-editor.org/rfc/rfc8555
 
+  certificate-new-issuer:
+    name: Certificate from a new company
+    summary: >
+      The public certificate logs show a certificate for one of your names from a company that had
+      never issued one for it. Usually you changed provider. If nobody asked for it, someone who
+      controls your DNS or your site may be getting ready to pose as you.
+    exploitation: {level: public, evidence: [R11.9]}
+    automatable: false
+    human_impact: medium
+    attack: {techniques: [T1588.004, T1557], mitigations: [M1056]}
+    frameworks: {csf: [DE.CM-01], cis: [3, 13]}
+    remediation:
+      - title: Find out who asked for it
+        detail: >
+          Ask whoever runs your web site, your mail and your DNS about {after}. A move to a new
+          hosting or protection service usually explains it.
+      - title: If nobody did, have it revoked
+        detail: >
+          Ask the company that issued it to revoke it. Then change the password of every account
+          that can edit your DNS or your site, and turn on multi-factor authentication for each.
+      - title: Say who may issue certificates
+        detail: >
+          Publish a CAA record for {name} that names only the companies you use. Report this as
+          fixed when it is explained: the next photo confirms it.
+    references:
+      - title: "RFC 8659: DNS Certification Authority Authorization"
+        url: https://www.rfc-editor.org/rfc/rfc8659
+      - title: "CISA ED 19-01: Mitigate DNS Infrastructure Tampering"
+        url: https://www.cisa.gov/news-events/directives/ed-19-01-mitigate-dns-infrastructure-tampering
+
   not-in-inventory:
     name: Not in your inventory
     summary: >
@@ -608,6 +638,18 @@ changes:
         name: The domain registration is about to end
         exploitation: {level: public, evidence: [R11.6, R11.10]}
         automatable: true
+        human_impact: high
+        attack: {techniques: [T1584.001], mitigations: [M1056]}
+      domain_lock:
+        name: The domain lost its lock
+        exploitation: {level: public, evidence: [R11.9]}
+        automatable: false
+        human_impact: high
+        attack: {techniques: [T1584.001], mitigations: [M1032, M1056]}
+      name_servers:
+        name: A name server is missing
+        exploitation: {level: public, evidence: [R44.3]}
+        automatable: false
         human_impact: high
         attack: {techniques: [T1584.001], mitigations: [M1056]}
       mta_sts:

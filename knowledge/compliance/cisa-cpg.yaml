@@ -69,6 +69,7 @@ controls:
       - "check:caa"
       - "check:mta_sts"
       - "change:certificate-expiring"
+      - "change:certificate-new-issuer"
     note: The platform cannot see how data is kept.
   - id: 3.L
     title: Make forged and intercepted mail harder
@@ -105,5 +106,7 @@ controls:
 unmapped:
   rules-of-engagement: Your own signed tests are not the independent experts that goal 2.C asks for.
   "change:lookalike-domain": No goal is about the names other people register.
+  "check:domain_lock": No goal is about how a domain is registered.
+  "check:name_servers": No goal is about how a domain is registered.
   "check:dnssec": No goal asks for signed DNS answers.
   "check:bimi": A brand logo in inboxes is not a goal.

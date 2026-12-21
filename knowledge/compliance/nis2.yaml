@@ -46,6 +46,8 @@ controls:
       - "change:end-of-support"
       - "check:security_txt"
       - "check:headers"
+      - "check:domain_lock"
+      - "check:name_servers"
       - "change:name-servers-changed"
       - "change:mail-servers-changed"
       - "change:page-tampered"
@@ -75,6 +77,7 @@ controls:
       - "check:mta_sts"
       - "check:dnssec"
       - "change:certificate-expiring"
+      - "change:certificate-new-issuer"
   - id: 21(2)(i)
     title: Know your systems, and who among your people may reach them
     evidence:

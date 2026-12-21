@@ -731,50 +731,6 @@ Checked on 2026-12-20 against the publisher's pages.
 - `D37.3` No leaked password is searched, bought, kept or tried, not even to see if it still works. Nothing here feeds the login test of level 3.
 - `D37.4` The page says how many breaches were published since the last look, because one look grows old.
 
-## 48. Three more frameworks, and what insurers ask
-
-Checked on 2026-12-20 against the publishers' pages.
-
-| ID | Source | Publisher | Date | Status | Key facts used |
-|----|--------|-----------|------|--------|----------------|
-| R48.1 | [Directive (EU) 2022/2555](https://eur-lex.europa.eu/eli/dir/2022/2555/oj), read in the [copy of the EU Publications Office](http://publications.europa.eu/resource/celex/32022L2555) | European Union | 2022-12-14 | V | The ten points (a) to (j) of Article 21(2), and that measures are proportionate. |
-| R48.2 | [Goals](https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0) and [report](https://www.cisa.gov/sites/default/files/2025-12/CPG_Report_2.0_508c.pdf), version 2.0 | CISA | December 2025 | V | 34 goals, 1.A to 6.A, and what each one covers. Voluntary. Goal 2.C asks for outside experts; 3.S covers what faces the internet. |
-| R48.3 | [Requirements for IT Infrastructure v3.3](https://www.ncsc.gov.uk/sites/default/files/2026-11/Cyber-Essentials-Requirements-for-IT-Infrastructure-v3-3.pdf) | NCSC (UK) | April 2026 | V | Section E numbers five themes, not each requirement. Serious fixes within 14 days of release. Backups are advised, not required. Crown copyright. |
-| R48.4 | [Terms of use](https://www.cisecurity.org/terms-of-use-for-non-member-cis-products) | CIS | read 2026-12-20 | V | The CIS Controls are under CC BY-NC-ND 4.0, and the terms refuse works derived from any of their components. |
-| R48.5 | [Critical security findings](https://www.coalitioninc.com/blog/critical-security-findings) | Coalition | read 2026-12-20 | V | An insurer scans whoever applies. Management panels, Remote Desktop and its gateways, and Exchange servers must be dealt with before it covers them. |
-| R48.6 | [Cyber questions](https://developers.at-bay.com/docs/cyber-questions) | At-Bay | read 2026-12-20 | V | The form asks about a second step for mail and remote access, backups and where they are, protection of computers, mail filtering and the VPN. |
-
-**Design decisions.**
-- `D48.1` Three new files with the rules of ADR 0016: identifiers, our own words, every kind of evidence mapped or refused with a reason.
-- `D48.2` CIS Implementation Group 1 is left out: which safeguards belong to it is part of a work that does not allow derived ones.
-- `D48.3` National laws that apply NIS2, and Regulation (EU) 2024/2690, are not mapped, and the report says so.
-- `D48.4` The questions are in our own words, with no insurer's text or numbers, and in the order of R48.5: what a scan finds first, then what only people know.
-- `D48.5` *Verified*, *Declared* and *Not checked* are never mixed in one answer, and a clean look counts only when everything proven was looked at lately (ADR 0027).
-- `D48.6` No export in OSCAL for now: one page to print and one JSON file are enough to answer a questionnaire.
-
----
-
-## 40. Signatures and receipts of a fix
-
-Checked on 2026-12-20 against the publishers' pages.
-
-| ID | Source | Publisher | Date | Status | Key facts used |
-|----|--------|-----------|------|--------|----------------|
-| R40.1 | [DSSE protocol](https://github.com/secure-systems-lab/dsse/blob/master/protocol.md) | Secure Systems Lab | v1 | V | The signature covers the type, the lengths and the exact bytes, so no canonical form is needed to check it. The key id is only a hint. The bytes checked must be the bytes read, and an unknown type is refused. |
-| R40.2 | [in-toto Statement v1](https://github.com/in-toto/attestation/blob/main/spec/v1/statement.md) | in-toto | v1 | V | Every subject must have a digest, and subjects are matched by it alone. |
-| R40.3 | [Ed25519 in `cryptography`](https://cryptography.io/en/latest/hazmat/primitives/asymmetric/ed25519/) | Python Cryptographic Authority | 2026 | V | Keys as 32 raw bytes, signatures of 64; a wrong one raises `InvalidSignature`. |
-| R40.4 | [RFC 8725](https://www.rfc-editor.org/rfc/rfc8725) | IETF | 2020-02 | V | Attacks on signed tokens that name their own algorithm. Each key goes with one algorithm, and kinds of token are told apart by an explicit type. |
-
-**Design decisions.**
-- `D40.1` One algorithm, Ed25519, and no field that chooses it: a file with an `alg` is refused (R40.3, R40.4). Keys come only from the platform's list, never from the file.
-- `D40.2` The DSSE envelope without its library: three lines of encoding (R40.1). The in-toto statement is left out, because a closed port has no digest to be its subject (R40.2).
-- `D40.3` Rules of engagement are rows, not files, so their content is written in one canonical form (sorted keys, UTF-8, whole numbers and text only) each time they are checked.
-- `D40.4` No outside clock, transparency log or blockchain: a receipt's date is the platform's word, and the receipt says to look at it.
-
-See [ADR 0025](adr/0025-signed-rules-and-receipts.md).
-
----
-
 ## 38. What somebody may have changed in your web pages
 
 Checked on 2026-12-20.
@@ -812,6 +768,91 @@ requirements are described in our own words from the council's announcement.
 - `D39.2` Ordinary pages list only scripts from other sites. A page marked as taking payments also lists its own files and the code written in it, by a hash that ignores short codes and moments that change at each visit.
 - `D39.3` Approval needs who answers for it and why. A script that appears after the first answer, or whose integrity hash changes, opens a problem.
 - `D39.4` Left out: running the page in a browser, fetching third-party scripts, frames, forms and security headers of payment pages.
+
+## 40. Signatures and receipts of a fix
+
+Checked on 2026-12-20 against the publishers' pages.
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R40.1 | [DSSE protocol](https://github.com/secure-systems-lab/dsse/blob/master/protocol.md) | Secure Systems Lab | v1 | V | The signature covers the type, the lengths and the exact bytes, so no canonical form is needed to check it. The key id is only a hint. The bytes checked must be the bytes read, and an unknown type is refused. |
+| R40.2 | [in-toto Statement v1](https://github.com/in-toto/attestation/blob/main/spec/v1/statement.md) | in-toto | v1 | V | Every subject must have a digest, and subjects are matched by it alone. |
+| R40.3 | [Ed25519 in `cryptography`](https://cryptography.io/en/latest/hazmat/primitives/asymmetric/ed25519/) | Python Cryptographic Authority | 2026 | V | Keys as 32 raw bytes, signatures of 64; a wrong one raises `InvalidSignature`. |
+| R40.4 | [RFC 8725](https://www.rfc-editor.org/rfc/rfc8725) | IETF | 2020-02 | V | Attacks on signed tokens that name their own algorithm. Each key goes with one algorithm, and kinds of token are told apart by an explicit type. |
+
+**Design decisions.**
+- `D40.1` One algorithm, Ed25519, and no field that chooses it: a file with an `alg` is refused (R40.3, R40.4). Keys come only from the platform's list, never from the file.
+- `D40.2` The DSSE envelope without its library: three lines of encoding (R40.1). The in-toto statement is left out, because a closed port has no digest to be its subject (R40.2).
+- `D40.3` Rules of engagement are rows, not files, so their content is written in one canonical form (sorted keys, UTF-8, whole numbers and text only) each time they are checked.
+- `D40.4` No outside clock, transparency log or blockchain: a receipt's date is the platform's word, and the receipt says to look at it.
+
+See [ADR 0025](adr/0025-signed-rules-and-receipts.md).
+
+---
+
+## 44. Control of the domain and of its routes
+
+Checked on 2026-12-20 against the publishers' pages; the list was downloaded and measured.
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R44.1 | [EPP Status Codes](https://www.icann.org/resources/pages/epp-status-codes-2014-06-16-en) and [RFC 8056](https://www.rfc-editor.org/rfc/rfc8056) | ICANN; IETF | current; 2017-01 | V | What each state means (transfer prohibited, hold, redemption, pending delete or transfer) and how RDAP writes it. A state set by the registry may come from a lock service or from a dispute. |
+| R44.2 | [RFC 2182](https://www.rfc-editor.org/rfc/rfc2182) | IETF | 1997-07 | V | Name servers belong in different places; three are recommended for most organizations. |
+| R44.3 | [Who Knew? Domain Hijacking Is So Easy](https://www.infoblox.com/blog/threat-intelligence/who-knew-domain-hijacking-is-so-easy/) | Infoblox, Eclypsium | 2024-07-31 | V | Attackers take over domains whose name servers do not know them, without touching the owner's account: at least 35,000 since 2018. |
+| R44.4 | [RFC 6811](https://www.rfc-editor.org/rfc/rfc6811) | IETF | 2013-01 | V | A route is valid if one authorization names its AS and allows its length, invalid if some cover it and none does, not found if none covers it. |
+| R44.5 | [The RPKI Console](https://console.rpki-client.org/) | rpki-client maintainers | read 2026-12-20 | V | Every validated authorization as one CSV file, no key. Measured: 1,049,628 rows from five registries, 46 MB, 5.2 MB compressed. The page states no terms. |
+| R44.6 | [Relying Party Agreement](https://www.arin.net/resources/manage/rpki/rpa.pdf) | ARIN | 2023-02-13 | V | Must be accepted before use. Allows sharing for informational purposes; forbids redistribution for routing. |
+
+**Design decisions.**
+- `D44.1` The lock comes from the answer of the registry already read for the end date. Many country domains have no lock, so silence or an unlocked state there is *not known*; elsewhere no lock is a warning.
+- `D44.2` One provider for every name server is information: it is normal for a small organization, and names under several domains may still be one company. Nothing is sent to a name server; only whether its name exists is asked, to the usual resolver. So a server that exists but does not know the domain (R44.3) is not found.
+- `D44.3` A change of name servers was already watched (ADR 0007); no second alert was added.
+- `D44.4` No service is asked about one network: the whole list is fetched and compared here. A list that is short or lacks a registry is refused, because a missing row would read as "no authorization".
+- `D44.5` The list is off by default: accepting ARIN's agreement is the operator's decision (R44.6).
+- `D44.6` Every AS that announces a block is kept. If one of them is a shared provider, the block counts as shared, and if one is not authorized, the route is shown as against the authorization.
+- `D44.7` The route is a daily look at the one that carries the first address of each verified network. It is no alarm for a hijack that lasts minutes, and opens no finding.
+
+## 45. Certificates that last less, and who issues them
+
+Checked on 2026-12-20 against the publishers' pages.
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R45.1 | [Baseline Requirements](https://raw.githubusercontent.com/cabforum/servercert/main/docs/BR.md), section 6.3.2, and [ballot SC-081v3](https://cabforum.org/2025/04/11/ballot-sc081v3-introduce-schedule-of-reducing-validity-and-data-reuse-periods/) | CA/Browser Forum | read 2026-12-20; 2025-04-11 | V | Longest certificate by day of issue: 398 days, 200 from 2026-03-15, 100 from 2027-03-15, 47 from 2029-03-15. |
+| R45.2 | [How It Works](https://letsencrypt.org/how-it-works/) and [From 90 to 45](https://letsencrypt.org/2025/12/02/from-90-to-45) | Let's Encrypt | read 2026-12-20; 2025-12-02 | V | Certificates are made to be obtained by a program without human help; they last 90 days, 64 from 2027-02-10 and 45 from 2028-02-16. |
+| R45.3 | [Managed certificate renewal](https://docs.aws.amazon.com/acm/latest/userguide/managed-renewal.html) and [Public CA](https://cloud.google.com/certificate-manager/docs/public-ca) | Amazon; Google | read 2026-12-20 | V | Both renew, or are made to be renewed, by themselves. |
+| R45.4 | [ssl](https://docs.python.org/3/library/ssl.html) | Python | read 2026-12-20 | V | `SSLSocket.group()`, the key exchange a connection used, exists only from Python 3.15. |
+
+**Design decisions.**
+- `D45.1` The certificates come from the logs discovery already reads and from the TLS check. Nobody new is asked, and only names under a proven domain are kept.
+- `D45.2` How a certificate is renewed is a guess, said as one: automatic for three companies whose certificates are made for it (R45.2, R45.3), by hand past 100 days, and *not known* otherwise. It is a page and not a check, so a guess never moves the score.
+- `D45.3` The first certificates of a domain are a baseline. After that, a company never seen for a name is an alert, or for a new name only if it is new to the whole domain. The photos remember every company, also after its certificates ended.
+- `D45.4` The logs are read once a week, so the alert is days late at worst. It is a reason to ask, not proof of an attack.
+- `D45.5` Whether a server offers a key exchange that resists quantum computers is left out: the Python versions in use cannot tell (R45.4), and a hand-made probe nobody tested against real servers would guess.
+- `D45.6` The TLS check stays with the other settings checks, outside the guard for tests: like them it runs only on confirmed names in a verified scope and connects only to the public address it checked. The guard needs signed rules of engagement and a test run, so moving it there would stop the daily check of every organization that signed none.
+
+## 48. Three more frameworks, and what insurers ask
+
+Checked on 2026-12-20 against the publishers' pages.
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R48.1 | [Directive (EU) 2022/2555](https://eur-lex.europa.eu/eli/dir/2022/2555/oj), read in the [copy of the EU Publications Office](http://publications.europa.eu/resource/celex/32022L2555) | European Union | 2022-12-14 | V | The ten points (a) to (j) of Article 21(2), and that measures are proportionate. |
+| R48.2 | [Goals](https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0) and [report](https://www.cisa.gov/sites/default/files/2025-12/CPG_Report_2.0_508c.pdf), version 2.0 | CISA | December 2025 | V | 34 goals, 1.A to 6.A, and what each one covers. Voluntary. Goal 2.C asks for outside experts; 3.S covers what faces the internet. |
+| R48.3 | [Requirements for IT Infrastructure v3.3](https://www.ncsc.gov.uk/sites/default/files/2026-11/Cyber-Essentials-Requirements-for-IT-Infrastructure-v3-3.pdf) | NCSC (UK) | April 2026 | V | Section E numbers five themes, not each requirement. Serious fixes within 14 days of release. Backups are advised, not required. Crown copyright. |
+| R48.4 | [Terms of use](https://www.cisecurity.org/terms-of-use-for-non-member-cis-products) | CIS | read 2026-12-20 | V | The CIS Controls are under CC BY-NC-ND 4.0, and the terms refuse works derived from any of their components. |
+| R48.5 | [Critical security findings](https://www.coalitioninc.com/blog/critical-security-findings) | Coalition | read 2026-12-20 | V | An insurer scans whoever applies. Management panels, Remote Desktop and its gateways, and Exchange servers must be dealt with before it covers them. |
+| R48.6 | [Cyber questions](https://developers.at-bay.com/docs/cyber-questions) | At-Bay | read 2026-12-20 | V | The form asks about a second step for mail and remote access, backups and where they are, protection of computers, mail filtering and the VPN. |
+
+**Design decisions.**
+- `D48.1` Three new files with the rules of ADR 0016: identifiers, our own words, every kind of evidence mapped or refused with a reason.
+- `D48.2` CIS Implementation Group 1 is left out: which safeguards belong to it is part of a work that does not allow derived ones.
+- `D48.3` National laws that apply NIS2, and Regulation (EU) 2024/2690, are not mapped, and the report says so.
+- `D48.4` The questions are in our own words, with no insurer's text or numbers, and in the order of R48.5: what a scan finds first, then what only people know.
+- `D48.5` *Verified*, *Declared* and *Not checked* are never mixed in one answer, and a clean look counts only when everything proven was looked at lately (ADR 0027).
+- `D48.6` No export in OSCAL for now: one page to print and one JSON file are enough to answer a questionnaire.
+
+---
 
 ## Glossary
 

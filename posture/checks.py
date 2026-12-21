@@ -12,6 +12,7 @@ import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
+from functools import cache
 from urllib.parse import urljoin, urlsplit
 
 import dns.exception
@@ -19,6 +20,8 @@ import dns.resolver
 from django.conf import settings
 
 from core import netsafe
+from knowledge.lookalikes import get_data
+from lookalikes.variants import registrable
 from notices.contacts import domain_dates
 
 from . import website
@@ -28,6 +31,7 @@ NXDOMAIN = object()
 
 SPF_LOOKUPS, SPF_EMPTY = 10, 2  # RFC 7208, section 4.6.4
 DOMAIN_FAIL_DAYS, DOMAIN_WARN_DAYS = 14, 45
+MAX_NAME_SERVERS = 13
 
 # Selectors used by the most common mail platforms. DKIM keys cannot be listed, only guessed.
 DKIM_SELECTORS = ("default", "google", "selector1", "selector2", "k1", "k2", "s1", "s2", "dkim")
@@ -40,6 +44,8 @@ SOURCES = {
     "tls_reports": "https://www.rfc-editor.org/rfc/rfc8460",
     "caa": "https://www.rfc-editor.org/rfc/rfc8659",
     "domain_expiry": "https://www.rfc-editor.org/rfc/rfc9083",
+    "domain_lock": "https://www.icann.org/resources/pages/epp-status-codes-2014-06-16-en",
+    "name_servers": "https://www.rfc-editor.org/rfc/rfc2182",
     "mta_sts": "https://www.rfc-editor.org/rfc/rfc8461",
     "bimi": "https://bimigroup.org/",
     "tls": "https://www.rfc-editor.org/rfc/rfc9325",
@@ -86,6 +92,15 @@ CHECKS = {
         Check("tls_reports", "TLS reports: mail that fails", "domain", "Detect", 9, "tls_reports"),
         Check("caa", "CAA: who may issue certificates", "domain", "Protect", 3, "caa"),
         Check("domain_expiry", "Domain registration", "domain", "Identify", 1, "domain_expiry"),
+        Check("domain_lock", "Domain lock", "domain", "Protect", 12, "domain_lock"),
+        Check(
+            "name_servers",
+            "Name servers: who answers for the domain",
+            "domain",
+            "Protect",
+            12,
+            "name_servers",
+        ),
         Check("bimi", "BIMI: brand logo in inboxes", "domain", "Protect", 9, "bimi"),
         Check("dnssec", "DNSSEC: signed DNS answers", "domain", "Protect", 12, "dnssec"),
         Check("tls", "TLS: versions, cipher and certificate", "hostname", "Protect", 3, "tls"),
@@ -506,6 +521,140 @@ def check_domain_expiry(domain: str, dates, now: datetime) -> Result:
     )
 
 
+# States of a registration in which the domain does not work or is about to be somebody else's
+# (RFC 8056 names them, ICANN explains them), the most pressing first.
+REGISTRATION_TROUBLE = (
+    (
+        ("pending delete", "redemption period"),
+        FAIL,
+        "The registration of {name} ended and the name is on its way to being released. Then "
+        "anyone can buy it and receive your mail.",
+        "Call the company where you bought it today and ask to restore it.",
+    ),
+    (
+        ("client hold", "server hold"),
+        FAIL,
+        "{name} is on hold: it is kept out of the internet's name system, so your site and mail "
+        "do not work.",
+        "Ask the company where you bought it why, and what it needs to lift the hold.",
+    ),
+    (
+        ("pending transfer",),
+        WARN,
+        "A move of {name} to another registration company is under way.",
+        "If you did not ask for it, call the company where you bought it now and have it stopped.",
+    ),
+)
+
+
+def check_domain_lock(domain: str, dates) -> Result:
+    """Whether the registry refuses to move the domain away, as its public record says it."""
+    try:
+        found = dates(domain) or {}
+    except Exception as exc:  # any answer of an outside registry, however malformed
+        return _result(
+            "domain_lock",
+            ERROR,
+            "The registry did not answer.",
+            "Nothing to fix: it is asked again tomorrow.",
+            error=type(exc).__name__,
+        )
+    statuses = found.get("statuses") or []
+    name = found.get("domain", domain)
+    evidence = {"domain": name, "statuses": statuses}
+    for states, status, summary, fix in REGISTRATION_TROUBLE:
+        if set(states) & set(statuses):
+            return _result("domain_lock", status, summary.format(name=name), fix, **evidence)
+    if any(state == "locked" or state.endswith("transfer prohibited") for state in statuses):
+        return _result(
+            "domain_lock",
+            PASS,
+            f"{name} is locked: it cannot be moved to another company until it is unlocked.",
+            **evidence,
+        )
+    fix = (
+        "Turn on the transfer lock (also called registrar lock) where you bought the domain, and "
+        "a second step at sign-in for that account."
+    )
+    if not statuses or len(name.rpartition(".")[2]) == 2:
+        # Registries of country domains set their own rules, and many have no such lock.
+        return _result(
+            "domain_lock",
+            INFO,
+            f"Not known: the registry of {name} does not say whether it is locked.",
+            fix + " Some country domains have no such lock.",
+            **evidence,
+        )
+    return _result(
+        "domain_lock",
+        WARN,
+        f"{name} is not locked. Someone who gets into the account where you bought it, or tricks "
+        "that company, can move the domain away with your web site and mail.",
+        fix,
+        **evidence,
+    )
+
+
+def check_name_servers(domain: str, lookup) -> Result:
+    """Whether the name servers exist, are enough, and hang from more than one name."""
+    records = lookup(domain, "NS")
+    servers = [] if records is NXDOMAIN else sorted(records)[:MAX_NAME_SERVERS]
+    if not servers:
+        return _result(
+            "name_servers",
+            INFO,
+            "No name servers are listed for this name. That is normal for a name inside another "
+            "domain, which answers for it.",
+            "Verify the domain above it to have its name servers checked.",
+        )
+    data = get_data()
+    evidence = {"servers": servers}
+    missing = [server for server in servers if lookup(server, "A") is NXDOMAIN]
+    if missing:
+        owner = registrable(missing[0], data)
+        free = bool(owner) and lookup(owner, "SOA") is NXDOMAIN
+        return _result(
+            "name_servers",
+            FAIL,
+            f"Your domain sends people to a name server that does not exist: {missing[0]}. "
+            + (
+                f"Nobody seems to own {owner}: whoever registers it can answer for your domain."
+                if free
+                else "Some of the questions about your domain get no answer."
+            ),
+            "Where you bought the domain, remove that name server from the list or correct it.",
+            missing=missing,
+            **evidence,
+        )
+    if len(servers) == 1:
+        return _result(
+            "name_servers",
+            WARN,
+            f"A single name server answers for your domain ({servers[0]}). If it stops, your site "
+            "and mail stop.",
+            "Ask your DNS provider for a second one and add it where you bought the domain.",
+            **evidence,
+        )
+    owners = sorted({registrable(server, data) or server for server in servers})
+    if len(owners) == 1:
+        return _result(
+            "name_servers",
+            INFO,
+            f"All your name servers are under {owners[0]}. That is common, but one account and "
+            "one company decide where your site and mail go.",
+            "Turn on a second step at sign-in for that account and keep a copy of your DNS "
+            "records outside it.",
+            **evidence,
+        )
+    return _result(
+        "name_servers",
+        PASS,
+        f"{len(servers)} name servers answer for your domain, under {len(owners)} different "
+        "domains. They may still belong to one company.",
+        **evidence,
+    )
+
+
 def check_dkim(domain: str, lookup) -> Result:
     found = [
         s
@@ -663,7 +812,10 @@ def check_tls(hostname: str, probe, now: datetime) -> Result:
         "weak_ciphers": list(info.weak_ciphers),
         "forward_secrecy": info.forward_secrecy,
         "unchecked_ciphers": list(info.unchecked_ciphers),
+        "not_before": info.not_before.isoformat() if info.not_before else "",
         "not_after": info.not_after.isoformat() if info.not_after else "",
+        "issuer": info.issuer[:120],
+        "serial": info.serial[:80],
     }
     forbidden = {name for name, _ in netsafe.FORBIDDEN_CIPHERS}
     broken = [name for name in info.weak_ciphers if name in forbidden]
@@ -910,6 +1062,7 @@ def run_domain_checks(
     now: datetime | None = None,
 ) -> list[Result]:
     now = now or datetime.now(UTC)
+    dates = cache(dates)  # one question to the registry for the checks that read its record
     return [
         _asked("spf", check_spf, domain, lookup),
         _asked("spf_lookups", check_spf_lookups, domain, lookup),
@@ -922,6 +1075,8 @@ def run_domain_checks(
         _asked("dnssec", check_dnssec, domain, lookup),
         _asked("caa", check_caa, domain, lookup),
         check_domain_expiry(domain, dates, now),
+        check_domain_lock(domain, dates),
+        _asked("name_servers", check_name_servers, domain, lookup),
     ]
 
 

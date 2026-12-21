@@ -117,6 +117,21 @@ key, and no registry is asked about one name, so none learns what you use.
 (`9.9.9.9,1.1.1.1,8.8.8.8`). At least two must answer and all that answer must agree, so name two
 or more run by different companies.
 
+## Whether your routes are authorized
+
+*Find my networks* can also say whether the holder of each verified network authorized the route that
+carries it (a ROA, part of RPKI). It is off by default because of terms, not cost: the worldwide list
+holds ARIN's authorizations too, and ARIN asks whoever uses them to accept its
+[relying party agreement](https://www.arin.net/resources/manage/rpki/rpa.pdf). It allows
+informational use and forbids passing the data on for routing. Read it first; if you agree, set:
+
+```bash
+ROUTE_AUTHORIZATIONS_URL=https://console.rpki-client.org/vrps.csv
+```
+
+The file is fetched whole, once a day, only while somebody has a verified network: about 5 MB
+compressed. Only the answer about your own networks is kept.
+
 ## Remediation assistant
 
 The remediation assistant is off until an administrator turns it on for an organization, on the

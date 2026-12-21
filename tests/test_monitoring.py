@@ -149,6 +149,8 @@ def test_the_change_types_match_the_code_and_the_frameworks():
         "dmarc_reports",
         "tls_reports",
         "domain_expiry",
+        "domain_lock",
+        "name_servers",
         "mta_sts",
         "dnssec",
         "tls",
@@ -724,6 +726,7 @@ def test_the_training_scenario_has_a_week_of_monitoring(make_user):
         "New host name",
         "DMARC got worse",
         "Certificate expires soon",
+        "Certificate from a new company",
         "Not in your inventory",  # what the check of the office network found (ADR 0011)
     }
     assert lookalikes.count() == 4  # the look-alike domains monitoring found (ADR 0010)

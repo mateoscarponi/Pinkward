@@ -105,6 +105,9 @@ controls:
 
 unmapped:
   "check:tls_reports": Reports about failed deliveries are not something it asks for.
+  "check:domain_lock": No requirement speaks to domain registrations.
+  "check:name_servers": No requirement speaks to name servers.
+  "change:certificate-new-issuer": It does not say who may issue certificates.
   "check:caa": It does not say who may issue certificates.
   "check:spf_lookups": It is a technical limit of SPF, which no requirement names.
   "check:dmarc_reports": No requirement asks for reports about mail.

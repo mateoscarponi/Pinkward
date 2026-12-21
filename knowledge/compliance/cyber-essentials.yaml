@@ -78,6 +78,9 @@ unmapped:
   "change:name-servers-changed": No theme is about DNS records.
   "change:mail-servers-changed": No theme is about DNS records.
   "change:certificate-expiring": No theme is about certificates.
+  "change:certificate-new-issuer": No theme is about certificates.
+  "check:domain_lock": No theme is about the registration of domains.
+  "check:name_servers": No theme is about DNS records.
   "change:lookalike-domain": No theme is about the names other people register.
   "change:dmarc-spoofing": No theme is about forged mail.
   "change:dmarc-sender-failing": No theme names mail records.

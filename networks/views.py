@@ -15,7 +15,7 @@ from orgs.access import org_member_required
 from orgs.models import Membership
 from scopes.models import Scope
 
-from . import services, tasks
+from . import routes, services, tasks
 from .models import NetworkCandidate, NetworkSearch
 
 ANALYST = Membership.Role.ANALYST
@@ -68,6 +68,8 @@ def network_list(request):
             "organization": organization,
             "candidates": candidates,
             "counts": counts,
+            "routes": routes.visible(organization),
+            "routes_on": bool(settings.ROUTE_AUTHORIZATIONS_URL) or organization.is_training,
             "searches": searches,
             "running": bool(unfinished),
             "has_scopes": has_scopes,

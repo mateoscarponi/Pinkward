@@ -220,12 +220,17 @@ home page with its headers and two well-known files.
 | TLS reports | Domain | MTA-STS without them, or no valid address | RFC 8460 | Detect · 9 |
 | CAA | Domain | Informational when nothing limits who may issue certificates | RFC 8659 | Protect · 3 |
 | Domain registration | Domain | Ends within 45 days (warn) or 14 (fail); asked to the registry (RDAP) | RFC 9083 | Identify · 1 |
+| Domain lock | Domain | On hold or being released (fail); being moved, or not locked against it (warn). Same answer of the registry; country domains that say nothing are *not known* | RFC 8056, ICANN | Protect · 12 |
+| Name servers | Domain | One that does not exist (fail), only one (warn); informational when all are under one domain | RFC 2182 | Protect · 12 |
 | BIMI | Domain | Informational | BIMI Group | Protect · 9 |
 | DNSSEC | Domain | No DS record at the parent | RFC 4033 | Protect · 12 |
 | TLS | Host name | Untrusted or expiring certificate; TLS 1.0 or 1.1 still accepted; broken cipher suites accepted (NULL, export, anonymous, RC4: fail); weak suites accepted (3DES, static RSA) or no forward secrecy (warn) | RFC 9325 (BCP 195) | Protect · 3 |
 | HTTP headers | Host name | Missing HSTS (fail), CSP, nosniff, Referrer-Policy, frame protection, short HSTS | OWASP Secure Headers | Protect · 16 |
 | security.txt | Host name | Missing, no Contact, expired | RFC 9116 | Identify (ID.RA-08) · 17 |
 | Dangling alias | Host name | CNAME target no longer resolves (subdomain takeover) | Microsoft guidance | Identify · 1 |
+
+The page *Certificates* lists the current certificates of the proven names, from the logs discovery
+reads and from what the TLS check sees, with a guess of how each is renewed (research section 45).
 
 To learn which cipher suites a server still accepts, the probe sends one TLS 1.2 ClientHello per
 weak family, listing that family's IANA codes, and reads only the suite the server picks in its
@@ -275,7 +280,7 @@ Public sources fail now and then, so a photo keeps what it could not observe:
 
 | Situation | What the photo does |
 |-----------|---------------------|
-| Certificate logs did not answer | Names found only there stay |
+| Certificate logs did not answer | Names found only there stay, and so do the companies known to issue certificates for each name |
 | A name is missing from one discovery | It stays; it is gone after two misses in a row |
 | A name was not resolved (the 200-name limit) | It keeps the addresses it had |
 | An MX or NS answer is empty | The previous servers stay until a second run confirms it |
@@ -290,6 +295,7 @@ language with a first fix:
 | New name outside the verified scopes | None: it stays a candidate, never checked, tested or turned into a finding |
 | Name gone, or pointing elsewhere (alias target if it has one, addresses otherwise) | None: reported, and an open *New host name* finding closes |
 | New name servers, or mail servers replaced | *Name servers changed*, *Mail servers changed*: public (R11.9) + open + high = Urgent |
+| Certificate from a company never seen for that name (or, for a new name, for the domain) | *Certificate from a new company*: public (R11.9) + open + medium = Planned |
 | Certificate expiring within 30 days | *Certificate expires soon*: none + open + medium = Planned |
 | Check that got worse (pass, needs attention, fails) | *DMARC got worse* and so on, with inputs per check; a dangling alias is Urgent |
 | Check fixed, certificate renewed | None: the matching finding closes as *verified fixed* |

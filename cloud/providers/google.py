@@ -14,7 +14,7 @@ from inventory.importers import clean_text
 from inventory.scanners import listed, record_of
 
 from .base import Address, Call, Machine, Snapshot, Storage
-from .files import EVERY_PORT, NOT_UPLOADED, Decision, open_rules, opened, ports_of
+from .files import EVERY_PORT, NOT_UPLOADED, Budget, Decision, open_rules, opened, ports_of, size_of
 
 ACCOUNT_ID = re.compile(r"[a-z][a-z0-9-]{4,28}[a-z0-9]")
 PROJECT = re.compile(r"/projects/([^/]+)/")
@@ -116,6 +116,7 @@ class _Reader:
     def __init__(self, account: str, lists: dict[str, list]):
         self.account, self.refused = account, 0
         self.snapshot = Snapshot(provider="gcp", account=account)
+        self.budget = Budget()
         self.lists = lists
         for key, (label, _) in LISTS.items():
             self.snapshot.calls.append(
@@ -143,6 +144,7 @@ class _Reader:
             if str(rule.get("direction") or "INGRESS").upper() == "INGRESS"
             and rule.get("disabled") is not True
         ]
+        self.work = size_of(rules)  # for each connection of a machine
         complete = {"machines", "firewalls"} <= set(self.lists)
         for machine in self._mine("machines"):
             for interface in listed(machine.get("networkInterfaces")):
@@ -173,6 +175,7 @@ class _Reader:
         known = "firewalls" in self.lists and network.startswith(f"/projects/{self.account}/")
         tags = {str(tag) for tag in listed(record_of(machine.get("tags")).get("items"))}
         people = {str(record_of(a).get("email")) for a in listed(machine.get("serviceAccounts"))}
+        self.budget.spend(self.work)
         try:
             decisions = [
                 decision
@@ -187,7 +190,9 @@ class _Reader:
         for rule_name, ports in found.items():
             group = f"{name}:{rule_name}"
             groups.append(group)
-            self.snapshot.rules[f"{region}/{group}"] = open_rules(group, rule_name, ports)
+            self.snapshot.rules[f"{region}/{group}"] = self.budget.keep(
+                open_rules(group, rule_name, ports)
+            )
             self.snapshot.group_names[f"{region}/{group}"] = rule_name
         self.snapshot.machines.append(
             Machine(

@@ -44,7 +44,10 @@ and an AI that reads it can be talked into things by the text it reads. The rese
   parameter would let the AI tick it.
 - Banners are never given. The plan of a change comes from the knowledge base with neutral words where
   the page has names read on the internet. A name with spaces, which could hold a sentence, is null.
-- Traps for attackers are left out.
+- The title of a problem is the knowledge base's. The title on the page can hold a vendor's name or a
+  line of an uploaded report, so it counts as typed.
+- Traps for attackers are left out, and so is the problem that opens when one is touched: its title
+  says where it is hidden.
 
 ### The program for AI assistants
 

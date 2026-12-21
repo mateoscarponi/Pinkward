@@ -11,7 +11,6 @@ from django.views.decorators.http import require_GET
 
 from inventory.models import Asset
 from remediation.models import Finding
-from remediation.views import visible_findings
 
 from . import data
 from .access import Refused, token_required
@@ -77,7 +76,7 @@ def findings(request):
 @token_required(CAN.FINDINGS)
 def finding(request, finding_id):
     _only(request)
-    found = visible_findings(request.organization).filter(pk=finding_id).first()
+    found = data.finding(request.organization, finding_id)
     if found is None:
         raise Refused(404, "not_found", "There is no such problem.")
     return JsonResponse(data.finding_detail(found, typed_text=request.token.typed_text))

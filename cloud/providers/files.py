@@ -20,7 +20,41 @@ EVERY_PORT = (1 << 65536) - 1
 RANGE = re.compile(r"(\d{1,5})(?:-(\d{1,5}))?")
 NOT_UPLOADED = "Not uploaded"
 
+# A small file can hold thousands of cards behind one firewall with thousands of ports. Reading it
+# costs one for the other, so both the work and what is kept have an end.
+MOST_WORK = 1_000_000
+MOST_RULES = 50_000
+
 Ports = dict[tuple[int, str], int]  # (address family, transport) -> the ports as bits
+
+
+class TooMuch(Exception):
+    """The lists ask for more work than one upload may take."""
+
+
+def size_of(value) -> int:
+    """How many entries there are in a rule, with those inside."""
+    if isinstance(value, dict):
+        return 1 + sum(map(size_of, value.values()))
+    return sum(1 + size_of(item) for item in value) if isinstance(value, list) else 0
+
+
+class Budget:
+    """What one upload may still cost."""
+
+    def __init__(self) -> None:
+        self.work, self.rules = MOST_WORK, MOST_RULES
+
+    def spend(self, work: int) -> None:
+        self.work -= work
+        if self.work < 0:
+            raise TooMuch
+
+    def keep(self, rules: list[OpenRule]) -> list[OpenRule]:
+        self.rules -= len(rules)
+        if self.rules < 0:
+            raise TooMuch
+        return rules
 
 
 @dataclass(frozen=True)

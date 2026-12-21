@@ -437,3 +437,29 @@ def test_prowler_is_read_for_a_declared_account(org):
     batch = load(org, "prowler", json.dumps([prowler(cloud=cloud)]))
     assert batch.findings_opened == 1
     assert Finding.objects.get().asset.identifier == f"azure:{SUBSCRIPTION}"
+
+
+def test_a_small_file_cannot_ask_for_endless_work(org, monkeypatch):
+    many = rule(port=None, destinationPortRanges=[str(port) for port in range(1, 3001, 2)])
+    lists = azure_lists(firewall("web-nsg", many))
+    account = declared(org)
+    upload(account, **lists)
+    monkeypatch.setattr("cloud.providers.files.MOST_RULES", 1000)
+    with pytest.raises(services.CloudError, match="too many"):
+        upload(account, **lists)
+    monkeypatch.undo()
+    monkeypatch.setattr("cloud.providers.files.MOST_WORK", 1000)
+    with pytest.raises(services.CloudError, match="too many"):
+        upload(account, **lists)
+    assert account.checks.count() == 1
+
+
+def test_uploads_have_an_hourly_limit(client, member, monkeypatch):
+    monkeypatch.setattr("cloud.views.UPLOADS_PER_HOUR", 1)
+    user, org, _ = member()
+    account = declared(org)
+    client.force_login(user)
+    address = reverse("cloud:upload", args=[org.slug, account.pk])
+    assert "Too many uploads" not in client.post(address, follow=True).content.decode()
+    page = client.post(address, follow=True).content.decode()
+    assert "Too many uploads" in page

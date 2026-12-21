@@ -24,6 +24,7 @@ from .providers.base import Snapshot
 ANALYST = Membership.Role.ANALYST
 ADMIN = Membership.Role.ADMIN
 CHECKS_PER_HOUR = 6
+UPLOADS_PER_HOUR = 20
 TESTS_PER_HOUR = 10
 SHOWN_CHECKS = 8
 FILE = CloudAccount.Access.FILE
@@ -293,6 +294,9 @@ def declare(request):
 def upload(request, account_id):
     accounts = CloudAccount.objects.filter(organization=request.organization, access=FILE)
     account = get_object_or_404(accounts, pk=account_id)
+    if not ratelimit.hit(f"cloud-upload:{account.pk}", limit=UPLOADS_PER_HOUR, window_seconds=3600):
+        messages.error(request, "Too many uploads for this account this hour. Try again later.")
+        return redirect("cloud:account", request.organization.slug, account.pk)
     # Never more than one byte past the limit is read: a larger file is refused by the reader.
     uploads = {
         item["id"]: request.FILES[item["id"]].read(files.MAX_BYTES + 1)

@@ -13,7 +13,17 @@ from inventory.importers import clean_text
 from inventory.scanners import listed, record_of
 
 from .base import Address, Call, Machine, Snapshot, Storage
-from .files import NOT_UPLOADED, Decision, Ports, flat, open_rules, opened, ports_of
+from .files import (
+    NOT_UPLOADED,
+    Budget,
+    Decision,
+    Ports,
+    flat,
+    open_rules,
+    opened,
+    ports_of,
+    size_of,
+)
 
 ACCOUNT_ID = re.compile(r"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}")
 SUBSCRIPTION = re.compile(r"/subscriptions/([^/]+)/", re.IGNORECASE)
@@ -108,6 +118,7 @@ class _Reader:
     def __init__(self, account: str, lists: dict[str, list]):
         self.account, self.refused = account, 0
         self.snapshot = Snapshot(provider="azure", account=account)
+        self.budget = Budget()
         self.lists = {key: self._mine(items) for key, items in lists.items()}
         for key, (_, text) in LISTS.items():
             missing = key not in self.lists
@@ -172,6 +183,8 @@ class _Reader:
             known, firewalls = False, []
         private = [ip for ip in (_ip(c, "privateIPAddress") for c in configurations) if ip]
         asgs = {_id(g) for c in configurations for g in listed(c.get("applicationSecurityGroups"))}
+        rules = sum(size_of(firewall.get("securityRules")) for firewall in firewalls)
+        self.budget.spend(rules * max(1, len(private)))
         try:
             ports = _through(firewalls, private, asgs)
         except (TypeError, ValueError):
@@ -179,7 +192,9 @@ class _Reader:
         region = clean_text(card.get("location"), 40).lower()
         names = " and ".join(_name(_id(firewall)) for firewall in firewalls)
         if ports:
-            self.snapshot.rules[f"{region}/{identifier}"] = open_rules(identifier, names, ports)
+            self.snapshot.rules[f"{region}/{identifier}"] = self.budget.keep(
+                open_rules(identifier, names, ports)
+            )
         self.snapshot.group_names[f"{region}/{identifier}"] = names
         self.snapshot.machines.append(
             Machine(
@@ -212,13 +227,16 @@ class _Reader:
         for identifier, firewall in self.lists["firewalls"].items():
             if identifier in attached or listed(firewall.get("networkInterfaces")):
                 continue
+            self.budget.spend(size_of(firewall.get("securityRules")))
             try:
                 ports = _through([firewall], [], set())
             except (TypeError, ValueError):
                 continue
             region, name = clean_text(firewall.get("location"), 40).lower(), _name(identifier)
             if ports:
-                self.snapshot.rules[f"{region}/{identifier}"] = open_rules(identifier, name, ports)
+                self.snapshot.rules[f"{region}/{identifier}"] = self.budget.keep(
+                    open_rules(identifier, name, ports)
+                )
                 self.snapshot.group_names[f"{region}/{identifier}"] = name
 
     def storage(self) -> None:

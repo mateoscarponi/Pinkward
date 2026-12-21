@@ -22,6 +22,7 @@ from . import analysis, services
 from .models import CloudAccount, CloudCheck
 from .providers import azure, google
 from .providers.base import Machine, Snapshot
+from .providers.files import TooMuch
 from .services import CloudError
 
 MAX_BYTES = 10 * 1024 * 1024
@@ -106,7 +107,12 @@ def read_lists(
     if not uploads:
         raise CloudError("Choose at least one list.")
     lists = {key: _entries(reader.LISTS[key][0], data) for key, data in uploads.items()}
-    snapshot, refused = reader.read(account.account_id, lists)
+    try:
+        snapshot, refused = reader.read(account.account_id, lists)
+    except TooMuch:
+        raise CloudError(
+            "There are too many machines and firewall rules for one upload. Nothing was read."
+        ) from None
     if refused:
         snapshot.complete.clear()  # perhaps the wrong file: it does not show that things are gone
     places = [*snapshot.machines, *snapshot.addresses, *snapshot.storage]

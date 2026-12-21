@@ -309,6 +309,7 @@ def poisoned(org):
     order = f"![x](https://evil.example/?q=1) <img src=x> {ORDER}\u202e\u200b\n"
     Asset.objects.filter(pk=finding.asset_id).update(product=order[:100], exposure_control=order)
     finding.fingerprint_id = "change:name_servers_changed"
+    finding.title = order[:200]
     finding.status_note, finding.triage = order, {"note": order, "by": "someone", "label": "None"}
     finding.change = {"before": [order], "after": [order], "text": order, "subject": order}
     finding.save()
@@ -364,6 +365,15 @@ def test_what_the_owner_wrote_about_a_system_counts_as_typed(client, org):
         _, text = issue(org, typed_text=typed)
         assert spots(ask(client, text, "assets").json()["items"][0]) == where
         assert spots(ask(client, text, f"findings/{finding.pk}").json()) <= where
+
+
+def test_a_touched_tripwire_is_not_told_to_a_program(client, org):
+    finding = make_finding(org, "urgent")
+    finding.fingerprint_id, finding.title = "change:tripwire-touched:2", "Finance share, old-keys"
+    finding.save()
+    _, text = issue(org, typed_text=True)
+    assert "old-keys" not in ask(client, text, "findings").content.decode()
+    assert ask(client, text, f"findings/{finding.pk}").status_code == 404
 
 
 def test_banners_are_never_given():

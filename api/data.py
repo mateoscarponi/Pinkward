@@ -19,6 +19,7 @@ from django.utils import timezone
 
 from inventory.importers import clean_text
 from inventory.models import Asset, visible
+from knowledge.changes import key_for
 from knowledge.products import identify
 from knowledge.registry import definition
 from monitoring import services as monitoring
@@ -55,6 +56,11 @@ def name_of(value: str) -> str | None:
     return value if _NAME.fullmatch(value or "") else None
 
 
+def _without_tripwires(found):
+    """Where a tripwire is hidden is for people: a program that knows could tell it."""
+    return found.exclude(fingerprint_id__startswith=key_for("tripwire-touched"))
+
+
 def _iso(value) -> str | None:
     return value.isoformat() if value else None
 
@@ -77,11 +83,14 @@ def summary(organization) -> dict:
 
 
 def finding_item(finding: Finding) -> dict:
-    row = reports.finding_row(finding)
-    same = ("id", "service", "priority", "status", "first_seen")
+    row, entry = reports.finding_row(finding), definition(finding.fingerprint_id)
+    same = ("id", "priority", "status", "first_seen")
     return {
         **{key: row[key] for key in same},
-        "title": foreign(row["title"]),
+        # The knowledge base's own name: the title on the page may hold text that a person typed or
+        # that came in a file.
+        "title": entry.name if entry else "",
+        "service": name_of(row["service"]),
         "asset": name_of(row["asset"]),
         "cves": [cve["id"] for cve in finding.cves or []],
         "why": (finding.decision or {}).get("rule", ""),
@@ -108,6 +117,7 @@ def _steps(finding: Finding, entry) -> list[dict]:
 def _typed(finding: Finding) -> dict:
     accepted = finding.acceptances.order_by("-requested_at").first()
     return {
+        "title": foreign(finding.title),
         "note": foreign(finding.status_note, 1000),
         "why_the_risk_is_accepted": foreign(accepted.reason, 1000) if accepted else "",
         "signs_of_an_intrusion": foreign((finding.triage or {}).get("note"), 1000),
@@ -166,10 +176,14 @@ def finding_detail(finding: Finding, *, typed_text: bool) -> dict:
 def findings(organization, *, status: str, priority: str | None):
     from remediation.services import ranked
 
-    found = visible_findings(organization)
+    found = _without_tripwires(visible_findings(organization))
     wanted = Finding.ACTIVE_STATUSES if status == "active" else (status,)
     found = found.filter(status__in=wanted)
     return ranked(found.filter(priority=priority) if priority else found)
+
+
+def finding(organization, finding_id: int) -> Finding | None:
+    return _without_tripwires(visible_findings(organization)).filter(pk=finding_id).first()
 
 
 def assets(organization, *, kind: str | None):

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Your chatbots · {{ organization.name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'pages:overview' organization.slug %}">Your web pages</a></p>
+    <h1>Your chatbots</h1>
+    <p class="sub">A chatbot speaks in your name to anybody. Somebody can talk it into saying, showing or doing what it should not. Here you see which ones your pages have, who answers for each, and what is left to check.</p>
+  </div>
+</header>
+
+{% if rows %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Chatbot</th><th scope="col">Where</th><th scope="col">Who answers for it</th><th scope="col">Company behind it</th><th scope="col">What a person checked</th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            <th scope="row">{% if can_edit %}<a href="{% url 'pages:chatbot' organization.slug row.chatbot.pk %}">{{ row.chatbot.name }}</a>{% else %}{{ row.chatbot.name }}{% endif %}</th>
+            <td>{% if row.pages %}{% for page in row.pages %}<code>{{ page }}</code>{% if not forloop.last %}<br>{% endif %}{% endfor %}{% elif row.chatbot.last_seen %}Not seen since {{ row.chatbot.last_seen|date:"Y-m-d" }}{% else %}Written by hand{% endif %}</td>
+            <td>{% if row.chatbot.owner %}{{ row.chatbot.owner }}{% else %}<span class="badge badge-warn">Nobody yet</span>{% endif %}</td>
+            <td>{% if row.chatbot.vendor %}<a href="{% url 'vendors:vendor' organization.slug row.chatbot.vendor.pk %}">{{ row.chatbot.vendor.name }}</a>{% else %}Not in the vendor register{% endif %}</td>
+            <td>{% if not row.chatbot.checked_at %}<span class="badge badge-warn">Not checked</span>{% else %}{% if row.to_fix %}<span class="badge badge-fail">{{ row.to_fix }} to fix</span> {% endif %}{% if row.not_known %}<span class="badge badge-warn">{{ row.not_known }} not known</span> {% endif %}{% if not row.to_fix and not row.not_known %}<span class="badge badge-info">A person said yes to all</span> {% endif %}<br><span class="muted small">{{ row.chatbot.checked_by|default:"Somebody" }}, {{ row.chatbot.checked_at|date:"Y-m-d" }}{% if row.old %}. More than a year ago: check it again{% endif %}</span>{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="section-note">These answers are what a person said. We do not talk to the chatbots, so we cannot tell if they are true.</p>
+{% elif pages_read %}
+  <div class="empty"><p>We recognise no chatbot in the {{ pages_read }} page{{ pages_read|pluralize }} we read. That does not mean that there is none: add below any that you know of.</p></div>
+{% else %}
+  <div class="empty"><p>None of <a href="{% url 'pages:overview' organization.slug %}">your pages</a> has been read yet, so we do not know if they have a chatbot.</p></div>
+{% endif %}
+
+{% if can_edit %}
+  <form method="post" action="{% url 'pages:chatbot_add' organization.slug %}" class="card form-card">
+    {% csrf_token %}
+    <h2>Add one that we did not see</h2>
+    <label for="id_name">Name</label>
+    <input type="text" name="name" id="id_name" maxlength="80" required placeholder="Chat of the web shop">
+    <button type="submit">Add</button>
+  </form>
+{% endif %}
+
+<details class="explain">
+  <summary>How we find them, and what we cannot see</summary>
+  <ul>
+    <li>We look in the pages that we already read once a day, for the scripts of some of the best-known chat products. We never write to a chatbot and never ask its maker anything.</li>
+    <li>We cannot see one made at home, one of a less known company, or one that another script loads, for example a tag manager or a cookie notice.</li>
+    <li>In some of these products people answer, in others a machine, and in many both. The page does not say which. Look in the settings of the product.</li>
+  </ul>
+</details>
+{% endblock %}

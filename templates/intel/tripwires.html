@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Tripwires · {{ organization.name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'intel:overview' organization.slug %}">Traps for attackers</a></p>
+    <h1>Tripwires</h1>
+    <p class="sub">A tripwire is something fake that you hide in a place of your own: a page, a file or a key. It opens nothing. Nobody has a reason to use it, so when somebody does, you know that they were there.</p>
+  </div>
+</header>
+
+{% if rows %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Tripwire</th><th scope="col">Belongs to</th><th scope="col">State</th><th scope="col" class="num">Times touched</th><th scope="col">Last time</th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            <th scope="row"><a href="{% url 'intel:tripwire' organization.slug row.tripwire.pk %}">{{ row.tripwire.get_kind_display }}</a><br><span class="muted small">{{ row.tripwire.place }}</span></th>
+            <td>{{ row.tripwire.asset.identifier }}</td>
+            <td>{% include "intel/tripwire_state.html" with tripwire=row.tripwire finding=row.finding times=row.tripwire.times %}</td>
+            <td class="num">{{ row.tripwire.times|default:0 }}</td>
+            <td class="nowrap">{% if row.tripwire.last %}{{ row.tripwire.last|date:"Y-m-d H:i" }}{% else %}Never seen{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="section-note">A tripwire that nobody touched does not prove that nobody came in. It only says that nobody used that one.</p>
+{% else %}
+  <div class="empty"><p>No tripwire yet. A good first one is a fake AI key in the folder where you keep the real ones.</p></div>
+{% endif %}
+
+{% if form %}
+  <form method="post" action="{% url 'intel:tripwire_add' organization.slug %}" class="card form-card">
+    {% csrf_token %}
+    <h2>Make a tripwire</h2>
+    {% for field in form %}{% include "vendors/_field.html" %}{% endfor %}
+    <button type="submit">Make it</button>
+  </form>
+{% endif %}
+
+<details class="explain">
+  <summary>How it works, and what we never do</summary>
+  <ul>
+    <li>You put it in place. We change nothing in your systems and we never announce it to anybody.</li>
+    <li>When somebody uses it, we write down the address they came from, the day, how many times and the name their program gives. Not what they sent. It is deleted after {% if retention > 0 %}{{ retention }} days{% else %}no fixed time: whoever runs this platform chose to keep it{% endif %}.</li>
+    <li>Everybody gets the same short refusal. We never answer with orders, traps or programs, and we never look back at whoever came. Entering somebody else's computer is a crime, even if they came first.</li>
+    <li>An address is not a person. It can be a colleague, a rented server or somebody whose computer was taken over. Do not use it to accuse anybody.</li>
+    <li>Hide them only in places that are yours, never in somebody else's. You can have up to {{ most }}.</li>
+  </ul>
+</details>
+{% endblock %}

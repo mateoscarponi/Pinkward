@@ -128,13 +128,16 @@ class Command(BaseCommand):
         if scenario == "logistics":
             self._logistics(organization, user)
             if options["history"]:
+                from api.training import record_training_pass
                 from assistant.training import record_training_drafts
                 from brandaudit.training import record_training_answers
+                from callbacks.training import record_training_callbacks
                 from cloud.training import record_training_check as record_training_cloud
                 from disclosure.training import record_training_disclosure
                 from dmarc.training import record_training_reports
                 from insurance.training import record_training_declarations
                 from integrations.training import record_training_integrations
+                from intel.training import record_training_tripwires
                 from leaks.training import record_training_leaks
                 from lookalikes.training import record_training_check
                 from monitoring.training import record_training_history
@@ -167,6 +170,10 @@ class Command(BaseCommand):
                     self.stdout.write("Package names: two dependency files, already read.")
                 if record_training_pages(organization, user):
                     self.stdout.write("Your web pages: two pages, read twice a week apart.")
+                if record_training_tripwires(organization, user):
+                    self.stdout.write("Tripwires: one that robots touch and one that matters.")
+                if record_training_callbacks(organization, user):
+                    self.stdout.write("Call back to check: a rule and seven drills by hand.")
                 if record_training_search(organization, user):
                     self.stdout.write("Find my networks: recorded registry and routing records.")
                 if record_training_sweep(organization):
@@ -187,6 +194,8 @@ class Command(BaseCommand):
                     self.stdout.write("Receipts of fixes: one, of a service already closed.")
                 if record_training_program(organization, user):
                     self.stdout.write("Help programs: one, which this organization joined.")
+                if record_training_pass(organization, user):
+                    self.stdout.write("Programs: one pass, already ended.")
         else:
             self._water(organization, user)
         if options["history"]:

@@ -607,6 +607,39 @@ changes:
       - title: "NIST SP 800-115: Technical Guide to Information Security Testing and Assessment"
         url: https://csrc.nist.gov/pubs/sp/800/115/final
 
+  tripwire-touched:
+    name: Somebody used a tripwire of yours
+    summary: >
+      A fake file or a fake key that nobody has a reason to use was used. Whoever did it read the
+      place where it was hidden, so they may have read the real things next to it too. It can also be
+      a colleague or a program of yours that opened it by mistake. This is not a weakness to repair
+      but something that already happened: a person looks into it and writes down what they found
+      (ADR 0031).
+    exploitation: {level: active, evidence: [R49.4]}
+    automatable: false
+    human_impact: high
+    attack: {techniques: [T1552.001], mitigations: [M1047, M1022]}
+    frameworks: {csf: [ID.RA-03, DE.CM-01], cis: [13, 17]}
+    remediation:
+      - title: Find out if it was one of you
+        detail: >
+          Look at the address, the program and the hour on the tripwire's page. Ask whoever works in
+          that place, and check whether a backup, a search tool or an assistant of yours opens the
+          files there. Do not write to that address or try to enter it.
+      - title: If nobody knows, act as if the place was read
+        detail: >
+          Change the real passwords and keys that are kept near the tripwire on {name}, starting with
+          those that open money, mail or customers' data. Then see who can open that place and take
+          away what is not needed. Keep the logs of the last weeks: whoever helps you will ask for
+          them.
+      - title: Write down what you found and put a new one
+        detail: >
+          On the tripwire's page, write what it was and close the problem. Stop using this tripwire
+          and hide a new one, because whoever used it now knows it.
+    references:
+      - title: "MITRE ATT&CK: Unsecured Credentials: Credentials In Files (T1552.001)"
+        url: https://attack.mitre.org/techniques/T1552/001/
+
   check-regressed:
     name: A posture check got worse
     summary: >

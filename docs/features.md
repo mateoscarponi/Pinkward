@@ -33,6 +33,19 @@ decision record where there is one; [`design.md`](design.md) describes the archi
   hidden orders for AI assistants. It lists the scripts of each page, asks who answers for them and
   why, and warns when a new one appears or an integrity hash changes, as PCI DSS asks for payment
   pages. It never contacts the sites your pages use, and it says what it cannot see.
+- **Helps you check a strange request by another way.** Six answers make a page to print: what to do
+  before paying to a new account, resetting a password or letting somebody help from afar. Then you
+  practise it in the room: Pinkward gives a scene and a random word, and you write down if the check
+  was made and how long it took. It sends no fake message or call and keeps no names, only counts by area.
+- **Lists your chatbots.** It recognises some common chat products in the pages it already read, and you add
+  the rest. For each one it asks who answers for it, which company is behind it and six things to
+  check by hand, such as what it can read, what it can do and who turns it off. Pinkward never talks to
+  a chatbot, so the answers are what a person said.
+- **Tells you when somebody uses something fake.** Make a fake page of your site, a fake list of tools
+  for AI assistants or a fake AI key, and hide it in a place of yours. If somebody uses the hidden
+  ones, it opens a problem that a person closes with a note; robots that try public pages are shown as
+  background. Everybody gets the same short refusal, nothing they send is kept, and Pinkward never
+  strikes back ([ADR 0031](adr/0031-tripwires.md)).
 - **Looks at the names of the packages in your software.** Upload `requirements.txt`,
   `pyproject.toml`, `poetry.lock`, `uv.lock`, `package.json` or `package-lock.json` and see names
   nobody has published (made up, or private and unprotected), private names a stranger could take
@@ -170,7 +183,7 @@ decision record where there is one; [`design.md`](design.md) describes the archi
   optional assistant writes what is going on, why the finding has its priority and what to do
   first with the product you actually run, citing the knowledge base and the explanation of the
   priority beside every sentence. The built-in version uses no AI model and sends nothing
-  anywhere; a hosted model, or one on your own computer (Ollama), can write it instead, after
+  anywhere; a model on your own computer (Ollama, free) can write it instead, after
   names and addresses are hidden. Every answer is checked for invented commands, weaknesses and
   links, and stays a *Draft* until a person reviews it.
 - **Holds you to a deadline.** Each priority has a response target you set (3, 14 and 60 days by
@@ -219,3 +232,9 @@ decision record where there is one; [`design.md`](design.md) describes the archi
   by ATT&CK technique.
 - **Helps you defend what you cannot remove yet.** Suricata and Sigma rules generated for your own
   address ranges, and guidance for decoys inside your network.
+- **Lets your programs read, and only read.** A pass for one program, with an end date, opens a JSON API
+  with the score, the problems and why each one matters. One small file joins an AI program to it. Text
+  that others wrote comes labelled, and the page says who may end up with the data.
+- **Answers "may I touch this?" to AI agents and other tools.** They ask before each connection and get
+  yes or no by the rules you signed. It stops only programs that ask, and the page says how to stop the
+  others.

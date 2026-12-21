@@ -19,7 +19,7 @@ from django.utils import timezone
 
 from inventory.models import Asset, visible
 from knowledge import vendor_access
-from knowledge.changes import is_recorded, key_for
+from knowledge.changes import key_for
 from knowledge.registry import definition, get_knowledge_base
 from remediation import services as remediation
 from remediation.models import Finding, PlanStep
@@ -259,7 +259,7 @@ def on_finding_page(finding: Finding) -> dict | None:
     """What the register says on a finding's page: the access a register finding follows, or the
     vendors whose active access reaches the system of a remote access or industrial finding. None
     for any other finding."""
-    if is_recorded(finding.fingerprint_id):
+    if finding.fingerprint_id.startswith(tuple(key_for(type_id) for type_id in TYPES)):
         access_id = (finding.change or {}).get("vendor_access")
         access = (
             VendorAccess.objects.filter(organization=finding.organization, pk=access_id)

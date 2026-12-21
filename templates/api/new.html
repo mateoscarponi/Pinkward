@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Make a pass · {{ organization.name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'api:overview' organization.slug %}">Passes for programs</a></p>
+    <h1>Make a pass for a program</h1>
+    <p class="sub">One pass for each program, with the least it needs. You will see it only once.</p>
+  </div>
+</header>
+{% include "api/_who_reads.html" %}
+<form method="post" class="card form-card narrow-form">
+  {% csrf_token %}
+  {% if form.errors %}<p class="form-errors" role="alert">Some answers need a second look: see the notes in red below.</p>{% endif %}
+  {{ form.non_field_errors }}
+  {% include "vendors/_field.html" with field=form.name %}
+  <fieldset class="choices">
+    <legend>{{ form.permissions.label }}</legend>
+    {% for option in form.permissions %}<label class="choice" for="{{ option.id_for_label }}">{{ option.tag }}<span>{{ option.choice_label }}</span></label>{% endfor %}
+    <p class="helptext">{{ form.permissions.help_text }}</p>
+    {{ form.permissions.errors }}
+  </fieldset>
+  {% include "vendors/_field.html" with field=form.days %}
+  {% include "vendors/_field.html" with field=form.typed_text %}
+  {% include "vendors/_field.html" with field=form.understood %}
+  <button type="submit">Make the pass</button>
+</form>
+{% endblock %}

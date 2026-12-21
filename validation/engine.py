@@ -16,7 +16,7 @@ from inventory.importers import Row, clean_text
 from inventory.models import Asset, ImportBatch, Observation
 from inventory.services import run_import
 from knowledge import signs
-from knowledge.changes import is_recorded, is_reported
+from knowledge.changes import how_it_closes
 from knowledge.registry import get_knowledge_base
 from remediation import intrusion, sla
 from remediation.models import Finding
@@ -649,18 +649,10 @@ def retest(
     finding: Finding, *, user, request=None, sleep=lambda _: None, resolver=resolve, now=None
 ):
     """Look at one finding again. Returns the run and a ``RetestResult``."""
-    if is_recorded(finding.fingerprint_id):
-        # A vendor's access is not something to probe (ADR 0018).
-        raise ValidationError(
-            "This problem comes from the vendor access register: it closes when the access is "
-            "reviewed or ended there, not by a retest."
-        )
-    if is_reported(finding.fingerprint_id):
-        # A closed port or a silent one says nothing of what another tool looked at (ADR 0026).
-        raise ValidationError(
-            "Another tool reported this, so a retest here cannot say whether it is fixed. Run "
-            "that tool again and upload its new file."
-        )
+    if closes := how_it_closes(finding.fingerprint_id):
+        # A vendor's access, a touched tripwire or what another tool looked at is not something to
+        # probe: a closed port or a silent one says nothing of it (ADR 0018, 0026, 0031).
+        raise ValidationError(f"No retest can check this problem: it closes when {closes}.")
     asset = finding.asset
     if asset.kind != Asset.Kind.SERVICE or asset.scope is None:
         raise ValidationError("Only network services can be retested.")

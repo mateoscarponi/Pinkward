@@ -12,6 +12,7 @@ from django.urls import reverse
 TONES = {
     "": "accent",
     "What is exposed": "blue",
+    "Your name and keys": "gray",
     "Safety checks": "amber",
     "Fix it": "red",
     "Prove it": "green",
@@ -27,6 +28,7 @@ SECTIONS = (
             ("Consultants", "consulting:grants", "consulting", ()),
             ("Help programs", "programs:overview", "programs", ()),
             ("Signing in", "signin:overview", "signin", ()),
+            ("Passes for programs", "api:overview", "api", ()),
         ),
     ),
     (
@@ -36,12 +38,6 @@ SECTIONS = (
             ("Find my networks", "networks:list", "networks", ()),
             ("What the internet sees", "inventory:surface", "inventory", ("surface", "discover")),
             ("What changed", "monitoring:changes", "monitoring", ()),
-            ("Look-alike domains", "lookalikes:list", "lookalikes", ()),
-            ("What AI assistants say", "brandaudit:overview", "brandaudit", ()),
-            ("Your web pages", "pages:overview", "pages", ()),
-            ("Package names", "packages:overview", "packages", ()),
-            ("Keys left in code", "reposecrets:overview", "reposecrets", ()),
-            ("Leaked passwords", "leaks:overview", "leaks", ()),
             ("Cloud accounts", "cloud:overview", "cloud", ()),
             ("Vendor access", "vendors:overview", "vendors", ()),
             ("Open services", "inventory:assets", "inventory", ("assets", "asset", "asset_update")),
@@ -54,13 +50,26 @@ SECTIONS = (
         ),
     ),
     (
+        "Your name and keys",
+        (
+            ("Look-alike domains", "lookalikes:list", "lookalikes", ()),
+            ("What AI assistants say", "brandaudit:overview", "brandaudit", ()),
+            ("Your web pages", "pages:overview", "pages", ()),
+            ("Mail in your name", "dmarc:overview", "dmarc", ()),
+            ("Package names", "packages:overview", "packages", ()),
+            ("Keys left in code", "reposecrets:overview", "reposecrets", ()),
+            ("Leaked passwords", "leaks:overview", "leaks", ()),
+        ),
+    ),
+    (
         "Safety checks",
         (
             ("Security settings", "posture:overview", "posture", ("overview", "run")),
             ("Certificates", "posture:certificates", "posture", ("certificates",)),
-            ("Mail in your name", "dmarc:overview", "dmarc", ()),
             ("Safe tests", "validation:overview", "validation", ()),
+            ("Ask before touching", "gate:overview", "gate", ()),
             ("Alarm drills", "drills:overview", "drills", ()),
+            ("Call back to check", "callbacks:overview", "callbacks", ()),
         ),
     ),
     (

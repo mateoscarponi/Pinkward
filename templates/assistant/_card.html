@@ -18,7 +18,7 @@
         {% csrf_token %}
         <button type="submit">{% if draft %}Try again{% else %}Explain this finding{% endif %}</button>
       </form>
-      <p class="small muted">With the {{ settings.get_provider_display }} provider: {% if settings.provider == "offline" %}nothing leaves the platform.{% elif state.external %}addresses and names are hidden, then the rest goes to {{ state.destination }}.{% else %}addresses and names are hidden, then the rest goes to the model on this computer.{% endif %}</p>
+      <p class="small muted">With the {{ settings.get_provider_display }} provider: {% if settings.provider == "offline" %}nothing leaves the platform.{% else %}addresses and names are hidden, then the rest goes to the model on this computer.{% endif %}</p>
     {% endif %}
   {% else %}
     {% if draft.status == "draft" %}<p class="message message-warning small">A draft: nobody has reviewed it yet. Compare each step with the plan above before you act on it.</p>{% endif %}

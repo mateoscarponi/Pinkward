@@ -107,8 +107,9 @@ def prepare(stdout=None) -> list:
     _add_vendors(users[0])
     _add_integrations(users[0])
     _add_receipt(users[0])
-    _add_consulting(users[0])
     _add_program(users[0])
+    _add_consulting(users[0])
+    _add_pass(users[0])
     return users
 
 
@@ -163,8 +164,10 @@ def _add_packages(user) -> None:
 
 
 def _add_pages(user) -> None:
-    """Give the logistics training scenario its two web pages, once, also in a database created
-    before pages were read."""
+    """Give the logistics training scenario its two web pages, its two tripwires and its
+    call-back drills, once, also in a database created before they existed."""
+    from callbacks.training import record_training_callbacks
+    from intel.training import record_training_tripwires
     from inventory.management.commands.load_training_data import DEFAULT_NAMES
     from pages.training import record_training_pages
 
@@ -173,6 +176,8 @@ def _add_pages(user) -> None:
     ).first()
     if organization is not None:
         record_training_pages(organization, user)
+        record_training_tripwires(organization, user)
+        record_training_callbacks(organization, user)
 
 
 def _add_networks(user) -> None:
@@ -267,6 +272,19 @@ def _add_receipt(user) -> None:
         record_training_receipt(organization, user)
 
 
+def _add_pass(user) -> None:
+    """Give the logistics training scenario an ended pass for a program, once, also in a database
+    created before passes existed."""
+    from api.training import record_training_pass
+    from inventory.management.commands.load_training_data import DEFAULT_NAMES
+
+    organization = Organization.objects.filter(
+        name=DEFAULT_NAMES["logistics"], is_training=True
+    ).first()
+    if organization is not None:
+        record_training_pass(organization, user)
+
+
 def ensure_local_consultant():
     """The local consultant account and its consultant profile, never a member or staff."""
     from consulting.models import Consultant
@@ -358,7 +376,8 @@ class LocalModeMiddleware:
             return HttpResponseForbidden(
                 "Local mode answers requests from this computer only.", content_type="text/plain"
             )
-        if not request.user.is_authenticated:
+        # The API takes a pass and nothing else, here too (ADR 0029).
+        if not request.path.startswith("/api/") and not request.user.is_authenticated:
             _sign_in(request, ensure_local_users()[0])
         return self.get_response(request)
 

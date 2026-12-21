@@ -58,7 +58,7 @@ the same thing on every page a person sees.
 ## Areas of the app
 
 Each sidebar group borrows one tone so people can tell where they are at a glance: blue for
-"What is exposed", amber for "Safety checks", red for "Fix it" and green for "Prove it". The tone
+"What is exposed", grey for "Your name and keys", amber for "Safety checks", red for "Fix it" and green for "Prove it". The tone
 colours the group heading, the current page, the top edge of summary tiles and the marker beside
 section titles. A thin band of the four dots runs under the top bar, and page titles sit on a pale
 Sky band.

@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Tripwire · {{ organization.name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'intel:tripwires' organization.slug %}">Tripwires</a></p>
+    <h1>{{ tripwire.get_kind_display }}</h1>
+    <p class="sub">{{ tripwire.place }}, for {{ tripwire.asset.identifier }}. {% include "intel/tripwire_state.html" with times=touches|length %}</p>
+  </div>
+</header>
+
+{% if finding and finding.status != "resolved" %}
+  <section class="card" aria-labelledby="open-problem">
+    <h2 id="open-problem">Somebody used it</h2>
+    <p>Whoever did it could read the place where you hid it. <a href="{% url 'remediation:detail' organization.slug finding.pk %}">What to do, step by step</a>.</p>
+    {% if can_edit %}
+      <form method="post" action="{% url 'intel:tripwire_change' organization.slug tripwire.pk %}">
+        {% csrf_token %}
+        <label for="id_note">What you found</label>
+        <textarea name="note" id="id_note" rows="3" maxlength="1000" required aria-describedby="id_note_help"></textarea>
+        <p class="helptext" id="id_note_help">For example: “Our new backup program opened the folder” or “Nobody knows, so we changed the keys in that folder”. No names of people and no passwords.</p>
+        <button type="submit" name="action" value="close">Close it with this note</button>
+      </form>
+    {% endif %}
+  </section>
+{% elif finding %}
+  <p class="message">Closed on {{ finding.resolved_at|date:"Y-m-d" }} by a person. {{ finding.status_note }}</p>
+{% endif %}
+
+{% if kit and not tripwire.retired_at %}
+  <section aria-labelledby="put-it">
+    <h2 id="put-it">Put it in place</h2>
+    {% if only_here %}<p class="message message-warning">This platform's address works only on this computer or inside your network. A touch from outside will not arrive{% if tripwire.kind == "path" %} unless your web server sends its log lines here{% endif %}.</p>{% endif %}
+    {% for part in kit %}
+      <h3>{{ part.title }}</h3>
+      <pre>{{ part.text }}</pre>
+    {% endfor %}
+    {% if tripwire.kind == "path" %}
+      <p class="section-note">With nginx, the log receiver of the alarm drills must be running and must list your web server in <code>DRILL_SYSLOG_SOURCES</code>. Do not put this page in a menu, a site map or <code>robots.txt</code>.</p>
+    {% elif tripwire.kind == "mcp" %}
+      <p class="section-note">Hide it in a folder where nobody works, with a name such as <code>old-mcp.json</code>. Do not put it where your own AI assistant looks for its tools: it would touch it every day.</p>
+    {% else %}
+      <p class="section-note">It is not the key of any company, so it opens nothing and no company is told about it. Do not put it in the settings that a real program of yours reads. A program that looks for secrets in your own files may point to it: that is fine.</p>
+    {% endif %}
+    <h3>Try it once</h3>
+    <p>{% if tripwire.kind == "path" %}Open the fake page in your site.{% else %}Open <code>{{ address }}</code> in a browser. It answers “unauthorized”.{% endif %} Then load this page again.</p>
+    <p>{% if tests %}<span class="badge badge-ok">The test arrived</span> on {{ tests.0.last_at|date:"Y-m-d H:i" }} UTC.{% elif not tripwire.placed_at %}<span class="badge badge-warn">Not tried yet</span> Until you try it, we do not know if a touch would arrive.{% else %}<span class="badge badge-warn">Never tried</span> It was put in place without a test, or its test is too old to be kept, so we do not know if a touch would arrive.{% endif %}</p>
+    {% if not tripwire.placed_at %}
+      <form method="post" action="{% url 'intel:tripwire_change' organization.slug tripwire.pk %}">{% csrf_token %}<button type="submit" name="action" value="place">It is in place: count from now on</button></form>
+    {% endif %}
+  </section>
+{% endif %}
+
+<section aria-labelledby="who-touched">
+  <h2 id="who-touched">Who touched it</h2>
+  {% if touches %}
+    {% if tripwire.public %}<p class="section-note">Robots try pages like this one in every site, all day. These lines are normal and do not mean that somebody chose you.</p>{% endif %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Day</th><th scope="col">Their address</th><th scope="col">The program says it is</th><th scope="col" class="num">Times</th><th scope="col">Last time</th></tr></thead>
+        <tbody>{% for touch in touches %}<tr><td class="nowrap">{{ touch.day|date:"Y-m-d" }}</td><td><code>{{ touch.source|default:"Not known" }}</code></td><td>{{ touch.program|default:"Not known" }}</td><td class="num">{{ touch.times }}</td><td class="nowrap">{{ touch.last_at|date:"H:i" }}</td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+    <p class="section-note">One line for each address and day. The program can lie about its name. If every line has the same address, it may be that of the proxy in front of this platform.</p>
+  {% else %}
+    <div class="empty"><p>Nobody, as far as we saw{% if not tripwire.placed_at %}. It is not in place yet{% endif %}.</p></div>
+  {% endif %}
+</section>
+
+{% if can_edit and not tripwire.retired_at %}
+  <form method="post" action="{% url 'intel:tripwire_change' organization.slug tripwire.pk %}">{% csrf_token %}<button type="submit" name="action" value="retire" class="secondary small">Stop using this tripwire</button></form>
+{% endif %}
+{% endblock %}

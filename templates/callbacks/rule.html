@@ -1,0 +1,25 @@
+<div class="card">
+  <p><strong>Nobody gets in trouble for checking, not even if it was the boss and there was a hurry.</strong> A hurry, a secret or “do not call” is a reason to check.</p>
+  <h3>Before you change where we pay, or pay in a hurry</h3>
+  <ol>
+    <li>Do not use the number, the link or the e-mail that came with the request.</li>
+    <li>Call the person at a number we already had. We keep them here: {{ procedure.known_numbers }}.</li>
+    <li>{% if procedure.amount %}From {{ procedure.amount }}, ask for a second yes: {% else %}Ask for a second yes: {% endif %}{{ procedure.second_person }}.</li>
+    {% if procedure.waiting_hours %}<li>Wait {{ procedure.waiting_hours }} hour{{ procedure.waiting_hours|pluralize }} before the first payment to a new account.</li>{% endif %}
+  </ol>
+  <h3>Before you reset a password or a sign-in</h3>
+  <ol>
+    <li>Hang up or close the chat, and call the person at the number we already had.</li>
+    <li>If they do not answer, wait. What they know about us, such as the name of their manager, proves nothing.</li>
+    <li>Never read a code to anybody, not even to IT.</li>
+    <li>Who may do it: {{ procedure.helpers }}.</li>
+  </ol>
+  <h3>Before somebody helps us from afar or touches our equipment</h3>
+  <ol>
+    <li>We call them, they do not call us. Hang up and call the company at the number we already had.</li>
+    <li>Do not install anything, open a page or give a number that a caller asks for.</li>
+    <li>If nobody of ours asked for the visit or the call, the answer is no.</li>
+  </ol>
+  <h3>If something looks wrong, or you already did it</h3>
+  <p>Say so at once: {{ procedure.tell }}. If money went out, call the bank first, at the number on its card or contract. Minutes count.</p>
+</div>

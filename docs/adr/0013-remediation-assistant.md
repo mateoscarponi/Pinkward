@@ -1,7 +1,9 @@
 # ADR 0013: A remediation assistant that drafts only from the knowledge base
 
 - **Status:** accepted
-- **Date:** 2026-12-05
+- **Date:** 2026-12-05. Amended on 2026-12-20: the **Hosted** provider described below was removed. Nothing in the
+  platform may spend money or send findings to a company, so the only model that can be connected
+  runs on the same computer. The rest of the decision stands.
 
 ## Context
 

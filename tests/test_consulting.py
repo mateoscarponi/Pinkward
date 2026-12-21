@@ -26,8 +26,10 @@ from django.test import RequestFactory, override_settings
 from django.urls import URLResolver, get_resolver, reverse
 from django.utils import timezone
 
+from api.models import ApiToken
 from assistant.models import Draft
 from brandaudit.models import BrandAnswer, BrandFact
+from callbacks.models import CallbackDrill
 from cloud.models import CloudAccount
 from config.settings import CELERY_BEAT_SCHEDULE
 from consulting import access, services, tasks, training
@@ -39,6 +41,7 @@ from disclosure.models import ResearchReport
 from dmarc.models import MailDomain, Report
 from drills.models import Drill
 from integrations.models import Integration
+from intel.models import Tripwire
 from inventory.management.commands.load_training_data import DEFAULT_NAMES
 from inventory.models import Asset, ImportBatch
 from leaks.models import LeakedLogins
@@ -48,7 +51,7 @@ from notices.models import Notice
 from orgs.access import get_membership
 from orgs.models import Membership, Organization
 from packages.models import PackageChoice, PackageFile, PackageName
-from pages.models import WatchedPage
+from pages.models import Chatbot, WatchedPage
 from programs.models import Participation
 from receipts.models import Receipt
 from remediation.models import Finding, PlanStep, RiskAcceptance
@@ -254,11 +257,15 @@ def object_ids(org) -> dict:
         "repository_id": _first(Repository, organization=org),
         "fact_id": _first(BrandFact, organization=org),
         "page_id": _first(WatchedPage, organization=org),
+        "callback_id": _first(CallbackDrill, organization=org, done_at=None),
+        "chatbot_id": _first(Chatbot, organization=org),
+        "tripwire_id": _first(Tripwire, organization=org),
         "file_id": _first(PackageFile, organization=org),
         "name_id": _first(PackageName, file__organization=org),
         "receipt_id": _first(Receipt, organization=org),
         "participation_id": _first(Participation, organization=org),
         "choice_id": _first(PackageChoice, organization=org),
+        "token_id": _first(ApiToken, organization=org),
         "key": f"f{finding.pk}" if finding else None,
     }
 

@@ -111,6 +111,20 @@ key, and no registry is asked about one name, so none learns what you use.
 | `PYPI_NAMES_URL`, `NPM_NAMES_URL` | Every name in the registry | Whether a name exists is *not known* |
 | `PYPI_POPULAR_URL`, `NPM_POPULAR_URL` | The most downloaded packages | Mistyped names are not looked for |
 
+## Programs that read your data
+
+An administrator of an organization makes a pass on its page *Passes for programs*. Nothing to set, but the
+operator of the platform can change two things.
+
+| Setting | What it does | Default |
+|---------|--------------|---------|
+| `API_ENABLED` | `false` turns the API off for everybody: no pass works | `true` |
+| `API_REQUESTS_PER_MINUTE` | Requests a minute for each pass | `60` |
+
+With more than one web process, set `REDIS_URL` so that they share the count.
+
+A proxy or a log in front of the platform must not keep the `Authorization` header: it has the pass.
+
 ## Proving that a domain is yours
 
 `OWNERSHIP_RESOLVERS` lists the public DNS servers asked for the proof, separated by commas
@@ -136,15 +150,11 @@ compressed. Only the answer about your own networks is kept.
 
 The remediation assistant is off until an administrator turns it on for an organization, on the
 *Remediation assistant* page; its built-in provider needs nothing more. To let an AI model write
-the drafts instead, set a hosted endpoint or a local Ollama model in the environment and restart.
-A hosted model also needs a second confirmation on that page, and only redacted text is sent.
+the drafts instead, install [Ollama](https://ollama.com) on this computer, which is free, name one
+of its models and restart. No provider that charges can be connected.
 
 ```bash
-ANTHROPIC_API_KEY=your-key-here                          # a hosted model: key, endpoint and model
-ASSISTANT_HOSTED_URL=https://api.provider.example/v1/messages
-ASSISTANT_HOSTED_MODEL=model-id
-ASSISTANT_HOSTED_HEADERS={"api-version": "2026-01-01"}   # extra headers, if its API needs them
-ASSISTANT_OLLAMA_MODEL=your-model                        # or a model Ollama serves on this computer
+ASSISTANT_OLLAMA_MODEL=your-model      # a model Ollama serves on this computer
 ```
 
 ## Cloud connector (AWS)

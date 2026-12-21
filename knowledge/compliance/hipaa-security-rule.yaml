@@ -48,7 +48,7 @@ controls:
       - "change:dmarc-sender-failing"
   - id: "164.308(a)(1)(ii)(D)"
     title: Look at activity records, such as logs and alerts, on a regular basis
-    evidence: [drill]
+    evidence: [drill, "change:tripwire-touched"]
   - id: "164.308(a)(4)(ii)(C)"
     title: Set up, write down, review and change each user's access
     evidence: [vendor-register, "change:vendor-access-expired", "change:vendor-access-unreviewed"]

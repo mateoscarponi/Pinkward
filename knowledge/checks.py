@@ -1,6 +1,7 @@
 from django.core import checks
 
 from .changes import load_changes
+from .chat_widgets import load as load_chat_widgets
 from .combinations import load_rules
 from .controls import load as load_controls
 from .deadlines import load as load_deadlines
@@ -69,4 +70,8 @@ def knowledge_base_is_valid(app_configs=None, **kwargs):
         load_playbooks()
     except (SchemaError, OSError) as exc:
         errors.append(checks.Error(f"Invalid playbooks: {exc}", id="knowledge.E012"))
+    try:
+        load_chat_widgets()
+    except (SchemaError, OSError) as exc:
+        errors.append(checks.Error(f"Invalid chat widgets: {exc}", id="knowledge.E013"))
     return errors

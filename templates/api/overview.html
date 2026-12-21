@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Passes for programs · {{ organization.name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">Who can see it</p>
+    <h1>Passes for programs</h1>
+    <p class="sub">A program of yours, such as a spreadsheet, a dashboard or an AI assistant, can read {{ organization.name }} with a pass. It only reads: no pass can change anything or start a test.</p>
+  </div>
+  {% if is_admin and is_on and not organization.is_training %}<div class="actions"><a class="button" href="{% url 'api:new' organization.slug %}">Make a pass</a></div>{% endif %}
+</header>
+{% include "api/_who_reads.html" %}
+{% if not is_on %}<p class="message" role="status">Whoever runs this platform turned this off. No pass works now.</p>{% endif %}
+{% if organization.is_training %}<p class="message" role="status">This is a training organization, with made-up data. No program can read it. The pass below is an example that never worked.</p>{% endif %}
+
+{% if rows %}
+  <div class="table-wrap">
+    <table>
+      <caption class="visually-hidden">Passes of {{ organization.name }}</caption>
+      <thead><tr><th scope="col">Program</th><th scope="col">What it may do</th><th scope="col">Now</th><th scope="col">Last day</th><th scope="col">Last used</th>{% if is_admin %}<th scope="col"><span class="visually-hidden">Action</span></th>{% endif %}</tr></thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            <th scope="row">{{ row.token.name }}<br><span class="small muted"><code>pw_{{ row.token.prefix }}</code>, made by {% if row.token.created_by %}{{ row.token.created_by.get_full_name|default:row.token.created_by.username }}{% else %}someone whose account is gone{% endif %}</span></th>
+            <td class="small">{% for label in row.token.permission_labels %}{{ label }}<br>{% endfor %}{% if row.token.typed_text %}Also what your people wrote{% endif %}</td>
+            <td><span class="badge badge-{{ row.state.0 }}">{{ row.state.1 }}</span></td>
+            <td class="nowrap">{{ row.token.expires_at|date:"Y-m-d" }}</td>
+            <td class="nowrap small">{% if row.token.last_used_at %}{{ row.token.last_used_at|date:"Y-m-d H:i" }} UTC{% else %}<span class="muted">Not yet</span>{% endif %}</td>
+            {% if is_admin %}<td>{% if not row.token.revoked_at %}<form method="post" action="{% url 'api:end' organization.slug row.token.pk %}">{% csrf_token %}<button type="submit" class="secondary small">End it<span class="visually-hidden">: {{ row.token.name }}</span></button></form>{% endif %}</td>{% endif %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty"><p>No program can read {{ organization.name }}.</p></div>
+{% endif %}
+{% if not is_admin %}<p class="section-note">Only an administrator of {{ organization.name }} makes or ends a pass.</p>{% endif %}
+
+<details class="explain">
+  <summary>What a pass can and cannot do</summary>
+  <ul>
+    <li>It reads {{ organization.name }} and no other organization, and only the parts ticked when it was made.</li>
+    <li>It never sees more than a viewer. If the person who made it leaves the organization, it stops.</li>
+    <li>It ends by itself in at most 90 days, and at once when an administrator ends it.</li>
+    <li>What a system says about itself when someone connects is never given. What your people wrote is given only if you tick it. Traps for attackers are left out.</li>
+    <li>Making it, ending it, the first use of each day and every refusal go in the activity record.</li>
+    <li>At most {{ per_minute }} requests a minute.</li>
+  </ul>
+</details>
+<details class="explain">
+  <summary>Join an AI program on your computer</summary>
+  <ol>
+    <li>Make a pass, and copy it when you see it.</li>
+    <li>Install Python, and download <a href="{% url 'mcp_script' %}">pinkward_mcp.py</a>. It is one file you can read. It talks to this platform and to nobody else.</li>
+    <li>If your AI program speaks MCP, paste this in its settings, with the right folder and your pass. Whoever opens that settings file can use the pass, so keep it on your computer only.</li>
+  </ol>
+  <pre>{{ program_settings }}</pre>
+  <p><strong>Do not give the same AI program tools that send mail, publish or open web pages.</strong> An attacker can hide orders for it in a name or a page. If it can also send things out, it could be talked into sending them your data. We mark the text that others wrote, and that helps, but it does not make it safe.</p>
+</details>
+<details class="explain">
+  <summary>Write your own program</summary>
+  <p>Send the pass in each request, as <code>Authorization: Bearer pw_...</code>. The <a href="{% url 'v1:description' %}">description of the API</a> lists every address in the OpenAPI format.</p>
+</details>
+{% endblock %}

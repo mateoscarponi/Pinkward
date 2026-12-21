@@ -58,12 +58,13 @@ TYPES = (
     "page-tampered",
     "page-script-new",
     "reported-by-tool",
+    "tripwire-touched",
 )
 # Types with one finding per subject on the same asset: the key ends with the subject's id, as
 # ``change:lookalike-domain:42`` (ADR 0010), ``change:dmarc-spoofing:7`` for a verified domain
-# (ADR 0012), ``change:vendor-access-expired:5`` for a vendor access (ADR 0018) or
-# ``change:page-tampered:3`` for a web page (ADR 0024).
-# ``change:reported-by-tool:81`` for one result of a scanner (ADR 0026).
+# (ADR 0012), ``change:vendor-access-expired:5`` for a vendor access (ADR 0018),
+# ``change:page-tampered:3`` for a web page (ADR 0024), ``change:reported-by-tool:81`` for one
+# result of a scanner (ADR 0026) or ``change:tripwire-touched:2`` for a tripwire (ADR 0031).
 PER_SUBJECT = frozenset(
     {
         "lookalike-domain",
@@ -74,12 +75,20 @@ PER_SUBJECT = frozenset(
         "page-tampered",
         "page-script-new",
         "reported-by-tool",
+        "tripwire-touched",
     }
 )
-# Types that follow a record people keep, the vendor access register (ADR 0018): no scan, check
-# or retest can confirm them, and they close when the record changes.
-RECORDED = frozenset({"vendor-access-expired", "vendor-access-unreviewed"})
-REPORTED = "reported-by-tool"  # said by a scanner the owner ran: only its next file can close it
+# Types that no scan, check or retest can confirm, and what closes each one: they follow a record
+# people keep, the vendor access register (ADR 0018), or an event that already happened, somebody
+# touching a tripwire (ADR 0031), or something only another tool looked at (ADR 0026).
+REPORTED = "reported-by-tool"
+_REGISTER = "the access is reviewed or ended in the vendor register"
+RECORDED = {
+    "vendor-access-expired": _REGISTER,
+    "vendor-access-unreviewed": _REGISTER,
+    "tripwire-touched": "a person writes on the tripwire's page what they found",
+    REPORTED: "a newer file of the tool that reported it no longer lists it",
+}
 PLACEHOLDERS = frozenset({"name", "before", "after", "date", "fix"})
 CSF_CODE = re.compile(r"^(GV|ID|PR|DE|RS|RC)\.[A-Z]{2}-\d{2}$")
 CHECK_ID = re.compile(r"^[a-z][a-z_]*$")
@@ -133,7 +142,7 @@ class ChangeType:
 
     @property
     def recorded(self) -> bool:
-        """True when the finding follows the vendor access register, not something seen."""
+        """True when no scan or retest can confirm the finding."""
         return self.id in RECORDED
 
     @property
@@ -358,16 +367,15 @@ def key_for(type_id: str, check_id: str = "") -> str:
 
 
 def is_recorded(key: str) -> bool:
-    """True for the key of a finding that follows the vendor access register (ADR 0018)."""
+    """True for the key of a finding that no retest can confirm (ADR 0018, ADR 0031)."""
+    return bool(how_it_closes(key))
+
+
+def how_it_closes(key: str) -> str:
+    """What closes a finding that no retest can confirm, or "" for any other finding."""
     if not key.startswith(PREFIX):
-        return False
-    return key[len(PREFIX) :].partition(":")[0] in RECORDED
-
-
-def is_reported(key: str) -> bool:
-    """True for the key of a finding that another tool reported (ADR 0026): no test of ours can
-    say whether it is fixed."""
-    return key.startswith(f"{PREFIX}{REPORTED}:")
+        return ""
+    return RECORDED.get(key[len(PREFIX) :].partition(":")[0], "")
 
 
 def resolve(key: str) -> ChangeType | None:

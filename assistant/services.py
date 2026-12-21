@@ -36,7 +36,6 @@ def update_settings(
     *,
     enabled: bool,
     provider: str,
-    confirm_external: bool = False,
     user=None,
     request=None,
 ) -> AssistantSettings:
@@ -44,13 +43,9 @@ def update_settings(
         raise AssistantError("Choose one of the providers.")
     state = providers.availability()[provider]
     current = settings_for(organization)
-    if enabled and (not current.enabled or provider != current.provider):
-        if not state.available:
-            raise AssistantError(f"{Provider(provider).label} is not available. {state.detail}")
-        if state.external and not confirm_external:
-            raise AssistantError(
-                "Confirm that redacted findings may be sent to the hosted provider."
-            )
+    changed = not current.enabled or provider != current.provider
+    if enabled and changed and not state.available:
+        raise AssistantError(f"{Provider(provider).label} is not available. {state.detail}")
     before = {"enabled": current.enabled, "provider": current.provider}
     current.enabled = enabled
     current.provider = provider
@@ -64,7 +59,6 @@ def update_settings(
         target=current,
         before=before,
         after={"enabled": enabled, "provider": provider},
-        destination=state.destination if enabled and state.external else "",
     )
     return current
 

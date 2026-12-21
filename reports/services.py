@@ -314,31 +314,31 @@ def executive_report(organization) -> dict:
     }
 
 
+def finding_row(finding) -> dict:
+    """One finding as the exports and the API (ADR 0029) give it."""
+    fingerprint = definition(finding.fingerprint_id)
+    codes, controls = frameworks.finding_mapping(finding, fingerprint)
+    fixed = finding.verified_fixed_at
+    return {
+        "id": finding.pk,
+        "title": finding.title,
+        "asset": finding.asset.endpoint,
+        "service": finding.fingerprint_id,
+        "priority": finding.priority,
+        "status": finding.status,
+        "first_seen": finding.first_seen.isoformat(),
+        "resolved_at": finding.resolved_at.isoformat() if finding.resolved_at else "",
+        "verified_fixed_at": fixed.isoformat() if fixed else "",
+        "cves": ";".join(c.get("id", "") for c in finding.cves),
+        "nist_csf": ";".join(codes),
+        "cis_controls": ";".join(str(c) for c in controls),
+        **compliance.codes(compliance.finding_keys(finding, fingerprint)),
+    }
+
+
 def findings_export(organization) -> list[dict]:
-    rows = []
-    for finding in _visible_findings(organization).select_related("asset").order_by("pk"):
-        fingerprint = definition(finding.fingerprint_id)
-        codes, controls = frameworks.finding_mapping(finding, fingerprint)
-        rows.append(
-            {
-                "id": finding.pk,
-                "title": finding.title,
-                "asset": finding.asset.endpoint,
-                "service": finding.fingerprint_id,
-                "priority": finding.priority,
-                "status": finding.status,
-                "first_seen": finding.first_seen.isoformat(),
-                "resolved_at": finding.resolved_at.isoformat() if finding.resolved_at else "",
-                "verified_fixed_at": finding.verified_fixed_at.isoformat()
-                if finding.verified_fixed_at
-                else "",
-                "cves": ";".join(c.get("id", "") for c in finding.cves),
-                "nist_csf": ";".join(codes),
-                "cis_controls": ";".join(str(c) for c in controls),
-                **compliance.codes(compliance.finding_keys(finding, fingerprint)),
-            }
-        )
-    return rows
+    found = _visible_findings(organization).select_related("asset").order_by("pk")
+    return [finding_row(finding) for finding in found]
 
 
 def checks_export(organization) -> list[dict]:

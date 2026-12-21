@@ -167,6 +167,21 @@ def sign(payload_type: str, payload: bytes, *, keys=SigningKey) -> tuple[str, by
     return keyid, signer.sign(message(payload_type, payload))
 
 
+def envelope(payload_type: str, content: dict) -> str:
+    """``content`` in a DSSE file that anyone can check with the public key and no connection."""
+    payload = canonical(content)
+    keyid, signature = sign(payload_type, payload)
+    encoded = (base64.b64encode(part).decode("ascii") for part in (payload, signature))
+    return json.dumps(
+        {
+            "payloadType": payload_type,
+            "payload": next(encoded),
+            "signatures": [{"keyid": keyid, "sig": next(encoded)}],
+        },
+        indent=2,
+    )
+
+
 def verify(payload_type: str, payload: bytes, keyid: str, signature: bytes) -> bool:
     row = SigningKey.objects.filter(keyid=keyid).first()
     opened = open_key(row) if row else None

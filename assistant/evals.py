@@ -2,8 +2,7 @@
 
 Every entry of the knowledge base becomes one made-up finding on example names and addresses: the
 same cases for every model, and never a real organization's data. A person runs this by hand, with
-the built-in rules or with a model on this computer. The hosted provider is left out on purpose:
-hundreds of questions there would cost money.
+the built-in rules or with a model on this computer.
 """
 
 from __future__ import annotations
@@ -146,7 +145,7 @@ def asker(provider: str) -> Ask:
             providers.SYSTEM_PROMPT,
             providers.user_message(built.title, built.priority_label, built.sources),
         )
-    raise ValueError(f"{provider} is not measured: it could cost money")
+    raise ValueError(f"{provider} is not a provider that can be measured")
 
 
 def run(

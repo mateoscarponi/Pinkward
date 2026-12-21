@@ -273,7 +273,7 @@ form .actions button[type="submit"], form .actions button[type="submit"]:last-ch
 /* Cards, tiles and panels ---------------------------------------------------------------------- */
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; }
 .card > h2:first-child, .card > h3:first-child, .card > input[type="hidden"]:first-child + h2 { margin-top: 0; }
-.card + .card { margin-top: 12px; }
+.card + .card, .table-wrap + .table-wrap, .card + .table-wrap, .table-wrap + .card { margin-top: 12px; }
 .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
 .grid-2 { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; list-style: none; padding: 0; margin: 0 0 8px; }
@@ -566,7 +566,7 @@ a.tile[class*="tone-"]:hover { border-color: var(--tone-line); border-top-color:
 }
 @media (max-width: 560px) {
   .brand span { display: none; }
-  .switcher > summary { max-width: 150px; }
+  .switcher > summary { max-width: 136px; }
   .local-pill { max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .steps > li { grid-template-columns: 26px minmax(0, 1fr); }
   .steps > li > form { grid-column: 2; }

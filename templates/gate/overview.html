@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Ask before touching · {{ organization.name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">Safety checks</p>
+    <h1>Ask before touching</h1>
+    <p class="sub">An AI agent or a testing tool can ask here before it touches a system: may I? The answer is yes or no, by the rules you signed, and every question is written down.</p>
+  </div>
+</header>
+<p class="message message-warning" role="note"><strong>This only stops programs that ask.</strong> A program that does not ask, or that ignores a no, can still touch anything it can reach. To really stop it, run it where it cannot reach the internet: in a container without internet, or behind a firewall that lets it reach only the systems you want.</p>
+{% if organization.is_training %}<p class="message" role="status">This is a training organization, with made-up data. No program can ask about it.</p>{% endif %}
+{% if stopped %}<p class="message" role="status">Testing is stopped now, so every answer is no.</p>{% endif %}
+
+<h2>What the answer would be</h2>
+{% if rows %}
+  <div class="table-wrap">
+    <table>
+      <caption class="visually-hidden">What other programs may do in each scope of {{ organization.name }}</caption>
+      <thead><tr><th scope="col">Yours</th><th scope="col">Another program may</th><th scope="col">When (UTC)</th><th scope="col">Connections a minute</th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            <th scope="row"><code>{{ row.scope.value }}</code></th>
+            <td>{% if stopped or row.level == 0 %}<span class="badge badge-neutral">Nothing</span>{% if row.policy.is_broken %}<br><span class="small">The rules changed after they were signed. Sign them again.</span>{% elif row.level == 0 %}<br><span class="small">Nobody signed rules that allow it.</span>{% endif %}{% elif row.level == 1 %}<span class="badge badge-ok">Look</span><br><span class="small">Connect, and read what anyone can read.</span>{% else %}<span class="badge badge-ok">Look and check</span><br><span class="small">Also ask harmless questions that change nothing.</span>{% endif %}</td>
+            <td class="nowrap">{% if row.level == 0 %}<span class="muted">Never</span>{% elif row.policy.window_start and row.policy.window_end %}{{ row.policy.window_start|time:"H:i" }} to {{ row.policy.window_end|time:"H:i" }}{% else %}Any time{% endif %}</td>
+            <td>{% if row.level == 0 %}<span class="muted">0</span>{% else %}{{ row.policy.max_probes_per_minute }}{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty"><p>You have not proven that any network or domain is yours, so every answer is no.</p></div>
+{% endif %}
+<p class="section-note">These are the rules of the page <a href="{% url 'validation:overview' organization.slug %}">Safe tests</a>. Change them there. Whatever you sign, no program here ever gets a yes to try passwords, change something or stop a service. Equipment that moves things or keeps people safe is a no, unless you wrote down a time when it can be tested.</p>
+
+<h2>Never touch</h2>
+<p>For other programs, these are always a no, whatever the rules say. The tests of this platform do not use this list: they follow the signed rules.</p>
+{% if is_admin %}
+  <form method="post" action="{% url 'gate:never' organization.slug %}" class="card form-card narrow-form">
+    {% csrf_token %}
+    {% include "vendors/_field.html" with field=never_form.entries %}
+    <button type="submit">Save the list</button>
+  </form>
+{% elif never %}
+  <ul>{% for entry in never %}<li><code>{{ entry }}</code></li>{% endfor %}</ul>
+{% else %}
+  <p class="muted">The list is empty.</p>
+{% endif %}
+
+<h2>Let a program ask</h2>
+<ol>
+  <li>{% if is_admin %}<a href="{% url 'api:new' organization.slug %}">Make a pass</a>{% else %}Ask an administrator for a pass{% endif %} that may only ask this question.</li>
+  <li>An AI program can use <a href="{% url 'mcp_script' %}">pinkward_mcp.py</a> (its tool <code>check_target</code>). Any other can send <code>POST /api/v1/check</code>: see the <a href="{% url 'v1:description' %}">description</a>.</li>
+  <li>Tell the program to ask before every connection, and to stop at a no.</li>
+</ol>
+<p class="section-note">An AI can forget to ask, or be talked out of it by a text it reads. The container or the firewall does not forget.</p>
+
+<h2>A signed file for a program that cannot ask</h2>
+<p>The file has today's rules, with a last day and the list of what never to touch. Anyone can check that this platform wrote it, with <a href="{% url 'scope_script' %}">check_scope.py</a>, <a href="{% url 'receipt_script' %}">check_receipt.py</a> and the <a href="{% url 'receipt_keys_json' %}">public keys</a>, and no connection.</p>
+<p><strong>Asking is better.</strong> You cannot take a file back, the emergency stop does not reach it, and it does not count connections. It also shows your networks and what you never want touched: give it only to someone you trust.</p>
+{% if is_admin and not organization.is_training %}
+  <form method="post" action="{% url 'gate:file' organization.slug %}" class="card form-card narrow-form">
+    {% csrf_token %}
+    {% include "vendors/_field.html" with field=file_form.days %}
+    <button type="submit">Download the file</button>
+  </form>
+{% elif not is_admin %}
+  <p class="section-note">Only an administrator makes it.</p>
+{% endif %}
+
+{% if can_see_questions %}
+  <h2>Last questions</h2>
+  {% if asked %}
+    <div class="table-wrap">
+      <table>
+        <caption class="visually-hidden">The last 20 questions</caption>
+        <thead><tr><th scope="col">When (UTC)</th><th scope="col">Pass</th><th scope="col">What it wanted to touch</th><th scope="col">Answer</th></tr></thead>
+        <tbody>
+          {% for event in asked %}
+            <tr>
+              <td class="nowrap">{{ event.created_at|date:"Y-m-d H:i" }}</td>
+              <td><code>pw_{{ event.details.token }}</code></td>
+              <td><code>{{ event.details.asked }}</code>, port {{ event.details.port }}<br><span class="small">{{ event.details.wanted }}</span></td>
+              <td><span class="badge badge-{{ event.details.allowed|yesno:'ok,neutral' }}">{{ event.details.allowed|yesno:"Yes,No" }}</span><br><span class="small">{{ event.details.why }}</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="section-note">A yes means the program was told it could. It does not mean that it connected, or that it did only that.</p>
+  {% else %}
+    <div class="empty"><p>No program has asked yet. That does not mean that none touched your systems.</p></div>
+  {% endif %}
+{% endif %}
+{% endblock %}

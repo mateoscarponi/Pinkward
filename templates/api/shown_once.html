@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Copy the pass now · {{ organization.name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'api:overview' organization.slug %}">Passes for programs</a></p>
+    <h1>Copy the pass now</h1>
+    <p class="sub">This is the only time you will see it. We keep no copy, so nobody can show it to you again.</p>
+  </div>
+</header>
+<section class="card">
+  <h2>{{ token.name }}</h2>
+  <pre>{{ text }}</pre>
+  <p>It works until {{ token.expires_at|date:"Y-m-d" }}. Whoever has it can read {{ organization.name }}: never send it by mail or chat. If someone else saw it, end it and make another.</p>
+</section>
+<h2>For an AI program that speaks MCP</h2>
+<p>Download <a href="{% url 'mcp_script' %}">pinkward_mcp.py</a> and paste this in the program's settings, with the right folder and the pass.</p>
+<pre>{{ program_settings }}</pre>
+<p><a class="button secondary" href="{% url 'api:overview' organization.slug %}">I copied it</a></p>
+{% endblock %}

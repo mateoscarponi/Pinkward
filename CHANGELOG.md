@@ -6,6 +6,19 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed (the menu)
+
+- The menu has a new group, *Your name and keys*, for what others can misuse: look-alike domains, what
+  AI assistants say, your web pages, mail in your name, package names, keys left in code and leaked
+  passwords. *What is exposed* keeps your networks, services, cloud accounts and vendors.
+
+### Removed (anything that could cost money)
+
+- The assistant can no longer be connected to a hosted AI model that charges, and the settings for
+  its key and address are gone. Its built-in rules and a free
+  model on your own computer (Ollama) stay. An organization that had the hosted one goes on with the
+  built-in rules.
+
 ### Added (help programs)
 
 - A CERT, a chamber of commerce, a university clinic or a consultant can run a program that helps
@@ -15,6 +28,29 @@ All notable changes to this project are documented here. The format follows
   share fixed in 7, 30 and 90 days, which also counts the problems still open. An organization shows
   its name only if it chose to, and small groups are never shown.
 - Each organization sees in its activity record who of the program opened the figures, and when.
+
+### Added (ask before touching)
+
+- `POST /api/v1/check`: an AI agent or a testing tool asks whether it may touch a system before it does.
+  The answer follows the same signed rules as the tests of the platform, never goes past level 2, and
+  every question is in the activity record (ADR 0030). `pinkward_mcp.py` has it as `check_target`.
+- A list of what other programs must never touch, and a signed file with the rules for programs that
+  cannot ask, checked with `check_scope.py` and no connection.
+- The page says plainly that this stops only programs that ask, and how to stop the others.
+
+### Changed (ask before touching)
+
+- The decision of the egress guard is now a class of its own, with the same rules, words and order.
+
+### Added (programs that read your data)
+
+- A read-only API under `/api/v1/`, with an OpenAPI description. An administrator makes a pass for one
+  program: it reads one organization, only the parts ticked, for at most 90 days, and stops at once if
+  someone ends it or its maker leaves (ADR 0029).
+- `pinkward_mcp.py`, one file that joins an AI program on your computer to that API over MCP. It only
+  reads. The page says plainly that the maker of the AI program may receive what it reads.
+- Text that strangers or your people wrote is always in fields of its own, and banners are never given.
+- `API_ENABLED` turns it all off, and `API_REQUESTS_PER_MINUTE` sets the limit of each pass.
 
 ### Added (receipts of fixes, and rules nobody can change unnoticed)
 
@@ -100,6 +136,13 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Call back to check, under Safety checks: a written rule for changes in payments, password resets and
+  remote help, and a drill by hand to practise it. Nothing is sent to anybody and no names are kept.
+- Your chatbots, under Your web pages: which ones your pages have, who answers for each and six
+  questions to go through by hand. Pinkward never writes to them.
+- Tripwires, under Traps for attackers: a fake page, a fake list of tools for AI assistants or a fake
+  AI key that you hide in a place of yours, and a problem to look into when somebody uses it
+  (ADR 0031). No striking back is now a hard limit in `ETHICS.md`.
 - Your web pages: Pinkward reads the pages you choose once a day, inside your signed rules, and tells
   you when it sees signs that somebody changed them: links or spam in hidden parts, pages that
   differ for search engines, hidden orders for AI assistants (ADR 0024). It also lists their scripts,

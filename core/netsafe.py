@@ -19,7 +19,6 @@ when the operator says so.
 from __future__ import annotations
 
 import ipaddress
-import json
 import os
 import re
 import socket
@@ -300,29 +299,6 @@ def split_https_url(url: str) -> tuple[str, str]:
         raise UnsafeDestinationError("IP literals are not accepted; use a host name.")
     path = (parsed.path or "/") + (f"?{parsed.query}" if parsed.query else "")
     return host, path
-
-
-def post_json(
-    api: str,
-    url: str,
-    payload: dict,
-    *,
-    headers: dict[str, str] | None = None,
-    max_bytes: int = 1024 * 1024,
-    timeout: float = 60.0,
-) -> FetchResult:
-    """POST ``payload`` as JSON to an outside API that connector ``api`` registered."""
-    return api_request(
-        api,
-        "POST",
-        url,
-        body=json.dumps(payload).encode("utf-8"),
-        headers=_merge_headers(
-            {"Content-Type": "application/json", "Accept": "application/json"}, headers
-        ),
-        max_bytes=max_bytes,
-        timeout=timeout,
-    )
 
 
 @dataclass(frozen=True)

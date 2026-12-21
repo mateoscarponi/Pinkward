@@ -79,11 +79,14 @@ attack path map's, is the platform's own and is pinned by its hash (ADR 0017).
 | `validation` | Testing policies, egress guard, levels 1–3, retest, emergency stop, check of a whole network | 9, 18 |
 | `drills` | Detection drills, alert confirmation webhook, coverage by technique | 10 |
 | `reports` | Posture score history, executive report, NIST CSF 2.0 and CIS v8 mapping, view of seven other frameworks, exports | 11, 23 |
+| `callbacks` | The rule to check a request by another way, and its drills by hand (research R51) | 41 |
 | `insurance` | What insurers ask: answers from stored evidence, and what an administrator declares, kept apart | 31 |
 | `monitoring` | Dated photos of the surface, the changes between them, weekly monitoring and its findings | 12 |
 | `lookalikes` | Domains that imitate the verified ones: certificate logs, public DNS, findings, takedown requests | 17 |
 | `brandaudit` | Addresses and phone numbers that AI assistants give as the organization's, read from pasted answers | 27 |
 | `receipts` | Signed receipts of verified fixes, the public page that checks them and the stand-alone program | 40 |
+| `api` | Passes for programs, the read-only JSON API and the stand-alone MCP program | 46 |
+| `gate` | The question other programs ask before touching a system, the never list and the signed scope file | 47 |
 | `packages` | Names in uploaded dependency files, compared with the whole public lists of PyPI and npm | 30 |
 | `disclosure` | The `security.txt` file and policy an organization publishes, and the reports people send it, written down by hand | 29 |
 | `leaks` | Breaches of other companies that hold the organization's addresses: counts written down by hand, no address kept | 37 |
@@ -98,7 +101,7 @@ attack path map's, is the platform's own and is pinned by its hash (ADR 0017).
 | `consulting` | Consultants across organizations: grants that each organization gives, the portfolio, the daily close of lapsed grants | 26 |
 | `programs` | Help programs that organizations join by themselves: consent, monthly counts that name nobody, totals in CSV | 52 |
 | `detection` | Suricata and Sigma rule generation | 5 |
-| `intel` | Decoy event import, STIX 2.1 export | 5, 16 |
+| `intel` | Decoy event import, STIX 2.1 export, tripwires ([ADR 0031](adr/0031-tripwires.md)) | 5, 16 |
 
 ## Tenancy, roles and accounts
 
@@ -375,6 +378,8 @@ Implements [ADR 0024](adr/0024-reading-your-own-web-pages.md).
   Each domain's reading is a `TestRun` of kind `pages`, with its probe log.
 - `pages.check_due_pages` runs every hour and reads the pages not read since yesterday whose hours
   are open.
+- `chatbots.py` recognises chat widgets in the same reading, with the marks of
+  `knowledge/chat_widgets.yaml`, and keeps what a person said of each one (R50).
 - `findings.py` keeps at most two findings per page, `change:page-tampered:<id>` and
   `change:page-script-new:<id>`. They never repeat a word of the page.
 
@@ -420,7 +425,7 @@ the evidence, defaults to TLP:CLEAR and needs the same second administrator befo
 it.
 
 **Schedule and pages.** The weekly monitoring run checks look-alikes after discovery and the
-posture checks; analysts start a check from the *Look-alike domains* page (*What is exposed*),
+posture checks; analysts start a check from the *Look-alike domains* page (*Your name and keys*),
 which lists look-alikes that need attention, are watched, were decided or are gone, and the recent
 checks. Training organizations answer from recordings (`lookalikes/training.py`, `.test` names and
 documentation addresses), loaded with the monitoring history.
@@ -528,7 +533,7 @@ Urgent. They close when the reports of the last 14 days no longer show the probl
 they are when no report arrived in that time. A posture run that reads a DMARC record refreshes
 them through `checks_finished`.
 
-**Pages.** *Mail in your name* (*Safety checks*) lists the domains with their policy, their step,
+**Pages.** *Mail in your name* (*Your name and keys*) lists the domains with their policy, their step,
 their pass rate and what needs attention, then the upload form, the mailbox and the recent
 imports. A domain's page shows the path, the senders by status with their addresses and decisions,
 and the recent reports; a report's page shows its rows. Training organizations get 14 days of
@@ -730,6 +735,21 @@ Ed25519 key, encrypted with its secret, and signs content with its type in front
 match. When a run ends, `validation.connections` puts the hash of its probe log in the chain.
 `receipts.services` makes a receipt only from those records, and `receipts/check_receipt.py`, which
 imports nothing of the platform, checks one here and on anyone's computer.
+
+## Programs that read (`api`)
+
+Implements [ADR 0029](adr/0029-read-only-api-and-mcp.md). `api.access` checks a pass from the start on
+each request and gives the view its organization; `token_required` marks each view with its permission
+and method, and a test walks them all. `api.data` decides the words: ours, `from_outside` and
+`typed_by_people` never share a field. `reports.services.finding_row` is the same row the exports use.
+`api/pinkward_mcp.py` imports nothing of the platform: people download it from the page and run it.
+
+## Other programs that ask (`gate`)
+
+Implements [ADR 0030](adr/0030-ask-before-touching.md). `validation.egress.Decider` holds the rules;
+`EgressGuard` adds the probe log of one run, and `gate.services` adds the never list, the closed list of
+actions and the activity record. `gate/check_scope.py` reads a target in both places, online and in the
+file, and works alone beside `receipts/check_receipt.py`. Nothing in `gate` opens a connection.
 
 ## Knowledge base (`knowledge`)
 
@@ -1054,13 +1074,10 @@ never sources.
 **Providers** (`assistant/providers.py`). *Built-in*, the default, writes the draft with fixed
 rules and no model: it names the detected product and version, puts a weakness attackers already
 use first, keeps the knowledge base's steps in order and says which port the service actually
-answers on. *Hosted* posts the redacted sources to `ASSISTANT_HOSTED_URL` for the model in
-`ASSISTANT_HOSTED_MODEL`, with the key in `ANTHROPIC_API_KEY` and any extra headers from
-`ASSISTANT_HOSTED_HEADERS`, through the SSRF-safe client: `netsafe.post_json` reaches only the
-host names a connector registered (`netsafe.register_api`), here the host of that one URL.
-*Local* asks an Ollama server on loopback (`ASSISTANT_OLLAMA_URL`, `ASSISTANT_OLLAMA_MODEL`),
-whose model list is read at most once a minute. Both models get the same instructions and must
-answer with the same JSON schema: what is going on, why it has this priority, and the steps, each
+answers on. *Local* asks an Ollama server on loopback (`ASSISTANT_OLLAMA_URL`,
+`ASSISTANT_OLLAMA_MODEL`),
+whose model list is read at most once a minute. The model gets fixed instructions and must
+answer with a JSON schema: what is going on, why it has this priority, and the steps, each
 item with the ids of its sources.
 
 **Redaction** (`assistant/redaction.py`). Before a model sees anything, the organization's name,
@@ -1329,7 +1346,11 @@ Valkey requires a password. Containers run as a non-root user.
 | [0019](adr/0019-consultant-mode.md) | Consultants across organizations |
 | [0020](adr/0020-no-outside-search-engine.md) | No outside search engine (supersedes 0009) |
 | [0023](adr/0023-second-step-and-single-sign-on.md) | A second step at sign-in and optional single sign-on |
+| [0024](adr/0024-reading-your-own-web-pages.md) | Reading your own web pages |
 | [0025](adr/0025-signed-rules-and-receipts.md) | A signing key, signed rules of engagement and receipts of fixes |
-| [0027](adr/0027-declared-answers.md) | What a person declares is kept apart from what was checked |
 | [0026](adr/0026-files-of-other-tools.md) | Files of other tools |
+| [0027](adr/0027-declared-answers.md) | What a person declares is kept apart from what was checked |
+| [0029](adr/0029-read-only-api-and-mcp.md) | A read-only API and a small program that joins an AI to it |
+| [0030](adr/0030-ask-before-touching.md) | Other programs ask before they touch a system |
+| [0031](adr/0031-tripwires.md) | Tripwires that only listen |
 | [0032](adr/0032-help-programs.md) | Help programs that each organization joins by itself |

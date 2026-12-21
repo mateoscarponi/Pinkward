@@ -79,6 +79,7 @@ attack path map's, is the platform's own and is pinned by its hash (ADR 0017).
 | `validation` | Testing policies, egress guard, levels 1–3, retest, emergency stop, check of a whole network | 9, 18 |
 | `drills` | Detection drills, alert confirmation webhook, coverage by technique | 10 |
 | `reports` | Posture score history, executive report, NIST CSF 2.0 and CIS v8 mapping, view of seven other frameworks, exports | 11, 23 |
+| `insurance` | What insurers ask: answers from stored evidence, and what an administrator declares, kept apart | 31 |
 | `monitoring` | Dated photos of the surface, the changes between them, weekly monitoring and its findings | 12 |
 | `lookalikes` | Domains that imitate the verified ones: certificate logs, public DNS, findings, takedown requests | 17 |
 | `brandaudit` | Addresses and phone numbers that AI assistants give as the organization's, read from pasted answers | 27 |
@@ -1259,3 +1260,4 @@ Valkey requires a password. Containers run as a non-root user.
 | [0018](adr/0018-vendor-remote-access.md) | Vendor remote access register |
 | [0019](adr/0019-consultant-mode.md) | Consultants across organizations |
 | [0020](adr/0020-no-outside-search-engine.md) | No outside search engine (supersedes 0009) |
+| [0027](adr/0027-declared-answers.md) | What a person declares is kept apart from what was checked |

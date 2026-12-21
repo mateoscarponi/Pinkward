@@ -30,6 +30,7 @@ def overview(request):
         {
             "organization": organization,
             "rows": services.rows(organization),
+            "about": services.ABOUT,
             "now": timezone.now(),
             "can_answer": request.membership.has_role(ADMIN),
         },

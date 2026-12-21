@@ -162,6 +162,10 @@ decision record where there is one; [`design.md`](design.md) describes the archi
   each control, open problems first by priority, what fixes and passed checks support, and where
   there is no evidence yet. Identifiers only, in our own words, and always marked as guidance,
   not a certification.
+- **Helps with the insurer's questions, without promising anything.** One page to print answers what
+  insurers usually ask, and says for each line whether Pinkward checked it (where and when), a named
+  person declared it, or nobody knows. It gives no score and never says you can be insured
+  ([ADR 0027](adr/0027-declared-answers.md)).
 - **Asks for more than a password.** A free authenticator app or a passkey (fingerprint, face, PIN
   or security key) gives a second step at sign-in, with recovery codes for the day you lose it. An administrator can ask everyone in the
   organization, consultants included, for it: people get days to prepare, and nobody is locked out.

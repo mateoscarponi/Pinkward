@@ -36,7 +36,7 @@ A declaration is not evidence in `reports/services.py`: it never makes a control
 
 | State | When |
 |-------|------|
-| **Verified** | The platform looked, with the scope and the date. A problem it saw is enough. That nothing was seen counts only if every proven network, domain or name was looked at in the last 90 days |
+| **Verified** | The platform looked, with the scope and the date. A problem it saw is enough. That nothing was seen counts only if every proven network, domain or name was looked at lately: 90 days for networks, 30 for settings |
 | **Declared** | A person said so, and the answer has not expired |
 | **Not checked** | Anything else, with the reason |
 

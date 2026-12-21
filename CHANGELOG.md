@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added (insurance and questionnaires)
+
+- A page under Reports with what insurers and customers usually ask. Each question is *Verified* (the
+  platform looked, with the scope and the day), *Declared* (a person said so and stands behind it) or
+  *Not checked*, with the reason (ADR 0027). It prints, goes in the evidence pack as
+  `insurance.json`, and has no score.
+- Ten questions only a person can answer, such as backups and a second step for mail. Only an
+  administrator of the organization answers, never a consultant, and each answer expires within a
+  year. A declared answer never makes a control of a framework supported.
+
 ### Added (three more frameworks)
 
 - The report and the evidence pack now also link what the platform saw to NIS2 Article 21(2),

@@ -16,6 +16,9 @@ evidence/hipaa/, evidence/pci-dss/, evidence/soc2/, evidence/iso-27001/, evidenc
 evidence/cisa-cpg/, evidence/cyber-essentials/
                            The same, per mapped control of each framework: the framework's
                            identifier, our own short description and every item.
+insurance.json             The questions insurers and customers ask, in our own words. "verified": the
+                           platform looked, at what the row says. "declared": a named person said
+                           so and stands behind it. "not_checked": neither.
 audit/chain.json           The verification of this organization's audit log, a hash chain:
                            {% if chain.intact %}intact, {{ chain.events }} events, head {{ chain.head_hash }}.{% else %}BROKEN at event #{{ chain.broken_at }}: {{ chain.reason }}{% endif %}
 manifest.json              The SHA-256 and size of every file above, and the audit chain's head.

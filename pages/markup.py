@@ -14,16 +14,16 @@ from urllib.parse import urljoin, urlsplit
 # Elements that never close.
 VOID = frozenset(
     [
-        "area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source",
-        "track", "wbr",
+        "area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param",
+        "source", "track", "wbr",
     ]
 )  # fmt: skip
 CLOSED_BY_THE_NEXT = frozenset(["p", "li", "dt", "dd", "option", "tr", "td", "th"])
 CLOSES_A_PARAGRAPH = frozenset(
     [
-        "address", "article", "aside", "blockquote", "div", "dl", "fieldset", "footer", "form", "h1",
-        "h2", "h3", "h4", "h5", "h6", "header", "hr", "main", "nav", "ol", "p", "pre", "section",
-        "table", "ul",
+        "address", "article", "aside", "blockquote", "div", "dl", "fieldset", "footer", "form",
+        "h1", "h2", "h3", "h4", "h5", "h6", "header", "hr", "main", "nav", "ol", "p", "pre",
+        "section", "table", "ul",
     ]
 )  # fmt: skip
 RUNS = frozenset(

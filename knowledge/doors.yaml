@@ -1,0 +1,48 @@
+# The ways in that ransomware groups use from the internet, and the problems that are one of them.
+#
+# "fingerprints" are entries of the knowledge base, or "change:<type>" for a kind of change. The
+# page that shows them (attack_paths/doors.py) also shows any problem with a flaw that CISA marks
+# as used by ransomware groups. "not_seen" is printed on that page, always.
+doors:
+  - id: remote-desktop
+    name: Remote control of a computer
+    fingerprints: [rdp-remote-desktop, vnc-remote-screen]
+    why: >
+      Remote Desktop and similar programs hand over the whole computer to whoever has a password.
+      Groups buy or guess those passwords every day.
+    evidence: [R26.1, R26.3]
+  - id: vpn
+    name: VPN and firewall sign-in pages
+    fingerprints: [ssl-vpn-gateway, firewall-management]
+    why: >
+      They lead straight into the internal network. Groups use their flaws within days, and sign in
+      with stolen passwords where there is no second step.
+    evidence: [R26.1, R26.3]
+  - id: files
+    name: File sharing and file transfer servers
+    fingerprints: [smb-file-sharing, managed-file-transfer]
+    why: >
+      Some groups skip the encryption: they copy the files from the server and ask for money not to
+      publish them.
+    evidence: [R19.1, R26.2]
+  - id: servers
+    name: Backup, virtualization and management servers
+    fingerprints: [exposed-business-server]
+    why: >
+      Whoever controls the backups or the virtual machines can destroy every copy at once, so
+      groups look for them first.
+    evidence: [R26.1]
+  - id: vendors
+    name: Vendor accesses nobody closed
+    fingerprints: ["change:vendor-access-expired", "change:vendor-access-unreviewed"]
+    why: >
+      An old account of a supplier opens the same doors as a current one, and nobody notices who
+      uses it.
+    evidence: [R17.1, R17.2]
+not_seen:
+  - E-mails with a trap and calls that ask for a password. Several studies put them first.
+  - Passwords already stolen from someone's computer and used on a sign-in page that looks normal.
+  - Someone who got in earlier and sells the access to a group.
+  - What happens inside the network after the first computer.
+  - Whether your backups work and can be deleted from the network.
+  - Addresses you have not proved are yours, or that nobody has looked at yet.

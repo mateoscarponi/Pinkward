@@ -30,6 +30,7 @@ _CONDITION_KEYS = {
     "pack",
     "authentication",
     "kev",
+    "ransomware",
     "public",
     "mail",
     "address",
@@ -60,6 +61,7 @@ class Condition:
     pack: tuple[str, ...] = ()
     authentication: tuple[str, ...] = ()
     kev: bool | None = None
+    ransomware: bool | None = None
     public: bool | None = None
     mail: bool | None = None
     address: bool | None = None
@@ -81,7 +83,7 @@ class Condition:
             return False
         if self.kev is not None and bool(facts.get("kev")) != self.kev:
             return False
-        for key in SIGNALS:
+        for key in ("ransomware", *SIGNALS):
             wanted = getattr(self, key)
             if wanted is not None and bool(facts.get(key)) != wanted:
                 return False
@@ -129,7 +131,7 @@ def _condition(data: Any, name: str) -> Condition:
     _require(isinstance(data, dict) and data, f"{name}: a condition must be a non-empty mapping")
     unknown = set(data) - _CONDITION_KEYS
     _require(not unknown, f"{name}: unknown condition keys {sorted(unknown)}")
-    for key in ("kev", "public", *SIGNALS):
+    for key in ("kev", "ransomware", "public", *SIGNALS):
         _require(key not in data or isinstance(data[key], bool), f"{name}: {key} is true or false")
     return Condition(
         fingerprint=_choices(data["fingerprint"], None, f"{name}.fingerprint")
@@ -140,6 +142,7 @@ def _condition(data: Any, name: str) -> Condition:
         if "authentication" in data
         else (),
         kev=data.get("kev"),
+        ransomware=data.get("ransomware"),
         public=data.get("public"),
         **{key: data.get(key) for key in SIGNALS},
     )

@@ -536,6 +536,22 @@ Checked on 2026-12-20 against the publishers' pages and the live catalogue.
 - `D25.4` The plan asks first whether the device can run a supported version, because an upgrade and a replacement are different purchases (R25.1).
 - `D25.5` What an owner writes about a device is kept when an import says otherwise, and an end date from their own contract wins over ours.
 
+## 26. The doors ransomware groups use
+
+Checked on 2026-12-20 against the publishers' pages.
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R26.1 | [#StopRansomware: Akira Ransomware](https://www.cisa.gov/news-events/cybersecurity-advisories/aa24-109a) (AA24-109A) | CISA and partners | revised 2025-11-13 | V | The group gets in through VPNs without a second step, their flaws, Remote Desktop, and unpatched Veeam backup servers. |
+| R26.2 | [#StopRansomware Guide](https://www.cisa.gov/stopransomware/ransomware-guide) | CISA and partners | 2023 | V | Advice to block file sharing (SMB) from outside, to limit Remote Desktop, and to prepare for groups that only steal data. |
+| R26.3 | [Cyber Claims Report](https://www.helpnetsecurity.com/2026/03/06/cyber-claims-report-ransomware-gangs-data-theft/), as reported by Help Net Security | Coalition | 2026-03-06 | V | Among more than 100,000 insured organizations, those with a VPN sign-in page or Remote Desktop open to the internet had several times more incidents or claims. |
+| R26.4 | [State of Ransomware 2026](https://www.sophos.com/en-us/blog/sophos-state-of-ransomware-2026) | Sophos | 2026 | V | In a survey of 2,158 victims, malicious e-mail and phishing came before exploited flaws. Other studies put exploited flaws or remote access first. |
+
+**Design decisions.**
+- `D26.1` One page lists the open problems that are such a door. It is computed from what is already known: nothing new is tested.
+- `D26.2` The page always says what it cannot see, starting with e-mail, because the studies disagree on which way in comes first (R26.4). It gives no probability of an attack.
+- `D26.3` A flaw that CISA marks as used in ransomware campaigns, on a service the whole internet reaches, is Immediate. File sharing open to the internet is at least Urgent (R19.1, R26.1, R26.2).
+
 ---
 
 ## Glossary

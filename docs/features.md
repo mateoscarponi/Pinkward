@@ -85,6 +85,9 @@ decision record where there is one; [`design.md`](design.md) describes the archi
   it back at once. Everything they do is in your activity record. A consultant gets a portfolio
   that compares the organizations they advise: open problems by priority, late ones, fixes made
   on time and how the Security score moves.
+- **Shows you the doors ransomware uses.** Remote Desktop, VPN pages, file sharing, backup servers
+  and forgotten vendor accounts: which ones are open on your systems and which have a flaw those
+  groups already use. The page also says what it cannot see, such as a trap in an e-mail.
 - **Tells you what will never be fixed again.** For each service whose version we know, whether its
   maker still publishes security fixes and until when, with the page that says so. Once the date
   passes it becomes a problem with a plan: upgrade it, or replace it. You can write the maker,

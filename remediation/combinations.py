@@ -48,6 +48,10 @@ def facts(finding: Finding) -> dict:
         "pack": getattr(kind, "pack", ""),
         "authentication": getattr(kind, "authentication", ""),
         "kev": any(cve.get("active", cve.get("kev")) for cve in finding.cves or []),
+        "ransomware": any(
+            cve.get("ransomware") and cve.get("active", cve.get("kev"))
+            for cve in finding.cves or []
+        ),
         "public": _public(finding.asset),
         **{key: bool(signals.get(key)) for key in SIGNALS},
     }

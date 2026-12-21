@@ -4,6 +4,7 @@ from .changes import load_changes
 from .combinations import load_rules
 from .controls import load as load_controls
 from .deadlines import load as load_deadlines
+from .doors import load as load_doors
 from .lookalikes import load as load_lookalikes
 from .mail_senders import load as load_mail_senders
 from .networks import load as load_networks
@@ -59,4 +60,8 @@ def knowledge_base_is_valid(app_configs=None, **kwargs):
         load_support_dates()
     except (SchemaError, OSError) as exc:
         errors.append(checks.Error(f"Invalid support dates: {exc}", id="knowledge.E010"))
+    try:
+        load_doors()
+    except (SchemaError, OSError) as exc:
+        errors.append(checks.Error(f"Invalid ransomware doors: {exc}", id="knowledge.E011"))
     return errors

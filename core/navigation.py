@@ -60,7 +60,8 @@ SECTIONS = (
         "Fix it",
         (
             ("Problems to fix", "remediation:list", "remediation", ()),
-            ("Attack paths", "attack_paths:map", "attack_paths", ()),
+            ("Attack paths", "attack_paths:map", "attack_paths", ("map", "node")),
+            ("Ransomware doors", "attack_paths:doors", "attack_paths", ("doors",)),
             ("Remediation assistant", "assistant:overview", "assistant", ()),
             ("Tickets and chat", "integrations:overview", "integrations", ()),
             ("Warnings sent", "notices:list", "notices", ()),

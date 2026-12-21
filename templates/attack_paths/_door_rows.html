@@ -1,0 +1,19 @@
+{% if rows %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Priority</th><th scope="col">Problem</th><th scope="col">Where</th><th scope="col">Flaws these groups use</th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            <td><span class="badge badge-{{ row.finding.priority }}">{{ row.finding.get_priority_display }}</span></td>
+            <td><a class="row-link" href="{% url 'remediation:detail' organization.slug row.finding.pk %}">{{ row.finding.title }}</a></td>
+            <td><code>{{ row.finding.asset.endpoint }}</code></td>
+            <td>{% for cve in row.flaws|slice:":3" %}<code>{{ cve }}</code>{% if not forloop.last %}, {% endif %}{% empty %}<span class="muted">None known</span>{% endfor %}{% if row.flaws|length > 3 %} and {{ row.flaws|length|add:"-3" }} more{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <p class="muted">None found in what we checked.</p>
+{% endif %}

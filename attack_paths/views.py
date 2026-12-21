@@ -15,8 +15,8 @@ from remediation.models import Finding
 from remediation.services import ranked
 from remediation.views import visible_findings
 
+from . import doors, layout
 from . import graph as paths
-from . import layout
 
 DETAILS_HEADER = "X-Attack-Path-Details"
 
@@ -50,6 +50,18 @@ def _query(request) -> str:
     query = request.GET.copy()
     query.pop("node", None)
     return query.urlencode()
+
+
+@require_GET
+@org_member_required()
+def ransomware_doors(request):
+    organization = request.organization
+    findings = ranked(visible_findings(organization).filter(status__in=Finding.ACTIVE_STATUSES))
+    return render(
+        request,
+        "attack_paths/doors.html",
+        {"organization": organization, **doors.build(findings)},
+    )
 
 
 @require_GET

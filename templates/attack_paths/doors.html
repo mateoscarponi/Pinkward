@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Ransomware doors · {{ organization.name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">Fix it</p>
+    <h1>Ransomware doors</h1>
+    <p class="sub">The ways in that ransomware groups use from the internet, and which of them are open on your systems.</p>
+  </div>
+  <div class="actions"><a class="button secondary" href="{% url 'attack_paths:map' organization.slug %}">See the attack paths</a></div>
+</header>
+
+<ul class="tiles">
+  <li class="tile tone-{% if open %}red{% else %}gray{% endif %}"><span class="tile-label">Doors open</span><span class="stat">{{ open }}</span><span class="tile-foot">{% if open %}Close what nobody needs{% else %}None found in what we checked{% endif %}</span></li>
+  <li class="tile tone-{% if used %}red{% else %}gray{% endif %}"><span class="tile-label">With a flaw these groups use</span><span class="stat">{{ used }}</span><span class="tile-foot">{% if used %}Start here{% else %}None that CISA marks{% endif %}</span></li>
+</ul>
+
+{% for item in doors %}
+  <section aria-labelledby="door-{{ item.door.id }}">
+    <h2 id="door-{{ item.door.id }}">{{ item.door.name }}</h2>
+    <p class="section-note">{{ item.door.why }}</p>
+    {% include "attack_paths/_door_rows.html" with rows=item.rows %}
+  </section>
+{% endfor %}
+{% if other %}
+  <section aria-labelledby="door-other">
+    <h2 id="door-other">Other services with a flaw these groups use</h2>
+    {% include "attack_paths/_door_rows.html" with rows=other %}
+  </section>
+{% endif %}
+
+<section class="card" aria-labelledby="not-seen">
+  <h2 id="not-seen">What this page cannot see</h2>
+  <p>No open doors here does not mean that you are safe. Ransomware also gets in by ways nobody can see from the outside:</p>
+  <ul>{% for item in not_seen %}<li>{{ item }}</li>{% endfor %}</ul>
+</section>
+{% endblock %}

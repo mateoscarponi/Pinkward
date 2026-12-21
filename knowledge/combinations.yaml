@@ -10,6 +10,7 @@
 #   pack            the pack of that entry (list)
 #   authentication  what the entry says about logins: none, optional or required (list)
 #   kev             true when a related flaw is in CISA's Known Exploited Vulnerabilities catalog
+#   ransomware      true when CISA marks one of those flaws as used in ransomware campaigns
 #   public          true when its address can be reached from the internet
 #   mail            for a look-alike domain (ADR 0010): it has mail servers or sends mail
 #   address         for a look-alike domain: it points to an address that can serve a web site
@@ -186,6 +187,28 @@ rules:
       fixes for what runs there. Waiting for a patch does not help: upgrade it, replace it or take
       it off the internet.
     evidence: [R25.1, R19.1]
+
+  - id: ransomware-flaw-on-public-address
+    name: Ransomware groups use a flaw of it
+    scope: service
+    when:
+      - {ransomware: true, public: true}
+    raise: {to: immediate}
+    explanation: >
+      {host} answers to the whole internet and has a flaw that CISA marks as used in ransomware
+      campaigns. Those groups try it on every address they can find.
+    evidence: [R19.1, R26.1]
+
+  - id: file-sharing-on-public-address
+    name: Windows file sharing open to the internet
+    scope: service
+    when:
+      - {fingerprint: [smb-file-sharing], public: true}
+    raise: {to: urgent}
+    explanation: >
+      Windows file sharing was never made for the internet. On {host} anyone can try passwords
+      against it, and its flaws have spread ransomware from network to network.
+    evidence: [R26.1, R26.2]
 
   - id: lapsed-vendor-access-on-remote-or-industrial-host
     name: A lapsed vendor access lands on remote access or an industrial controller

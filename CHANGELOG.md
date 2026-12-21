@@ -28,6 +28,8 @@ All notable changes to this project are documented here. The format follows
 - Deadlines can follow the full table of CISA's BOD 26-04, or a rule of 24, 48 or 72 hours for what
   is open to the internet and already attacked. Where CISA asks to look for an intrusion before
   patching, the finding says so first and keeps the answer.
+- Ransomware doors: one page with the ways in that ransomware groups use, which are open, and what
+  the page cannot see. A flaw those groups use on a public address is now Immediate.
 - Services whose maker no longer publishes fixes: the date for each version or model, a problem to
   fix once it passes, and a place to write what a device is when nobody could tell.
 - A new figure: hours from CISA's listing to a fix proven by a retest.

@@ -38,7 +38,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.12", "3.13"]
+        # Minutes are free without limit only in a public repository: a private copy tests one version.
+        python-version: ${{ fromJSON(github.event.repository.private && '["3.13"]' || '["3.12", "3.13"]') }}
     services:
       postgres:
         image: postgres:17

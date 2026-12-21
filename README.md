@@ -245,7 +245,7 @@ Version 0.1.0, before 1.0. Every area below is built and tested (over 1,200 test
 | Look-alike domains: certificate logs and public DNS, prioritised findings, two-person takedown requests | Done |
 | Network discovery without accounts: registry and routing records, ownership proof, level-1 check of whole networks | Done |
 | DMARC reports: uploads or a mailbox, who sends mail in your name, guided path to `p=reject` | Done |
-| Remediation assistant: cited drafts from the knowledge base, built-in, hosted or local model, redaction, checks and evals in CI | Done |
+| Remediation assistant: cited drafts from the knowledge base, built-in rules or a local model, redaction, checks and evals in CI | Done |
 | Cloud connector, AWS first: read-only role with an external ID, public storage, open firewall rules, public addresses and databases, verified fixes | Done |
 | Ticket and chat integrations: GitHub Issues, Jira, Slack, Teams and signed webhooks, kept in step both ways, retest before closing | Done |
 | Compliance mapping: HIPAA Security Rule, PCI DSS 4.0.1, SOC 2, ISO/IEC 27001:2022 Annex A, NIS2 Article 21, CISA CPG 2.0 and UK Cyber Essentials, guidance not certification | Done |

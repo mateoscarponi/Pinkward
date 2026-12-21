@@ -1,6 +1,6 @@
 """Evals of the remediation assistant (ADR 0013). They run in CI and never call a model.
 
-1. Recorded answers of a hosted and a local model about the same Redis finding: the good ones
+1. Recorded answers of a model about the same Redis finding: the good ones
    pass every check, and every other one is caught by the check made for its mistake (an invented
    command or setting, an item without a source, an unknown source, an invented weakness or
    link, or a plan without the primary fix).
@@ -16,17 +16,17 @@ from django.core.management import CommandError, call_command
 
 from assistant import checks, context, evals, providers, recordings, services
 from assistant.models import Draft, Provider
-from tests.test_assistant import hosted, ollama, redis  # noqa: F401  (fixtures)
+from tests.test_assistant import ollama, redis  # noqa: F401  (fixtures)
 
 EXPECTED = {
-    "hosted/good": [],
-    "hosted/invented-command": ["commands"],
-    "hosted/invented-setting": ["commands"],
-    "hosted/uncited": ["citations"],
-    "hosted/unknown-source": ["citations"],
-    "hosted/invented-cve": ["facts"],
-    "hosted/invented-link": ["facts"],
-    "hosted/wrong-fix": ["fix"],
+    "local/chat": [],
+    "local/invented-command": ["commands"],
+    "local/invented-setting": ["commands"],
+    "local/uncited": ["citations"],
+    "local/unknown-source": ["citations"],
+    "local/invented-cve": ["facts"],
+    "local/invented-link": ["facts"],
+    "local/wrong-fix": ["fix"],
 }
 
 
@@ -48,9 +48,9 @@ def test_the_recordings_are_about_the_test_finding(redis):  # noqa: F811
 
 @pytest.mark.django_db
 @pytest.mark.parametrize(("recording", "failing"), EXPECTED.items())
-def test_each_recorded_answer_is_judged_by_the_right_check(redis, hosted, recording, failing):  # noqa: F811
-    user, _, finding = redis(provider=Provider.HOSTED)
-    hosted.body = recordings.load(recording)
+def test_each_recorded_answer_is_judged_by_the_right_check(redis, ollama, recording, failing):  # noqa: F811
+    user, _, finding = redis(provider=Provider.LOCAL)
+    ollama.chat = recordings.load(recording)
     draft = services.request_draft(finding, user=user)
     services.write(draft.pk)
     draft.refresh_from_db()
@@ -110,10 +110,11 @@ def test_a_model_that_invents_is_counted_and_one_that_is_off_is_not():
     assert result.always == 0
 
 
-def test_the_hosted_provider_is_never_measured():
-    """Hundreds of questions there would cost money."""
-    with pytest.raises(ValueError, match="cost money"):
-        evals.asker(Provider.HOSTED)
+def test_only_free_providers_exist():
+    """Nothing in the platform may spend money, so no provider that charges can be chosen."""
+    assert set(Provider.values) == {"offline", "local"}
+    with pytest.raises(ValueError, match="not a provider"):
+        evals.asker("hosted")
     with pytest.raises(CommandError):
         call_command("evaluate_assistant", "--provider", "hosted")
 

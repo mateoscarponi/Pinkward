@@ -136,15 +136,11 @@ compressed. Only the answer about your own networks is kept.
 
 The remediation assistant is off until an administrator turns it on for an organization, on the
 *Remediation assistant* page; its built-in provider needs nothing more. To let an AI model write
-the drafts instead, set a hosted endpoint or a local Ollama model in the environment and restart.
-A hosted model also needs a second confirmation on that page, and only redacted text is sent.
+the drafts instead, install [Ollama](https://ollama.com) on this computer, which is free, name one
+of its models and restart. No provider that charges can be connected.
 
 ```bash
-ANTHROPIC_API_KEY=your-key-here                          # a hosted model: key, endpoint and model
-ASSISTANT_HOSTED_URL=https://api.provider.example/v1/messages
-ASSISTANT_HOSTED_MODEL=model-id
-ASSISTANT_HOSTED_HEADERS={"api-version": "2026-01-01"}   # extra headers, if its API needs them
-ASSISTANT_OLLAMA_MODEL=your-model                        # or a model Ollama serves on this computer
+ASSISTANT_OLLAMA_MODEL=your-model      # a model Ollama serves on this computer
 ```
 
 ## Cloud connector (AWS)

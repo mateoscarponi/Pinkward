@@ -196,21 +196,22 @@ def test_https_request_refuses_other_methods_and_unsafe_headers(method, headers,
         netsafe.https_request(method, "example.org", "/", headers=headers)
 
 
-def test_post_json_reaches_only_registered_hosts_and_sends_json(fake_pool, monkeypatch):
+def test_api_requests_reach_only_registered_hosts(fake_pool, monkeypatch):
     monkeypatch.setitem(netsafe._API_HOSTS, "example-api", lambda: ["API.Example.org."])
     with pytest.raises(netsafe.UnsafeDestinationError, match="not an endpoint"):
-        netsafe.post_json("example-api", "https://other.example.org/v1", {})
-    netsafe.post_json(
+        netsafe.api_request("example-api", "POST", "https://other.example.org/v1", body=b"{}")
+    netsafe.api_request(
         "example-api",
+        "POST",
         "https://api.example.org/v1/items",
-        {"name": "x"},
-        headers={"content-type": "application/json; charset=utf-8"},
+        body=b'{"name": "x"}',
+        headers={"content-type": "application/json; charset=utf-8", "accept": "application/json"},
     )
     request = fake_pool["request"]
     assert request["body"] == b'{"name": "x"}'
     assert request["headers"]["content-type"] == "application/json; charset=utf-8"
-    assert "Content-Type" not in request["headers"]  # one content type, the caller's
-    assert request["headers"]["Accept"] == "application/json"
+    assert request["headers"]["accept"] == "application/json"
+    assert "Accept" not in request["headers"]  # each header once, as the caller wrote it
 
 
 def test_tls_probe_reads_the_handshake_and_legacy_versions(monkeypatch):

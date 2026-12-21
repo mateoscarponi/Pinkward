@@ -67,7 +67,6 @@ def settings_update(request):
             organization,
             enabled=request.POST.get("enabled") == "on",
             provider=request.POST.get("provider", Provider.OFFLINE),
-            confirm_external=request.POST.get("confirm_external") == "on",
             user=request.user,
             request=request,
         )

@@ -10,7 +10,6 @@ from remediation.models import Finding
 
 class Provider(models.TextChoices):
     OFFLINE = "offline", "Built-in (offline)"
-    HOSTED = "hosted", "Hosted model"
     LOCAL = "local", "Local model (Ollama)"
 
 

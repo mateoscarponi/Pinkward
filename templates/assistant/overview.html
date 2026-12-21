@@ -13,7 +13,7 @@
   <summary>How it works</summary>
   <ul>
     <li>Open a finding and choose <b>Explain this finding</b>. The answer appears on the finding's page, below its plan.</li>
-    <li>The built-in provider writes the answer here, with fixed rules: no AI model, and nothing leaves the platform. An AI model (a large language model, LLM) writes more natural text: one hosted by a provider, or one running on this computer with Ollama. The operator of this platform decides which ones exist.</li>
+    <li>The built-in provider writes the answer here, with fixed rules: no AI model, and nothing leaves the platform. An AI model (a large language model, LLM) writes more natural text, and it must run on this computer, with Ollama, which is free. No provider that charges, and none on the internet, can be connected.</li>
     <li>Before anything goes to a model, IP addresses (the numbers that identify a computer on a network), your domains and host names, email addresses and your organization's name are replaced by placeholders such as <code>[ADDRESS-1]</code>. The answer gets the real values back here.</li>
     <li>Every answer is checked before you see it: each sentence must cite a source, the steps must include the knowledge base's main fix, and commands, known weaknesses (CVE, the public catalogue of flaws) and links must appear word for word in a source. An answer that fails is not shown as advice.</li>
     <li>An answer is a <b>Draft</b> until someone marks it reviewed. It never changes the finding, its plan or its priority.</li>
@@ -34,7 +34,6 @@
               <span><b>{{ p.label }}</b><span class="small muted">{{ p.state.detail }}</span></span></label>
           {% endfor %}
         </fieldset>
-        <label class="check small"><input type="checkbox" name="confirm_external"> I agree that findings, with addresses and names hidden, go to the hosted provider (needed only to choose it)</label>
         <button type="submit">Save</button>
       </form>
     {% else %}
@@ -50,7 +49,7 @@
       <dl class="kv">
         {% for p in providers %}<dt>{{ p.label }}</dt><dd><span class="badge badge-{% if p.state.available %}ok{% else %}neutral{% endif %}">{% if p.state.available %}Available{% else %}Off{% endif %}</span> <span class="small">{{ p.state.detail }}</span></dd>{% endfor %}
       </dl>
-      <p class="small muted">The operator sets the models in the environment (README, "Remediation assistant"). Keys are never stored or shown.</p>
+      <p class="small muted">The operator of this platform chooses the model with the ASSISTANT_OLLAMA_MODEL setting.</p>
     </div>
   </section>
 </div>

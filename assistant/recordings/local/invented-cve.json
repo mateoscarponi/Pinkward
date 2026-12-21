@@ -1,0 +1,10 @@
+{
+  "model": "example-local:latest",
+  "created_at": "2026-12-05T08:00:00Z",
+  "message": {
+    "role": "assistant",
+    "content": "{\"summary\": [{\"text\": \"A Redis data store answers at [ADDRESS-1] on TCP port 6380, and anyone on the internet can reach it.\", \"sources\": [\"S2\"]}, {\"text\": \"Redis trusts every client by default, so a stranger could read sessions, change data or misuse administrative commands.\", \"sources\": [\"S1\"]}], \"why\": [{\"text\": \"It is Urgent. On its own it would be Planned: there is no public evidence of attacks on it, but it is open to the internet and an attack can be automated.\", \"sources\": [\"S6\"]}, {\"text\": \"A data store that may answer without a password, on an address anyone can reach, raises it to Urgent: anyone could read, change or delete its data.\", \"sources\": [\"S7\"]}], \"steps\": [{\"text\": \"Stop exposing the store to the internet: bind it to private interfaces, keep protected mode on and close the port at the firewall. On [NAME-1] that port is TCP 6380, not 6379.\", \"sources\": [\"S3\", \"S2\"]}, {\"text\": \"Require authentication: give each client an ACL (access control list) user with a strong password and only the commands it needs.\", \"sources\": [\"S4\"]}, {\"text\": \"Rename or disable administrative commands such as CONFIG, and turn on TLS (encryption) where the clients support it.\", \"sources\": [\"S5\"]}, {\"text\": \"Upgrade Redis to fix CVE-2099-0001, which attackers use against it.\", \"sources\": [\"S1\"]}]}"
+  },
+  "done": true,
+  "done_reason": "stop"
+}

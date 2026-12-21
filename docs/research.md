@@ -702,7 +702,7 @@ Checked on 2026-12-20 against the publishers' pages.
 
 **Design decisions.**
 - `D35.1` Every knowledge entry becomes one made-up finding, the same for every model, and no organization's data is read. The result is a count with a 95 % interval; no answer is counted apart from a refused one.
-- `D35.2` Only the built-in rules and a model on the same computer can be measured. The hosted provider is refused, because hundreds of questions would cost money.
+- `D35.2` Only the built-in rules and a model on the same computer can be measured. No provider that charges can be connected.
 - `D35.3` The checks find what is invented, not what reads badly. The command says so next to the number.
 
 ## 36. The control ports of Kubernetes

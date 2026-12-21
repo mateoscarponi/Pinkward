@@ -1054,13 +1054,10 @@ never sources.
 **Providers** (`assistant/providers.py`). *Built-in*, the default, writes the draft with fixed
 rules and no model: it names the detected product and version, puts a weakness attackers already
 use first, keeps the knowledge base's steps in order and says which port the service actually
-answers on. *Hosted* posts the redacted sources to `ASSISTANT_HOSTED_URL` for the model in
-`ASSISTANT_HOSTED_MODEL`, with the key in `ANTHROPIC_API_KEY` and any extra headers from
-`ASSISTANT_HOSTED_HEADERS`, through the SSRF-safe client: `netsafe.post_json` reaches only the
-host names a connector registered (`netsafe.register_api`), here the host of that one URL.
-*Local* asks an Ollama server on loopback (`ASSISTANT_OLLAMA_URL`, `ASSISTANT_OLLAMA_MODEL`),
-whose model list is read at most once a minute. Both models get the same instructions and must
-answer with the same JSON schema: what is going on, why it has this priority, and the steps, each
+answers on. *Local* asks an Ollama server on loopback (`ASSISTANT_OLLAMA_URL`,
+`ASSISTANT_OLLAMA_MODEL`),
+whose model list is read at most once a minute. The model gets fixed instructions and must
+answer with a JSON schema: what is going on, why it has this priority, and the steps, each
 item with the ids of its sources.
 
 **Redaction** (`assistant/redaction.py`). Before a model sees anything, the organization's name,

@@ -422,15 +422,8 @@ DMARC_IMAP_TIMEOUT = 30.0
 
 # --- Remediation assistant (ADR 0013) --------------------------------------------------------
 # Drafts that explain a finding and propose its fix, written only from the knowledge base and the
-# explanation of the priority. The built-in provider needs nothing. The hosted one is on only
-# when its key, its endpoint (https, port 443) and its model are all set; extra request headers,
-# such as the API version the provider requires, go in ASSISTANT_HOSTED_HEADERS as a JSON object.
-# The local one is an Ollama server on this computer that lists ASSISTANT_OLLAMA_MODEL. Keys come
-# from the environment only: never stored, logged or shown.
-ANTHROPIC_API_KEY = env_str("ANTHROPIC_API_KEY", "") or ""
-ASSISTANT_HOSTED_URL = env_str("ASSISTANT_HOSTED_URL", "") or ""
-ASSISTANT_HOSTED_MODEL = env_str("ASSISTANT_HOSTED_MODEL", "") or ""
-ASSISTANT_HOSTED_HEADERS = env_str("ASSISTANT_HOSTED_HEADERS", "") or ""
+# explanation of the priority. The built-in provider needs nothing. The local one is an Ollama
+# server on this computer that lists ASSISTANT_OLLAMA_MODEL. There is no provider that charges.
 ASSISTANT_OLLAMA_URL = env_str("ASSISTANT_OLLAMA_URL", "http://127.0.0.1:11434") or ""
 ASSISTANT_OLLAMA_MODEL = env_str("ASSISTANT_OLLAMA_MODEL", "") or ""
 # Drafts written by a model per organization and hour, and the most tokens one answer may use.

@@ -170,7 +170,7 @@ decision record where there is one; [`design.md`](design.md) describes the archi
   optional assistant writes what is going on, why the finding has its priority and what to do
   first with the product you actually run, citing the knowledge base and the explanation of the
   priority beside every sentence. The built-in version uses no AI model and sends nothing
-  anywhere; a hosted model, or one on your own computer (Ollama), can write it instead, after
+  anywhere; a model on your own computer (Ollama, free) can write it instead, after
   names and addresses are hidden. Every answer is checked for invented commands, weaknesses and
   links, and stays a *Draft* until a person reviews it.
 - **Holds you to a deadline.** Each priority has a response target you set (3, 14 and 60 days by

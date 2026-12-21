@@ -1,7 +1,6 @@
 """The remediation assistant (ADR 0013): sources, redaction, checks, providers and pages.
 
-No test reaches a model: the hosted provider answers from recordings through a fake transport,
-and the local one is a small Ollama look-alike on 127.0.0.1.
+No test reaches a model: the local provider is a small Ollama look-alike on 127.0.0.1.
 """
 
 import json
@@ -33,7 +32,6 @@ ADMIN, ANALYST, VIEWER = (
     Membership.Role.ANALYST,
     Membership.Role.VIEWER,
 )
-HOSTED_URL = "https://api.example.net/v1/messages"
 
 
 @pytest.fixture
@@ -64,39 +62,6 @@ def redis(member):
         return user, org, Finding.objects.get(organization=org)
 
     return _make
-
-
-@pytest.fixture
-def hosted(settings, monkeypatch):
-    """The hosted provider, configured, answering from a recording through a fake transport."""
-    settings.ANTHROPIC_API_KEY = "test-key-not-real"
-    settings.ASSISTANT_HOSTED_URL = HOSTED_URL
-    settings.ASSISTANT_HOSTED_MODEL = "example-model-1"
-    settings.ASSISTANT_HOSTED_HEADERS = '{"example-version": "2026-01-01"}'
-    state = SimpleNamespace(calls=[], status=200, body=recordings.load("hosted/good"), error=None)
-
-    def fake(method, hostname, path, *, body=None, headers=None, max_bytes=0, timeout=0):
-        state.calls.append(
-            {
-                "method": method,
-                "host": hostname,
-                "path": path,
-                "headers": headers,
-                "payload": json.loads(body),
-                "timeout": timeout,
-            }
-        )
-        if state.error:
-            raise state.error
-        return netsafe.FetchResult(
-            status=state.status,
-            body=state.body,
-            truncated=len(state.body) > max_bytes,
-            address="203.0.113.5",
-        )
-
-    monkeypatch.setattr(netsafe, "https_request", fake)
-    return state
 
 
 @pytest.fixture
@@ -131,7 +96,8 @@ def ollama(settings):
     server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
-    settings.ASSISTANT_OLLAMA_URL = f"http://127.0.0.1:{server.server_address[1]}"
+    state.host = f"127.0.0.1:{server.server_address[1]}"
+    settings.ASSISTANT_OLLAMA_URL = f"http://{state.host}"
     settings.ASSISTANT_OLLAMA_MODEL = "example-local"
     providers._local_cache.update(at=0.0, url="", names=None)
     yield state
@@ -497,161 +463,7 @@ def test_the_offline_provider_puts_exploited_weaknesses_first():
     )
 
 
-# --- Hosted provider -------------------------------------------------------------------------
-
-
-@pytest.mark.parametrize(
-    ("values", "detail"),
-    [
-        ({}, "set ANTHROPIC_API_KEY, ASSISTANT_HOSTED_URL, ASSISTANT_HOSTED_MODEL"),
-        ({"ANTHROPIC_API_KEY": "k"}, "set ASSISTANT_HOSTED_URL, ASSISTANT_HOSTED_MODEL"),
-        (
-            {
-                "ANTHROPIC_API_KEY": "k",
-                "ASSISTANT_HOSTED_MODEL": "m",
-                "ASSISTANT_HOSTED_URL": "http://api.example.net/v1",
-            },
-            "must be an https:// address",
-        ),
-        (
-            {
-                "ANTHROPIC_API_KEY": "k",
-                "ASSISTANT_HOSTED_MODEL": "m",
-                "ASSISTANT_HOSTED_URL": "https://203.0.113.5/v1",
-            },
-            "must be an https:// address",
-        ),
-        (
-            {
-                "ANTHROPIC_API_KEY": "k",
-                "ASSISTANT_HOSTED_MODEL": "m",
-                "ASSISTANT_HOSTED_URL": HOSTED_URL,
-                "ASSISTANT_HOSTED_HEADERS": "[1]",
-            },
-            "must be a JSON object",
-        ),
-        (
-            {
-                "ANTHROPIC_API_KEY": "k",
-                "ASSISTANT_HOSTED_MODEL": "m",
-                "ASSISTANT_HOSTED_URL": HOSTED_URL,
-                "ASSISTANT_HOSTED_HEADERS": "{oops",
-            },
-            "must be a JSON object",
-        ),
-        (
-            {
-                "ANTHROPIC_API_KEY": "k",
-                "ASSISTANT_HOSTED_MODEL": "m",
-                "ASSISTANT_HOSTED_URL": HOSTED_URL,
-                "ASSISTANT_HOSTED_HEADERS": '{"a header": "1"}',
-            },
-            "must be a JSON object",
-        ),
-        (
-            {
-                "ANTHROPIC_API_KEY": "first line\nsecond line",
-                "ASSISTANT_HOSTED_MODEL": "m",
-                "ASSISTANT_HOSTED_URL": HOSTED_URL,
-            },
-            "must be a single line",
-        ),
-    ],
-)
-def test_the_hosted_provider_is_off_until_fully_configured(settings, values, detail):
-    for name in (
-        "ANTHROPIC_API_KEY",
-        "ASSISTANT_HOSTED_URL",
-        "ASSISTANT_HOSTED_MODEL",
-        "ASSISTANT_HOSTED_HEADERS",
-    ):
-        setattr(settings, name, values.get(name, ""))
-    state = providers.availability()[Provider.HOSTED]
-    assert not state.available
-    assert detail in state.detail
-    assert providers.hosted_hosts() == set()
-    with pytest.raises(providers.ProviderError, match="Off"):
-        providers.hosted("system", "user")
-
-
-def test_the_hosted_request_carries_the_schema_and_only_configured_headers(hosted):
-    state = providers.availability()[Provider.HOSTED]
-    assert state.available
-    assert state.external
-    assert state.destination == "api.example.net"
-    answer_, model = providers.hosted("the rules", "the sources")
-    assert model == "example-model-1"
-    assert answer_["steps"][0]["sources"] == ["S3", "S2"]
-    call = hosted.calls[0]
-    assert (call["method"], call["host"], call["path"]) == (
-        "POST",
-        "api.example.net",
-        "/v1/messages",
-    )
-    assert call["headers"]["x-api-key"] == "test-key-not-real"
-    assert call["headers"]["example-version"] == "2026-01-01"
-    assert call["headers"]["Content-Type"] == "application/json"
-    payload = call["payload"]
-    assert payload["model"] == "example-model-1"
-    assert payload["max_tokens"] == 16000  # a backstop: hidden reasoning counts toward it
-    assert payload["system"] == "the rules"
-    assert payload["messages"] == [{"role": "user", "content": "the sources"}]
-    assert payload["output_config"]["format"] == {"type": "json_schema", "schema": providers.SCHEMA}
-    assert call["timeout"] == providers.TIMEOUT
-
-
-@pytest.mark.parametrize(
-    ("status", "body", "message"),
-    [
-        (
-            429,
-            b'{"type": "error", "error": {"type": "rate_limit_error"}}',
-            "HTTP 429 (rate_limit_error)",
-        ),
-        (500, b"<html>", "HTTP 500."),
-        (401, b'{"error": {"type": "Bad Type!"}}', "HTTP 401."),
-        (200, b"not json", "was not JSON"),
-        (200, b"[1, 2]", "was not JSON"),
-        (200, recordings.load("hosted/refusal"), "declined to answer"),
-        (200, recordings.load("hosted/cut-short"), "cut short"),
-        (200, b'{"content": [{"type": "text", "text": "plain words"}]}', "not the expected JSON"),
-        (200, b'{"content": [{"type": "text", "text": "[1]"}]}', "not the expected JSON"),
-    ],
-)
-def test_hosted_failures_become_reasons_without_secrets(hosted, status, body, message):
-    hosted.status, hosted.body = status, body
-    with pytest.raises(
-        providers.ProviderError, match=message.replace("(", r"\(").replace(")", r"\)")
-    ) as raised:
-        providers.hosted("system", "user")
-    assert "test-key-not-real" not in str(raised.value)
-
-
-def test_hosted_transport_errors_and_oversized_answers(hosted, settings):
-    hosted.error = netsafe.FetchError(
-        "Request to api.example.net failed: x-api-key=test-key-not-real"
-    )
-    with pytest.raises(
-        providers.ProviderError, match=r"could not be reached \(FetchError\)"
-    ) as raised:
-        providers.hosted("system", "user")
-    assert "test-key-not-real" not in str(raised.value)
-    hosted.error = None
-    hosted.body = b" " * (providers.MAX_ANSWER_BYTES + 1)
-    with pytest.raises(providers.ProviderError, match="larger than 1 MB"):
-        providers.hosted("system", "user")
-
-
-def test_a_slow_model_fails_with_a_clear_reason(hosted, ollama, monkeypatch):
-    try:
-        raise netsafe.FetchError("Request to api.example.net failed.") from (
-            urllib3.exceptions.ReadTimeoutError(None, "/v1/messages", "Read timed out.")
-        )
-    except netsafe.FetchError as exc:
-        hosted.error = exc
-    with pytest.raises(providers.ProviderError, match="did not finish its answer within 120 sec"):
-        providers.hosted("system", "user")
-
+def test_a_slow_model_fails_with_a_clear_reason(ollama, monkeypatch):
     assert providers.local_models()  # the recorded list, kept for a minute
 
     class SlowPool:
@@ -673,18 +485,6 @@ def test_a_slow_model_fails_with_a_clear_reason(hosted, ollama, monkeypatch):
 
 def test_a_fenced_json_answer_is_accepted():
     assert providers.parse_json_text('```json\n{"summary": []}\n```') == {"summary": []}
-
-
-def test_outside_apis_reach_only_the_hosts_their_connector_registered(hosted, settings):
-    with pytest.raises(netsafe.UnsafeDestinationError, match="not an endpoint"):
-        netsafe.post_json("assistant", "https://elsewhere.example.org/v1", {})
-    with pytest.raises(netsafe.UnsafeDestinationError, match="not an endpoint"):
-        netsafe.post_json("unknown-connector", HOSTED_URL, {})
-    netsafe.post_json("assistant", HOSTED_URL, {"a": 1})
-    assert hosted.calls[-1]["payload"] == {"a": 1}
-    settings.ANTHROPIC_API_KEY = ""  # not configured: its host is no longer allowed
-    with pytest.raises(netsafe.UnsafeDestinationError, match="not an endpoint"):
-        netsafe.post_json("assistant", HOSTED_URL, {})
 
 
 @pytest.mark.parametrize(
@@ -718,7 +518,6 @@ def test_https_urls_keep_their_path_and_query():
 def test_the_local_provider_talks_to_ollama_on_this_computer(ollama):
     state = providers.availability()[Provider.LOCAL]
     assert state.available
-    assert not state.external
     assert state.detail == "example-local on this computer"
     answer_, model = providers.local("the rules", "the sources")
     assert model == "example-local"
@@ -830,26 +629,6 @@ def test_the_assistant_is_off_until_an_administrator_turns_it_on(client, redis):
     assert not AssistantSettings.objects.get(organization=org).enabled
 
 
-def test_a_hosted_provider_needs_its_configuration_and_a_confirmation(client, redis, settings):
-    user, org, _ = redis(enabled=False)
-    client.force_login(user)
-    url = reverse("assistant:settings", args=[org.slug])
-    response = client.post(url, {"enabled": "on", "provider": "hosted"}, follow=True)
-    assert "Hosted model is not available. Off: set ANTHROPIC_API_KEY" in response.content.decode()
-    settings.ANTHROPIC_API_KEY = "test-key-not-real"
-    settings.ASSISTANT_HOSTED_URL = HOSTED_URL
-    settings.ASSISTANT_HOSTED_MODEL = "example-model-1"
-    response = client.post(url, {"enabled": "on", "provider": "hosted"}, follow=True)
-    assert "Confirm that redacted findings may be sent" in response.content.decode()
-    assert not AssistantSettings.objects.filter(organization=org, enabled=True).exists()
-    client.post(url, {"enabled": "on", "provider": "hosted", "confirm_external": "on"})
-    assert AssistantSettings.objects.get(organization=org).provider == "hosted"
-    event = AuditEvent.objects.get(action="assistant.settings_changed")
-    assert event.details["destination"] == "api.example.net"
-    response = client.post(url, {"enabled": "on", "provider": "nonsense"}, follow=True)
-    assert "Choose one of the providers." in response.content.decode()
-
-
 def test_only_administrators_change_the_settings(client, redis):
     user, org, _ = redis(role=ANALYST, enabled=False)
     client.force_login(user)
@@ -860,13 +639,13 @@ def test_only_administrators_change_the_settings(client, redis):
     assert response.status_code == 403
 
 
-def test_the_overview_lists_providers_and_recent_drafts(client, redis, hosted):
+def test_the_overview_lists_providers_and_recent_drafts(client, redis, ollama):
     user, org, finding = redis()
     services.request_draft(finding, user=user)
     client.force_login(user)
     page = client.get(reverse("assistant:overview", args=[org.slug])).content.decode()
     assert "Remediation assistant" in page
-    assert "example-model-1 at api.example.net" in page
+    assert "example-local on this computer" in page
     assert "1 to review" in page
     assert finding.title in page
     assert 'aria-current="page">Remediation assistant' in page  # the sidebar entry
@@ -943,16 +722,16 @@ def test_requests_are_refused_with_a_reason(client, redis, settings):
     url = reverse("assistant:request", args=[org.slug, finding.pk])
     response = client.post(url, follow=True)
     assert "The assistant is off for this organization." in response.content.decode()
-    AssistantSettings.objects.create(organization=org, enabled=True, provider=Provider.HOSTED)
+    AssistantSettings.objects.create(organization=org, enabled=True, provider=Provider.LOCAL)
     response = client.post(url, follow=True)
-    assert "Hosted model is not available." in response.content.decode()
+    assert "is not available." in response.content.decode()
 
 
-def test_a_hosted_draft_sends_only_redacted_sources_and_restores_them(redis, hosted):
-    user, _org, finding = redis(provider=Provider.HOSTED)
+def test_a_model_draft_sends_only_redacted_sources_and_restores_them(redis, ollama):
+    user, _org, finding = redis(provider=Provider.LOCAL)
     draft = services.request_draft(finding, user=user)
     assert draft.status == "pending"
-    assert hosted.calls == []  # the request leaves only in the background, after the commit
+    assert ollama.requests == []  # the request leaves only in the background, after the commit
     for secret in ("192.0.2.10", "cache.example.com", "Harbor Freight Works"):
         assert secret not in draft.sent
     assert "[ADDRESS-1]" in draft.sent
@@ -961,13 +740,13 @@ def test_a_hosted_draft_sends_only_redacted_sources_and_restores_them(redis, hos
     assert draft.redactions == 2
     assert draft.sent_bytes == len((providers.SYSTEM_PROMPT + draft.sent).encode())
     event = AuditEvent.objects.get(action="assistant.draft_requested")
-    assert event.details["destination"] == "api.example.net"
+    assert event.details["destination"] == ollama.host
     assert event.details["redactions"] == 2
     services.write(draft.pk)
     draft.refresh_from_db()
-    assert hosted.calls[0]["payload"]["messages"][0]["content"] == draft.sent
+    assert ollama.requests[0]["body"]["messages"][1]["content"] == draft.sent
     assert draft.status == "draft", draft.checks
-    assert draft.model == "example-model-1"
+    assert draft.model == "example-local"
     assert draft.answer["summary"][0]["text"].startswith("A Redis data store answers at 192.0.2.10")
     assert "On cache.example.com that port is TCP 6380" in draft.answer["steps"][0]["text"]
     assert services.write(draft.pk).status == "draft"  # a finished draft is not asked again
@@ -975,19 +754,19 @@ def test_a_hosted_draft_sends_only_redacted_sources_and_restores_them(redis, hos
 
 
 def test_the_background_task_runs_after_the_commit(
-    redis, hosted, django_capture_on_commit_callbacks
+    redis, ollama, django_capture_on_commit_callbacks
 ):
-    user, _, finding = redis(provider=Provider.HOSTED)
+    user, _, finding = redis(provider=Provider.LOCAL)
     with django_capture_on_commit_callbacks(execute=True):
         draft = services.request_draft(finding, user=user)
     draft.refresh_from_db()
     assert draft.status == "draft"
-    assert len(hosted.calls) == 1
+    assert len(ollama.requests) == 1
 
 
-def test_a_failed_answer_is_kept_with_its_reasons_and_not_shown(client, redis, hosted):
-    user, org, finding = redis(provider=Provider.HOSTED)
-    hosted.body = recordings.load("hosted/invented-command")
+def test_a_failed_answer_is_kept_with_its_reasons_and_not_shown(client, redis, ollama):
+    user, org, finding = redis(provider=Provider.LOCAL)
+    ollama.chat = recordings.load("local/invented-command")
     draft = services.request_draft(finding, user=user)
     services.write(draft.pk)
     draft.refresh_from_db()
@@ -1006,20 +785,20 @@ def test_a_failed_answer_is_kept_with_its_reasons_and_not_shown(client, redis, h
     assert "Fail" in page
 
 
-def test_a_provider_error_fails_the_draft(redis, hosted):
-    user, _, finding = redis(provider=Provider.HOSTED)
-    hosted.status, hosted.body = 529, b'{"error": {"type": "overloaded_error"}}'
+def test_a_provider_error_fails_the_draft(redis, ollama):
+    user, _, finding = redis(provider=Provider.LOCAL)
     draft = services.request_draft(finding, user=user)
+    ollama.status = 503
     services.write(draft.pk)
     draft.refresh_from_db()
     assert (draft.status, draft.error) == (
         "failed",
-        "The hosted provider answered HTTP 529 (overloaded_error).",
+        "Ollama answered HTTP 503.",
     )
 
 
-def test_one_draft_at_a_time_per_finding_and_an_hourly_limit(redis, hosted, settings, make_org):
-    user, org, finding = redis(provider=Provider.HOSTED)
+def test_one_draft_at_a_time_per_finding_and_an_hourly_limit(redis, ollama, settings, make_org):
+    user, org, finding = redis(provider=Provider.LOCAL)
     first = services.request_draft(finding, user=user)
     with pytest.raises(services.AssistantError, match="already being written"):
         services.request_draft(finding, user=user)
@@ -1047,8 +826,8 @@ def test_a_draft_says_when_the_finding_changed(client, redis):
     assert "priority changed after this draft was written" in page
 
 
-def test_the_draft_page_shows_sources_checks_and_what_was_sent(client, redis, hosted):
-    user, org, finding = redis(provider=Provider.HOSTED)
+def test_the_draft_page_shows_sources_checks_and_what_was_sent(client, redis, ollama):
+    user, org, finding = redis(provider=Provider.LOCAL)
     draft = services.request_draft(finding, user=user)
     client.force_login(user)
     page = client.get(reverse("assistant:draft", args=[org.slug, draft.pk])).content.decode()

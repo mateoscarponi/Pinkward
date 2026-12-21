@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Removed (anything that could cost money)
+
+- The assistant can no longer be connected to a hosted AI model that charges, and the settings for
+  its key and address are gone. Its built-in rules and a free
+  model on your own computer (Ollama) stay. An organization that had the hosted one goes on with the
+  built-in rules.
+
 ### Added (help programs)
 
 - A CERT, a chamber of commerce, a university clinic or a consultant can run a program that helps

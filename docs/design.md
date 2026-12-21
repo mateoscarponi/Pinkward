@@ -1272,10 +1272,20 @@ have buttons that play what the tracker would send back (`integrations/training.
 ## Project site (`site/`)
 
 Static pages built with Astro, one per subject, set like a paper ledger: cream paper, ink, burgundy
-and brass, and square corners. The first page opens on a dark map of a small company. Placing the
-ward lights what is around it, one open door after another; outside the company's fence it sees
-nothing, which is the project's rule drawn as a picture. It works with a mouse, a finger or the
-keyboard, and looks by itself if nobody touches it. The other pages keep the parts that can be tried
+and brass, and square corners. The first page opens on a model of a small company at night. The ward
+carries a light and shows what is around it, one open door after another; outside the company's fence
+it sees nothing, which is the project's rule drawn as a picture. It works with a mouse, a finger or
+the keyboard, and looks by itself if nobody touches it.
+
+The model is the project's own: distance functions in `site/model/scene.glsl.js`, lit by a small path
+tracer that runs in Chrome (`python site/model/render.py`, on a computer with a graphics card). It
+leaves four pictures per layout in `site/src/ground/`: night, day, open sky, and which way each
+surface faces with its height. `site/src/scripts/lamp.js` uses them to move a lamp over the ground in
+WebGL with real shadows, and draws only when something changes. Without WebGL the day shows through a
+soft hole; without JavaScript it's day and every label is on the page. Where things stand is in
+`site/model/views.js`, which the page reads too.
+
+The other pages keep the parts that can be tried
 by hand: a retest that ends in a seal, an interactive level picker, the egress guard with a working
 emergency stop, an alarm drill, the activity record as a hash chain and the architecture. The pages
 under `/docs/` are made from this repository's Markdown files at build time.

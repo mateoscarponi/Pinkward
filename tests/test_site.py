@@ -152,6 +152,19 @@ def test_script_budget():
     assert sum(path.stat().st_size for path in DIST.rglob("*.js")) < 200 * 1024
 
 
+def test_the_model_has_all_its_pictures():
+    """The renderer can lose the graphics card halfway; an empty picture weighs almost nothing."""
+    ground = SOURCE / "ground"
+    names = {
+        f"{view}-{mode}" for view in ("wide", "small") for mode in ("night", "day", "sky", "data")
+    }
+    assert {path.stem for path in ground.glob("*.webp")} == names | {"company-day", "ward"}
+    for name in names | {"company-day"}:
+        assert 40 * 1024 < (ground / f"{name}.webp").stat().st_size < 400 * 1024, name
+    for view in ("wide", "small"):
+        assert sum(path.stat().st_size for path in ground.glob(f"{view}-*")) < 1200 * 1024, view
+
+
 def test_the_repository_address_is_never_written_in_the_code():
     """It comes from the workflow or from the copy's own remote, so a fork links to the fork."""
     for path in [*SOURCE.rglob("*.astro"), *SOURCE.rglob("*.ts"), *SOURCE.rglob("*.js")]:

@@ -1,14 +1,17 @@
 ---
 // A real screenshot of the app, taken by the tutorial's capture script with the practice company.
+// close: the name of a part of it to show at a readable size (.shot-<name> in src/styles/pages.css).
 import { Image } from "astro:assets";
 import type { ImageMetadata } from "astro";
-interface Props { name: string; alt: string; caption?: string; eager?: boolean }
-const { name, alt, caption, eager = false } = Astro.props;
+interface Props { name: string; alt: string; caption?: string; eager?: boolean; close?: string }
+const { name, alt, caption, eager = false, close } = Astro.props;
 const all = import.meta.glob<{ default: ImageMetadata }>("../../../tutorial/media/captures/*.jpg");
 const { default: src } = await all[`../../../tutorial/media/captures/${name}.jpg`]();
 ---
 
 <figure class="shot">
-  <Image src={src} alt={alt} widths={[640, 960, 1440]} sizes="(max-width: 760px) 100vw, 760px" loading={eager ? "eager" : "lazy"} />
+  <div class={close ? `shot-close shot-${close}` : "shot-whole"}>
+    <Image src={src} alt={alt} widths={[640, 960, 1440]} sizes={close ? "(max-width: 760px) 260vw, 1440px" : "(max-width: 760px) 100vw, 760px"} loading={eager ? "eager" : "lazy"} />
+  </div>
   {caption && <figcaption>{caption}</figcaption>}
 </figure>

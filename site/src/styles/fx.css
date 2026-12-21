@@ -16,8 +16,6 @@ html.fx-calm [data-reveal] { transform: none; }
 }
 .fx-sketch { grid-area: sketch; margin: 0; padding: 18px 18px 8px; border-radius: var(--r); border: 1px solid var(--line-2); background: var(--panel); }
 .fx-sketch svg { width: 100%; height: auto; overflow: visible; }
-#fx-sk-art path, #fx-sk-art circle { fill: none; stroke: var(--text-2); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-#fx-sk-art .fx-sk-wave { stroke: var(--accent-2); stroke-width: 1.6; }
 .fx-sk-net { fill: none; stroke: var(--accent-2); stroke-width: 1.5; stroke-dasharray: 5 6; }
 .fx-sk-label { fill: var(--text-3); font: 500 11px var(--mono); letter-spacing: 0.08em; }
 .fx-sk-up { fill: none; stroke: var(--accent-2); stroke-width: 1.5; stroke-dasharray: 3 4; }

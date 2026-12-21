@@ -244,6 +244,8 @@ form div:has(> input[type="checkbox"]) > input { order: -1; }
 form div:has(> input[type="checkbox"]) > label { margin: 0; flex: 1; font-weight: 500; }
 form div:has(> input[type="checkbox"]) > .helptext { flex-basis: 100%; padding-left: 26px; }
 form .helptext { margin: -2px 0 6px; }
+form :is(input, select, textarea) + .helptext { margin-top: 6px; }
+form button + .helptext { margin-top: 8px; }
 form button[type="submit"]:last-child, form > .button:last-child { margin-top: 16px; }
 .inline-form button.link-button[type="submit"]:last-child, .local-switch button[type="submit"]:last-child { margin-top: 0; }
 .form-card button[type="submit"] { margin-top: 18px; }
@@ -281,6 +283,7 @@ a.tile:hover { border-color: var(--line-2); transform: translateY(-1px); }
 .panel-head a { font-size: 13.5px; }
 .empty { border: 1px dashed var(--line-2); border-radius: var(--radius); padding: 22px; text-align: center; color: var(--text-2); }
 .empty p { margin: 0.2rem 0; }
+:is(.card, .table-wrap, details) + .section-note { margin-top: 10px; }
 .section-note { color: var(--text-3); font-size: 13px; margin: -4px 0 10px; }
 
 /* Explanations, folded by default -------------------------------------------------------------- */

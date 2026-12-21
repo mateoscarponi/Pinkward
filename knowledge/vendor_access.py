@@ -21,7 +21,15 @@ from .schema import PACKS, Reference, SchemaError
 VENDOR_ACCESS_FILE = Path(__file__).resolve().parent / "vendor_access.yaml"
 VERSION = 1
 # The ways in, as the register names them (vendors.models.VendorAccess.Method).
-METHODS = ("vpn", "remote_support", "shared_account", "api_key", "other")
+METHODS = (
+    "vpn",
+    "remote_support",
+    "shared_account",
+    "api_key",
+    "ai_agent",
+    "connected_app",
+    "other",
+)
 ITEM_ID = re.compile(r"^[a-z]+(-[a-z]+)*$")
 ITEMS = (3, 8)
 ITEM_LENGTH = (20, 120)

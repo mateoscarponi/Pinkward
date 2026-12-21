@@ -159,7 +159,7 @@ def actions(org) -> list[str]:
 def test_the_vendor_access_file_defines_every_way_in():
     data = vendor_access.get()
     assert set(data.methods) == set(vendor_access.METHODS)
-    assert data.packs == {"remote-access", "industrial-and-building"}
+    assert data.packs == {"remote-access", "industrial-and-building", "ai-services"}
     assert set(vendor_access.METHODS) == {value for value, _ in VendorAccess.Method.choices}
     for method in data.methods.values():
         assert 3 <= len(method.review) <= 8
@@ -1128,6 +1128,7 @@ def test_the_training_register(member):
         "Harborlight IT Services",
         "Kestrel Help Desk",
         "Ledgerline Payments",
+        "Quillmate Assistant",
     ]
     states = {
         access.vendor.name + " " + access.method: access.state()
@@ -1139,6 +1140,7 @@ def test_the_training_register(member):
         "Kestrel Help Desk remote_support": "overdue",
         "Ledgerline Payments api_key": "ok",
         "Coldchain Refrigeration shared_account": "ending",
+        "Quillmate Assistant ai_agent": "ok",
     }
     register = Finding.objects.filter(organization=org)
     expired = register.get(fingerprint_id__startswith="change:vendor-access-expired")
@@ -1158,3 +1160,73 @@ def test_the_training_register(member):
         assert item.sha256 == hashlib.sha256(content).hexdigest()
     review = AccessReview.objects.get(access__organization=org)
     assert set(review.confirmed) <= set(vendor_access.method("api_key").item_ids)
+
+
+# --- AI tools and connected apps ---------------------------------------------------------------
+
+
+def _agent_data(vendor, **changes):
+    on = timezone.localdate()
+    return {
+        "vendor": vendor.pk,
+        "method": "ai_agent",
+        "purpose": "Answers the shared mailbox",
+        "account": "assistant-mailbox",
+        "other_systems": "Shared mailbox",
+        "can": ["read", "send"],
+        "acts_alone": "on",
+        "starts_on": on.isoformat(),
+        "ends_on": (on + timedelta(days=90)).isoformat(),
+        "review_every": 90,
+        "last_reviewed_on": on.isoformat(),
+        **changes,
+    }
+
+
+def test_an_agent_may_reach_only_systems_outside_the_inventory(client, member):
+    user, org, _ = member("analyst")
+    client.force_login(user)
+    vendor = Vendor.objects.create(organization=org, name="Made-up assistant")
+    url = reverse("vendors:access_new", args=[org.slug])
+    page = client.post(url, _agent_data(vendor, other_systems=""))
+    assert page.status_code == 400
+    assert "or name it below" in page.content.decode()
+    key = "sk-" + "a1b2c3d4" * 4
+    assert client.post(url, _agent_data(vendor, other_systems=key)).status_code == 400
+    assert client.post(url, _agent_data(vendor, can=["fly"])).status_code == 400
+    assert not VendorAccess.objects.exists()
+    assert client.post(url, _agent_data(vendor)).status_code == 302
+    access = VendorAccess.objects.get()
+    assert access.is_unwatched
+    body = client.get(reverse("vendors:access", args=[org.slug, access.pk])).content.decode()
+    assert "Acts alone" in body
+    assert "Read, Send messages, without asking a person" in body
+    assert (
+        "Nobody</span>" in client.get(reverse("vendors:overview", args=[org.slug])).content.decode()
+    )
+
+
+@pytest.mark.parametrize(
+    ("can", "alone", "expected"),
+    [(["read"], True, False), (["run"], False, False), (["run"], True, True), ([], True, False)],
+)
+def test_only_what_nobody_can_take_back_is_a_warning(can, alone, expected):
+    assert VendorAccess(can=can, acts_alone=alone).is_unwatched is expected
+
+
+def test_a_late_agent_without_a_system_is_reminded_and_opens_nothing(make_org):
+    org = make_org()
+    vendor = Vendor.objects.create(organization=org, name="Made-up assistant")
+    on = timezone.localdate()
+    access = VendorAccess.objects.create(
+        organization=org,
+        vendor=vendor,
+        method="connected_app",
+        purpose="Calendar",
+        other_systems="Calendar",
+        starts_on=on - timedelta(days=200),
+        ends_on=on + timedelta(days=100),
+        last_reviewed_on=on - timedelta(days=150),
+    )
+    assert findings.sync(access) == {"opened": 0, "reopened": 0, "updated": 0, "resolved": 0}
+    assert access.state() == "overdue"

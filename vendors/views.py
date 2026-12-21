@@ -142,6 +142,11 @@ def overview(request):
             "counts": counts,
             "active": sum(access.is_active for access in accesses),
             "reports_current": sum(1 for vendor in vendors if vendor.current_reports),
+            "ai_and_apps": [
+                access
+                for access in accesses
+                if access.is_active and access.method in VendorAccess.AI_AND_APPS
+            ],
             "unclaimed": unclaimed_ways_in(organization),
             "soon_days": SOON_DAYS,
             "methods": [

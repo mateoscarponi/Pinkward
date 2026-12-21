@@ -655,6 +655,21 @@ Checked on 2026-12-20 against the publishers' pages.
 - `D33.2` A gateway with a flaw attackers use is not *verified fixed* until a person writes down that they looked for an intrusion and found no sign. The words are *no sign*, never *clean* or *safe*.
 - `D33.3` The platform never signs in to a device, runs a maker's tool or looks for traces from outside.
 
+## 34. AI tools and connected apps with access
+
+Checked on 2026-12-20 against the publishers' pages.
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R34.1 | [LLM06:2025 Excessive Agency](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/) | OWASP | 2025 | V | Three causes: too many functions, too many permissions, too much autonomy; ask a person to approve actions of high impact. |
+| R34.2 | [Non-Human Identities Top 10](https://owasp.github.io/www-project-non-human-identities-top-10/2025/top-10-2025) | OWASP | 2025 | V | Access that outlives its owner, long-lived keys, too many permissions, one login for several tools. |
+| R34.3 | [Data theft through Salesloft Drift](https://cloud.google.com/blog/topics/threat-intelligence/data-theft-salesforce-instances-via-salesloft-drift) | Google Threat Intelligence | 2025-08-26 | V | Stolen permissions of one connected app gave access to its customers' data. |
+
+**Design decisions.**
+- `D34.1` They are two more ways in of the vendor register, not a new register: the same owner, dates, reviews and reminders. The page says that it lists only what people wrote down.
+- `D34.2` The platform never calls the tool, its maker or its key. No key is stored, not even its last letters.
+- `D34.3` A warning appears when it can send, delete, run or spend and nobody approves it. It is not a finding: it is what someone declared, not something seen.
+
 ---
 
 ## Glossary

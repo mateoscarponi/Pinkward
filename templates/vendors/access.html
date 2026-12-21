@@ -27,11 +27,16 @@
   <p class="message">This access was ended on {{ access.ended_on|date:"Y-m-d" }}{% if access.ended_by %} by {{ access.ended_by.get_full_name|default:access.ended_by.username }}{% endif %}.{% if access.end_note %} “{{ access.end_note }}”{% endif %}</p>
 {% endif %}
 
+{% if access.is_active and access.is_unwatched %}
+  <p class="message message-warning"><span class="badge badge-warn">Acts alone</span> It can do things nobody can take back, and nobody approves them first. A text it reads could trick it. Ask for a person's approval before it sends, deletes, runs or spends, or take that permission away.</p>
+{% endif %}
 <div class="detail-grid">
   <div>
     <div class="card">
       <dl class="kv">
         <dt>How they get in</dt><dd>{{ access.get_method_display }}{% if access.account %} · <span class="mono">{{ access.account }}</span>{% endif %}</dd>
+        {% if access.can_labels %}<dt>What it can do</dt><dd>{{ access.can_labels|join:", " }}{% if access.acts_alone %}, without asking a person{% endif %}</dd>{% endif %}
+        {% if access.other_systems %}<dt>Other systems</dt><dd>{{ access.other_systems }}</dd>{% endif %}
         <dt>Who answers for it</dt><dd>{% if access.owner %}{{ access.owner.get_full_name|default:access.owner.username }}{% else %}<span class="muted">Nobody yet: the reminders go to the administrators.</span>{% endif %}</dd>
         <dt>Since</dt><dd>{{ access.starts_on|date:"Y-m-d" }}</dd>
         <dt>Until</dt><dd>{{ access.ends_on|date:"Y-m-d" }}</dd>
@@ -59,6 +64,7 @@
                 {% if row.more %}<div class="muted small">and {{ row.more }} more</div>{% endif %}
               </td>
             </tr>
+          {% empty %}<tr><td colspan="2" class="muted">Only systems outside this platform. Its reminders go out as usual, but a late review opens no problem to fix: there is no system to put it on.</td></tr>
           {% endfor %}
         </tbody>
       </table>

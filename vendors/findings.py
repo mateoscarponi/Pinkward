@@ -42,6 +42,8 @@ IN_A_SENTENCE = {
     VendorAccess.Method.REMOTE_SUPPORT: "remote support tool",
     VendorAccess.Method.SHARED_ACCOUNT: "shared account",
     VendorAccess.Method.API_KEY: "API key",
+    VendorAccess.Method.AI_AGENT: "AI tool or agent",
+    VendorAccess.Method.CONNECTED_APP: "connected app",
     VendorAccess.Method.OTHER: "access",
 }
 

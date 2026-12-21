@@ -49,6 +49,14 @@
     {% endfor %}
     {{ form.assets.errors }}
   </fieldset>
+  {% include "vendors/_field.html" with field=form.other_systems %}
+
+  <fieldset class="choices">
+    <legend>If it is an AI tool or a connected app: what it can do</legend>
+    {% for box in form.can %}<label class="choice" for="{{ box.id_for_label }}">{{ box.tag }} <span>{{ box.choice_label }}</span></label>{% endfor %}
+    <label class="choice" for="{{ form.acts_alone.id_for_label }}">{{ form.acts_alone }} <span><b>{{ form.acts_alone.label }}</b><span class="small muted">{{ form.acts_alone.help_text }}</span></span></label>
+    {{ form.can.errors }}
+  </fieldset>
 
   {% include "vendors/_field.html" with field=form.owner %}
   <div class="field-row">

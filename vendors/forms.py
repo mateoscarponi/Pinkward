@@ -116,7 +116,13 @@ class AccessForm(forms.ModelForm):
         queryset=Asset.objects.none(),
         widget=forms.CheckboxSelectMultiple,
         label="What it reaches",
-        error_messages={"required": "Choose at least one system it reaches."},
+        required=False,
+    )
+    can = forms.MultipleChoiceField(
+        choices=VendorAccess.Can.choices,
+        widget=forms.CheckboxSelectMultiple,
+        required=False,
+        label="What it can do",
     )
 
     class Meta:
@@ -127,6 +133,9 @@ class AccessForm(forms.ModelForm):
             "purpose",
             "account",
             "assets",
+            "other_systems",
+            "can",
+            "acts_alone",
             "owner",
             "starts_on",
             "ends_on",
@@ -138,6 +147,8 @@ class AccessForm(forms.ModelForm):
             "method": "How they get in",
             "purpose": "What for",
             "account": "Which account, tool or key",
+            "other_systems": "Other systems",
+            "acts_alone": "It acts alone",
             "starts_on": "Since",
             "ends_on": "Until",
             "review_every": "Review it",
@@ -173,6 +184,12 @@ class AccessForm(forms.ModelForm):
             )
         return account
 
+    def clean_other_systems(self):
+        names = self.cleaned_data["other_systems"]
+        if looks_secret(names):
+            raise ValidationError("This looks like a password or a key. Write only the names.")
+        return names
+
     def clean_last_reviewed_on(self):
         reviewed = self.cleaned_data["last_reviewed_on"]
         if reviewed and reviewed > today():
@@ -184,6 +201,8 @@ class AccessForm(forms.ModelForm):
         starts, ends = cleaned.get("starts_on"), cleaned.get("ends_on")
         if starts and ends and ends < starts:
             self.add_error("ends_on", "The access cannot end before it starts.")
+        if not cleaned.get("assets") and not cleaned.get("other_systems"):
+            self.add_error("assets", "Choose at least one system it reaches, or name it below.")
         return cleaned
 
 

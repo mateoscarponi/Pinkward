@@ -60,6 +60,29 @@
   <div class="empty"><p>{% if active %}Every active access is within its dates and reviewed on time.{% else %}No active access yet.{% endif %}</p></div>
 {% endif %}
 
+<div class="panel-head"><h2>AI tools and connected apps</h2></div>
+<p class="section-note">Assistants, agents, automations and applications with a key or a permission of yours. We cannot see them from outside: only what you write down is here.</p>
+{% if ai_and_apps %}
+  <div class="table-wrap">
+    <table>
+      <caption class="visually-hidden">AI tools and connected apps with access</caption>
+      <thead><tr><th scope="col">Tool</th><th scope="col">What it can do</th><th scope="col">Who approves</th><th scope="col">State</th></tr></thead>
+      <tbody>
+        {% for access in ai_and_apps %}
+          <tr>
+            <td><a class="row-link" href="{% url 'vendors:access' organization.slug access.pk %}">{{ access.vendor.name }}</a><br><span class="muted small">{{ access.purpose }}</span></td>
+            <td class="small">{{ access.can_labels|join:", "|default:"Not written down" }}</td>
+            <td>{% if access.is_unwatched %}<span class="badge badge-warn">Nobody</span>{% elif access.acts_alone %}<span class="muted small">Nobody, but nothing it does is final</span>{% else %}<span class="small">A person</span>{% endif %}</td>
+            <td><span class="badge badge-{{ access.state_tone }}">{{ access.state_label }}</span></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty"><p>None yet. Ask each team which assistants and automations they connected to the mail, the files or the code.</p></div>
+{% endif %}
+
 <div class="panel-head">
   <h2>Vendors</h2>
   {% if vendors %}<p class="muted small">{{ vendors|length }} in the register</p>{% endif %}
@@ -91,7 +114,7 @@
   {% if unclaimed %}<p class="muted small">{{ unclaimed|length }} system{{ unclaimed|length|pluralize }}</p>{% endif %}
 </div>
 {% if unclaimed %}
-  <p class="section-note">These systems offer remote access or speak an industrial or building protocol, and have an open problem. Vendors often get in this way. If one does, record it: its access is then reviewed and reminded like the others, and a lapse raises the problem's priority.</p>
+  <p class="section-note">These systems offer remote access, speak an industrial or building protocol or run an AI service, and have an open problem. Vendors and agents often get in this way. If one does, record it: its access is then reviewed and reminded like the others, and a lapse raises the problem's priority.</p>
   <div class="table-wrap">
     <table>
       <caption class="visually-hidden">Remote access and industrial systems that no vendor access reaches</caption>

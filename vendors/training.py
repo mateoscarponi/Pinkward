@@ -1,6 +1,6 @@
 """The vendor access register of the Saltmarsh Logistics training scenario (ADR 0018).
 
-Four made-up vendors on the scenario's documentation addresses (RFC 5737), with dates counted from
+Five made-up vendors on the scenario's documentation addresses (RFC 5737), with dates counted from
 the day the scenario is loaded, so each state is always on show:
 
 * an IT provider's VPN account on the SSL VPN gateway, past its end date;
@@ -9,7 +9,8 @@ the day the scenario is loaded, so each state is always on show:
 * a payments company's API key on the web shop, in order, with a SOC 2 report and an agreement on
   file: two small PDF files made here that say they are training files;
 * a refrigeration contractor's shared account on the warehouse gateway that speaks Modbus, which
-  the recorded cloud account reports, ending in nine days.
+  the recorded cloud account reports, ending in nine days;
+* an AI assistant that answers the shared mailbox alone, and reaches no system of the inventory.
 
 Nothing is sent: a training organization's reminders are recorded, never e-mailed.
 """
@@ -222,6 +223,25 @@ def record_training_vendors(organization, user=None) -> bool:
         ends_on=days(9),
         review_every=VendorAccess.Every.MONTH,
         last_reviewed_on=days(-12),
+    )
+    quillmate = vendor("Quillmate Assistant", "Drafts and sends answers to customers.")
+    services.create_access(
+        quillmate,
+        user=user,
+        data={
+            "method": VendorAccess.Method.AI_AGENT,
+            "purpose": "Answers delivery questions from the shared mailbox",
+            "account": "quillmate-mailbox",
+            "other_systems": "Shared mailbox, customer list",
+            "can": [VendorAccess.Can.READ, VendorAccess.Can.SEND],
+            "acts_alone": True,
+            "owner": user,
+            "starts_on": days(-60),
+            "ends_on": days(300),
+            "review_every": VendorAccess.Every.QUARTER,
+            "last_reviewed_on": days(-60),
+        },
+        assets=[],
     )
     services.refresh(organization)
     now = timezone.now()

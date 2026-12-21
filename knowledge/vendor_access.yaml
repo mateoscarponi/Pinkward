@@ -6,16 +6,17 @@
 # never scans, tests or looks up anything of the vendor's (ADR 0001).
 #
 # packs:   the knowledge packs whose entries advise on vendors' remote access: remote access itself,
-#          and the industrial and building devices that integrators maintain from afar. A finding of
+#          the industrial and building devices that integrators maintain from afar, and the AI
+#          services an agent may work through. A finding of
 #          one of these packs offers to record the vendor who uses that way in, and the access form
 #          lists those services first.
 # methods: one entry per way in, with the same ids as the register (vpn, remote_support,
-#          shared_account, api_key, other). summary: what it is and why it matters, in plain words.
+#          shared_account, api_key, ai_agent, connected_app, other). summary: what it is and why it matters, in plain words.
 #          review: the checks of a review, 3 to 8, each an id and one sentence. references: at least
 #          one, https only. The loader (knowledge/vendor_access.py) rejects any other key.
 version: 1
 
-packs: [remote-access, industrial-and-building]
+packs: [remote-access, industrial-and-building, ai-services]
 
 methods:
   vpn:
@@ -84,6 +85,40 @@ methods:
         url: https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html
       - title: "CIS Critical Security Control 15: Service Provider Management"
         url: https://www.cisecurity.org/controls/service-provider-management
+
+  ai_agent:
+    summary: >
+      An AI assistant, coding agent, automation or MCP server (a program that lends tools to an AI)
+      with a key or a login to your systems. A text it reads can trick it into using what it has.
+    review:
+      - {id: own-login, text: "It has a login or key of its own, not a person's and not shared with another tool."}
+      - {id: least, text: "It can do only what its work needs: read only, unless changing things is the point."}
+      - {id: person-approves, text: "A person approves what it sends, deletes, runs or spends."}
+      - {id: replaced, text: "Its key was replaced in the last 90 days, and after whoever set it up left."}
+      - {id: data, text: "You know which company receives the data it reads, and you agree with it."}
+      - {id: closed, text: "It cannot be reached from the internet without a login."}
+      - {id: activity, text: "What it did since the last review was read, and nothing was unexpected."}
+    references:
+      - title: "OWASP Top 10 for LLM applications: LLM06:2025 Excessive Agency"
+        url: https://genai.owasp.org/llmrisk/llm062025-excessive-agency/
+      - title: "OWASP Non-Human Identities Top 10, 2025"
+        url: https://owasp.github.io/www-project-non-human-identities-top-10/2025/top-10-2025
+
+  connected_app:
+    summary: >
+      An application someone allowed into your mail, files, chat or customer list by pressing
+      "Allow". The permission keeps working after the person leaves or changes the password.
+    review:
+      - {id: known, text: "Someone here knows who connected it, and it is still used."}
+      - {id: least, text: "Its permissions are only the ones its work needs."}
+      - {id: whole-company, text: "It sees only the accounts that use it, not the whole company's."}
+      - {id: activity, text: "What it did since the last review was read, and nothing was unexpected."}
+      - {id: way-out, text: "You know where to disconnect it, and who would do it on a bad day."}
+    references:
+      - title: "Google Threat Intelligence: data theft through a connected app (Salesloft Drift)"
+        url: https://cloud.google.com/blog/topics/threat-intelligence/data-theft-salesforce-instances-via-salesloft-drift
+      - title: "OWASP Non-Human Identities Top 10, 2025"
+        url: https://owasp.github.io/www-project-non-human-identities-top-10/2025/top-10-2025
 
   other:
     summary: >

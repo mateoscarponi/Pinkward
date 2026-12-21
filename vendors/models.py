@@ -72,7 +72,23 @@ class VendorAccess(models.Model):
         REMOTE_SUPPORT = "remote_support", "Remote support tool"
         SHARED_ACCOUNT = "shared_account", "Shared account"
         API_KEY = "api_key", "API key"
+        AI_AGENT = "ai_agent", "AI tool or agent"
+        CONNECTED_APP = "connected_app", "Connected app"
         OTHER = "other", "Another way"
+
+    class Can(models.TextChoices):
+        """What an AI tool or a connected app is allowed to do."""
+
+        READ = "read", "Read"
+        WRITE = "write", "Change or create"
+        SEND = "send", "Send messages"
+        DELETE = "delete", "Delete"
+        RUN = "run", "Run commands"
+        SPEND = "spend", "Spend money"
+
+    # What nobody can take back once it is done.
+    NO_WAY_BACK = frozenset({Can.SEND, Can.DELETE, Can.RUN, Can.SPEND})
+    AI_AND_APPS = frozenset({Method.AI_AGENT, Method.CONNECTED_APP})
 
     class Status(models.TextChoices):
         ACTIVE = "active", "Active"
@@ -96,7 +112,17 @@ class VendorAccess(models.Model):
         help_text="How to recognise it: the account name, the tool's ID or the key's name. Never a "
         "password or the key itself.",
     )
-    assets = models.ManyToManyField(Asset, related_name="vendor_accesses")
+    assets = models.ManyToManyField(Asset, related_name="vendor_accesses", blank=True)
+    other_systems = models.CharField(
+        max_length=300,
+        blank=True,
+        help_text="Systems that are not in this list, by name: the mail, the chat, the customer "
+        "list. Never a password or a key.",
+    )
+    can = models.JSONField(default=list, blank=True)
+    acts_alone = models.BooleanField(
+        default=False, help_text="Nobody approves what it does before it does it."
+    )
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         null=True,
@@ -138,6 +164,15 @@ class VendorAccess(models.Model):
     @property
     def is_active(self) -> bool:
         return self.status == self.Status.ACTIVE
+
+    @property
+    def is_unwatched(self) -> bool:
+        """It can do something nobody can take back, and nobody approves it first."""
+        return self.acts_alone and bool(self.NO_WAY_BACK.intersection(self.can))
+
+    @property
+    def can_labels(self) -> list[str]:
+        return [label for value, label in self.Can.choices if value in self.can]
 
     @property
     def next_review_on(self) -> date:

@@ -23,7 +23,7 @@
   height: 1px;
 }
 .scr-brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
-.scr-brand .brand-mark { width: 18px; height: 18px; }
+.scr-brand .brand-mark { width: 24px; height: 24px; stroke-width: 4; }
 .scr-org { overflow: hidden; padding: 4px 10px; border-radius: var(--r); border: 1px solid var(--line-2); background: var(--panel-2); color: var(--text-2); font-size: 12px; white-space: nowrap; text-overflow: ellipsis; }
 .scr-body { display: flex; flex-direction: column; gap: 14px; padding: 16px; }
 .scr-head {

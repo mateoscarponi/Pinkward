@@ -171,7 +171,7 @@ def test_only_a_complete_newer_file_closes_and_never_as_verified(org):
 def test_no_retest_can_answer_for_another_tool(org):
     load(org, "nuclei", lines(nuclei()))
     finding = Finding.objects.get()
-    with pytest.raises(ValidationError, match="Another tool"):
+    with pytest.raises(ValidationError, match="newer file of the tool"):
         engine.retest(finding, user=None)
     lifecycle.schedule_retest(finding, now=timezone.now())
     assert finding.retest_due_at is None

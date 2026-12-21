@@ -33,6 +33,19 @@ decision record where there is one; [`design.md`](design.md) describes the archi
   hidden orders for AI assistants. It lists the scripts of each page, asks who answers for them and
   why, and warns when a new one appears or an integrity hash changes, as PCI DSS asks for payment
   pages. It never contacts the sites your pages use, and it says what it cannot see.
+- **Helps you check a strange request by another way.** Six answers make a page to print: what to do
+  before paying to a new account, resetting a password or letting somebody help from afar. Then you
+  practise it in the room: Pinkward gives a scene and a random word, and you write down if the check
+  was made and how long it took. It sends no fake message or call and keeps no names, only counts by area.
+- **Lists your chatbots.** It recognises some common chat products in the pages it already read, and you add
+  the rest. For each one it asks who answers for it, which company is behind it and six things to
+  check by hand, such as what it can read, what it can do and who turns it off. Pinkward never talks to
+  a chatbot, so the answers are what a person said.
+- **Tells you when somebody uses something fake.** Make a fake page of your site, a fake list of tools
+  for AI assistants or a fake AI key, and hide it in a place of yours. If somebody uses the hidden
+  ones, it opens a problem that a person closes with a note; robots that try public pages are shown as
+  background. Everybody gets the same short refusal, nothing they send is kept, and Pinkward never
+  strikes back ([ADR 0031](adr/0031-tripwires.md)).
 - **Looks at the names of the packages in your software.** Upload `requirements.txt`,
   `pyproject.toml`, `poetry.lock`, `uv.lock`, `package.json` or `package-lock.json` and see names
   nobody has published (made up, or private and unprotected), private names a stranger could take

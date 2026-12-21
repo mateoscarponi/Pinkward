@@ -27,7 +27,7 @@ framework:
 controls:
   - id: 21(2)(b)
     title: Notice incidents and deal with them
-    evidence: [drill, "change:dmarc-spoofing", "change:lookalike-domain"]
+    evidence: [drill, "change:dmarc-spoofing", "change:lookalike-domain", "change:tripwire-touched"]
     note: Shows whether alarms go off and what was noticed, not how your team answers.
   - id: 21(2)(d)
     title: Look after the risk that direct suppliers bring

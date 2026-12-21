@@ -915,6 +915,63 @@ Checked on 2026-12-20 against the publishers' pages.
 
 ---
 
+## 49. Tripwires: fake paths, files and keys
+
+Checked on 2026-12-20.
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R49.1 | [MCP configuration token](https://docs.canarytokens.org/guide/mcp-token) | Thinkst Canary | read 2026-12-20 | V | The idea of a fake list of tools, kept in a file such as `mcp.json`, that alerts when a client connects. Only the idea: no code or text was used. |
+| R49.2 | [About secret scanning](https://docs.github.com/en/code-security/secret-scanning/introduction/about-secret-scanning) | GitHub | read 2026-12-20 | V | When a key with a partner's format is found, the partner is told so that it can cancel it. A fake key in such a format would send noise to a company that has nothing to do with it. |
+| R49.3 | [Hacking Back the AI-Hacker](https://arxiv.org/abs/2410.20911) | Pasquini, Kornaropoulos, Ateniese | 2024-10-28 | V | Read the abstract. Decoys can answer an attacker's AI agent with orders that confuse it or open its computer. It works, and it is what Pinkward refuses to do. |
+| R49.4 | [Credentials In Files (T1552.001)](https://attack.mitre.org/techniques/T1552/001/) | MITRE ATT&CK | read 2026-12-20 | V | Attackers who get in look for keys and passwords in files. Mitigations M1047 and M1022. |
+| R49.5 | [Log module](https://nginx.org/en/docs/http/ngx_http_log_module.html), [syslog](https://nginx.org/en/docs/syslog.html) and [rewrite module](https://nginx.org/en/docs/http/ngx_http_rewrite_module.html) | nginx | read 2026-12-20 | V | One page can write its own log line to a syslog server over UDP; `return 444` closes the connection with no answer. |
+
+**Design decisions.**
+- `D49.1` A tripwire leads only to the organization's own platform. The answer is one fixed refusal for every token, real or not (ADR 0031).
+- `D49.2` The fake key is of a gateway that does not exist, in no company's format (R49.2).
+- `D49.3` A touch of something public is background. A touch of something hidden is a problem that only a person closes.
+- `D49.4` No answer ever carries orders for the visitor's AI agent (R49.3). It is now a hard limit in `ETHICS.md`.
+- `D49.5` The web server sends only the token and an address, never the visitor's words (R49.5).
+
+## 50. Chatbots on your own site
+
+Checked on 2026-12-20.
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R50.1 | [Study of 17 chatbot plugins](https://arxiv.org/abs/2511.05797) | arXiv, listed as accepted at IEEE S&P 2026 | 2025-11-08 | V | Read the abstract. Used by more than 10,000 public sites. Eight do not check the history that the browser sends, which makes tricking them 3 to 8 times easier. Fifteen read the site's content without setting apart what strangers wrote, such as reviews. |
+| R50.2 | [Moffatt v. Air Canada](https://en.wikipedia.org/wiki/Moffatt_v._Air_Canada) | Wikipedia | 2024-02-14 | V | A tribunal of British Columbia held the airline responsible for what its chatbot told a customer. An encyclopedia's summary; the ruling itself was not read. |
+| R50.3 | [Data theft through Salesloft Drift](https://cloud.google.com/blog/topics/threat-intelligence/data-theft-salesforce-instances-via-salesloft-drift) | Google Threat Intelligence | August 2025 | V | Keys stolen from the maker of a chat product opened its customers' other systems. |
+| R50.4 | The page in `source` of each entry of [`chat_widgets.yaml`](../knowledge/chat_widgets.yaml) | Each maker | read 2026-12-20 | V | The address each widget's script loads from. Those of tawk.to and Chatbase list the domain that scripts may come from, not the whole script address. |
+
+**Design decisions.**
+- `D50.1` Only a list, from pages that were already read. Nobody writes to a chatbot: a message is stored in somebody's system, and most of them belong to another company.
+- `D50.2` No finding: a new script in a page already opens one (ADR 0024), and having a chatbot is not a problem.
+- `D50.3` The questions follow R50.1 (what it reads, whose data), R50.2 (it speaks for you) and R50.3 (the company behind it, with a link to the vendor access register). The answers are what a person said, shown as such.
+- `D50.4` No search for keys or instructions inside the page, and no list of what a chatbot answers.
+
+## 51. Checking a request by another way
+
+Checked on 2026-12-20.
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R51.1 | [Business e-mail compromise](https://www.ic3.gov/PSA/2024/PSA240911) | FBI IC3 | 2024-09-11 | V | $55.5 billion in reported exposed losses from October 2013 to December 2023. Check a change of account through a second way. |
+| R51.2 | [Criminals use generative AI](https://www.ic3.gov/PSA/2024/PSA241203) | FBI IC3 | 2024-12-03 | V | Agree on a secret word. Hang up, find the number yourself and call. |
+| R51.3 | [Scattered Spider, AA23-320A](https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-320a) | CISA and FBI | 2023-11-16, updated later | V | They pose as the help desk to get codes and to have remote tools installed, and as employees to have a sign-in reset. |
+| R51.4 | [Phishing guidance](https://www.ncsc.gov.uk/guidance/phishing) | NCSC UK | read 2026-12-20 | V | Check important requests by a second kind of communication. Blaming people does not work and stops them from reporting; simulated attacks can bring legal trouble. |
+| R51.5 | [Spearphishing Voice, T1566.004](https://attack.mitre.org/techniques/T1566/004/) | MITRE ATT&CK | read 2026-12-20 | V | The technique; its mitigation is training people. |
+
+**Design decisions.**
+- `D51.1` One rule for three situations, from R51.1 to R51.3: hang up, and call a number you already had. The organization fills in six blanks with roles and places; e-mail addresses, numbers and keys are refused.
+- `D51.2` A drill in the room, announced, with a scene read aloud (R51.4). Nothing is sent to anybody and there is no setting that would.
+- `D51.3` The word is random and is told only to whoever answers at the known number, so bringing it back shows that the call was made. It is erased with the result, never goes to the activity record and a viewer never sees it.
+- `D51.4` Only the area, the result and the minutes are kept. There is no field for who took part, and the page says that with few people in an area everybody knows.
+- `D51.5` No finding and no support for a compliance control: a drill is what a person wrote down, not something the platform saw.
+
+---
+
 ## 52. Programs that help organizations that asked
 
 Checked on 2026-12-20 against the publishers' pages.

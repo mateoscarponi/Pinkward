@@ -7,7 +7,7 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 
 from core.audit import record
 from inventory.models import visible
-from knowledge.changes import is_recorded
+from knowledge.changes import how_it_closes
 from knowledge.deadlines import get_table
 from knowledge.playbooks import for_finding
 from knowledge.registry import definition
@@ -198,11 +198,9 @@ def finding_action(request, finding_id):
         messages.error(request, "Unknown action.")
         return redirect("remediation:detail", request.organization.slug, finding.pk)
     action, note = form.cleaned_data["action"], form.cleaned_data["note"]
-    if action == "report_fixed" and is_recorded(finding.fingerprint_id):
-        messages.error(
-            request,
-            "This problem closes when the access is reviewed or ended in the vendor register.",
-        )
+    closes = how_it_closes(finding.fingerprint_id)
+    if action == "report_fixed" and closes:
+        messages.error(request, f"This problem closes when {closes}.")
         return redirect("remediation:detail", request.organization.slug, finding.pk)
     try:
         if action == "report_fixed":

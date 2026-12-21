@@ -83,6 +83,7 @@ INSTALLED_APPS = [
     "leaks",
     "receipts",
     "insurance",
+    "callbacks",
     "pages",
     "reposecrets",
     "programs",

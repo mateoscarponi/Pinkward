@@ -121,3 +121,33 @@ STRONG = frozenset(
         PageItem.Kind.AI_ORDER,
     }
 )
+
+
+class Chatbot(models.Model):
+    """A chatbot of the organization's site: who answers for it, and what a person checked."""
+
+    organization = models.ForeignKey(
+        Organization, on_delete=models.CASCADE, related_name="chatbots"
+    )
+    name = models.CharField(max_length=80)
+    pages = models.ManyToManyField(WatchedPage, related_name="chatbots", blank=True)
+    first_seen = models.DateTimeField(null=True, blank=True, help_text="Empty: written by hand.")
+    last_seen = models.DateTimeField(null=True, blank=True)
+    owner = models.CharField(max_length=120, blank=True)
+    vendor = models.ForeignKey(
+        "vendors.Vendor", null=True, blank=True, on_delete=models.SET_NULL, related_name="chatbots"
+    )
+    answers = models.JSONField(default=dict, blank=True)
+    checked_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    checked_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["name"]
+        constraints = [
+            models.UniqueConstraint(fields=["organization", "name"], name="one_chatbot_each")
+        ]
+
+    def __str__(self) -> str:
+        return self.name

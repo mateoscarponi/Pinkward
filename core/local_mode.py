@@ -163,8 +163,10 @@ def _add_packages(user) -> None:
 
 
 def _add_pages(user) -> None:
-    """Give the logistics training scenario its two web pages, once, also in a database created
-    before pages were read."""
+    """Give the logistics training scenario its two web pages, its two tripwires and its
+    call-back drills, once, also in a database created before they existed."""
+    from callbacks.training import record_training_callbacks
+    from intel.training import record_training_tripwires
     from inventory.management.commands.load_training_data import DEFAULT_NAMES
     from pages.training import record_training_pages
 
@@ -173,6 +175,8 @@ def _add_pages(user) -> None:
     ).first()
     if organization is not None:
         record_training_pages(organization, user)
+        record_training_tripwires(organization, user)
+        record_training_callbacks(organization, user)
 
 
 def _add_networks(user) -> None:

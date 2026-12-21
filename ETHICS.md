@@ -27,6 +27,10 @@ These are not configurable and will not be accepted in contributions:
 4. No storage or display of patient data or medical images.
 5. No public lists of exposed systems, IP addresses or organization names.
 6. Level 3 tests and notices to third parties always need approval by a second person.
+7. No striking back. Whoever touches a decoy or a tripwire gets one fixed, harmless answer. Nothing
+   is ever run on their computer, sent to it or fetched from it, no answer carries orders for their
+   AI agent, and nobody is looked into. Tripwires go only in places the organization proved are its
+   own, and are never advertised.
 
 **What these limits can and cannot promise.** They are built into the code, and every test
 checks them, so the platform will not cross them for any user. They cannot stop the person who

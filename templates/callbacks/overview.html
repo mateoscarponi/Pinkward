@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Call back to check · {{ organization.name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">Safety checks</p>
+    <h1>Call back to check</h1>
+    <p class="sub">A voice, a face or an e-mail can be copied. What stops the trick is one habit: before you pay, reset or let somebody in, check by another way that you already knew. Write your rule here and practise it.</p>
+  </div>
+</header>
+
+<section aria-labelledby="our-rule">
+  <h2 id="our-rule">Your rule</h2>
+  {% if procedure %}
+    {% include "callbacks/rule.html" %}
+    <p class="section-note">Written by {{ procedure.written_by|default:"somebody" }} on {{ procedure.written_at|date:"Y-m-d" }}. To put it next to the phones, print this page.</p>
+    {% if can_edit %}<p class="no-print"><a class="button secondary" href="{% url 'callbacks:procedure' organization.slug %}">Change it</a></p>{% endif %}
+  {% else %}
+    <div class="empty"><p>Not written yet. If a person has to decide alone, in a hurry, the trick works.</p>{% if can_edit %}<p><a class="button" href="{% url 'callbacks:procedure' organization.slug %}">Write your rule in two minutes</a></p>{% endif %}</div>
+  {% endif %}
+</section>
+
+<section class="no-print" aria-labelledby="practise">
+  <h2 id="practise">Practise it</h2>
+  <p>Two people and five minutes. You read a scene aloud, everybody knows that it is a drill, and you see if the check is made. We send no message, no call and no fake mail to anybody.</p>
+  {% if waiting %}
+    <ul class="plain">{% for drill in waiting %}<li class="card">{% if can_edit %}<a href="{% url 'callbacks:drill' organization.slug drill.pk %}">{{ drill.situation }}</a>{% else %}{{ drill.situation }}{% endif %} <span class="muted">{{ drill.get_area_display }}, {{ drill.started_at|date:"Y-m-d" }}</span> <span class="badge badge-warn">Without a result</span></li>{% endfor %}</ul>
+  {% endif %}
+  {% if can_edit %}
+    <form method="post" action="{% url 'callbacks:start' organization.slug %}" class="card form-card">
+      {% csrf_token %}
+      <h3>Start a drill</h3>
+      <label for="id_area">Who practises</label>
+      <select name="area" id="id_area" required aria-describedby="id_area_help">{% for value, label in areas %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select>
+      <p class="helptext" id="id_area_help">Only the area is kept, never who it was.</p>
+      <label for="id_scene">Scene</label>
+      <select name="scene" id="id_scene" required>{% for scene, situation in scenes %}<option value="{{ scene.id }}"{% if scene.id == next_scene %} selected{% endif %}>{{ situation }}: {{ scene.text|truncatechars:60 }}</option>{% endfor %}</select>
+      <button type="submit">Start</button>
+    </form>
+  {% endif %}
+</section>
+
+<section class="no-print" aria-labelledby="results">
+  <h2 id="results">What the drills showed</h2>
+  {% if results.all.drills %}
+    <ul class="cards" aria-label="All the drills">
+      <li class="tile tone-blue"><span class="tile-label">The check was made</span><span class="stat">{{ results.all.checked }} of {{ results.all.drills }}</span><span class="tile-foot">drills</span></li>
+      <li class="tile tone-gray"><span class="tile-label">Usual time to check</span><span class="stat">{% if results.all.minutes is not None %}{{ results.all.minutes }} min{% else %}Not known{% endif %}</span><span class="tile-foot">When it was made</span></li>
+    </ul>
+    {% include "callbacks/counts.html" with rows=results.quarters what="When" %}
+    {% include "callbacks/counts.html" with rows=results.areas what="Area" %}
+    <p class="section-note">With few people in an area, everybody knows who it was. Use this to make the rule easier, never to judge a person. A good drill does not prove that a real trick would fail.</p>
+  {% else %}
+    <div class="empty"><p>No drill with a result yet, so we do not know if the check would be made.</p></div>
+  {% endif %}
+</section>
+{% endblock %}

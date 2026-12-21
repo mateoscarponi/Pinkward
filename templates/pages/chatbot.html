@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{{ chatbot.name }} · {{ organization.name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'pages:chatbots' organization.slug %}">Your chatbots</a></p>
+    <h1>{{ chatbot.name }}</h1>
+    <p class="sub">Go through these questions with whoever set it up, looking at its settings. If you are not sure, leave “Not known”: that is a good reason to ask.</p>
+  </div>
+</header>
+
+<form method="post" class="card form-card">
+  {% csrf_token %}
+  <label for="id_owner">Who answers for it</label>
+  <input type="text" name="owner" id="id_owner" maxlength="120" required value="{{ chatbot.owner }}" aria-describedby="id_owner_help">
+  <p class="helptext" id="id_owner_help">A role or a team, such as “Customer service”.</p>
+  <label for="id_vendor">Company behind it</label>
+  <select name="vendor" id="id_vendor" aria-describedby="id_vendor_help">
+    <option value="">Not in the vendor register</option>
+    {% for vendor in vendors %}<option value="{{ vendor.pk }}"{% if vendor.pk == chatbot.vendor_id %} selected{% endif %}>{{ vendor.name }}</option>{% endfor %}
+  </select>
+  <p class="helptext" id="id_vendor_help">That company reads what your customers write. If it can also reach your systems, <a href="{% url 'vendors:vendor_new' organization.slug %}">add it to the vendor access register</a>, as an AI tool, with what it can do.</p>
+  {% for answer in answers %}
+    <fieldset class="choices">
+      <legend>{{ answer.question.text }}</legend>
+      <p class="helptext">{{ answer.question.why }}</p>
+      <label class="check"><input type="radio" name="{{ answer.question.id }}" value="yes"{% if answer.value == "yes" %} checked{% endif %}> Yes</label>
+      <label class="check"><input type="radio" name="{{ answer.question.id }}" value="no"{% if answer.value == "no" %} checked{% endif %}> No</label>
+      <label class="check"><input type="radio" name="{{ answer.question.id }}" value=""{% if not answer.value %} checked{% endif %}> Not known</label>
+    </fieldset>
+  {% endfor %}
+  <button type="submit">Save</button>
+</form>
+<p class="section-note">Your name and today's date go next to the answers. Go through them again in a year, or when somebody changes what it can do.</p>
+<form method="post" action="{% url 'pages:chatbot_remove' organization.slug chatbot.pk %}">{% csrf_token %}<button type="submit" class="secondary small">Take it off the list</button></form>
+{% endblock %}

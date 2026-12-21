@@ -79,6 +79,7 @@ attack path map's, is the platform's own and is pinned by its hash (ADR 0017).
 | `validation` | Testing policies, egress guard, levels 1–3, retest, emergency stop, check of a whole network | 9, 18 |
 | `drills` | Detection drills, alert confirmation webhook, coverage by technique | 10 |
 | `reports` | Posture score history, executive report, NIST CSF 2.0 and CIS v8 mapping, view of seven other frameworks, exports | 11, 23 |
+| `callbacks` | The rule to check a request by another way, and its drills by hand (research R51) | 41 |
 | `insurance` | What insurers ask: answers from stored evidence, and what an administrator declares, kept apart | 31 |
 | `monitoring` | Dated photos of the surface, the changes between them, weekly monitoring and its findings | 12 |
 | `lookalikes` | Domains that imitate the verified ones: certificate logs, public DNS, findings, takedown requests | 17 |
@@ -98,7 +99,7 @@ attack path map's, is the platform's own and is pinned by its hash (ADR 0017).
 | `consulting` | Consultants across organizations: grants that each organization gives, the portfolio, the daily close of lapsed grants | 26 |
 | `programs` | Help programs that organizations join by themselves: consent, monthly counts that name nobody, totals in CSV | 52 |
 | `detection` | Suricata and Sigma rule generation | 5 |
-| `intel` | Decoy event import, STIX 2.1 export | 5, 16 |
+| `intel` | Decoy event import, STIX 2.1 export, tripwires ([ADR 0031](adr/0031-tripwires.md)) | 5, 16 |
 
 ## Tenancy, roles and accounts
 
@@ -375,6 +376,8 @@ Implements [ADR 0024](adr/0024-reading-your-own-web-pages.md).
   Each domain's reading is a `TestRun` of kind `pages`, with its probe log.
 - `pages.check_due_pages` runs every hour and reads the pages not read since yesterday whose hours
   are open.
+- `chatbots.py` recognises chat widgets in the same reading, with the marks of
+  `knowledge/chat_widgets.yaml`, and keeps what a person said of each one (R50).
 - `findings.py` keeps at most two findings per page, `change:page-tampered:<id>` and
   `change:page-script-new:<id>`. They never repeat a word of the page.
 

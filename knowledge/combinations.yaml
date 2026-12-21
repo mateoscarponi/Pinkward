@@ -25,7 +25,7 @@ rules:
     name: Administration panel and an exploited flaw on the same host
     scope: host
     when:
-      - {fingerprint: [web-admin-panel]}
+      - {fingerprint: [web-admin-panel, firewall-management, build-server, exposed-business-server]}
       - {kev: true}
     raise: {to: immediate}
     explanation: >
@@ -61,8 +61,8 @@ rules:
     scope: host
     when:
       - {fingerprint: [change:not-in-inventory]}
-      - pack: [cameras, cloud, data-stores, email, industrial-and-building, medical,
-          remote-access, web]
+      - pack: [ai-services, business-servers, cameras, ci-cd, cloud, data-stores, email,
+          file-transfer, industrial-and-building, medical, remote-access, web]
     raise: {by: 1}
     explanation: >
       {host} runs a service that nobody listed, and the same address carries a known risk. A

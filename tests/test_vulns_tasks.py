@@ -55,12 +55,19 @@ def test_task_and_command_run_both_syncs(monkeypatch):
 
     monkeypatch.setattr(tasks, "sync_kev", fake_kev)
     monkeypatch.setattr(tasks, "sync_epss", fake_epss)
-    assert tasks.sync_vulnerability_context() == {"kev": 2, "epss": 1, "reprioritised": 0}
+    monkeypatch.setattr(
+        tasks,
+        "sync_context",
+        lambda: SyncRun.objects.create(source="context", ok=True, records=3),
+    )
+    assert tasks.sync_vulnerability_context() == {
+        "kev": 2,
+        "new_in_kev": 0,
+        "context": 3,
+        "epss": 1,
+        "reprioritised": 0,
+    }
 
-    from vulns.management.commands import sync_vulnerability_context as command
-
-    monkeypatch.setattr(command, "sync_kev", fake_kev)
-    monkeypatch.setattr(command, "sync_epss", fake_epss)
     out = io.StringIO()
     call_command("sync_vulnerability_context", stdout=out)
     assert "CISA KEV: ok, 2 records" in out.getvalue()

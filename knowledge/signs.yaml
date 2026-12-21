@@ -1,0 +1,42 @@
+# How a product introduces itself, on an address the owner has verified.
+#
+#   home    what it says in the answer to one plain "GET /" (level 1): a piece of the page (body),
+#           of its title, or a header, and where its version is, if it says it;
+#   ask     further read-only GETs (level 2), only on a service already recognised as this product:
+#           "says" is the text that confirms it, "version" where the version is, and "open" what it
+#           means when it answers without asking for a login.
+#
+# Only GET requests, never with a body or a credential. Nothing here starts a model, runs a tool or
+# lists names: what the platform keeps is the product, its version and whether it asked for a login.
+# A product with no "home" is asked for only on its own "ports", when nothing else was recognised
+# there. "problem" is the protocol tag that opens the finding.
+signs:
+  - {product: ollama, problem: ai-model-server, home: {body: "ollama is running"}, ask: [{path: /api/version, says: '"version"', version: '"version"\s*:\s*"([\w.\-]+)"'}, {path: /api/tags, says: '"models"', open: "It answers without a login: anyone can use the models on it."}]}
+  - {product: open-webui, problem: ai-model-server, home: {title: "open webui"}}
+  - {product: vllm, problem: ai-model-server, ports: [8000], ask: [{path: /version, says: '"version"', version: '"version"\s*:\s*"([\w.\-]+)"'}, {path: /v1/models, says: '"object"', open: "It answers without a key: anyone can use the models on it."}]}
+  - {product: litellm, problem: ai-model-server, home: {title: "litellm"}}
+  - {product: langflow, problem: ai-workflow-builder, home: {title: "langflow"}, ask: [{path: /api/v1/version, says: '"version"', version: '"version"\s*:\s*"([\w.\-]+)"'}]}
+  - {product: flowise, problem: ai-workflow-builder, home: {title: "flowise"}}
+  - {product: n8n, problem: ai-workflow-builder, home: {title: "n8n.io"}}
+  - {product: mlflow, problem: ai-workflow-builder, home: {title: "mlflow"}, ask: [{path: /version, says: ".", version: '^\s*(\d+\.\d+[\w.\-]*)'}]}
+  - {product: ray, problem: ai-workflow-builder, home: {title: "ray dashboard"}, ask: [{path: /api/version, says: '"ray_version"', version: '"ray_version"\s*:\s*"([\w.\-]+)"', open: "The dashboard answers without a login: anyone can run code on the cluster."}]}
+  - {product: qdrant, problem: vector-database, home: {body: "qdrant - vector search engine", version: '"version"\s*:\s*"([\w.\-]+)"'}, ask: [{path: /collections, says: '"collections"', open: "It answers without a key: anyone can read and delete what is stored in it."}]}
+  - {product: weaviate, problem: vector-database, ports: [8080], ask: [{path: /v1/meta, says: '"version"', version: '"version"\s*:\s*"([\w.\-]+)"', open: "It answers without a key."}]}
+  - {product: jenkins, problem: build-server, home: {header: x-jenkins, version: '^([\d.]+)'}}
+  - {product: gitlab, problem: build-server, home: {header: x-gitlab-meta}, ask: [{path: /users/sign_in, says: "gitlab"}]}
+  - {product: teamcity, problem: build-server, home: {header: teamcity-node-id}, ask: [{path: /login.html, says: "teamcity", version: 'Version\s*(?:</?\w+[^>]*>\s*)*(\d{4}\.[\d.]+)'}]}
+  - {product: gitea, problem: build-server, home: {body: "powered by gitea", version: 'Version:\s*(?:<[^>]+>\s*)*([\d.]+)'}}
+  - {product: argo-cd, problem: build-server, home: {title: "argo cd"}, ask: [{path: /api/version, says: '"version"', version: '"Version"\s*:\s*"v?([\d.]+)'}]}
+  - {product: moveit, problem: managed-file-transfer, home: {title: "moveit"}}
+  - {product: goanywhere, problem: managed-file-transfer, home: {body: "goanywhere web client"}}
+  - {product: crushftp, problem: managed-file-transfer, home: {header: server, says: "crushftp"}}
+  - {product: cleo, problem: managed-file-transfer, home: {header: server, says: "cleo ", version: 'Cleo [A-Za-z]+/([\d.]+)'}}
+  - {product: wing-ftp, problem: managed-file-transfer, home: {header: server, says: "wing ftp"}}
+  - {product: ws-ftp, problem: managed-file-transfer, home: {title: "ws_ftp"}}
+  - {product: serv-u, problem: managed-file-transfer, home: {header: server, says: "serv-u", version: 'Serv-U/([\d.]+)'}}
+  - {product: screenconnect, problem: business-server, home: {header: server, says: "screenconnect", version: 'ScreenConnect/([\d.]+)'}}
+  - {product: simplehelp, problem: business-server, home: {header: server, says: "simplehelp", version: 'SimpleHelp/([\w.\-]+)'}}
+  - {product: confluence, problem: business-server, home: {header: x-confluence-request-time}}
+  - {product: exchange, problem: business-server, home: {header: x-owa-version, version: '^([\d.]+)'}}
+  - {product: sharepoint, problem: business-server, home: {header: microsoftsharepointteamservices, version: '^([\d.]+)'}}
+  - {product: roundcube, problem: business-server, home: {body: "rcmail.set_env"}}

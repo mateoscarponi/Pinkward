@@ -47,7 +47,7 @@ def facts(finding: Finding) -> dict:
         "fingerprint": kind.key if getattr(kind, "is_change", False) else finding.fingerprint_id,
         "pack": getattr(kind, "pack", ""),
         "authentication": getattr(kind, "authentication", ""),
-        "kev": any(cve.get("kev") for cve in finding.cves or []),
+        "kev": any(cve.get("active", cve.get("kev")) for cve in finding.cves or []),
         "public": _public(finding.asset),
         **{key: bool(signals.get(key)) for key in SIGNALS},
     }

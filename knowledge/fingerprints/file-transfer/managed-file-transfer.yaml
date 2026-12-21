@@ -1,0 +1,57 @@
+id: managed-file-transfer
+name: File transfer server
+pack: file-transfer
+summary: >
+  Managed file transfer servers (for example MOVEit, GoAnywhere, Cleo or CrushFTP) hold copies of
+  what a company sends to its customers and partners. Extortion groups have attacked one product
+  at a time and taken the files of every company that ran it, often before a fix existed.
+match:
+  transports: [tcp]
+  ports: [80, 443, 8000, 8080, 8443]
+  iana_registered: false
+  port_only: false
+  protocols: [managed-file-transfer]
+  products:
+    - "moveit"
+    - "goanywhere"
+    - "cleo harmony"
+    - "cleo vltrader"
+    - "cleo lexicom"
+    - "crushftp"
+    - "ws_ftp"
+    - "wing ftp"
+    - "centrestack"
+    - "triofox"
+    - "accellion"
+    - "serv-u"
+authentication: required
+automatable: true
+exploitation:
+  level: active
+  evidence: [R19.1]
+human_impact: very_high
+attack:
+  techniques: [T1190, T1048]
+  mitigations: [M1035, M1051, M1030, M1026]
+remediation:
+  - title: Stop exposing it to the internet, or narrow who can reach it
+    detail: >
+      Allow only the addresses of your partners at the firewall. The administration page must
+      never be public: keep it on an internal network or behind a VPN.
+  - title: Patch to a fixed release now
+    detail: >
+      Compare your version with the maker's advisories for every flaw listed below. If a fix is
+      not available yet, turn the server off until it is.
+  - title: Look for signs of an earlier break-in
+    detail: >
+      A patch does not remove someone who is already inside. Review the accounts, the scheduled
+      tasks, the files changed since the flaw was published and the large downloads, and follow
+      the maker's guide for that flaw.
+  - title: Keep less on it
+    detail: >
+      Delete files a few days after they are delivered, so that a break-in finds little to take.
+references:
+  - title: "CISA: CL0P Ransomware Gang Exploits MOVEit Vulnerability (AA23-158A)"
+    url: https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-158a
+  - title: "CISA: Known Exploited Vulnerabilities Catalog"
+    url: https://www.cisa.gov/known-exploited-vulnerabilities-catalog

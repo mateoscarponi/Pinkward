@@ -15,6 +15,7 @@ from core.audit import record
 from inventory.importers import Row, clean_text
 from inventory.models import Asset, ImportBatch, Observation
 from inventory.services import run_import
+from knowledge import signs
 from knowledge.changes import is_recorded
 from knowledge.registry import get_knowledge_base
 from remediation import sla
@@ -35,7 +36,7 @@ from .models import Level, Probe, TestingControl, TestingPolicy, TestRun
 WEB_PORTS = (80, 443, 8080, 8443)
 # Addresses per check of a whole network in the training scenario: its recorded answers come back
 # at once, but every probe still goes through the guard and the probe log.
-TRAINING_SWEEP_ADDRESSES = 8
+TRAINING_SWEEP_ADDRESSES = 6
 SWEEP_EVERY = timedelta(days=7)
 
 
@@ -164,16 +165,42 @@ def sweep_status(scope: Scope, policy: TestingPolicy) -> dict | None:
     }
 
 
-def _row(ip, port, *, hostname="", protocol="", banner="", product="") -> Row:
-    return Row(
-        ip=ip,
-        port=port,
+def _row(ip, port, **facts) -> Row:
+    return Row(ip=ip, port=port, observed_at=timezone.now(), **facts)
+
+
+def _seen_row(ip, port, seen, banner, *, hostname="") -> Row:
+    """The row of an open service: what it calls itself, or the product it was recognised as."""
+    if seen is None:
+        return _row(ip, port, hostname=hostname, banner=banner)
+    banner = clean_text(f"{seen.banner} {banner}", 256)
+    if seen.sign is None:
+        return _row(ip, port, hostname=hostname, banner=banner, product=seen.product)
+    return _product_row(ip, port, seen.sign, seen.version, banner, hostname=hostname)
+
+
+def _product_row(ip, port, sign, version, banner, *, hostname="") -> Row:
+    return _row(
+        ip,
+        port,
         hostname=hostname,
-        protocol=protocol,
+        protocol=sign.problem,
+        vendor=sign.product.maker,
+        product=sign.product.name,
+        version=version,
         banner=banner,
-        product=product,
-        observed_at=timezone.now(),
     )
+
+
+def _ask_products(step, guard, ip, port, seen, *, hostname="") -> Row | None:
+    """Level 2: the version of the product that answered, and whether it asks for a login."""
+    known = [seen.sign] if seen and seen.sign else signs.on_port(port)
+    for sign in known:
+        answer = step(probes.ask_product, guard, ip, port, sign, hostname)
+        if answer and answer.confirmed:
+            version = answer.version or (seen.version if seen else "")
+            return _product_row(ip, port, sign, version, answer.open, hostname=hostname)
+    return None
 
 
 def _execute(run: TestRun, guard: EgressGuard, sleep) -> list[Row]:
@@ -205,18 +232,17 @@ def _execute(run: TestRun, guard: EgressGuard, sleep) -> list[Row]:
             if not result or result[0] != Probe.Outcome.OPEN:
                 continue
             run.open_services += 1
-            product, banner = "", result[1]
-            if not protected:
-                seen = step(probes.identify, guard, ip, port)
-                if seen:
-                    product = seen[0]
-                    banner = clean_text(f"{seen[1]} {banner}", 256)
-            rows.append(_row(ip, port, banner=banner, product=product))
+            seen = None if protected else step(probes.identify, guard, ip, port)
+            rows.append(_seen_row(ip, port, seen, result[1]))
             if level >= Level.NON_INTRUSIVE and not protected:
+                product = _ask_products(step, guard, ip, port, seen)
+                if product:
+                    rows.append(product)
                 match = get_knowledge_base().classify(port=port, transport="tcp")
                 checks = probes.CHECKS_BY_FINGERPRINT.get(match.fingerprint.id, ()) if match else ()
                 if port in WEB_PORTS:
                     checks = tuple(dict.fromkeys((*checks, *probes.WEB_CHECKS)))
+                checks = (*checks, *probes.PORT_CHECKS.get(port, ()))
                 if level >= Level.SIMULATION and port in WEB_PORTS:
                     checks = (*checks, probes.check_admin_panels)
                 for check in checks:
@@ -226,10 +252,16 @@ def _execute(run: TestRun, guard: EgressGuard, sleep) -> list[Row]:
                         rows.append(_row(ip, port, protocol=outcome.protocol))
 
     if level >= Level.NON_INTRUSIVE:
-        web_checks = probes.WEB_CHECKS
+        web_checks = (*probes.WEB_CHECKS, *probes.PORT_CHECKS[443])
         if level >= Level.SIMULATION:
             web_checks = (*web_checks, probes.check_admin_panels)
         for hostname, ip in web:
+            seen = step(probes.identify, guard, ip, 443, hostname)
+            if seen and seen.sign:
+                rows.append(_seen_row(ip, 443, seen, "", hostname=hostname))
+                product = _ask_products(step, guard, ip, 443, seen, hostname=hostname)
+                if product:
+                    rows.append(product)
             for check in web_checks:
                 outcome = step(check, guard, ip, 443, hostname)
                 if outcome and outcome.issue:
@@ -237,7 +269,9 @@ def _execute(run: TestRun, guard: EgressGuard, sleep) -> list[Row]:
                     rows.append(_row(ip, 443, hostname=hostname, protocol=outcome.protocol))
     elif web:
         for hostname, ip in web:
-            step(probes.http_request, guard, ip, 443, hostname=hostname)
+            seen = step(probes.identify, guard, ip, 443, hostname)
+            if seen and seen.sign:
+                rows.append(_seen_row(ip, 443, seen, "", hostname=hostname))
 
     if level >= Level.NON_INTRUSIVE and web and nuclei.configured():
         authorized = []
@@ -307,15 +341,10 @@ def _sweep(run: TestRun, guard: EgressGuard, sleep, prober) -> list[Row]:
                 break
             if not result or result[0] != Probe.Outcome.OPEN:
                 continue
-            product, banner = "", result[1]
-            if not protected:
-                seen = step(prober.identify, guard, ip, port)
-                if refused:
-                    break
-                if seen:
-                    product = seen[0]
-                    banner = clean_text(f"{seen[1]} {banner}", 256)
-            found.append(_row(ip, port, banner=banner, product=product))
+            seen = None if protected else step(prober.identify, guard, ip, port)
+            if refused:
+                break
+            found.append(_seen_row(ip, port, seen, result[1]))
         if refused:
             break
         rows.extend(found)

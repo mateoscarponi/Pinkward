@@ -1,0 +1,42 @@
+id: vector-database
+name: Vector database
+pack: ai-services
+summary: >
+  Vector databases (for example Qdrant, Weaviate, Chroma or Milvus) store the documents an AI
+  assistant answers from: contracts, tickets, medical notes. Several accept requests from anyone
+  who can reach them unless a key is set.
+match:
+  transports: [tcp]
+  ports: [80, 443, 6333, 8000, 8080]
+  iana_registered: false
+  port_only: false
+  protocols: [vector-database]
+  products:
+    - "qdrant"
+    - "weaviate"
+    - "chromadb"
+    - "milvus"
+authentication: optional
+automatable: true
+exploitation:
+  level: none
+  evidence: []
+human_impact: high
+attack:
+  techniques: [T1190, T1530]
+  mitigations: [M1035, M1030, M1032, M1041]
+remediation:
+  - title: Stop exposing it to the internet
+    detail: >
+      Close its ports at the firewall, and let only the application that uses it connect.
+  - title: Set an API key and use TLS
+    detail: >
+      Turn on authentication in the database itself, so that a firewall mistake does not open it
+      again.
+  - title: Work out what was in it
+    detail: >
+      List which documents were loaded. If they had personal data and the database was open, treat
+      it as a possible data breach and ask for legal advice.
+references:
+  - title: "Qdrant: Security"
+    url: https://qdrant.tech/documentation/guides/security/

@@ -1,0 +1,63 @@
+id: exposed-business-server
+name: Business server reachable from the internet
+pack: business-servers
+summary: >
+  Mail, collaboration, remote support, device management, backup and virtualisation servers run
+  the company from the inside. When one answers from the internet, a single flaw in it opens the
+  whole network, and attackers go through these products one by one.
+match:
+  transports: [tcp]
+  ports: [80, 443, 8080, 8443]
+  iana_registered: false
+  port_only: false
+  protocols: [business-server]
+  products:
+    - "outlook web app"
+    - "microsoft exchange"
+    - "sharepoint"
+    - "confluence"
+    - "zimbra"
+    - "roundcube"
+    - "netweaver"
+    - "screenconnect"
+    - "simplehelp"
+    - "beyondtrust"
+    - "mobileiron"
+    - "manageengine"
+    - "desktop central"
+    - "veeam"
+    - "commvault"
+    - "vcenter"
+    - "vmware esxi"
+    - "forticlient ems"
+authentication: required
+automatable: false
+exploitation:
+  level: none
+  evidence: []
+human_impact: high
+attack:
+  techniques: [T1190, T1133]
+  mitigations: [M1035, M1051, M1032, M1030]
+remediation:
+  - title: Stop exposing it to the internet if you can
+    detail: >
+      Put it behind a VPN or an identity-aware proxy. Management, backup and virtualisation
+      servers have no reason to be public at all.
+  - title: Patch to a fixed release now
+    detail: >
+      Compare the version with the maker's advisories for every flaw listed below. If the maker no
+      longer fixes this version, plan the move to one it does.
+  - title: Look for signs of an earlier break-in
+    detail: >
+      If it was exposed while a listed flaw had no patch, review its accounts, scheduled tasks,
+      new files in the web folders and outgoing connections, and follow the maker's guide for that
+      flaw.
+  - title: Require MFA
+    detail: >
+      Turn on MFA for every user and administrator, and close old sign-in methods that skip it.
+references:
+  - title: "CISA: BOD 23-02 Mitigating the Risk from Internet-Exposed Management Interfaces"
+    url: https://www.cisa.gov/news-events/directives/binding-operational-directive-23-02
+  - title: "CISA: Known Exploited Vulnerabilities Catalog"
+    url: https://www.cisa.gov/known-exploited-vulnerabilities-catalog

@@ -1,0 +1,37 @@
+id: mcp-server
+name: MCP server (tools for AI agents)
+pack: ai-services
+summary: >
+  An MCP server gives AI agents tools: reading files, searching a database, sending messages. This
+  one answers without asking who is there, so anyone's agent could use the company's tools.
+match:
+  transports: [tcp]
+  ports: [80, 443, 3000, 8000, 8080]
+  iana_registered: false
+  port_only: false
+  protocols: [mcp]
+authentication: none
+automatable: true
+exploitation:
+  level: none
+  evidence: []
+human_impact: high
+attack:
+  techniques: [T1190, T1059]
+  mitigations: [M1035, M1032, M1026, M1030]
+remediation:
+  - title: Stop exposing it to the internet
+    detail: >
+      If the agent and the server run on the same machine, make it listen on 127.0.0.1 only.
+      Otherwise keep it on an internal network.
+  - title: Require authorization
+    detail: >
+      Turn on the OAuth authorization of the MCP specification, or put a proxy that asks for login
+      in front of it, and check the Origin header of every request.
+  - title: Give each tool the least it needs
+    detail: >
+      Remove the tools nobody uses, above all the ones that run commands or write files, and give
+      the server its own account with read-only access where it is enough.
+references:
+  - title: "Model Context Protocol: Authorization"
+    url: https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization

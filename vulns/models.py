@@ -1,4 +1,5 @@
 from django.db import models
+from django.utils import timezone
 
 
 class KevEntry(models.Model):
@@ -13,11 +14,50 @@ class KevEntry(models.Model):
     short_description = models.TextField(blank=True)
     required_action = models.TextField(blank=True)
     known_ransomware_use = models.CharField(max_length=20, blank=True)
+    # CISA asks federal agencies to look for signs of an intrusion before patching (BOD 26-04).
+    forensic_triage = models.BooleanField(default=False)
+    notes = models.TextField(blank=True)
+    cwes = models.JSONField(default=list, blank=True)
+    first_seen_at = models.DateTimeField(default=timezone.now, editable=False)
 
     class Meta:
         verbose_name = "KEV entry"
         verbose_name_plural = "KEV entries"
         ordering = ["-date_added"]
+
+    def __str__(self) -> str:
+        return self.cve_id
+
+
+class KevProduct(models.Model):
+    """Which product of ``knowledge/products.yaml`` a KEV entry is about. Rebuilt on every sync."""
+
+    entry = models.ForeignKey(KevEntry, on_delete=models.CASCADE, related_name="products")
+    product_id = models.CharField(max_length=64, db_index=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["entry", "product_id"], name="one_link_per_product")
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.entry_id}: {self.product_id}"
+
+
+class CveContext(models.Model):
+    """What CISA's Vulnrichment says about a flaw of a product in the catalogue (R19.3)."""
+
+    cve_id = models.CharField(max_length=24, unique=True)
+    # SSVC decision points: "none", "poc" or "active"; empty or None when nobody assessed it.
+    exploitation = models.CharField(max_length=8, blank=True)
+    automatable = models.BooleanField(null=True)
+    total_impact = models.BooleanField(null=True)
+    # {product id: ranges for knowledge.versions.verdict}
+    affected = models.JSONField(default=dict, blank=True)
+    fetched_at = models.DateTimeField()
+
+    class Meta:
+        verbose_name = "CVE context"
 
     def __str__(self) -> str:
         return self.cve_id
@@ -42,12 +82,15 @@ class SyncRun(models.Model):
     class Source(models.TextChoices):
         KEV = "kev", "CISA KEV"
         EPSS = "epss", "FIRST EPSS"
+        CONTEXT = "context", "CISA Vulnrichment"
 
     source = models.CharField(max_length=8, choices=Source.choices)
     started_at = models.DateTimeField(auto_now_add=True)
     ok = models.BooleanField(default=False)
     records = models.PositiveIntegerField(default=0)
     detail = models.CharField(max_length=255, blank=True)
+    # KEV only: what this run added since the one before (empty on the first).
+    new_cves = models.JSONField(default=list, blank=True)
 
     class Meta:
         ordering = ["-started_at"]

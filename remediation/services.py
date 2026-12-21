@@ -8,8 +8,10 @@ from django.db.models import F
 from django.utils import timezone
 
 from core.audit import record
+from knowledge import versions
+from knowledge.products import identify
 from knowledge.registry import definition, get_knowledge_base
-from vulns.models import EpssScore, KevEntry
+from vulns.models import CveContext, EpssScore, KevEntry, KevProduct
 
 from . import combinations, prioritization, sla
 from .lifecycle import end_acceptances
@@ -39,10 +41,33 @@ AUTOMATABLE_REASON = {
 }
 
 
-def _candidate_cves(asset, fingerprint, reported: list[str]) -> list[str]:
+def _candidate_cves(asset, fingerprint, reported: list[str]) -> tuple[list[str], dict, object]:
+    """The flaws that may apply: the ones the source reported, the ones the knowledge base ties to
+    the maker, and every exploited flaw of the product. With them, what each says about this
+    version (``knowledge.versions``), and the product."""
     haystack = f"{asset.vendor} {asset.product}".lower()
-    cves = [cve.id for cve in fingerprint.cves if any(v in haystack for v in cve.vendors)]
-    return cves + [cve for cve in reported if cve not in cves]
+    curated = [cve.id for cve in fingerprint.cves if any(v in haystack for v in cve.vendors)]
+    product = identify(asset.vendor, asset.product)
+    listed = []
+    if product is not None and fingerprint.id in product.fingerprints:
+        listed = list(
+            KevProduct.objects.filter(product_id=product.id)
+            .order_by("-entry__date_added", "-entry__cve_id")
+            .values_list("entry__cve_id", flat=True)
+        )
+    verdicts = {}
+    if product is not None and asset.version:
+        for context in CveContext.objects.filter(cve_id__in={*curated, *listed, *reported}):
+            verdicts[context.cve_id] = versions.verdict(
+                asset.version, context.affected.get(product.id, [])
+            )
+    # A flaw fixed in this version does not apply, unless the source saw it anyway.
+    kept = [
+        cve
+        for cve in dict.fromkeys([*curated, *listed])
+        if cve in reported or verdicts.get(cve) != versions.FIXED
+    ]
+    return kept + [cve for cve in reported if cve not in kept], verdicts, product
 
 
 def assess(
@@ -56,12 +81,23 @@ def assess(
     """(Re)compute the priority, CVE context and deadline of *finding* in place."""
     if reported_cves is None:
         reported_cves = [c["id"] for c in finding.cves if c.get("reported")]
-    cve_ids = _candidate_cves(asset, fingerprint, list(reported_cves))
+    cve_ids, verdicts, product = _candidate_cves(asset, fingerprint, list(reported_cves))
+    curated = {cve.id for cve in fingerprint.cves}
     kev = {entry.cve_id: entry for entry in KevEntry.objects.filter(cve_id__in=cve_ids)}
     epss = {score.cve_id: score for score in EpssScore.objects.filter(cve_id__in=cve_ids)}
 
+    # An exploited flaw counts as this service's own when the source reported it, its version is
+    # an affected one, or the knowledge base ties it to the maker. The others are only possible.
+    active = {
+        cve
+        for cve in kev
+        if cve in reported_cves or cve in curated or verdicts.get(cve) == versions.AFFECTED
+    }
     exploitation, exploitation_reason = prioritization.exploitation_for(
-        baseline=fingerprint.exploitation, kev_cves=set(kev)
+        baseline=fingerprint.exploitation,
+        kev_cves=active,
+        possible=len(set(kev) - active),
+        product=product.label if product else "",
     )
     impact, impact_reason = prioritization.human_impact_for(
         baseline=fingerprint.human_impact,
@@ -95,16 +131,23 @@ def assess(
             "kev_due": kev[cve].due_date.isoformat() if cve in kev and kev[cve].due_date else "",
             "epss": epss[cve].epss if cve in epss else None,
             "reported": cve in reported_cves,
+            "active": cve in active,
+            "version": verdicts.get(cve, versions.UNKNOWN),
+            "ransomware": cve in kev and kev[cve].known_ransomware_use == "Known",
         }
         for cve in cve_ids
     ]
+    # The ones that most likely apply first, then the most likely to be used.
+    finding.cves.sort(key=lambda c: (not c["active"], not c["kev"], -(c["epss"] or 0), c["id"]))
     finding.epss_max = max((score.epss for score in epss.values()), default=None)
     # What KEV and EPSS add, for the breakdown on the finding's page.
     finding.decision["kev"] = {
-        "cves": sorted(kev),
+        "cves": sorted(active),
+        "possible": len(set(kev) - active),
+        "fixed": sum(v == versions.FIXED for c, v in verdicts.items() if c not in cve_ids),
         "points": prioritization.EXPLOITATION_POINTS["active"]
         - prioritization.EXPLOITATION_POINTS[fingerprint.exploitation]
-        if kev
+        if active
         else 0,
     }
     top = max(epss.values(), key=lambda score: (score.epss, score.cve_id), default=None)

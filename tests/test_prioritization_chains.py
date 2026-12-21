@@ -298,7 +298,7 @@ def test_the_finding_page_explains_its_place_its_points_and_its_chain(client, or
     assert "Already Immediate" in text
     # Both Immediate, no EPSS: the higher score (the exploited gateway) comes first.
     listing = client.get(reverse("remediation:list", args=[org.slug])).content.decode()
-    assert listing.index("VPN or remote-access gateway") < listing.index("Web administration panel")
+    assert listing.index("VPN or remote-access gateway") < listing.index("Code or build server")
 
 
 def test_the_example_file_raises_priorities_in_the_training_scenario(make_user):

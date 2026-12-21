@@ -413,6 +413,10 @@ KEV_FEED_URL = env_str(
     "KEV_FEED_URL",
     "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json",
 )
+# CISA's Vulnrichment: free, public domain, no key. Empty: only the copy shipped with the platform.
+CVE_RECORDS_URL = env_str(
+    "CVE_RECORDS_URL", "https://raw.githubusercontent.com/cisagov/vulnrichment/develop"
+)
 EPSS_CSV_URL = env_str(
     "EPSS_CSV_URL", "https://epss.empiricalsecurity.com/epss_scores-current.csv.gz"
 )

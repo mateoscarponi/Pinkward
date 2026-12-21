@@ -1,0 +1,36 @@
+id: open-container-registry
+name: Container registry open to anyone
+pack: ci-cd
+summary: >
+  A container registry keeps the images a company runs, with its code and often its settings and
+  keys inside. This one answers without asking who is there.
+match:
+  transports: [tcp]
+  ports: [80, 443, 5000, 8443]
+  iana_registered: false
+  port_only: false
+  protocols: [container-registry]
+authentication: none
+automatable: true
+exploitation:
+  level: none
+  evidence: []
+human_impact: high
+attack:
+  techniques: [T1190, T1552]
+  mitigations: [M1035, M1032, M1026, M1030]
+remediation:
+  - title: Stop exposing the registry to the internet
+    detail: >
+      Close its port at the firewall, or put it behind a VPN or an identity-aware proxy.
+  - title: Require login to read and to write
+    detail: >
+      Turn on authentication in the registry itself, so that a firewall mistake does not open it
+      again.
+  - title: Change the secrets inside the images
+    detail: >
+      Anyone could have downloaded them. Look for keys and passwords in the images and replace
+      each one.
+references:
+  - title: "CISA: BOD 23-02 Mitigating the Risk from Internet-Exposed Management Interfaces"
+    url: https://www.cisa.gov/news-events/directives/binding-operational-directive-23-02

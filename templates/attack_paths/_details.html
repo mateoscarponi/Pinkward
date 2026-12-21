@@ -25,7 +25,7 @@
       {% endfor %}
     </ul>
   {% endif %}
-  {% if details.cves %}<p class="small">Known weaknesses that may apply: {% for cve in details.cves %}<code>{{ cve.id }}</code>{% if cve.kev %} (already used by attackers){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
+  {% if details.cves %}<p class="small">Known weaknesses that may apply: {% for cve in details.cves|slice:":6" %}<code>{{ cve.id }}</code>{% if cve.kev %} (already used by attackers){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
   <p><a class="button secondary small" href="{% url 'remediation:detail' organization.slug finding.pk %}">Open the problem</a></p>
   {% endwith %}
 {% elif node.kind == "chain" %}

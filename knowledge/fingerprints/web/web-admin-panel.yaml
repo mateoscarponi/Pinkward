@@ -2,8 +2,8 @@ id: web-admin-panel
 name: Web administration panel
 pack: web
 summary: >
-  Administration pages for databases, build servers and hosting (for example phpMyAdmin, Jenkins
-  or Webmin) give control over the system behind them. Reachable from the internet, a single weak
+  Administration pages for databases, servers and hosting (for example phpMyAdmin or
+  Webmin) give control over the system behind them. Reachable from the internet, a single weak
   password or unpatched flaw becomes full control.
 match:
   transports: [tcp]
@@ -11,7 +11,7 @@ match:
   iana_registered: false
   port_only: false
   protocols: [admin-panel]
-  products: [phpmyadmin, jenkins, webmin, adminer, cpanel, plesk]
+  products: [phpmyadmin, webmin, adminer, cpanel, plesk]
 authentication: required
 automatable: true
 exploitation:

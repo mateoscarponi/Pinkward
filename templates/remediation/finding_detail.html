@@ -133,21 +133,23 @@
 
     {% if finding.cves %}
       <h2>Known weaknesses that may apply</h2>
-      <p class="section-note">A passive view cannot see firmware versions. Confirm with the vendor whether your version is affected.</p>
+      <p class="section-note">{% if finding.asset.version %}Compared with the version we know, <code>{{ finding.asset.version }}</code>. A version can be reported wrong: confirm it on the device.{% else %}We do not know its version. Look it up on the device and compare it with the maker's advisories.{% endif %}{% if finding.decision.kev.fixed %} {{ finding.decision.kev.fixed }} older exploited flaw{{ finding.decision.kev.fixed|pluralize:" is,s are" }} left out: this version has the fix.{% endif %}</p>
       <div class="table-wrap">
         <table>
-          <thead><tr><th scope="col">Weakness (CVE)</th><th scope="col">Already used by attackers?</th><th scope="col">Chance of attack in 30 days</th></tr></thead>
+          <thead><tr><th scope="col">Weakness (CVE)</th><th scope="col">Your version</th><th scope="col">Already used by attackers?</th><th scope="col">Chance of attack in 30 days</th></tr></thead>
           <tbody>
-            {% for cve in finding.cves %}
+            {% for cve in finding.cves|slice:":12" %}
               <tr>
                 <td><code>{{ cve.id }}</code>{% if cve.reported %} <span class="muted">(reported by the source)</span>{% endif %}</td>
-                <td>{% if cve.kev %}<span class="badge badge-immediate">Listed{% if cve.kev_due %}, due {{ cve.kev_due }}{% endif %}</span>{% else %}Not listed{% endif %}</td>
+                <td>{% if cve.version == "affected" %}<span class="badge badge-immediate">Affected</span>{% elif cve.version == "fixed" %}Looks fixed{% else %}Not known{% endif %}</td>
+                <td>{% if cve.kev %}<span class="badge badge-{% if cve.active|default_if_none:True %}immediate{% else %}neutral{% endif %}">Listed{% if cve.kev_due %}, due {{ cve.kev_due }}{% endif %}</span>{% if cve.ransomware %} <span class="muted">used by ransomware groups</span>{% endif %}{% else %}Not listed{% endif %}</td>
                 <td class="num">{% if cve.epss is not None %}{{ cve.epss|floatformat:4 }}{% else %}—{% endif %}</td>
               </tr>
             {% endfor %}
           </tbody>
         </table>
       </div>
+      {% if finding.cves|length > 12 %}<details><summary>Show the other {{ finding.cves|slice:"12:"|length }}</summary><p class="small">{% for cve in finding.cves|slice:"12:" %}<code>{{ cve.id }}</code>{% if not forloop.last %}, {% endif %}{% endfor %}</p></details>{% endif %}
     {% endif %}
   </div>
 

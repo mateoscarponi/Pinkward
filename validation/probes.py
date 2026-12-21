@@ -13,10 +13,12 @@ import hashlib
 import re
 import ssl
 from dataclasses import dataclass, field
+from typing import NamedTuple
 
 from django.conf import settings
 
 from inventory.importers import clean_text
+from knowledge import signs
 
 from .egress import EgressDenied, EgressGuard
 from .models import Level, Probe
@@ -128,7 +130,12 @@ def http_request(
         sock.sendall(request)
         data = b""
         while len(data) <= MAX_RESPONSE:
-            chunk = sock.recv(4096)
+            try:
+                chunk = sock.recv(4096)
+            except TimeoutError:
+                if not data:
+                    raise
+                break  # a stream that stays open: what it said first is enough
             if not chunk:
                 break
             data += chunk
@@ -150,20 +157,44 @@ def http_request(
     return HttpResponse(status, parsed, body, tls_version, tls_cipher, cert_sha256)
 
 
-HTTP_PORTS = (80, 8000, 8080, 8081, 8888)
+# Where a plain web request makes sense: the usual web ports, and those of the products in
+# ``knowledge/signs.yaml`` that speak HTTP on a port of their own.
+HTTP_PORTS = (80, 3000, 5000, 5678, 6333, 7860, 8000, 8080, 8081, 8111, 8265, 8888, 11434)
 HTTPS_PORTS = (443, 4443, 8443, 9443, 10000, 10443)
 
 
-def identify(guard, ip: str, port: int):
+class Seen(NamedTuple):
+    """What one plain request tells: the text for the classifier, a short summary, and the
+    product it recognised (``knowledge/signs.yaml``), with its version when it says it."""
+
+    product: str
+    banner: str
+    sign: signs.Sign | None = None
+    version: str = ""
+
+
+def _recognise(response: HttpResponse) -> tuple[signs.Sign, str] | None:
+    body = response.body.decode("utf-8", errors="replace")
+    return signs.recognise(response.headers, response.title, body)
+
+
+def identify(guard, ip: str, port: int, hostname: str = "") -> Seen | None:
     """Level 1 on an open web port: one HTTP request, over TLS where the port expects it.
 
-    Returns (product, banner) for the classifier: the Server header and page title, and a short
-    summary of the protocol, status and TLS handshake. Nothing else is requested.
+    Returns the Server header and page title for the classifier, a short summary of the protocol,
+    status and TLS handshake, and the product, when it introduces itself. Nothing else is asked.
     """
     if port not in HTTP_PORTS and port not in HTTPS_PORTS:
         return None
     try:
-        response = http_request(guard, ip, port, tls=port in HTTPS_PORTS, action="http-identify")
+        response = http_request(
+            guard,
+            ip,
+            port,
+            hostname=hostname,
+            tls=port in HTTPS_PORTS,
+            action="http-identify",
+        )
     except (OSError, ssl.SSLError):
         return None
     product = clean_text(f"{response.headers.get('server', '')} {response.title}", 120)
@@ -171,7 +202,8 @@ def identify(guard, ip: str, port: int):
     if response.tls_version:
         banner += f"; {response.tls_version} {response.tls_cipher}"
         banner += f"; cert sha256 {response.cert_sha256[:16]}"
-    return product, clean_text(banner, 256)
+    sign, version = _recognise(response) or (None, "")
+    return Seen(product, clean_text(banner, 256), sign, clean_text(version, 80))
 
 
 # --- Level 2: read-only checks -----------------------------------------------------------------
@@ -234,6 +266,114 @@ def check_docker_api_open(guard, ip, port, hostname=""):
     return _http_check(guard, ip, port, hostname, "/version", test, "http-docker-open")
 
 
+def check_registry_open(guard, ip, port, hostname=""):
+    """``/v2/`` is the first request of every container tool: 401 when a login is needed."""
+
+    def test(response):
+        header = "docker-distribution-api-version" in response.headers
+        if response.status == 200 and (header or response.body.strip() == b"{}"):
+            return Outcome(
+                True, "The registry answers without a login.", protocol="container-registry"
+            )
+        return Outcome(False, "No container registry answered without a login.")
+
+    return _http_check(guard, ip, port, hostname, "/v2/", test, "http-registry-open")
+
+
+def check_mcp_open(guard, ip, port, hostname=""):
+    """Whether an MCP server (tools for AI agents) answers without authorization (R19.4).
+
+    Two GETs, no session and no message: the older transport announces its address in a stream,
+    the current one explains the protocol error. A protected server says 401 to both. The tools
+    are never listed and never called.
+    """
+    answered = False
+    for path in ("/mcp", "/sse"):
+        try:
+            response = http_request(
+                guard,
+                ip,
+                port,
+                hostname=hostname,
+                path=path,
+                level=Level.NON_INTRUSIVE,
+                action="http-mcp-open",
+            )
+        except (OSError, ssl.SSLError):
+            continue
+        answered = answered or 0 < response.status < 500
+        stream = response.status == 200 and b"event: endpoint" in response.body
+        refusal = response.status in (400, 405, 406) and b'"jsonrpc"' in response.body
+        if stream or refusal:
+            return Outcome(True, "An MCP server answers without authorization.", protocol="mcp")
+    if not answered:
+        return None
+    return Outcome(False, "No MCP server answered without authorization.")
+
+
+@dataclass
+class ProductAnswer:
+    version: str = ""
+    confirmed: bool = False
+    open: str = ""  # what it means that it answered without a login
+
+
+def ask_product(guard, ip, port, sign: signs.Sign, hostname="") -> ProductAnswer:
+    """The read-only questions of one product (``signs.yaml``): its version, and whether it
+    answers without a login. The answers are read here and only these facts are kept."""
+    result = ProductAnswer()
+    for ask in sign.ask:
+        try:
+            response = http_request(
+                guard,
+                ip,
+                port,
+                hostname=hostname,
+                path=ask.path,
+                level=Level.NON_INTRUSIVE,
+                action="http-product",
+            )
+        except (OSError, ssl.SSLError):
+            continue
+        body = response.body.decode("utf-8", errors="replace")
+        confirmed, version = signs.answer(ask, response.status, body)
+        if confirmed:
+            result.confirmed = True
+            result.version = result.version or clean_text(version, 80)
+            result.open = result.open or ask.open
+    return result
+
+
+# For these, asking for a login first is the fix.
+LOGIN_IS_THE_FIX = frozenset({"ai-model-server", "ai-workflow-builder", "vector-database"})
+
+
+def _product_check(problem: str):
+    """The retest of a finding opened by a sign: is that product still answering?
+
+    A page that no longer says its name proves nothing (it may only hide it), so the check answers
+    "still there", "asks for a login first" or nothing at all."""
+
+    def check(guard, ip, port, hostname=""):
+        try:
+            response = http_request(
+                guard, ip, port, hostname=hostname, level=Level.NON_INTRUSIVE, action="http-product"
+            )
+        except (OSError, ssl.SSLError):
+            return None
+        if response.status in (401, 403) and problem in LOGIN_IS_THE_FIX:
+            return Outcome(False, "It asks for a login before anything else.")
+        found = _recognise(response)
+        if found and found[0].problem == problem:
+            return Outcome(True, f"{found[0].product.label} still answers.", protocol=problem)
+        for sign in signs.on_port(port):
+            if sign.problem == problem and ask_product(guard, ip, port, sign, hostname).confirmed:
+                return Outcome(True, f"{sign.product.label} still answers.", protocol=problem)
+        return None
+
+    return check
+
+
 def check_redis_open(guard, ip, port, hostname=""):
     """Send PING, a read-only command. ``+PONG`` means no authentication is required."""
     try:
@@ -280,7 +420,6 @@ def check_redis_open(guard, ip, port, hostname=""):
 ADMIN_PANELS = (
     ("/phpmyadmin/", b"phpmyadmin"),
     ("/manager/html", b"tomcat"),
-    ("/login", b"jenkins"),
     ("/adminer.php", b"adminer"),
     ("/wp-login.php", b"wordpress"),
 )
@@ -319,8 +458,25 @@ CHECKS_BY_FINGERPRINT = {
     "elasticsearch": (check_elasticsearch_open,),
     "docker-engine-api": (check_docker_api_open,),
     "redis": (check_redis_open,),
+    "open-container-registry": (check_registry_open,),
+    "mcp-server": (check_mcp_open,),
+    "ai-model-server": (_product_check("ai-model-server"),),
+    "ai-workflow-builder": (_product_check("ai-workflow-builder"),),
+    "vector-database": (_product_check("vector-database"),),
+    "build-server": (_product_check("build-server"),),
+    "managed-file-transfer": (_product_check("managed-file-transfer"),),
+    "exposed-business-server": (_product_check("business-server"),),
 }
 WEB_CHECKS = (check_directory_listing, check_git_exposed)
+# Services that share their port with ordinary web sites, asked only on their usual ports.
+PORT_CHECKS = {
+    443: (check_mcp_open, check_registry_open),
+    3000: (check_mcp_open,),
+    5000: (check_registry_open,),
+    8000: (check_mcp_open,),
+    8080: (check_mcp_open,),
+    8443: (check_registry_open,),
+}
 
 
 # --- Level 3: controlled simulation ----------------------------------------------------------

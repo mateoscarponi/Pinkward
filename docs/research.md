@@ -428,6 +428,23 @@ Checked on 2026-12-06 against the publishers' pages.
 - `D18.5` Isolation is tested from the URL configuration and the models themselves, with real data of two organizations, by GET and POST (R18.2, R18.3).
 - `D18.6` Integrations a consultant would run for many organizations stay out: they would need each customer's API token, which Atlassian forbids for apps that serve many customers (R14.3).
 
+## 19. Products attackers go through, and AI services
+
+Checked on 2026-12-20 against the publishers' pages and the live feed.
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R19.1 | [Known Exploited Vulnerabilities Catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog), version 2026.12.18, and [CL0P Ransomware Gang Exploits MOVEit Vulnerability](https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-158a) (AA23-158A) | CISA; CISA and FBI | 2026-12-18; 2023-06-07 | V | 1,861 entries. File transfer products appear again and again (Accellion FTA, MOVEit, GoAnywhere, Cleo, CrushFTP, Wing FTP, Gladinet), most marked as used by ransomware groups. The catalogue writes one product in many ways: Cisco's ASA has seven spellings, and Cleo appears only as "Multiple Products". |
+| R19.2 | [Threat Actors Actively Targeting LLMs](https://www.greynoise.io/blog/threat-actors-actively-targeting-llms) | GreyNoise | 2026-01-08 | V | Its decoys recorded 91,403 attack sessions on AI servers from October 2025 to January 2026, among them two addresses that listed more than 73 model endpoints in 11 days. |
+| R19.3 | [Vulnrichment](https://github.com/cisagov/vulnrichment) | CISA | read 2026-12-20 | V | CVE records with CISA's SSVC values (exploitation, automatable, technical impact) and affected versions, in the public domain (CC0). |
+| R19.4 | [Model Context Protocol: Authorization](https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization) | Model Context Protocol | 2025-11-25 | V | Authorization is optional. A protected server answers a request without a token with 401 and says where its authorization server is. |
+
+**Design decisions.**
+- `D19.1` One catalogue (`knowledge/products.yaml`) knows every name a product goes by, and links the entries of KEV to the products an organization runs. A test lists the entries of the makers it follows that no product claims, so that a new spelling cannot hide a flaw (R19.1).
+- `D19.2` A version is compared only when it can be: the answer is *affected*, *fixed* or *unknown*, and unknown is said. A flaw of a product whose version is unknown counts as a public method, not as proof that the service is being attacked (R19.1, R19.3).
+- `D19.3` CVE records are fetched for the whole catalogue of products, never for what one organization runs, so that no request says what is installed there (R19.3).
+- `D19.4` AI services are recognised with GET requests only. No prompt is sent, no model or tool is run or listed by name, and what is kept is the product, its version and whether it asked for a login (R19.2, R19.4).
+
 ---
 
 ## Glossary

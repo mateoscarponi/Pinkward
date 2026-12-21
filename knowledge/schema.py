@@ -21,6 +21,10 @@ PACKS = (
     "industrial-and-building",
     "medical",
     "cameras",
+    "file-transfer",
+    "business-servers",
+    "ci-cd",
+    "ai-services",
 )
 # Packs whose devices can be damaged by active traffic; they default to passive-only testing.
 PROTECTED_PACKS = frozenset({"industrial-and-building", "medical"})

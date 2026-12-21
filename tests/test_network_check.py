@@ -62,7 +62,10 @@ def not_in_inventory(org):
 
 
 def test_a_sweep_checks_the_next_addresses_and_continues_later(office, settings):
-    settings.ACTIVE_TESTING_SWEEP_ADDRESSES = 6
+    settings.ACTIVE_TESTING_SWEEP_ADDRESSES = 5
+    # The three checks run back to back here; in real life each one waits between probes.
+    settings.ACTIVE_TESTING_MAX_PROBES_PER_MINUTE = 2000
+    sign(office, office.user, rate=2000)
     org = office.organization
     Asset.objects.create(
         organization=org,
@@ -77,14 +80,14 @@ def test_a_sweep_checks_the_next_addresses_and_continues_later(office, settings)
     assert run.kind == TestRun.Kind.SWEEP
     assert run.level == Level.SAFE_ACTIVE
     assert run.sweep["first"] == "192.0.2.1"
-    assert run.sweep["last"] == "192.0.2.7"
-    assert (run.sweep["addresses"], run.sweep["known"], run.sweep["total"]) == (6, 1, 14)
+    assert run.sweep["last"] == "192.0.2.6"
+    assert (run.sweep["addresses"], run.sweep["known"], run.sweep["total"]) == (5, 1, 14)
     assert not run.sweep["complete"]
     assert not Probe.objects.filter(run=run, ip="192.0.2.2").exists()  # known: skipped
     assert run.open_services == 2
     assert "2 open services, 2 that nobody listed" in run.summary
     policy = TestingPolicy.objects.get(scope=office)
-    assert policy.sweep_next == 7
+    assert policy.sweep_next == 6
 
     findings = not_in_inventory(org)
     assert sorted(f.asset.endpoint for f in findings) == [
@@ -103,10 +106,10 @@ def test_a_sweep_checks_the_next_addresses_and_continues_later(office, settings)
     assert vnc.decision["combinations"][0]["raised"]
 
     second = sweep(office)
-    assert second.sweep["first"] == "192.0.2.8"
-    assert second.sweep["last"] == "192.0.2.13"
+    assert second.sweep["first"] == "192.0.2.7"
+    assert second.sweep["last"] == "192.0.2.11"
     third = sweep(office)
-    assert third.sweep["addresses"] == 1
+    assert third.sweep["addresses"] == 3
     assert third.sweep["complete"]
     assert "nothing open on the tested ports" in third.summary
     policy.refresh_from_db()
@@ -464,7 +467,7 @@ def test_the_training_check_of_the_office_network_is_recorded(make_user):
     assert run.status == TestRun.Status.COMPLETED, run.summary
     assert run.sweep["addresses"] == engine.TRAINING_SWEEP_ADDRESSES
     assert run.sweep["first"] == "192.0.2.1"
-    assert run.sweep["last"] == "192.0.2.8"
+    assert run.sweep["last"] == "192.0.2.6"
     assert run.probes_sent > 0
     assert "that nobody listed" in run.summary
     assert office.testing_policy.max_probes_per_minute == 300

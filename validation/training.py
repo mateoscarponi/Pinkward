@@ -16,7 +16,7 @@ from django.utils import timezone
 from inventory.importers import clean_text
 
 from .models import Level, Probe, TestingPolicy
-from .probes import HTTP_PORTS, HTTPS_PORTS
+from .probes import HTTP_PORTS, HTTPS_PORTS, Seen
 
 # (address, port) -> (banner, product from one HTTP request or "")
 SERVICES = {
@@ -55,7 +55,7 @@ class RecordedProber:
             level=Level.SAFE_ACTIVE,
             detail=f"HTTP 200 {product}"[:255],
         )
-        return product, "HTTP 200"
+        return Seen(product, "HTTP 200")
 
 
 def record_training_sweep(organization) -> bool:

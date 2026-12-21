@@ -52,7 +52,7 @@ def test_port_alone_never_classifies_shared_web_ports():
     match = KB.classify(port=443, transport="tcp", product="FortiGate SSL VPN")
     assert match.fingerprint.id == "ssl-vpn-gateway"
     match = KB.classify(port=8080, transport="tcp", product="Jenkins")
-    assert match.fingerprint.id == "web-admin-panel"
+    assert match.fingerprint.id == "build-server"
 
 
 def test_port_only_false_requires_an_identifier():

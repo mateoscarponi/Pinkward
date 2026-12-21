@@ -74,7 +74,7 @@ POSTURE_MAP = {
 }
 
 # Knowledge packs whose exposure is mostly about who can reach a service.
-ACCESS_PACKS = {"remote-access", "web", "cloud"}
+ACCESS_PACKS = {"remote-access", "web", "cloud", "business-servers", "ci-cd", "ai-services"}
 
 
 def finding_mapping(finding, fingerprint=None) -> tuple[list[str], list[int]]:

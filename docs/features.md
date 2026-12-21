@@ -44,8 +44,16 @@ decision record where there is one; [`design.md`](design.md) describes the archi
   only) to `p=reject` (refuse forged mail), and proposes the next record only once the reports
   show it will not block your own mail.
 - **Covers the whole surface, in packs.** Knowledge packs for web, email, remote access, data
-  stores, cloud, cameras, building and factory systems, and medical equipment. Each entry explains
+  stores, cloud, cameras, building and factory systems, medical equipment, file transfer servers,
+  business servers, code and build servers, and AI services. Each entry explains
   what the service is, why its exposure matters and how to fix it.
+- **Knows which product it is, and which flaws it has.** A catalogue of the products attackers go
+  through ties every flaw CISA lists as exploited to the ones you run, and compares your version
+  with the affected ones: the finding says *affected*, leaves out what your version already fixes,
+  and says so when it cannot tell.
+- **Finds AI services left open.** Model servers, workflow tools, vector databases and MCP servers
+  on your own addresses are recognised with plain read requests. Pinkward never sends a prompt,
+  never calls a tool, and never keeps the names of your models.
 - **Turns exposure data into a plan.** It imports the reports that ethical scanning projects
   already send to network owners (for example Shadowserver), or your own inventory. Findings are
   matched against the Known Exploited Vulnerabilities catalog of CISA (the US Cybersecurity and

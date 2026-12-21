@@ -17,7 +17,7 @@ import requests
 from django.conf import settings
 from django.db import transaction
 
-from .models import EpssScore, KevEntry, SyncRun
+from .models import CveContext, EpssScore, KevEntry, KevProduct, SyncRun
 
 CVE_ID = re.compile(r"^CVE-\d{4}-\d{4,}$")
 MAX_DOWNLOAD_BYTES = 200 * 1024 * 1024
@@ -60,6 +60,38 @@ def _parse_date(value: str | None) -> date | None:
     return date.fromisoformat(value[:10])
 
 
+KEV_FIELDS = [
+    "vendor_project",
+    "product",
+    "vulnerability_name",
+    "date_added",
+    "due_date",
+    "short_description",
+    "required_action",
+    "known_ransomware_use",
+    "forensic_triage",
+    "notes",
+    "cwes",
+]
+
+
+def link_products() -> None:
+    """Tie every KEV entry to the products it is about, by the names CISA wrote and by the names
+    in the CVE record ("Multiple Products" says nothing on its own)."""
+    from knowledge.products import get_products
+
+    catalogue = get_products()
+    named = dict(CveContext.objects.exclude(affected={}).values_list("cve_id", "affected"))
+    links = []
+    for entry in KevEntry.objects.only("id", "cve_id", "vendor_project", "product"):
+        ids = {p.id for p in catalogue.for_kev(entry.vendor_project, entry.product)}
+        ids |= {p for p in named.get(entry.cve_id, {}) if catalogue.get(p)}
+        links += [KevProduct(entry=entry, product_id=product) for product in sorted(ids)]
+    with transaction.atomic():
+        KevProduct.objects.all().delete()
+        KevProduct.objects.bulk_create(links, batch_size=500)
+
+
 def sync_kev(*, url: str | None = None, fetch: Callable[[str], dict] = fetch_json) -> SyncRun:
     run = SyncRun(source=SyncRun.Source.KEV)
     try:
@@ -67,29 +99,43 @@ def sync_kev(*, url: str | None = None, fetch: Callable[[str], dict] = fetch_jso
         items = data.get("vulnerabilities") if isinstance(data, dict) else None
         if not isinstance(items, list):
             raise SyncError("feed has no vulnerabilities list")
-        entries = []
+        entries: dict[str, KevEntry] = {}
         for item in items:
             cve = str(item.get("cveID", ""))
             if not CVE_ID.match(cve):
                 continue
-            entries.append(
-                KevEntry(
-                    cve_id=cve,
-                    vendor_project=str(item.get("vendorProject", ""))[:200],
-                    product=str(item.get("product", ""))[:200],
-                    vulnerability_name=str(item.get("vulnerabilityName", ""))[:300],
-                    date_added=_parse_date(item.get("dateAdded")) or date.today(),
-                    due_date=_parse_date(item.get("dueDate")),
-                    short_description=str(item.get("shortDescription", "")),
-                    required_action=str(item.get("requiredAction", "")),
-                    known_ransomware_use=str(item.get("knownRansomwareCampaignUse", ""))[:20],
-                )
+            entries[cve] = KevEntry(
+                cve_id=cve,
+                vendor_project=str(item.get("vendorProject", ""))[:200],
+                product=str(item.get("product", ""))[:200],
+                vulnerability_name=str(item.get("vulnerabilityName", ""))[:300],
+                date_added=_parse_date(item.get("dateAdded")) or date.today(),
+                due_date=_parse_date(item.get("dueDate")),
+                short_description=str(item.get("shortDescription", "")),
+                required_action=str(item.get("requiredAction", "")),
+                known_ransomware_use=str(item.get("knownRansomwareCampaignUse", ""))[:20],
+                forensic_triage=str(item.get("forensicTriage", "")).lower() == "yes",
+                notes=str(item.get("notes", ""))[:4000],
+                cwes=[str(cwe)[:20] for cwe in item.get("cwes") or []][:20],
             )
         if not entries:
             raise SyncError("feed contained no valid entries")
+        known = set(KevEntry.objects.values_list("cve_id", flat=True))
+        if len(entries) < len(known) / 2:
+            raise SyncError(f"feed shrank from {len(known)} to {len(entries)} entries")
+        first = not SyncRun.objects.filter(source=SyncRun.Source.KEV, ok=True).exists()
         with transaction.atomic():
-            KevEntry.objects.all().delete()
-            KevEntry.objects.bulk_create(entries)
+            # Entries are updated in place, so that the date we first saw each one survives.
+            KevEntry.objects.exclude(cve_id__in=entries).delete()
+            KevEntry.objects.bulk_create(
+                entries.values(),
+                update_conflicts=True,
+                unique_fields=["cve_id"],
+                update_fields=KEV_FIELDS,
+                batch_size=500,
+            )
+            link_products()
+        run.new_cves = [] if first else sorted(set(entries) - known)
         run.ok, run.records = True, len(entries)
         run.detail = f"catalog {data.get('catalogVersion', 'unknown')}"[:255]
     except (requests.RequestException, ValueError, SyncError) as exc:
@@ -99,11 +145,12 @@ def sync_kev(*, url: str | None = None, fetch: Callable[[str], dict] = fetch_jso
 
 
 def referenced_cves() -> set[str]:
-    """CVE IDs referenced by the knowledge base or by imported observations."""
+    """CVE IDs of the knowledge base, of every product in the catalogue and of the imports."""
     from inventory.models import Observation
     from knowledge.registry import get_knowledge_base
 
     cves = set(get_knowledge_base().cve_ids())
+    cves.update(KevProduct.objects.values_list("entry__cve_id", flat=True))
     for values in Observation.objects.exclude(cves=[]).values_list("cves", flat=True):
         cves.update(v for v in values if isinstance(v, str) and CVE_ID.match(v))
     return cves

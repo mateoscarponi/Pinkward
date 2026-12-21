@@ -52,7 +52,18 @@ HIGH_RISK_PORTS = {
 CRITICAL_PORTS = frozenset({22, 23, 135, 445, 1433, 1434, 3306, 3389, 5432, 5601, 9200, 9300})
 # Knowledge-base packs whose ports are critical when anyone can reach them.
 CRITICAL_PACKS = frozenset(
-    {"remote-access", "data-stores", "industrial-and-building", "medical", "cameras", "cloud"}
+    {
+        "remote-access",
+        "data-stores",
+        "industrial-and-building",
+        "medical",
+        "cameras",
+        "cloud",
+        "file-transfer",
+        "business-servers",
+        "ci-cd",
+        "ai-services",
+    }
 )
 SHOWN_PORTS = 6  # in a finding's title and text; the details keep them all
 

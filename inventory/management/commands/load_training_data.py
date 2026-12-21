@@ -23,6 +23,7 @@ from orgs.models import Membership, Organization
 from remediation import services as remediation
 from scopes.models import OwnershipProof, Scope
 from vulns.models import KevEntry
+from vulns.sync import link_products
 
 TRAINING_NETWORKS = ("192.0.2.0/24", "198.51.100.0/24")
 SNAPSHOTS = ("day-1-shadowserver.csv", "day-2-shadowserver.csv")
@@ -234,6 +235,7 @@ class Command(BaseCommand):
                     "known_ransomware_use": "Known",
                 },
             )
+            link_products()
             office = self._verified(organization, user, Scope.Kind.CIDR, "192.0.2.0/24")
             self._verified(organization, user, Scope.Kind.CIDR, "198.51.100.0/24")
             domain = self._verified(organization, user, Scope.Kind.DOMAIN, "example.com")

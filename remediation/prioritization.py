@@ -183,7 +183,19 @@ def human_impact_for(
     return baseline, reason
 
 
-def exploitation_for(*, baseline: str, kev_cves: set[str]) -> tuple[str, str]:
+def exploitation_for(
+    *, baseline: str, kev_cves: set[str], possible: int = 0, product: str = ""
+) -> tuple[str, str]:
+    """``kev_cves`` are the exploited flaws this service has, as far as anyone can tell, and
+    ``possible`` how many others its product had, in versions we cannot tell from this one."""
     if kev_cves:
-        return "active", f"{', '.join(sorted(kev_cves))} listed in CISA's KEV catalogue."
+        named = sorted(kev_cves, reverse=True)
+        more = f" and {len(named) - 3} more" if len(named) > 3 else ""
+        return "active", f"{', '.join(named[:3])}{more} listed in CISA's KEV catalogue."
+    if possible and baseline != "active":
+        flaws = "1 flaw" if possible == 1 else f"{possible} flaws"
+        return "public", (
+            f"CISA lists {flaws} of {product} that attackers use. We could not tell its version, "
+            "so check whether yours is fixed."
+        )
     return baseline, EXPLOITATION_REASON[baseline]

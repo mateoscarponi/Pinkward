@@ -1,0 +1,51 @@
+id: ai-workflow-builder
+name: AI workflow or experiment tool
+pack: ai-services
+summary: >
+  Tools that build AI workflows or track experiments (for example Langflow, Flowise, n8n, MLflow,
+  Ray or Jupyter) run code by design and store the keys of every service they connect to.
+  Reachable from the internet, one flaw or a missing password hands over both.
+match:
+  transports: [tcp]
+  ports: [80, 443, 3000, 5000, 5678, 7860, 8080, 8265]
+  iana_registered: false
+  port_only: false
+  protocols: [ai-workflow-builder]
+  products:
+    - "langflow"
+    - "flowise"
+    - "n8n"
+    - "mlflow"
+    - "ray dashboard"
+    - "jupyter"
+authentication: optional
+automatable: true
+exploitation:
+  level: public
+  evidence: [R19.2]
+human_impact: high
+attack:
+  techniques: [T1190, T1059, T1552]
+  mitigations: [M1035, M1032, M1051, M1026]
+remediation:
+  - title: Stop exposing it to the internet
+    detail: >
+      Keep it on an internal network or behind a VPN. These tools are made for a team, not for the
+      public.
+  - title: Turn on login and update it
+    detail: >
+      Turn on the tool's own login, remove shared accounts, and install the current release:
+      several of these products have flaws attackers already use.
+  - title: Change the keys stored in it
+    detail: >
+      Replace the database passwords, cloud keys and AI service keys saved in its connections if
+      it was open or had a listed flaw.
+  - title: Set a spending limit on the AI accounts
+    detail: >
+      A stolen AI key is used to run up someone else's bill. Set limits and alerts at each
+      provider.
+references:
+  - title: "CISA: Known Exploited Vulnerabilities Catalog"
+    url: https://www.cisa.gov/known-exploited-vulnerabilities-catalog
+  - title: "GreyNoise: Threat Actors Actively Targeting LLMs (2026)"
+    url: https://www.greynoise.io/blog/threat-actors-actively-targeting-llms

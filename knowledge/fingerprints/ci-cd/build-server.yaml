@@ -1,0 +1,52 @@
+id: build-server
+name: Code or build server
+pack: ci-cd
+summary: >
+  Code and build servers (for example Jenkins, GitLab, TeamCity or Argo CD) hold the source code
+  and the keys that publish software. Whoever takes one over can change what a company ships to
+  its own customers.
+match:
+  transports: [tcp]
+  ports: [80, 443, 3000, 8080, 8111, 8443]
+  iana_registered: false
+  port_only: false
+  protocols: [build-server]
+  products:
+    - "jenkins"
+    - "teamcity"
+    - "gitlab"
+    - "gitea"
+    - "gogs"
+    - "argo cd"
+    - "nexus repository"
+authentication: required
+automatable: false
+exploitation:
+  level: none
+  evidence: []
+human_impact: high
+attack:
+  techniques: [T1190, T1195, T1552]
+  mitigations: [M1035, M1051, M1032, M1026]
+remediation:
+  - title: Stop exposing it to the internet
+    detail: >
+      Put it behind a VPN or an identity-aware proxy. If a service outside has to notify it, allow
+      only that service's addresses and only that path.
+  - title: Patch the server and its plugins
+    detail: >
+      Compare the version with the maker's advisories for every flaw listed below, and remove the
+      plugins nobody uses.
+  - title: Change every secret it could reach
+    detail: >
+      If it was exposed while it had a listed flaw, replace the deploy keys, cloud keys, tokens
+      and signing keys stored on it.
+  - title: Require login and MFA for everything
+    detail: >
+      Turn off anonymous access and open sign-up, and require MFA for people who can change a
+      build.
+references:
+  - title: "CISA: BOD 23-02 Mitigating the Risk from Internet-Exposed Management Interfaces"
+    url: https://www.cisa.gov/news-events/directives/binding-operational-directive-23-02
+  - title: "CISA: Known Exploited Vulnerabilities Catalog"
+    url: https://www.cisa.gov/known-exploited-vulnerabilities-catalog

@@ -6,6 +6,27 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added (which product, which version)
+
+- A catalogue of about 75 products attackers go through (`knowledge/products.yaml`): gateways,
+  firewalls, file transfer, remote support, business servers, code and build servers, and AI
+  services, with every name each one goes by. Every entry of CISA's KEV list about one of them is
+  tied to the findings of that product.
+- Versions are compared with the affected ones (from CISA's Vulnrichment, public domain): a finding
+  says which flaws affect the version you run, leaves out the ones it already fixes, and says so
+  when it cannot tell.
+- Ten new kinds of finding: file transfer server, firewall management page, exposed business
+  server, code or build server, container registry open to anyone, AI model server, AI workflow
+  tool, vector database, MCP server and outdated web site software.
+- Tests recognise those products from what they say about themselves (`knowledge/signs.yaml`), with
+  GET requests only: no prompt is sent, no tool is called and no list of models is kept.
+
+### Changed
+
+- The KEV sync updates its entries in place, remembers when it first saw each one, records what is
+  new on each run and refuses a feed that lost most of its entries.
+- Jenkins is a *Code or build server* now, no longer a *Web administration panel*.
+
 ### Fixed
 
 - A retest that got no answer no longer counts as *Verified fixed*. Silence now gives *No

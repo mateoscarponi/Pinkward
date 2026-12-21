@@ -20,7 +20,7 @@ from remediation.prioritization import PRIORITY_RANK
 from .frameworks import ACCESS_PACKS
 
 # Knowledge packs whose services hold data.
-DATA_PACKS = frozenset({"data-stores"})
+DATA_PACKS = frozenset({"data-stores", "file-transfer"})
 STATES = {
     "gap": "Open problems",
     "accepted": "Risk accepted",

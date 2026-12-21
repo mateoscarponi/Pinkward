@@ -287,7 +287,8 @@ def build(finding) -> Context:
     steps = [(step.title, step.detail) for step in finding.steps.order_by("order")]
     if not steps and entry is not None and not getattr(entry, "is_change", False):
         steps = [(step.title, step.detail) for step in entry.remediation]
-    cves = list(finding.cves or [])
+    # The most likely to apply come first; the rest would only make the question longer.
+    cves = list(finding.cves or [])[:8]
     kev = [cve["id"] for cve in cves if cve.get("kev")]
     actions = dict(
         KevEntry.objects.filter(cve_id__in=kev)

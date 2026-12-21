@@ -1,0 +1,48 @@
+id: ai-model-server
+name: AI model server
+pack: ai-services
+summary: >
+  Servers that run language models (for example Ollama, vLLM or LiteLLM) often have no login of
+  their own. Reachable from the internet, strangers can use the machine at the company's cost, and
+  some of these products have flaws that give control of the server.
+match:
+  transports: [tcp]
+  ports: [80, 443, 3000, 8000, 8080, 11434]
+  iana_registered: false
+  port_only: false
+  protocols: [ai-model-server]
+  products:
+    - "ollama"
+    - "open webui"
+    - "vllm"
+    - "litellm"
+authentication: optional
+automatable: true
+exploitation:
+  level: public
+  evidence: [R19.2]
+human_impact: medium
+attack:
+  techniques: [T1190, T1496]
+  mitigations: [M1035, M1030, M1032, M1051]
+remediation:
+  - title: Stop exposing it to the internet
+    detail: >
+      Make it listen on the machine itself or on an internal network. For Ollama, set OLLAMA_HOST
+      to 127.0.0.1 and close TCP 11434 at the firewall.
+  - title: Require login in front of it
+    detail: >
+      If people need it from outside, put a VPN or a proxy that asks for login and MFA in front of
+      it. A long address nobody knows is not protection.
+  - title: Update it
+    detail: >
+      These products change fast and fix serious flaws often. Install the current release.
+  - title: Check how it was used
+    detail: >
+      Review its logs for requests you do not recognise, and the models on it for ones you did not
+      download.
+references:
+  - title: "GreyNoise: Threat Actors Actively Targeting LLMs (2026)"
+    url: https://www.greynoise.io/blog/threat-actors-actively-targeting-llms
+  - title: "Ollama: API documentation"
+    url: https://raw.githubusercontent.com/ollama/ollama/main/docs/api.md

@@ -645,8 +645,8 @@ the whole table could recompute a chain, but no longer match the heads already h
 ## Knowledge base (`knowledge`)
 
 One YAML file per fingerprint in `knowledge/fingerprints/<pack>/`. The packs are `web`, `email`,
-`remote-access`, `data-stores`, `cloud`, `industrial-and-building`, `medical` and `cameras`. The
-folder must match the `pack` key. Assets in the `industrial-and-building` and `medical` packs are
+`remote-access`, `data-stores`, `cloud`, `industrial-and-building`, `medical`, `cameras`,
+`file-transfer`, `business-servers`, `ci-cd` and `ai-services`. The folder must match the `pack` key. Assets in the `industrial-and-building` and `medical` packs are
 *protected*: they stay at testing level 0 unless an exception is recorded (ADR 0006). Each file is validated against a
 strict schema at load time and in CI.
 
@@ -697,8 +697,18 @@ Unregistered vendor ports never yield high confidence on their own (`D1.4`).
   when each source last updated and warns when one is more than three days old, because stale
   data would quietly miss newly exploited flaws.
 - A fingerprint can name vendor-scoped CVEs (for example the two Hikvision camera CVEs in R4.7).
-  They are attached to an observation only when the observed vendor matches, and are always
-  labelled "possible: confirm firmware version" because a passive view cannot see the version.
+  They are attached to an observation only when the observed vendor matches.
+- `knowledge/products.yaml` lists the products attackers go through with every name each one goes
+  by, and the fingerprints it can appear under (`D19.1`). Each sync ties the entries of KEV to
+  those products, so a finding about FortiOS carries every exploited flaw of FortiOS.
+- `vulns/context.py` adds what CISA's Vulnrichment says of each of those flaws: whether its use can
+  be automated, its technical impact and the affected versions. A compact copy ships with the
+  platform (`vulns/data/cve_context.json`, rebuilt by maintainers with `build_cve_context`) and
+  each daily sync fetches only what CISA added since. The list asked for is the whole catalogue,
+  never what an organization runs (`D19.3`).
+- `knowledge/versions.py` compares the observed version with those ranges: *affected*, *fixed* or
+  *unknown*. A fixed flaw leaves the finding, an unknown one stays as possible and does not count
+  as proof that the service is being attacked (`D19.2`).
 
 ## Prioritisation (`remediation`)
 
@@ -706,7 +716,7 @@ The model is documented in [ADR 0003](adr/0003-prioritization-model.md). In shor
 
 | Input | Values | Source |
 |-------|--------|--------|
-| Exploitation evidence | none (0) · public (1) · active (2) | Fingerprint evidence; KEV listing raises it to active |
+| Exploitation evidence | none (0) · public (1) · active (2) | Fingerprint evidence; an exploited flaw of this version, or one the source reported, raises it to active; one whose version is unknown, to public |
 | Exposure | controlled (0) · open (1) | Open when observed from the internet; controlled only if an administrator records a compensating control |
 | Automatable | no (0) · yes (1) | Fingerprint (for example, no authentication) |
 | Human impact | low (0) · medium (1) · high (2) · very high (3) | Fingerprint baseline, +1 for life-safety sectors, or the owner's asset criticality |
@@ -734,7 +744,7 @@ data in `knowledge/combinations.yaml` (version 1), validated at start-up and in 
 
 | Rule | Looks for | Raises |
 |------|-----------|--------|
-| Administration panel and an exploited flaw on the same host | `web-admin-panel` and a KEV-listed flaw on one address (R11.2, R4.1) | to Immediate |
+| Administration panel and an exploited flaw on the same host | `web-admin-panel`, `firewall-management`, `build-server` or `exposed-business-server`, and a KEV-listed flaw on one address (R11.2, R4.1) | to Immediate |
 | Data store that may answer without a password, on a public address | A data store whose authentication can be off, on a public address (R11.3) | to at least Urgent |
 | Remote access beside an industrial or building protocol | A remote-access service and an industrial or building protocol on one address (R1.4) | by one level |
 

@@ -1,0 +1,43 @@
+id: outdated-web-site
+name: Web site software with a known flaw
+pack: web
+summary: >
+  The software behind this web site (for example WordPress, Joomla or Drupal) is a version with a
+  published flaw, or one its makers no longer fix. Attackers try these flaws on every site they
+  can reach, large or small.
+match:
+  transports: [tcp]
+  ports: [80, 443, 8080, 8443]
+  iana_registered: false
+  port_only: false
+  protocols: [outdated-web-site]
+authentication: required
+automatable: true
+exploitation:
+  level: none
+  evidence: []
+human_impact: medium
+attack:
+  techniques: [T1190, T1505]
+  mitigations: [M1051, M1042, M1026]
+remediation:
+  - title: Update the site, or take it off the internet until you can
+    detail: >
+      Make a backup, then install the current release from the site's own administration page. If
+      the version is no longer supported, plan the move to one that is.
+  - title: Update or remove its plugins and themes
+    detail: >
+      Most break-ins come through a plugin. Remove the ones nobody uses: turning one off leaves
+      its files reachable.
+  - title: Turn on automatic updates
+    detail: >
+      Let the site install security releases by itself, and keep a backup that does not live on
+      the same server.
+  - title: Look for signs of an earlier break-in
+    detail: >
+      Review the administrator accounts and the files changed since the flaw was published.
+references:
+  - title: "WordPress: Updating WordPress"
+    url: https://wordpress.org/documentation/article/updating-wordpress/
+  - title: "CISA: Known Exploited Vulnerabilities Catalog"
+    url: https://www.cisa.gov/known-exploited-vulnerabilities-catalog

@@ -1,0 +1,53 @@
+id: firewall-management
+name: Firewall or network management page
+pack: remote-access
+summary: >
+  The page where a firewall, gateway or router is administered answers from the internet. Whoever
+  gets in can open the network, read its traffic and turn off its protections, and flaws in these
+  pages are used soon after they are published, or before.
+match:
+  transports: [tcp]
+  ports: [80, 443, 4443, 8443, 10443]
+  iana_registered: false
+  port_only: false
+  protocols: [firewall-admin]
+  products:
+    - "fortiweb"
+    - "fortimanager"
+    - "fortianalyzer"
+    - "firepower management center"
+    - "firewall management center"
+    - "ios xe web"
+    - "sonicwall - authentication"
+    - "j-web"
+authentication: required
+automatable: true
+exploitation:
+  level: active
+  evidence: [R11.1]
+human_impact: very_high
+attack:
+  techniques: [T1190, T1133]
+  mitigations: [M1035, M1051, M1032, M1030]
+remediation:
+  - title: Stop exposing the management page to the internet
+    detail: >
+      Allow administration only from an internal management network or through a VPN. Most makers
+      have a setting that turns management off on the public interface.
+  - title: Patch to a fixed release now
+    detail: >
+      Compare the firmware with the maker's advisories for every flaw listed below. If the device
+      no longer gets fixes, plan its replacement.
+  - title: Look for signs of an earlier break-in
+    detail: >
+      Run the maker's integrity checker, look for accounts, rules and VPN users you do not
+      recognise, and change every password and key stored on the device.
+  - title: Require MFA for administrators
+    detail: >
+      Give each administrator a named account with MFA, and send the device's logs to another
+      system.
+references:
+  - title: "CISA: BOD 23-02 Mitigating the Risk from Internet-Exposed Management Interfaces"
+    url: https://www.cisa.gov/news-events/directives/binding-operational-directive-23-02
+  - title: "CISA: Known Exploited Vulnerabilities Catalog"
+    url: https://www.cisa.gov/known-exploited-vulnerabilities-catalog

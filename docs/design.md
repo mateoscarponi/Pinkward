@@ -1346,9 +1346,11 @@ Valkey requires a password. Containers run as a non-root user.
 | [0019](adr/0019-consultant-mode.md) | Consultants across organizations |
 | [0020](adr/0020-no-outside-search-engine.md) | No outside search engine (supersedes 0009) |
 | [0023](adr/0023-second-step-and-single-sign-on.md) | A second step at sign-in and optional single sign-on |
+| [0024](adr/0024-reading-your-own-web-pages.md) | Reading your own web pages |
 | [0025](adr/0025-signed-rules-and-receipts.md) | A signing key, signed rules of engagement and receipts of fixes |
-| [0027](adr/0027-declared-answers.md) | What a person declares is kept apart from what was checked |
 | [0026](adr/0026-files-of-other-tools.md) | Files of other tools |
-| [0032](adr/0032-help-programs.md) | Help programs that each organization joins by itself |
+| [0027](adr/0027-declared-answers.md) | What a person declares is kept apart from what was checked |
 | [0029](adr/0029-read-only-api-and-mcp.md) | A read-only API and a small program that joins an AI to it |
 | [0030](adr/0030-ask-before-touching.md) | Other programs ask before they touch a system |
+| [0031](adr/0031-tripwires.md) | Tripwires that only listen |
+| [0032](adr/0032-help-programs.md) | Help programs that each organization joins by itself |

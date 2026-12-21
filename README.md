@@ -252,6 +252,7 @@ Version 0.1.0, before 1.0. Every area below is built and tested (over 1,200 test
 | Attack path map: hosts, services, problems and exposure chains as a graph, keyboard use, filters, own script pinned by its hash | Done |
 | Vendor remote access register: ways in, reviews, reminders, findings for lapsed accesses, evidence kept and never opened | Done |
 | Consultant mode: grants per organization, never administrator, until a date; portfolio; isolation tests over every organization URL | Done |
+| Help programs: organizations join by themselves, monthly counts that name nobody, honest time to fix | Done |
 | Signed releases and build provenance | Planned |
 
 </details>

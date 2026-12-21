@@ -1,0 +1,8 @@
+<fieldset class="choices">
+  <legend>{{ form.show_name.label }}</legend>
+  {% for option in form.show_name %}
+    <label class="choice" for="{{ option.id_for_label }}">{{ option.tag }}<span><b>{{ option.choice_label }}</b></span></label>
+  {% endfor %}
+  {{ form.show_name.errors }}
+</fieldset>
+{% include "vendors/_field.html" with field=form.ends_on %}

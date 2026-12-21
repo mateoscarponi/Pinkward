@@ -35,6 +35,7 @@
         <li class="hide-sm"><a href="{% url 'public_stats' %}">Public statistics</a></li>
         {% if user.is_authenticated %}
           {% if is_consultant %}<li><a href="{% url 'portfolio' %}">Portfolio</a></li>{% endif %}
+          {% if runs_programs %}<li><a href="{% url 'program_staff:mine' %}">Programs</a></li>{% endif %}
           {% if user.is_staff %}<li class="hide-sm"><a href="{% url 'staff:attestations' %}">Attestations</a></li>{% endif %}
           {% if user.is_superuser %}<li class="hide-sm"><a href="{% url 'admin:index' %}">Admin</a></li>{% endif %}
           {% if local_mode %}

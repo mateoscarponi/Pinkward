@@ -12,6 +12,7 @@ def platform(request):
         "open_findings_count": navigation.open_findings(request),
         # Called by the template only where the switcher is shown.
         "my_organizations": lambda: navigation.my_organizations(request),
+        "runs_programs": lambda: navigation.runs_programs(request),
         "is_consultant": lambda: navigation.is_consultant(request),
     }
     if settings.LOCAL_MODE:

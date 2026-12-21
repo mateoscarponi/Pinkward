@@ -46,6 +46,7 @@ source = [
   "integrations", "attack_paths", "vendors", "consulting", "brandaudit", "packages",
   "disclosure", "leaks", "accounts", "receipts", "insurance", "pages",
   "reposecrets",
+  "programs",
 ]
 omit = ["*/migrations/*", "config/wsgi.py", "config/asgi.py"]
 

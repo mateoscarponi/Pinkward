@@ -141,6 +141,7 @@ class Command(BaseCommand):
                 from networks.training import record_training_search
                 from packages.training import record_training_packages
                 from pages.training import record_training_pages
+                from programs.training import record_training_program
                 from receipts.training import record_training_receipt
                 from reposecrets.training import record_training_secrets
                 from validation.training import record_training_sweep
@@ -184,6 +185,8 @@ class Command(BaseCommand):
                     )
                 if record_training_receipt(organization, user):
                     self.stdout.write("Receipts of fixes: one, of a service already closed.")
+                if record_training_program(organization, user):
+                    self.stdout.write("Help programs: one, which this organization joined.")
         else:
             self._water(organization, user)
         if options["history"]:

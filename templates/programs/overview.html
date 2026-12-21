@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Help programs · {{ organization.name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">Who can see it</p>
+    <h1>Help programs</h1>
+    <p class="sub">A chamber of commerce, a university clinic, a national response team or a consultant can run a program that helps many small organizations at once. You take part only if one of your administrators says yes here, and you can leave at any moment.</p>
+  </div>
+</header>
+
+<details class="explain">
+  <summary>What a program sees, and what it never sees</summary>
+  {% include "programs/_what_it_sees.html" %}
+</details>
+
+<div class="panel-head"><h2>Programs you take part in</h2></div>
+{% if current %}
+  <div class="table-wrap">
+    <table>
+      <caption class="visually-hidden">Programs {{ organization.name }} takes part in</caption>
+      <thead><tr><th scope="col">Program</th><th scope="col">Sees you</th><th scope="col">Since</th><th scope="col">Until</th>{% if is_admin %}<th scope="col"><span class="visually-hidden">Action</span></th>{% endif %}</tr></thead>
+      <tbody>
+        {% for row in current %}
+          <tr>
+            <th scope="row">{{ row.program.name }}<span class="small muted block">{{ row.program.run_by }}</span></th>
+            <td>{% if row.show_name %}With your name{% else %}Only inside the totals{% endif %}</td>
+            <td class="nowrap">{{ row.joined_at|date:"Y-m-d" }}</td>
+            <td class="nowrap">{{ row.ends_on|date:"Y-m-d" }}</td>
+            {% if is_admin %}<td><a class="button secondary small" href="{% url 'programs:edit' organization.slug row.pk %}">Change or leave</a></td>{% endif %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="panel-head"><h2>Your counts today</h2></div>
+  <p class="section-note">These are the counts a program gets from you, as they stand now. It gets them once a month, as they were when the month ended. Each time someone of the program opens figures that count you, your activity record says who and when.</p>
+  <div class="table-wrap">
+    <table>
+      <caption class="visually-hidden">The counts of {{ organization.name }} in each program</caption>
+      <thead><tr><th scope="col">Program</th>{% include "programs/_count_heads.html" %}</tr></thead>
+      <tbody>{% for row in current %}<tr><th scope="row">{{ row.program.name }}</th>{% include "programs/_counts.html" with line=row.line %}</tr>{% endfor %}</tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty"><p>{{ organization.name }} takes part in no program. No program sees anything of it.</p></div>
+{% endif %}
+
+{% if is_admin %}
+  <div class="panel-head"><h2>Join a program</h2></div>
+  <form method="post" action="{% url 'programs:look' organization.slug %}" class="card form-card narrow-form">
+    {% csrf_token %}
+    {% include "vendors/_field.html" with field=form.code %}
+    <button type="submit">Show me the program</button>
+  </form>
+{% else %}
+  <p class="section-note">Only an administrator of {{ organization.name }} joins a program or leaves it.</p>
+{% endif %}
+
+{% if past %}
+  <div class="panel-head"><h2>Past programs</h2></div>
+  <div class="table-wrap">
+    <table>
+      <caption class="visually-hidden">Programs {{ organization.name }} took part in before</caption>
+      <thead><tr><th scope="col">Program</th><th scope="col">Joined</th><th scope="col">Ended</th><th scope="col">Why</th></tr></thead>
+      <tbody>
+        {% for row in past %}
+          <tr>
+            <th scope="row">{{ row.program.name }}</th>
+            <td class="nowrap">{{ row.joined_at|date:"Y-m-d" }}</td>
+            <td class="nowrap">{% if row.ended_at %}{{ row.ended_at|date:"Y-m-d" }}{% else %}{{ row.ends_on|date:"Y-m-d" }}{% endif %}</td>
+            <td class="small">{% if row.ended_at %}{{ row.get_end_reason_display }}{% else %}Reached its end date{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endif %}
+{% endblock %}

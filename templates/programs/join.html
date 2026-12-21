@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ program.name }} · Help programs · {{ organization.name }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'programs:overview' organization.slug %}">Help programs</a></p>
+    <h1>{{ program.name }}</h1>
+    <p class="sub">Run by {{ program.run_by }}. You have not joined yet, and nobody was told that you are looking.</p>
+  </div>
+</header>
+
+<section class="card">
+  <h2>What it offers, in its own words</h2>
+  {{ program.about|linebreaks }}
+</section>
+
+<section class="card">
+  <h2>What it will see of {{ organization.name }}</h2>
+  {% include "programs/_what_it_sees.html" %}
+  <p>If you join today, your counts start with {{ open_today }} open problem{{ open_today|pluralize }} and nothing fixed.</p>
+</section>
+
+<form method="post" action="{% url 'programs:join' organization.slug %}" class="card form-card narrow-form">
+  {% csrf_token %}
+  <input type="hidden" name="code" value="{{ program.code }}">
+  {% if form.errors %}<p class="form-errors" role="alert">Some answers need a second look: see the notes in red below.</p>{% endif %}
+  {% include "programs/_terms.html" %}
+  <button type="submit">Join this program</button>
+  <a href="{% url 'programs:overview' organization.slug %}">Do not join</a>
+</form>
+{% endblock %}

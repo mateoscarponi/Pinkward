@@ -85,6 +85,7 @@ INSTALLED_APPS = [
     "insurance",
     "pages",
     "reposecrets",
+    "programs",
 ]
 
 MIDDLEWARE = [
@@ -609,6 +610,11 @@ CELERY_BEAT_SCHEDULE = {
     # Consultant grants past their end date, or of closed accounts, are closed (ADR 0019).
     "close-consultant-grants": {
         "task": "consulting.close_lapsed_grants",
+        "schedule": 24 * 60 * 60,
+    },
+    # Organizations past their end date leave their program; last month's figures (ADR 0032).
+    "run-help-programs": {
+        "task": "programs.run_daily",
         "schedule": 24 * 60 * 60,
     },
     # What every connected cloud account exposes (ADR 0014); nothing without one.

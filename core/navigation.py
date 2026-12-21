@@ -23,8 +23,9 @@ SECTIONS = (
         "",
         (
             ("Home", "orgs:dashboard", "orgs", ()),
-            # Members only: never shown to a consultant (ADR 0019).
+            # Members only: these two are never shown to a consultant (ADR 0019, 0032).
             ("Consultants", "consulting:grants", "consulting", ()),
+            ("Help programs", "programs:overview", "programs", ()),
             ("Signing in", "signin:overview", "signin", ()),
         ),
     ),
@@ -108,7 +109,7 @@ def organization_menu(request) -> list[dict]:
     for group, items in SECTIONS:
         links = []
         for label, name, item_namespace, url_names in items:
-            if as_consultant and item_namespace == "consulting":
+            if as_consultant and item_namespace in ("consulting", "programs"):
                 continue
             current = namespace == item_namespace and (not url_names or url_name in url_names)
             links.append(
@@ -160,3 +161,10 @@ def is_consultant(request) -> bool:
     from consulting.services import consultant_for
 
     return consultant_for(getattr(request, "user", None)) is not None
+
+
+def runs_programs(request) -> bool:
+    """Whether the header shows the programs link. Evaluated only if a page asks."""
+    from programs.services import programs_of
+
+    return programs_of(request.user).exists()

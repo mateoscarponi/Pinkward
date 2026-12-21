@@ -915,6 +915,27 @@ Checked on 2026-12-20 against the publishers' pages.
 
 ---
 
+## 52. Programs that help organizations that asked
+
+Checked on 2026-12-20 against the publishers' pages.
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R52.1 | [Do They Get With the Program?](https://www.usenix.org/conference/usenixsecurity26/presentation/angelova) (abstract) | Angelova and others, USENIX Security 2026 | 2026 | V | Companies that volunteered for notices from a government response team fixed 27% of the problems within a day, 40% within a week and 49% within a month, by survival analysis. |
+| R52.2 | [Article 7](https://gdpr-info.eu/art-7-gdpr/) of Regulation (EU) 2016/679, unofficial copy | intersoft consulting | read 2026-12-20 | V | Consent can be shown, is told apart from other matters, and is as easy to withdraw as to give; the person knows that before giving it. |
+| R52.3 | [Statistical disclosure control](https://docs.opensafely.org/outputs/sdc/) | OpenSAFELY | read 2026-12-20 | V | A hidden cell can be worked out from the totals, and a small count by subtracting one table or version from another. Rounding to the nearest 5 lowers the risk. |
+| R52.4 | [Cyber Hygiene Services](https://www.cisa.gov/cyber-hygiene-services) | CISA | read 2026-12-20 | V | An organization enrolls by asking for the service itself. |
+
+**Design decisions.**
+- `D52.1` The organization asks, as in R52.1 and R52.4. A program has no way to add or contact one.
+- `D52.2` R52.2 protects people, not companies, but it is a good rule for both: what will be seen is said first, apart from anything else, and leaving is as easy as joining.
+- `D52.3` The estimate at 7, 30 and 90 days counts the open problems (R32.3), and starts at joining, so a program does not take credit for earlier fixes.
+- `D52.4` Totals are frozen each month, rounded and held to the thresholds of the public statistics, and unnamed organizations that are too few are left out, because the named lines could be subtracted (R52.3).
+- `D52.5` "Fixed" and "proven by a test" are shown apart: seen as gone is not the same as fixed.
+- `D52.6` Whoever takes part chose to, so the page says that the figures do not prove the program's effect. A comparison with a waiting list is left out.
+
+---
+
 ## Glossary
 
 | Term | Meaning |

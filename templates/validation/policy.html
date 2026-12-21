@@ -22,6 +22,9 @@
   </div>
 </header>
 
+{% if policy.is_broken %}
+  <p class="message message-error" role="alert">These rules no longer match what was signed, so no test can run. Either someone changed them outside this page, or the platform's signing key changed. Read them again from start to end, and sign them only if you agree with all of it.</p>
+{% endif %}
 {% if effective >= 1 and not window_open %}
   <p class="message message-warning" role="status">The testing window is closed now. {{ window_text }}</p>
 {% endif %}

@@ -733,6 +733,27 @@ Checked on 2026-12-20 against the publisher's pages.
 
 ---
 
+## 40. Signatures and receipts of a fix
+
+Checked on 2026-12-20 against the publishers' pages.
+
+| ID | Source | Publisher | Date | Status | Key facts used |
+|----|--------|-----------|------|--------|----------------|
+| R40.1 | [DSSE protocol](https://github.com/secure-systems-lab/dsse/blob/master/protocol.md) | Secure Systems Lab | v1 | V | The signature covers the type, the lengths and the exact bytes, so no canonical form is needed to check it. The key id is only a hint. The bytes checked must be the bytes read, and an unknown type is refused. |
+| R40.2 | [in-toto Statement v1](https://github.com/in-toto/attestation/blob/main/spec/v1/statement.md) | in-toto | v1 | V | Every subject must have a digest, and subjects are matched by it alone. |
+| R40.3 | [Ed25519 in `cryptography`](https://cryptography.io/en/latest/hazmat/primitives/asymmetric/ed25519/) | Python Cryptographic Authority | 2026 | V | Keys as 32 raw bytes, signatures of 64; a wrong one raises `InvalidSignature`. |
+| R40.4 | [RFC 8725](https://www.rfc-editor.org/rfc/rfc8725) | IETF | 2020-02 | V | Attacks on signed tokens that name their own algorithm. Each key goes with one algorithm, and kinds of token are told apart by an explicit type. |
+
+**Design decisions.**
+- `D40.1` One algorithm, Ed25519, and no field that chooses it: a file with an `alg` is refused (R40.3, R40.4). Keys come only from the platform's list, never from the file.
+- `D40.2` The DSSE envelope without its library: three lines of encoding (R40.1). The in-toto statement is left out, because a closed port has no digest to be its subject (R40.2).
+- `D40.3` Rules of engagement are rows, not files, so their content is written in one canonical form (sorted keys, UTF-8, whole numbers and text only) each time they are checked.
+- `D40.4` No outside clock, transparency log or blockchain: a receipt's date is the platform's word, and the receipt says to look at it.
+
+See [ADR 0025](adr/0025-signed-rules-and-receipts.md).
+
+---
+
 ## Glossary
 
 | Term | Meaning |

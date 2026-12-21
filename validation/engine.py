@@ -22,8 +22,9 @@ from remediation import intrusion, sla
 from remediation.models import Finding
 from scopes.models import Scope
 
-from . import nuclei, probes
+from . import connections, nuclei, probes
 from .egress import (
+    BROKEN_RULES,
     PROTECTED_REFUSAL,
     EgressDenied,
     EgressGuard,
@@ -411,11 +412,16 @@ def _finish(run: TestRun, status: str, summary: str) -> TestRun:
     run.summary = summary[:2000]
     run.finished_at = timezone.now()
     run.save()
+    connections.seal(run)
     return run
 
 
 def start_run(scope: Scope, *, user, kind=TestRun.Kind.SCOPE, finding=None) -> TestRun:
     policy = policy_for(scope)
+    if policy.is_broken:
+        raise ValidationError(
+            f"No test can run: {BROKEN_RULES}. An administrator must read them and sign again."
+        )
     level = policy.effective_level()
     if level < Level.SAFE_ACTIVE:
         raise ValidationError(
@@ -639,7 +645,9 @@ def _look_again(guard, finding: Finding, evidence: dict) -> RetestResult:
     return RetestResult.FIXED
 
 
-def retest(finding: Finding, *, user, request=None, sleep=lambda _: None, resolver=resolve):
+def retest(
+    finding: Finding, *, user, request=None, sleep=lambda _: None, resolver=resolve, now=None
+):
     """Look at one finding again. Returns the run and a ``RetestResult``."""
     if is_recorded(finding.fingerprint_id):
         # A vendor's access is not something to probe (ADR 0018).
@@ -650,8 +658,14 @@ def retest(finding: Finding, *, user, request=None, sleep=lambda _: None, resolv
     asset = finding.asset
     if asset.kind != Asset.Kind.SERVICE or asset.scope is None:
         raise ValidationError("Only network services can be retested.")
+    if asset.transport != "tcp":
+        # Our tests speak TCP. A closed TCP port says nothing about the same number in UDP.
+        raise ValidationError(
+            "This service uses UDP, which our tests cannot see. Check it with whoever changed it, "
+            "then mark it as fixed: it will say that a person confirmed it, not a test."
+        )
     run = start_run(asset.scope, user=user, kind=TestRun.Kind.RETEST, finding=finding)
-    guard = EgressGuard(run, resolver=resolver)
+    guard = EgressGuard(run, resolver=resolver, now=now)
     evidence = {"run": run.pk, "at": timezone.now().isoformat(), "level": run.level}
     try:
         result = _look_again(guard, finding, evidence)
@@ -699,6 +713,7 @@ def retest(finding: Finding, *, user, request=None, sleep=lambda _: None, resolv
         target=finding,
         result=summary,
         run=run.pk,
+        problem=finding.fingerprint_id,
     )
     _finish(run, TestRun.Status.COMPLETED, summary)
     return run, result

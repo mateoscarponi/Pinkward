@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Make a receipt · {{ finding.title }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'remediation:detail' organization.slug finding.pk %}">{{ finding.title }}</a></p>
+    <h1>Make a receipt of this fix</h1>
+    <p class="sub">A signed file that says a test found this problem gone. Anyone can check that it is real and that nobody changed it, without an account and without a connection.</p>
+  </div>
+</header>
+
+{% if problem %}
+  <p class="message message-warning" role="alert">{{ problem }}</p>
+  {% if finding.asset.kind == "service" %}
+    <form method="post" action="{% url 'validation:retest' organization.slug finding.pk %}">
+      {% csrf_token %}
+      <button type="submit" class="secondary">Test it again</button>
+    </form>
+  {% endif %}
+{% else %}
+  <h2>What it will say</h2>
+  <ul>
+    <li>The kind of problem and the port, when it was tested, how, and what the test saw.</li>
+    <li>The name of your organization ({{ organization.name }}) and how you showed that the system is yours.</li>
+    <li>If someone looked for signs of an intrusion, the result they chose. Their notes are never included.</li>
+  </ul>
+  <p>It keeps what a test saw apart from what a person said. No name of a person is in it.</p>
+  <h2>What it will not say</h2>
+  <ul>{% for line in limits %}<li>{{ line }}</li>
+  {% endfor %}</ul>
+  <form method="post" class="card">
+    {% csrf_token %}
+    <label for="id_show_system"><input type="checkbox" name="show_system" id="id_show_system" aria-describedby="show-help"> Say which system it is</label>
+    <p class="helptext" id="show-help">Leave it off unless the person you give it to needs it. If you turn it on, the file has this address{% if finding.asset.hostname %} and name{% endif %}: <code>{{ finding.asset.ip }}</code>{% if finding.asset.hostname %} <code>{{ finding.asset.hostname }}</code>{% endif %}. You cannot take it back from a file you already sent, and a file is easily passed on.</p>
+    <button type="submit">Make the receipt</button>
+  </form>
+{% endif %}
+{% endblock %}

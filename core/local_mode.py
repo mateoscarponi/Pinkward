@@ -105,6 +105,7 @@ def prepare(stdout=None) -> list:
     # Before the tickets: the training story sends the register's findings too.
     _add_vendors(users[0])
     _add_integrations(users[0])
+    _add_receipt(users[0])
     _add_consulting(users[0])
     return users
 
@@ -232,6 +233,19 @@ def _add_vendors(user) -> None:
     ).first()
     if organization is not None:
         record_training_vendors(organization, user)
+
+
+def _add_receipt(user) -> None:
+    """Give the logistics training scenario its receipt of a fix, once, also in a database created
+    before receipts existed."""
+    from inventory.management.commands.load_training_data import DEFAULT_NAMES
+    from receipts.training import record_training_receipt
+
+    organization = Organization.objects.filter(
+        name=DEFAULT_NAMES["logistics"], is_training=True
+    ).first()
+    if organization is not None:
+        record_training_receipt(organization, user)
 
 
 def ensure_local_consultant():

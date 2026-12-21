@@ -36,7 +36,7 @@
 </ul>
 
 <div class="panel-head"><h2>Every check sent</h2></div>
-<p class="section-note">Every connection attempt, including the ones the guard refused before anything was sent.</p>
+<p class="section-note">Every connection attempt, including the ones the guard refused before anything was sent.{% if record %} {{ record.label }}{% endif %}</p>
 {% if probes %}
   <div class="table-wrap">
     <table>

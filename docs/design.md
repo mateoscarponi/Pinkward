@@ -82,6 +82,7 @@ attack path map's, is the platform's own and is pinned by its hash (ADR 0017).
 | `monitoring` | Dated photos of the surface, the changes between them, weekly monitoring and its findings | 12 |
 | `lookalikes` | Domains that imitate the verified ones: certificate logs, public DNS, findings, takedown requests | 17 |
 | `brandaudit` | Addresses and phone numbers that AI assistants give as the organization's, read from pasted answers | 27 |
+| `receipts` | Signed receipts of verified fixes, the public page that checks them and the stand-alone program | 40 |
 | `packages` | Names in uploaded dependency files, compared with the whole public lists of PyPI and npm | 30 |
 | `disclosure` | The `security.txt` file and policy an organization publishes, and the reports people send it, written down by hand | 29 |
 | `leaks` | Breaches of other companies that hold the organization's addresses: counts written down by hand, no address kept | 37 |
@@ -692,6 +693,15 @@ for administrators, the latest events (addresses are never shown).
 The head hash leaves the database in every evidence pack (see *Reports*): someone who can rewrite
 the whole table could recompute a chain, but no longer match the heads already handed out.
 
+## Signatures and receipts (`core.signatures`, `receipts`)
+
+Implements [ADR 0025](adr/0025-signed-rules-and-receipts.md). `core.signatures` holds the platform's
+Ed25519 key, encrypted with its secret, and signs content with its type in front (DSSE's encoding).
+`TestingPolicy.sign` seals the rules of engagement, and `effective_level` is passive when they do not
+match. When a run ends, `validation.connections` puts the hash of its probe log in the chain.
+`receipts.services` makes a receipt only from those records, and `receipts/check_receipt.py`, which
+imports nothing of the platform, checks one here and on anyone's computer.
+
 ## Knowledge base (`knowledge`)
 
 One YAML file per fingerprint in `knowledge/fingerprints/<pack>/`. The packs are `web`, `email`,
@@ -1262,3 +1272,4 @@ Valkey requires a password. Containers run as a non-root user.
 | [0018](adr/0018-vendor-remote-access.md) | Vendor remote access register |
 | [0019](adr/0019-consultant-mode.md) | Consultants across organizations |
 | [0020](adr/0020-no-outside-search-engine.md) | No outside search engine (supersedes 0009) |
+| [0025](adr/0025-signed-rules-and-receipts.md) | A signing key, signed rules of engagement and receipts of fixes |

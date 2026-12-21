@@ -174,11 +174,10 @@ def evidence(organization) -> dict:
             add(["DE.CM-01"], [8, 13], item, side="met", keys=["drill"])
         elif row["status"] == "missed":
             add(["DE.CM-01"], [8, 13], item, side="gaps", keys=["drill"])
-    signed = list(
-        TestingPolicy.objects.filter(scope__organization=organization, signed_at__isnull=False)
-        .select_related("scope")
-        .order_by("scope__value")
+    policies = TestingPolicy.objects.filter(
+        scope__organization=organization, signed_at__isnull=False
     )
+    signed = [p for p in policies.select_related("scope").order_by("scope__value") if p.is_sealed]
     if signed:
         item = {
             "type": "rules_of_engagement",

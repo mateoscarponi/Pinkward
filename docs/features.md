@@ -168,6 +168,12 @@ decision record where there is one; [`design.md`](design.md) describes the archi
 - **Keeps a log nobody can quietly rewrite.** Every audit event carries the hash of the one before
   it, per organization, so a changed, deleted or reordered event shows; the retention purge leaves
   an anchor, and `manage.py verify_audit_chain` and the *Audit log* page say where a chain breaks.
+  The connections of each test have a fingerprint in it, and the rules of engagement carry a
+  signature that is checked before each connection.
+- **Gives you a receipt for a fix.** When a test finds a problem gone, make a small signed file for
+  your insurer, a customer or an auditor. It says what was tested, when and how, and what it does not
+  prove; it hides which system it is unless you choose otherwise. Anyone can check it, even with no
+  connection ([ADR 0025](adr/0025-signed-rules-and-receipts.md)).
 - **Coordinates notices.** CERTs can find the authoritative contact (the `security.txt` file of a
   web site, or the `abuse` contact in RDAP, the public registry of who holds each address block),
   draft a short notice, have a second person approve it, and track the outcome.

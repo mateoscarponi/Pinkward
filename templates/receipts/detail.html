@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Receipt of a fix · {{ organization.name }}{% endblock %}
+{% block content %}
+<article class="document">
+  <header class="page-head">
+    <div>
+      <p class="eyebrow no-print"><a href="{% url 'receipts:overview' organization.slug %}">Receipts of fixes</a></p>
+      <h1>Receipt of a fixed problem</h1>
+      <p class="sub">What one test found, on one day.</p>
+    </div>
+    {% if said %}<div class="actions no-print"><a class="button" href="{% url 'receipts:download' organization.slug receipt.pk %}">Download the file</a></div>{% endif %}
+  </header>
+
+  {% if standing == "holds" %}
+    <p class="message message-success"><span class="badge badge-ok">{{ standing.label }}</span> We have not seen the problem again since the test. If the receipt is old, test again and make a new one.</p>
+  {% elif standing == "came_back" %}
+    <p class="message message-error"><span class="badge badge-fail">{{ standing.label }}</span> It was open again on {{ receipt.fix.came_back_at|date:"Y-m-d" }}. The file still passes its check, because it is about the day of the test. Tell whoever you gave it to, fix the problem and make a new receipt.</p>
+  {% elif standing == "unknown" %}
+    <p class="message message-warning"><span class="badge badge-neutral">{{ standing.label }}</span> We can no longer tell whether it came back.</p>
+  {% else %}
+    <p class="message message-error"><span class="badge badge-fail">{{ standing.label }}</span> {{ why }}</p>
+  {% endif %}
+
+  {% if said %}
+    {% include "receipts/_said.html" %}
+    <h2>How to check it</h2>
+    <p>This page, or a print of it, proves nothing alone: anyone can write a page like it. Ask for the file that ends in .json and check it at <code>{{ keys_url }}</code>, where the public key and a small program that works without a connection also are. A print has the state of the day it was printed.</p>
+    <p class="help no-print">Use your browser's print dialog to save it as PDF.</p>
+  {% endif %}
+</article>
+{% endblock %}

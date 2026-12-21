@@ -12,7 +12,7 @@ from core.audit import record
 from orgs.access import org_member_required
 from orgs.models import Membership
 
-from . import engine, tasks
+from . import connections, engine, tasks
 from .forms import PolicyForm, SimulationForm
 from .models import Level, Probe, TestingControl, TestRun
 
@@ -98,10 +98,7 @@ def policy(request, scope_id):
         form = PolicyForm(request.POST, instance=current)
         if form.is_valid():
             signed = form.save(commit=False)
-            signed.signed_by = request.user
-            signed.signed_at = timezone.now()
-            signed.level3_approved_by = None  # any change needs a fresh second approval
-            signed.level3_approved_at = None
+            signed.sign(request.user)
             signed.save()
             record(
                 "testing.policy_signed",
@@ -126,6 +123,7 @@ def policy(request, scope_id):
             "can_approve": is_admin
             and current.level == Level.SIMULATION
             and current.is_signed
+            and current.is_sealed
             and current.signed_by_id != request.user.pk
             and not current.level3_approved,
             "simulation_form": SimulationForm() if is_admin and current.level3_approved else None,
@@ -140,14 +138,20 @@ def policy(request, scope_id):
 def approve_level3(request, scope_id):
     scope = get_object_or_404(request.organization.scopes.active(), pk=scope_id)
     current = engine.policy_for(scope)
-    if current.level != Level.SIMULATION or not current.is_signed:
+    if current.level != Level.SIMULATION or not current.is_signed or not current.is_sealed:
         messages.error(request, "There is no signed level 3 request to approve.")
     elif current.signed_by_id == request.user.pk:
         messages.error(request, "A second administrator must approve level 3.")
     else:
-        current.level3_approved_by = request.user
-        current.level3_approved_at = timezone.now()
-        current.save(update_fields=["level3_approved_by", "level3_approved_at", "updated_at"])
+        current.approve_level3(request.user)
+        current.save(
+            update_fields=[
+                "level3_approved_by",
+                "level3_approved_at",
+                "level3_signature",
+                "updated_at",
+            ]
+        )
         record(
             "testing.level3_approved",
             request=request,
@@ -268,7 +272,12 @@ def run_detail(request, run_id):
     return render(
         request,
         "validation/run.html",
-        {"organization": request.organization, "run": run, "probes": run.probes.all()[:500]},
+        {
+            "organization": request.organization,
+            "run": run,
+            "probes": run.probes.all()[:500],
+            "record": connections.check(run) if run.status != TestRun.Status.RUNNING else None,
+        },
     )
 
 

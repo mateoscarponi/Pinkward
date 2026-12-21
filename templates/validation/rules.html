@@ -56,6 +56,7 @@
   <div class="table-wrap"><table>
     <tbody>
       <tr><th scope="row">Signed by</th><td>{% if policy.is_signed %}{{ policy.signed_by }} on {{ policy.signed_at|date:"Y-m-d H:i" }} UTC{% else %}Not signed: tests stay passive{% endif %}</td></tr>
+      {% if policy.is_signed %}<tr><th scope="row">Unchanged since then</th><td>{% if policy.is_broken %}No: they do not match the platform's signature, so no test can run{% elif policy.sealed_later %}Unchanged since {{ policy.sealed_at|date:"Y-m-d" }}, when the platform started to seal the rules. A change made before that day would not show{% else %}Yes: they match the platform's signature{% endif %}</td></tr>{% endif %}
       <tr><th scope="row">Level 3 approval by a second administrator</th><td>{% if policy.level == 3 %}{% if policy.level3_approved %}{{ policy.level3_approved_by }} on {{ policy.level3_approved_at|date:"Y-m-d H:i" }} UTC{% else %}Pending: level 3 is not allowed until approved{% endif %}{% else %}Not requested{% endif %}</td></tr>
     </tbody>
   </table></div>

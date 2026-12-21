@@ -139,6 +139,7 @@ class Command(BaseCommand):
                 from monitoring.training import record_training_history
                 from networks.training import record_training_search
                 from packages.training import record_training_packages
+                from receipts.training import record_training_receipt
                 from validation.training import record_training_sweep
                 from vendors.training import record_training_vendors
 
@@ -172,6 +173,8 @@ class Command(BaseCommand):
                     self.stdout.write(
                         "Tickets and chat: a recorded GitHub repository and Slack channel."
                     )
+                if record_training_receipt(organization, user):
+                    self.stdout.write("Receipts of fixes: one, of a service already closed.")
         else:
             self._water(organization, user)
         if options["history"]:
@@ -299,7 +302,7 @@ class Command(BaseCommand):
                 is_decoy=False,
                 user=user,
             )
-            TestingPolicy.objects.update_or_create(
+            rules, _ = TestingPolicy.objects.update_or_create(
                 scope=office,
                 defaults={
                     "level": Level.NON_INTRUSIVE,
@@ -308,10 +311,10 @@ class Command(BaseCommand):
                     "window_end": WINDOW[1],
                     "contact": "it-lead@example.com",
                     "max_probes_per_minute": TRAINING_PROBES_PER_MINUTE,
-                    "signed_by": user,
-                    "signed_at": now,
                 },
             )
+            rules.sign(user)
+            rules.save()
         self.stdout.write(
             f"Saltmarsh Logistics: {batch.rows_accepted} services, "
             f"{batch.findings_opened} findings, {len(LOGISTICS_NAMES)} discovered names; "

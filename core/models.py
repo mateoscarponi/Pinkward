@@ -65,3 +65,32 @@ class AuditChainHead(models.Model):
 
     def __str__(self) -> str:
         return f"{self.chain} at #{self.sequence}"
+
+
+class SigningKey(models.Model):
+    """An Ed25519 key of the platform (``core.signatures``, ADR 0025). One is in use at a time.
+
+    ``sealed`` is encrypted with the platform's secret. It holds the private key while the key is
+    in use, only the public one after it is replaced, and nothing once it is known to have leaked.
+    It is also what proves that the platform made this row: a row written straight into the
+    database has no valid ``sealed`` and is never trusted.
+    """
+
+    keyid = models.CharField(max_length=64, unique=True, help_text="SHA-256 of the public key.")
+    public_key = models.CharField(max_length=44, help_text="32 bytes in base64.")
+    sealed = models.TextField(blank=True)
+    in_use = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    replaced_at = models.DateTimeField(null=True, blank=True)
+    leaked_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["in_use"], condition=models.Q(in_use=True), name="one_signing_key_in_use"
+            )
+        ]
+
+    def __str__(self) -> str:
+        return f"Signing key {self.keyid[:16]}"

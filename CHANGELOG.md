@@ -6,6 +6,19 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added (receipts of fixes, and rules nobody can change unnoticed)
+
+- Receipts of fixes: a small signed file that says a test found one problem gone, on which day and
+  how, for an insurer, a customer or an auditor (ADR 0025). It hides which system it is unless you
+  choose to show it, and says what it does not prove. Anyone checks it on a public page, or with no
+  connection with one small program. If the problem comes back, its page says not to use it.
+- The rules of engagement now have a real signature, which the egress guard checks before each
+  connection. Rules changed in the database allow nothing until someone signs again. Those signed
+  before the upgrade keep working.
+- The list of connections of each test has a fingerprint in the activity record, and the test's page
+  says if the list was changed.
+- `manage.py signing_key` shows the platform's key, changes it, or marks it as leaked.
+
 ### Added (a second step at sign-in, and single sign-on)
 
 - After the password, a code from an authenticator app, with ten recovery codes for a lost phone
@@ -106,6 +119,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- A retest of a service that uses UDP looked at the same number in TCP, found it closed and could
+  call the problem *verified fixed*. It now says that our tests cannot see it.
 - A retest that got no answer no longer counts as *Verified fixed*. Silence now gives *No
   conclusion*, unless another service of the same address answers in the same run; a check that
   got no usable reply cannot verify a fix either. A finding that comes back, for any reason, loses

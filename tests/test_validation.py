@@ -78,16 +78,17 @@ class _PlainContext:
         return sock
 
 
-def sign(scope, user, level=Level.SAFE_ACTIVE, **extra):
+def sign(scope, user, level=Level.SAFE_ACTIVE, *, approved_by=None, **extra):
     policy = engine.policy_for(scope)
     policy.level = level
     policy.rules_of_engagement = "Weekday tests of our own office network, contact the IT lead."
     policy.contact = "it@example.com"
-    policy.signed_by = user
-    policy.signed_at = timezone.now()
     policy.window_start = policy.window_end = None
     for key, value in extra.items():
         setattr(policy, key, value)
+    policy.sign(user)
+    if approved_by:
+        policy.approve_level3(approved_by)
     policy.save()
     return policy
 
@@ -118,10 +119,10 @@ def test_effective_level_needs_signature_and_second_approval(org_setup, member):
     sign(scope, admin, Level.SIMULATION)
     policy.refresh_from_db()
     assert policy.effective_level() == Level.NON_INTRUSIVE  # level 3 not approved
-    policy.level3_approved_by, policy.level3_approved_at = admin, timezone.now()
+    policy.approve_level3(admin)
     assert policy.effective_level() == Level.NON_INTRUSIVE  # same person cannot approve
     other, _, _ = member(org=org)
-    policy.level3_approved_by = other
+    policy.approve_level3(other)
     assert policy.effective_level() == Level.SIMULATION
     scope.proofs.update(valid_until=timezone.now() - timedelta(days=1))
     scope.refresh_verification()
@@ -350,6 +351,9 @@ def test_retest_of_a_closed_port_and_refusals(org_setup, network):
         first_seen=now,
         last_seen=now,
     )
+    snmp = _service(org, scope, "192.0.2.12", 161, transport="udp")
+    with pytest.raises(engine.ValidationError, match="UDP"):
+        engine.retest(_finding(org, snmp, fingerprint="snmp"), user=admin)
     with pytest.raises(engine.ValidationError, match="network services"):
         engine.retest(_finding(org, named, fingerprint="x"), user=admin)
 
@@ -487,9 +491,9 @@ def test_simulation_needs_level3_and_never_stores_the_password(org_setup, networ
     with pytest.raises(engine.ValidationError, match="second administrator"):
         engine.simulate(scope, user=admin, **kwargs)
     other, _, _ = member(org=org)
-    TestingPolicy.objects.filter(scope=scope).update(
-        level3_approved_by=other, level3_approved_at=timezone.now()
-    )
+    policy = TestingPolicy.objects.get(scope=scope)
+    policy.approve_level3(other)
+    policy.save()
     sockets = []
 
     def service():
@@ -643,9 +647,7 @@ def test_views_enforce_roles_and_tenancy(client, org_setup, member, network):
 def test_simulation_view(client, org_setup, member, network):
     admin, org, scope, _ = org_setup
     other, _, _ = member(org=org)
-    sign(
-        scope, admin, Level.SIMULATION, level3_approved_by=other, level3_approved_at=timezone.now()
-    )
+    sign(scope, admin, Level.SIMULATION, approved_by=other)
     network[0][("192.0.2.10", 80)] = lambda: FakeSocket(http(401))
     client.force_login(admin)
     page = client.get(reverse("validation:policy", args=[org.slug, scope.pk])).content.decode()
@@ -871,8 +873,7 @@ def test_level3_finds_exposed_admin_panels(org_setup, network, member):
         admin,
         Level.SIMULATION,
         max_probes_per_minute=600,
-        level3_approved_by=other,
-        level3_approved_at=timezone.now(),
+        approved_by=other,
     )
     _service(org, scope, "192.0.2.12", 80)
     network[0][("192.0.2.12", 80)] = lambda: FakeSocket(

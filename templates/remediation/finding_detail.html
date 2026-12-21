@@ -29,7 +29,7 @@
           <a class="button secondary" href="{% url 'notices:contacts' organization.slug finding.pk %}">Prepare a notice</a>
         {% endif %}
       {% endif %}
-      {% if finding.asset.kind == "service" and finding.status != "resolved" and not vendor_access.recorded %}
+      {% if finding.asset.kind == "service" and finding.asset.transport == "tcp" and finding.status != "resolved" and not vendor_access.recorded %}
         <form method="post" action="{% url 'validation:retest' organization.slug finding.pk %}" class="inline">
           {% csrf_token %}
           <button type="submit" title="Tests only this service, at the level your rules of engagement allow">Retest this finding</button>
@@ -49,6 +49,7 @@
   <p class="message message-success"><span class="badge badge-ok">Verified fixed</span> by a retest on {{ finding.verified_fixed_at|date:"Y-m-d H:i" }} UTC
     (level {{ finding.verification.level }}, port {{ finding.verification.port }}).{% if finding.verification.witness %}
     The port no longer answers, while {{ finding.verification.witness }}.{% endif %}</p>
+  {% if finding.asset.kind == "service" and can_admin %}<p><a href="{% url 'receipts:new' organization.slug finding.pk %}">Make a receipt of this fix</a>, a signed file for an insurer, a customer or an auditor.</p>{% endif %}
 {% elif finding.verification.result == "inconclusive" %}
   <p class="message message-warning"><span class="badge badge-neutral">No conclusion</span> at the last retest ({{ finding.verification.at|slice:":16" }}): the service gave no clear answer.
     Silence is not proof, because a network problem looks the same as a fix. Retest later, make the firewall refuse the connection instead of dropping it, or import a complete new scan.</p>

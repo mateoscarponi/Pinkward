@@ -9,6 +9,7 @@ from core import views as core_views
 from drills import views as drill_views
 from integrations import views as integration_views
 from metrics import views as metrics_views
+from receipts import views as receipt_views
 
 urlpatterns = [
     path("", core_views.home, name="home"),
@@ -44,6 +45,7 @@ urlpatterns = [
     path("orgs/<slug:org_slug>/testing/", include("validation.urls")),
     path("orgs/<slug:org_slug>/drills/", include("drills.urls")),
     path("orgs/<slug:org_slug>/reports/", include("reports.urls")),
+    path("orgs/<slug:org_slug>/receipts/", include("receipts.urls")),
     path("orgs/<slug:org_slug>/sign-in/", include("accounts.org_urls")),
     path("orgs/<slug:org_slug>/consultants/", include("consulting.urls")),
     path("hooks/drills/<slug:org_slug>", drill_views.webhook, name="drill_webhook"),
@@ -52,6 +54,11 @@ urlpatterns = [
         integration_views.inbound,
         name="integration_hook",
     ),
+    # For anyone who was given a receipt: no sign-in, and no organization's data.
+    path("receipts/check", receipt_views.check, name="receipt_check"),
+    path("receipts/keys", receipt_views.keys, name="receipt_keys"),
+    path("receipts/keys.json", receipt_views.keys_json, name="receipt_keys_json"),
+    path("receipts/check_receipt.py", receipt_views.script, name="receipt_script"),
     path("staff/", include("scopes.staff_urls")),
     # Answers only in local mode (core/local_mode.py); 404 everywhere else.
     path("local/switch", local_mode.switch_user, name="local_switch"),

@@ -697,6 +697,7 @@ def test_the_training_scenario_has_a_week_of_monitoring(make_user):
     } <= found_kinds
     services_findings = org.findings.filter(asset__kind=Asset.Kind.SERVICE)
     swept = {"192.0.2.3", "192.0.2.5"}  # what the check of the office network found (ADR 0011)
+    swept.add("192.0.2.60")  # the closed service that has a receipt (ADR 0025)
     # The landing page's six exposed services are unchanged (the vendor access register's
     # findings sit on two of them, ADR 0018).
     exposed = services_findings.exclude(fingerprint_id__startswith="change:vendor-access-")

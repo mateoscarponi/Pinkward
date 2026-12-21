@@ -68,16 +68,17 @@ def sign_rules(team, *, window=None):
     from validation.models import Level, TestingPolicy
 
     start, end = window or (None, None)
-    return TestingPolicy.objects.create(
+    policy = TestingPolicy(
         scope=team["scope"],
         level=Level.SAFE_ACTIVE,
         rules_of_engagement="Connections only, office hours.",
         contact="it@example.com",
-        signed_by=team["first"],
-        signed_at=timezone.now(),
         window_start=start,
         window_end=end,
     )
+    policy.sign(team["first"])
+    policy.save()
+    return policy
 
 
 def audited(action, org):

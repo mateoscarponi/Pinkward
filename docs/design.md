@@ -423,7 +423,7 @@ the evidence, defaults to TLP:CLEAR and needs the same second administrator befo
 it.
 
 **Schedule and pages.** The weekly monitoring run checks look-alikes after discovery and the
-posture checks; analysts start a check from the *Look-alike domains* page (*What is exposed*),
+posture checks; analysts start a check from the *Look-alike domains* page (*Your name and keys*),
 which lists look-alikes that need attention, are watched, were decided or are gone, and the recent
 checks. Training organizations answer from recordings (`lookalikes/training.py`, `.test` names and
 documentation addresses), loaded with the monitoring history.
@@ -531,7 +531,7 @@ Urgent. They close when the reports of the last 14 days no longer show the probl
 they are when no report arrived in that time. A posture run that reads a DMARC record refreshes
 them through `checks_finished`.
 
-**Pages.** *Mail in your name* (*Safety checks*) lists the domains with their policy, their step,
+**Pages.** *Mail in your name* (*Your name and keys*) lists the domains with their policy, their step,
 their pass rate and what needs attention, then the upload form, the mailbox and the recent
 imports. A domain's page shows the path, the senders by status with their addresses and decisions,
 and the recent reports; a report's page shows its rows. Training organizations get 14 days of

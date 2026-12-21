@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed (the menu)
+
+- The menu has a new group, *Your name and keys*, for what others can misuse: look-alike domains, what
+  AI assistants say, your web pages, mail in your name, package names, keys left in code and leaked
+  passwords. *What is exposed* keeps your networks, services, cloud accounts and vendors.
+
 ### Removed (anything that could cost money)
 
 - The assistant can no longer be connected to a hosted AI model that charges, and the settings for

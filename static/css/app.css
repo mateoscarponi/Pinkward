@@ -247,6 +247,13 @@ form .helptext { margin: -2px 0 6px; }
 form button[type="submit"]:last-child, form > .button:last-child { margin-top: 16px; }
 .inline-form button.link-button[type="submit"]:last-child, .local-switch button[type="submit"]:last-child { margin-top: 0; }
 .form-card button[type="submit"] { margin-top: 18px; }
+form .actions button[type="submit"], form .actions button[type="submit"]:last-child { margin-top: 0; }
+.watched-page { margin: 18px 0; }
+.watched-page h3 { margin: 20px 0 8px; }
+.watched-page fieldset { margin-top: 18px; }
+.watched-page fieldset .actions { margin-top: 14px; }
+.watched-page th[scope="row"] { width: auto; }
+.watched-page td:last-child { min-width: 14rem; }
 .narrow { max-width: 30rem; }
 .form-errors, .errorlist { color: var(--red); font-size: 13px; }
 .errorlist { list-style: none; padding: 0; margin: 4px 0; }

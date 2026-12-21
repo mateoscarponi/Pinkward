@@ -30,7 +30,7 @@
 {% endif %}
 
 {% for row in rows %}
-<section aria-labelledby="page-{{ row.page.pk }}">
+<section class="card watched-page" aria-labelledby="page-{{ row.page.pk }}">
   <h2 id="page-{{ row.page.pk }}">{{ row.page }} {% if row.page.takes_payments %}<span class="badge badge-info">Takes payments</span>{% endif %}</h2>
   {% if row.page.problem %}<p class="message message-warning">Not read on {{ row.page.tried_at|date:"Y-m-d H:i" }} UTC, so today's state is <b>not known</b>. {{ row.page.problem }}</p>{% endif %}
   {% if row.page.read_at %}

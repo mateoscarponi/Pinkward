@@ -5,14 +5,16 @@ from __future__ import annotations
 import logging
 
 from allauth.account.adapter import DefaultAccountAdapter
+from allauth.core import context
 from allauth.mfa.adapter import DefaultMFAAdapter
 from allauth.mfa.models import Authenticator
 from django.conf import settings
 from django.core.exceptions import ValidationError
+from django.urls import reverse
 
 from core.audit import client_ip
 
-from . import crypto, second_step
+from . import crypto, second_step, sso
 
 logger = logging.getLogger(__name__)
 
@@ -24,11 +26,20 @@ class AccountAdapter(DefaultAccountAdapter):
     def get_client_ip(self, request) -> str:
         return client_ip(request) or ""  # proxy headers are never trusted (core.audit)
 
+    def is_reauthentication_required(self, *, app: str, **kwargs) -> bool:
+        if sso.confirmed_recently(context.request):
+            return False
+        return super().is_reauthentication_required(app=app, **kwargs)
+
     def get_reauthentication_methods(self, user) -> list[dict]:
         """Someone with a second step confirms with it: a stolen password must not remove it."""
         methods = super().get_reauthentication_methods(user)
         if user.is_authenticated and second_step.has_second_step(user):
             methods = [method for method in methods if method["id"] != "reauthenticate"]
+        if not methods and sso.confirms(user):
+            description = f"Sign in again with {settings.OIDC_NAME}"
+            url = reverse("sso_confirm")
+            return [{"id": "sso", "description": description, "url": url}]
         # The first one is offered first: a passkey, for whoever has one.
         return sorted(methods, key=lambda method: method["id"] != "mfa_reauthenticate:webauthn")
 

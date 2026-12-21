@@ -16,5 +16,12 @@
     <input type="hidden" name="next" value="{{ next }}">
     <button type="submit" class="button">Sign in</button>
   </form>
+  {% if sso_name %}
+    <form method="post" action="{% url 'sso_start' %}">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <button type="submit" class="button secondary">Sign in with {{ sso_name }}</button>
+    </form>
+  {% endif %}
 </section>
 {% endblock %}

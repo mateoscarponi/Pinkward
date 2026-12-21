@@ -12,6 +12,8 @@ Follows the OWASP SSRF prevention guidance (research R8.4):
 Outside APIs (a model provider, ADR 0013; a cloud provider, ADR 0014; trackers, chat and
 webhooks, ADR 0015) go through the same client, and only to the host names their connector
 registers while it is configured (``register_api``): a connector that is not set up allows nothing.
+One of them, the operator's own sign-in provider (ADR 0023), may live on a private network, and only
+when the operator says so.
 """
 
 from __future__ import annotations
@@ -58,8 +60,29 @@ def is_public_address(address: IPAddress) -> bool:
     return address.is_global and not address.is_multicast
 
 
-def resolve_public_addresses(hostname: str, port: int = 443) -> list[IPAddress]:
-    """Resolve *hostname* and return its addresses, refusing if any is not public."""
+# The networks an office or a container uses inside. Loopback and link-local addresses, where a
+# cloud machine keeps its own credentials, are never among them.
+_OWN_NETWORKS = tuple(
+    ipaddress.ip_network(network)
+    for network in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "fc00::/7")
+)
+# Cloud machines answer for their credentials at this address inside fc00::/7.
+_CLOUD_METADATA = ipaddress.ip_address("fd00:ec2::254")
+
+
+def is_own_network_address(address: IPAddress) -> bool:
+    if isinstance(address, ipaddress.IPv6Address) and address.ipv4_mapped is not None:
+        address = address.ipv4_mapped
+    return address != _CLOUD_METADATA and any(address in network for network in _OWN_NETWORKS)
+
+
+def resolve_public_addresses(
+    hostname: str, port: int = 443, *, own_network: bool = False
+) -> list[IPAddress]:
+    """Resolve *hostname* and return its addresses, refusing if any is not public.
+
+    ``own_network`` also accepts the addresses of a private network.
+    """
     try:
         ipaddress.ip_address(hostname)
     except ValueError:
@@ -73,7 +96,7 @@ def resolve_public_addresses(hostname: str, port: int = 443) -> list[IPAddress]:
     addresses: list[IPAddress] = []
     for info in infos:
         address = ipaddress.ip_address(info[4][0])
-        if not is_public_address(address):
+        if not (is_public_address(address) or (own_network and is_own_network_address(address))):
             raise UnsafeDestinationError(f"{hostname} resolves to a non-public address.")
         if address not in addresses:
             addresses.append(address)
@@ -119,6 +142,7 @@ def https_request(
     headers: dict[str, str] | None = None,
     max_bytes: int = 4096,
     timeout: float = 5.0,
+    own_network: bool = False,
 ) -> FetchResult:
     """``method`` to ``https://<hostname><path>`` with the protections described above.
 
@@ -136,7 +160,7 @@ def https_request(
             raise ValueError("header names and values must be single-line tokens")
         if name.lower() not in _FIXED_HEADERS:
             extra[name] = str(value)
-    address = resolve_public_addresses(hostname)[0]
+    address = resolve_public_addresses(hostname, own_network=own_network)[0]
     pool = urllib3.HTTPSConnectionPool(
         host=str(address),
         port=443,
@@ -187,18 +211,29 @@ def https_request(
 # --- Outside APIs ----------------------------------------------------------------------------
 
 _API_HOSTS: dict[str, Callable[[], Iterable[str]]] = {}
+_OWN_NETWORK_APIS: dict[str, Callable[[], bool]] = {}
 
 
 _LABEL = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?")
 
 
-def register_api(name: str, hosts: Callable[[], Iterable[str]]) -> None:
+def register_api(
+    name: str,
+    hosts: Callable[[], Iterable[str]],
+    *,
+    own_network: Callable[[], bool] | None = None,
+) -> None:
     """Let connector ``name`` reach the host names ``hosts()`` returns, read at every request.
 
     A name that starts with ``*.`` allows exactly one more label in front of the rest, as in a TLS
     certificate: an API that puts a bucket name or an account number in its host names.
+
+    ``own_network()`` says whether those hosts may have private addresses. It must read a setting
+    of the operator, never something a member of an organization can change.
     """
     _API_HOSTS[name] = hosts
+    if own_network is not None:
+        _OWN_NETWORK_APIS[name] = own_network
 
 
 def api_hosts(name: str) -> set[str]:
@@ -230,8 +265,17 @@ def api_request(
     host, path = split_https_url(url)
     if not api_allows(api, host):
         raise UnsafeDestinationError(f"{host} is not an endpoint of a configured connector.")
+    # Said only when it is so: every other connector keeps the plain call.
+    extra = {"own_network": True} if _OWN_NETWORK_APIS.get(api, bool)() else {}
     return https_request(
-        method, host, path, body=body, headers=headers, max_bytes=max_bytes, timeout=timeout
+        method,
+        host,
+        path,
+        body=body,
+        headers=headers,
+        max_bytes=max_bytes,
+        timeout=timeout,
+        **extra,
     )
 
 

@@ -47,7 +47,7 @@ flowchart LR
 | Verified scopes | Define who may see what |
 | Notices and contacts | Could be abused for phishing or harassment |
 | Audit log | Accountability; contains IP addresses (personal data) |
-| Secrets (`DJANGO_SECRET_KEY`, model API key, AWS keys, tracker tokens, chat webhook addresses and integration signing secrets, SMTP and DMARC mailbox credentials, database password) | Platform compromise |
+| Secrets (`DJANGO_SECRET_KEY`, model API key, AWS keys, tracker tokens, chat webhook addresses and integration signing secrets, SMTP and DMARC mailbox credentials, the single sign-on secret, database password) | Platform compromise |
 | Public statistics | Must not re-identify organisations |
 
 ## Adversaries
@@ -107,6 +107,9 @@ flowchart LR
 | Sign-in | **S**poofing with a fake sign-in page | Passkeys only answer the platform's own address, and each answer works once | `tests/test_passkeys.py` |
 | Sign-in | **T**ampering: an intruder removes the second step or turns off the organization's rule | A confirmation from the last five minutes, with the second step itself if there is one; every change audited | `tests/test_second_step.py` |
 | Sign-in | **I**nformation disclosure: codes read from a copy of the database | Keys and recovery codes encrypted with a key that is only in the environment | `tests/test_second_step.py` |
+| Single sign-on (ADR 0023) | **S**poofing: an address nobody verified, a reused address, a token for another person or application, an answer from another browser | Linked by issuer and `sub`; an e-mail links once, only if verified, to one account; one-time state and PKCE; issuer, audience, expiry and person checked | `tests/test_single_sign_on.py` |
+| Single sign-on | **E**levation: whoever runs the provider takes over the platform | Operators' accounts are never opened or linked; the second step is still asked for | `tests/test_single_sign_on.py` |
+| Single sign-on | **E**levation through the platform's requests (SSRF); **I**nformation disclosure of the client secret | netsafe, only the hosts the operator named, no redirects; private addresses only if the operator allows them, never loopback or cloud metadata | `tests/test_single_sign_on.py` |
 | Evidence packs | **T**ampering: a file of a pack is changed after it was handed out | `manifest.json` and `SHA256SUMS` list the SHA-256 of every file; members only; every export audited | `tests/test_audit_chain.py` |
 | Risk acceptance | **E**levation and **R**epudiation: one person hides a finding by accepting its risk, for ever | A second administrator must approve; nobody approves their own request; at most 365 days; the finding reopens with a retest when it ends; every step audited | `tests/test_remediation_lifecycle.py` |
 | Response deadlines | **D**enial of service: missed deadlines trigger a burst of tests | One action per missed deadline; retests only within signed rules and their window, through the egress guard; none for training data | `tests/test_remediation_lifecycle.py` |

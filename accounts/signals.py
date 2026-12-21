@@ -1,5 +1,6 @@
 """Audit receivers for the second step: what was set up, removed, used up or guessed wrong."""
 
+from allauth.account.signals import user_logged_in
 from allauth.mfa.models import Authenticator
 from allauth.mfa.signals import (
     authentication_failed,
@@ -8,11 +9,12 @@ from allauth.mfa.signals import (
     authenticator_reset,
     authenticator_used,
 )
+from allauth.socialaccount.signals import social_account_added
 from django.dispatch import receiver
 
 from core.audit import record
 
-from . import second_step
+from . import second_step, sso
 
 CODES = Authenticator.Type.RECOVERY_CODES
 
@@ -53,3 +55,15 @@ def _on_used(sender, request, user, authenticator, **kwargs):
 def _on_failed(sender, request, user, authenticator, **kwargs):
     # Whoever typed it is not known to be them, so they are the target, not the actor.
     record("auth.second_step_failed", request=request, target=user, type=authenticator.type)
+
+
+@receiver(social_account_added)
+def _on_linked(sender, request, sociallogin, **kwargs):
+    record("auth.sso_linked", request=request, actor=sociallogin.user)
+
+
+@receiver(user_logged_in)
+def _on_signed_in(sender, request, user, **kwargs):
+    if sociallogin := kwargs.get("sociallogin"):
+        record("auth.sso_login", request=request, actor=user)
+        sso.remember_when(request, sociallogin)

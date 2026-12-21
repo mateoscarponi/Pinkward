@@ -50,6 +50,7 @@ INSTALLED_APPS = [
     "allauth",
     "allauth.account",
     "allauth.mfa",
+    "allauth.socialaccount",
     "core",
     "accounts",
     "orgs",
@@ -199,6 +200,30 @@ MFA_ALLOW_UNVERIFIED_EMAIL = True  # nobody signs up, so there is no address to 
 MFA_RECOVERY_CODES_SHOW_ONCE = True
 # Also take the code before and the one after: phones' clocks drift. Each still works only once.
 MFA_TOTP_TOLERANCE = 1
+
+# --- Single sign-on (ADR 0023) -----------------------------------------------------------------
+# Off unless the operator names a provider they already have. It needs all three.
+OIDC_ISSUER = (env_str("OIDC_ISSUER", "") or "").strip()
+OIDC_CLIENT_ID = (env_str("OIDC_CLIENT_ID", "") or "").strip()
+OIDC_CLIENT_SECRET = env_str("OIDC_CLIENT_SECRET", "") or ""
+if any([OIDC_ISSUER, OIDC_CLIENT_ID, OIDC_CLIENT_SECRET]):
+    if not all([OIDC_ISSUER, OIDC_CLIENT_ID, OIDC_CLIENT_SECRET]):
+        raise ImproperlyConfigured(
+            "Single sign-on needs OIDC_ISSUER, OIDC_CLIENT_ID and OIDC_CLIENT_SECRET, or none."
+        )
+    if not OIDC_ISSUER.startswith("https://"):
+        raise ImproperlyConfigured("OIDC_ISSUER must start with https://.")
+OIDC_NAME = env_str("OIDC_NAME", "") or "single sign-on"  # the words on the button
+# Other host names the provider answers from, when they are not the issuer's.
+OIDC_EXTRA_HOSTS = env_list("OIDC_EXTRA_HOSTS")
+# Only for a provider of your own on a private network.
+OIDC_PRIVATE_NETWORK = env_bool("OIDC_PRIVATE_NETWORK", False)
+SOCIALACCOUNT_ADAPTER = "accounts.sso.SingleSignOnAdapter"
+SOCIALACCOUNT_STORE_TOKENS = False
+SOCIALACCOUNT_EMAIL_AUTHENTICATION = False  # accounts/sso.py decides whom an e-mail links
+SOCIALACCOUNT_EMAIL_VERIFICATION = "none"
+if IS_PRODUCTION:
+    ACCOUNT_DEFAULT_HTTP_PROTOCOL = "https"
 
 ADMIN_URL = env_str("DJANGO_ADMIN_URL", "admin/")
 if not ADMIN_URL.endswith("/"):

@@ -50,6 +50,28 @@
 </section>
 {% endif %}
 
+{% if sso_name and not user.is_staff and not user.is_superuser %}
+<section class="card" aria-labelledby="sso-title">
+  <h2 id="sso-title">Sign in with {{ sso_name }} {% if sso_link %}<span class="badge badge-ok">Linked</span>{% else %}<span class="badge badge-neutral">Not linked</span>{% endif %}</h2>
+  {% if sso_link %}
+    <p>You can sign in with it instead of your password. If you have a second step, we still ask for it.</p>
+    {% if user.has_usable_password %}
+      <form method="post" action="{% url 'sso_unlink' %}">
+        {% csrf_token %}
+        <button type="submit" class="secondary">Unlink it</button>
+      </form>
+    {% endif %}
+  {% else %}
+    <p>Link it once, and you can sign in with it instead of your password.</p>
+    <form method="post" action="{% url 'sso_start' %}">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="link">
+      <button type="submit" class="secondary">Link it</button>
+    </form>
+  {% endif %}
+</section>
+{% endif %}
+
 <details class="explain">
   <summary>What if I lose my phone?</summary>
   <p>Type a recovery code instead of the app's code, then set up the new phone here. With no codes left, ask the operator of this platform: they check it is you and remove the second step. Nobody will ever ask you for a code by phone or e-mail: whoever does is trying to get in.</p>

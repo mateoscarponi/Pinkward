@@ -577,6 +577,8 @@ Checked on 2026-12-20 against the publishers' pages.
 | R31.3 | [django-allauth release notes](https://codeberg.org/allauth/django-allauth/src/branch/main/ChangeLog.rst) | django-allauth | 2026-12-17 | V | Fixes from 65.19.4 to 65.23.2 for reused codes, sign-ins mixed in one session, confirmation skipped for accounts without a password, and the text "false" read as a verified e-mail. |
 | R31.4 | [Web Authentication, Level 3](https://www.w3.org/TR/webauthn-3/), introduction | W3C | 2026-08-25 | V | The browser and the key only let the site that made a passkey use it. |
 | R31.5 | [parseCreationOptionsFromJSON](https://developer.mozilla.org/en-US/docs/Web/API/PublicKeyCredential/parseCreationOptionsFromJSON_static) | MDN | opened 2026-12-20 | V | Works in all current browsers since March 2025, and only over HTTPS. |
+| R31.6 | [OpenID Connect Core 1.0](https://openid.net/specs/openid-connect-core-1_0.html), sections 3.1.2.1, 3.1.3.7, 5.1 and 5.7 | OpenID Foundation | 2023-12-15 | V | Only the issuer and `sub` together identify a person; an e-mail address must not. What to check in an ID token, and that TLS can replace its signature when it comes straight from the provider. `max_age` makes the provider say when it last asked the person. |
+| R31.7 | [OpenID Connect in django-allauth](https://docs.allauth.org/en/latest/socialaccount/providers/openid_connect.html) | django-allauth | opened 2026-12-20 | V | The settings of a provider, PKCE among them, which is off unless asked for. |
 
 **Design decisions.**
 - `D31.1` A maintained library checks the codes, and its lowest accepted version holds every published security fix (R31.3).
@@ -585,6 +587,8 @@ Checked on 2026-12-20 against the publishers' pages.
 - `D31.4` An organization that asks for a second step gives days to get ready and then sends people to set it up, so nobody is locked out.
 - `D31.5` No e-mail, text message or security question ever replaces the second step (R31.1).
 - `D31.6` A passkey is offered before a code, because it resists fake pages (R31.1, R31.4), and always after the password.
+- `D31.7` Single sign-on links by issuer and `sub` (R31.6). A verified e-mail address links once, to one existing account that is not an operator's; it creates no accounts.
+- `D31.8` Single sign-on never counts as the second step, and its calls go through the guard for outside connections.
 
 ---
 

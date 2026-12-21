@@ -68,6 +68,36 @@ any page of that organization. Nobody is locked out and other organizations are 
 `manage.py reset_second_step <username>` removes a person's second step, ends their sessions and
 writes it down. There is no other way back in: no security questions, no e-mail, no text message.
 
+### Single sign-on
+
+Off unless the operator sets the address and the credentials of an OpenID Connect provider they
+already have, in the environment. A free one they host themselves works. One provider per platform.
+
+- **It opens accounts, it never creates them.** A person is the issuer and its identifier (`sub`),
+  which the standard says never changes hands (R31.6). An e-mail address can, so it is used once: a
+  first sign-in links the only account with that address, and only if the provider says it verified
+  it (the JSON value `true`). Someone whose provider does not say so signs in with their password
+  and links it under *My sign-in*. An account already linked is never linked again by e-mail.
+- **Never an operator's account.** Staff and superusers use their password and their second step.
+  Otherwise whoever runs the provider would run this platform.
+- **The second step stays.** What the provider asked is not known here, so it does not count as the
+  second step, neither for a person nor for an organization that requires one.
+- **Every call goes through the guard for outside connections**, through the method the library
+  offers for it (`get_requests_session`): HTTPS only, no redirects, and only to the issuer's host
+  and those in `OIDC_EXTRA_HOSTS`. Private addresses are refused unless the operator sets
+  `OIDC_PRIVATE_NETWORK`; this computer and the addresses where cloud machines keep credentials are
+  refused always.
+- **The exchange** uses the code flow with PKCE and a one-time state tied to the browser. The ID
+  token comes straight from the provider over verified TLS, which the standard accepts in place of
+  its signature (R31.6); issuer, audience, expiry and person are checked. The library sends no
+  `nonce`; PKCE and the state cover a stolen or swapped code.
+- **Nothing is kept** but the link and when the person last signed in there: no tokens, no name, no
+  picture.
+- **Going to the provider** is a small page of ours that moves on by itself, so the content security
+  policy still lets no form end on another site.
+- Someone without a password confirms sensitive changes by signing in again at the provider, and it
+  counts only if the provider says when it asked them (`auth_time`).
+
 ### Local mode
 
 Nobody signs in in local mode, so nothing is asked, the pages do not exist and an organization's
@@ -85,4 +115,7 @@ rule has no effect.
   they type the first code.
 - Losing `DJANGO_SECRET_KEY` makes every app and recovery code useless. Nobody gets in with a wrong
   one; the operator puts the old key back or resets each person.
+- Single sign-on needs a provider on port 443 with a certificate that browsers trust. Signing out
+  here does not sign out there, and closing an account there does not close it here: the operator
+  still does it, although nobody can sign in through a closed account at the provider.
 - There is no rule for the whole platform yet, for example for operators only.

@@ -6,6 +6,8 @@ from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_GET
 
+from accounts import sso
+
 from . import ratelimit
 from .audit import client_ip, record
 
@@ -46,6 +48,9 @@ class RateLimitedLoginView(auth_views.LoginView):
             record("auth.login_rate_limited", request=request)
             return render(request, "429.html", status=429)
         return super().post(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(**kwargs) | {"sso_name": sso.name()}
 
     def form_valid(self, form):
         """The password was right. This opens the session, or asks for the second step first."""

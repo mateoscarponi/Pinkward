@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/pinkward-dark.svg">
-  <img src="docs/img/pinkward.svg" width="112" height="112" alt="The Pinkward mark: a winged ward that watches the ground around it">
+  <img src="docs/img/pinkward.svg" width="112" height="112" alt="The Pinkward mark: a winged ward that gives vision">
 </picture>
 
 # Pinkward

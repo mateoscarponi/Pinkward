@@ -192,7 +192,7 @@ function fxCount(el, to, ms, t) {
   });
 })();
 
-/* 2 · Reads the record, sends nothing --------------------------------------------------------------
+/* 2 · Reads the record first -----------------------------------------------------------------------
    A scanner sweeps all 256 addresses: each box it knocks on flashes, then stays wine, and its count
    climbs into the thousands. Pinkward reads public records, outlines the 5 addresses proven yours and
    connects once, to one of them. The caption under its block says where it is. */
@@ -465,7 +465,7 @@ document.addEventListener("animationend", function (e) {
   var r = fxq("#fx-vf");
   if (!r) return;
   var lines = fxqa(".fx-vf-log li", r), stamp = fxq(".fx-vf-stamp", r), say = fxq(".fx-vf-say", r);
-  var DONE = "Verified fixed: retest 42 found the admin page no longer reachable, and kept the proof.";
+  var DONE = "Verified fixed: retest 42 found that the gateway no longer answers from the internet, and kept the proof.";
   var run = fxRun(function () { delete r.dataset.run; lines.forEach(function (l) { l.classList.add("on"); }); });
   function retest() {
     run.stop();

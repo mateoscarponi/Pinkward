@@ -8,7 +8,7 @@ import "../styles/fx.css";
     <div class="container">
       <header class="band-head" data-reveal>
         <h2 id="safe-title">Reading first, asking first</h2>
-        <p class="lead">Every domain and network starts at level 0: Pinkward only reads public records and sends nothing to your systems. Going any further takes an administrator's signature.</p>
+        <p class="lead">Every domain and network starts at level 0: Pinkward reads public records and, once a day, visits the web hosts you have proven are yours, the way a browser would. Testing anything else takes an administrator's signature.</p>
       </header>
 
       <div class="fx-lanes" id="fx-lanes">
@@ -25,7 +25,7 @@ import "../styles/fx.css";
         <div class="fx-lane fx-lane-b">
           <p class="fx-lane-k">Pinkward</p>
           <h3>Reads first, asks first</h3>
-          <p class="fx-lane-d">Reads public records first. It connects only to an address you have proven is yours, inside the rules you signed.</p>
+          <p class="fx-lane-d">Reads public records first. It connects only to what you have proven is yours, and tests ports only inside the rules you signed.</p>
           <div class="fx-grid" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="m"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="m"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="m"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="m"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="m"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
           <p class="fx-lane-cap mono" id="fx-cap-b">1 connection, to 192.0.2.10: proven yours</p>
           <p class="fx-lane-n is-zero"><b>0</b><span>connections to systems that are not yours</span></p>
@@ -40,7 +40,8 @@ import "../styles/fx.css";
           <h3 class="band-h"><span class="band-ico ok"><svg class="i"><use href="#i-check"/></svg></span>It does</h3>
           <ul class="band-list">
             <li><b>Reads public records.</b> Certificate logs, <abbr title="Domain Name System: the internet's address book">DNS</abbr> and registry records: what anyone can already see about you.</li>
-            <li><b>Asks the guard before every connection.</b> Nothing leaves unless the address is proven yours.</li>
+            <li><b>Visits your proven web hosts once a day,</b> on the secure web port only, to read their certificate and public settings.</li>
+            <li><b>Asks the guard before every test connection.</b> No test leaves unless the address is proven yours.</li>
             <li><b>Checks which of your own services answer,</b> once an administrator signs level 1.</li>
             <li><b>Keeps to your hours and pace.</b> One button stops every test at once.</li>
           </ul>
@@ -60,7 +61,7 @@ import "../styles/fx.css";
 
       <div class="fx-eg" id="fx-eg">
         <div class="fx-eg-top">
-          <h3 class="band-h"><span class="band-ico"><svg class="i"><use href="#i-shield"/></svg></span>The guard<span class="band-h-note">three questions before every connection</span></h3>
+          <h3 class="band-h"><span class="band-ico"><svg class="i"><use href="#i-shield"/></svg></span>The guard<span class="band-h-note">three questions before every test connection</span></h3>
           <button type="button" class="fx-eg-stop" aria-pressed="false"><svg class="i fx-eg-i0"><use href="#i-stop"/></svg><svg class="i fx-eg-i1"><use href="#i-play"/></svg><span class="fx-eg-b0">Emergency stop</span><span class="fx-eg-b1">Resume testing</span></button>
         </div>
         <div class="fx-eg-body">
@@ -76,7 +77,7 @@ import "../styles/fx.css";
           </svg>
           <div class="fx-eg-chk">
             <p class="fx-eg-ch"><span class="fx-eg-lab">Connection 3 of 3</span><b class="mono fx-eg-dst">203.0.113.9:443</b></p>
-            <p class="fx-eg-intro">Before every connection the guard asks, in this order:</p>
+            <p class="fx-eg-intro">Before every test connection the guard asks, in this order:</p>
             <ol class="fx-eg-qs">
               <li class="ok"><span class="fx-eg-q">Is testing paused?</span><b><svg class="i fx-eg-yes" aria-hidden="true"><use href="#i-check"/></svg><svg class="i fx-eg-no" aria-hidden="true"><use href="#i-x"/></svg><span>No</span></b></li>
               <li class="bad"><span class="fx-eg-q">Is this address proven yours, at the level you signed?</span><b><svg class="i fx-eg-yes" aria-hidden="true"><use href="#i-check"/></svg><svg class="i fx-eg-no" aria-hidden="true"><use href="#i-x"/></svg><span>No · not yours</span></b></li>
@@ -100,14 +101,14 @@ import "../styles/fx.css";
         </div>
         <div class="fx-lvl" id="fx-lvl">
           <div class="fx-lvl-stairs" role="radiogroup" aria-label="Testing level: choose one to see what it does and needs">
-          <button type="button" class="fx-lvl-st" role="radio" data-l="0" aria-checked="false" tabindex="-1" aria-controls="fx-lvl-0"><span class="fx-lvl-here">Every scope starts here</span><span class="fx-lvl-card"><span class="fx-lvl-n mono">Level 0</span><b>Passive</b><span class="fx-lvl-g">Looks only</span><span class="fx-lvl-need">Proof it's yours</span></span><span class="fx-lvl-step" aria-hidden="true"></span></button>
+          <button type="button" class="fx-lvl-st" role="radio" data-l="0" aria-checked="false" tabindex="-1" aria-controls="fx-lvl-0"><span class="fx-lvl-here">Every scope starts here</span><span class="fx-lvl-card"><span class="fx-lvl-n mono">Level 0</span><b>Passive</b><span class="fx-lvl-g">Reads and visits</span><span class="fx-lvl-need">Proof it's yours</span></span><span class="fx-lvl-step" aria-hidden="true"></span></button>
           <button type="button" class="fx-lvl-st" role="radio" data-l="1" aria-checked="false" tabindex="-1" aria-controls="fx-lvl-1"><span class="fx-lvl-card"><span class="fx-lvl-n mono">Level 1</span><b>Safe active</b><span class="fx-lvl-g">A light check</span><span class="fx-lvl-need">+ signed rules</span></span><span class="fx-lvl-step" aria-hidden="true"></span></button>
           <button type="button" class="fx-lvl-st" role="radio" data-l="2" aria-checked="false" tabindex="-1" aria-controls="fx-lvl-2"><span class="fx-lvl-card"><span class="fx-lvl-n mono">Level 2</span><b>Non-intrusive</b><span class="fx-lvl-g">A closer look</span><span class="fx-lvl-need">+ signed rules</span></span><span class="fx-lvl-step" aria-hidden="true"></span></button>
           <button type="button" class="fx-lvl-st" role="radio" data-l="3" aria-checked="true" tabindex="0" aria-controls="fx-lvl-3"><span class="fx-lvl-card"><span class="fx-lvl-n mono">Level 3</span><b>Simulation</b><span class="fx-lvl-g">A planned rehearsal</span><span class="fx-lvl-need">+ a second administrator</span></span><span class="fx-lvl-step" aria-hidden="true"></span></button>
           </div>
           <p class="fx-lvl-axis mono" aria-hidden="true"><span>less sign-off</span><span>more sign-off</span></p>
           <div class="fx-lvl-det">
-          <div class="fx-lvl-p" id="fx-lvl-0"><h4>Level 0 · Passive</h4><p>Reads public records. Sends nothing to your systems.</p><div class="fx-lvl-cols"><div><p class="fx-lvl-k">What it does</p><ul class="fx-lvl-does"><li>Look-ups in public records: certificate logs, <abbr title="Domain Name System: the internet's address book">DNS</abbr> and the registry</li><li>Checks of the mail and web settings you publish</li><li>Reports you import</li></ul></div><div><p class="fx-lvl-k">What it needs</p><ul class="fx-lvl-needs"><li>Proof the domain or network is yours</li></ul></div></div></div>
+          <div class="fx-lvl-p" id="fx-lvl-0"><h4>Level 0 · Passive</h4><p>Reads public records, and visits your proven web hosts once a day as a browser would. No port tests.</p><div class="fx-lvl-cols"><div><p class="fx-lvl-k">What it does</p><ul class="fx-lvl-does"><li>Look-ups in public records: certificate logs, <abbr title="Domain Name System: the internet's address book">DNS</abbr> and the registry</li><li>Checks of the mail settings you publish in <abbr title="Domain Name System: the internet's address book">DNS</abbr></li><li>Once a day, on the secure web port (443) of each proven web host: a few connection handshakes to read the certificate and the encryption it accepts, and requests for the home page, <span class="mono">security.txt</span> and the mail policy file</li><li>Reports you import</li></ul></div><div><p class="fx-lvl-k">What it needs</p><ul class="fx-lvl-needs"><li>Proof the domain or network is yours</li></ul></div></div></div>
           <div class="fx-lvl-p" id="fx-lvl-1"><h4>Level 1 · Safe active</h4><p>Checks which of your own services answer. One normal web request per site.</p><div class="fx-lvl-cols"><div><p class="fx-lvl-k">What it does</p><ul class="fx-lvl-does"><li>Everything in level 0</li><li>Connects to the usual service ports and notes what answers</li><li>One normal web request per site</li></ul></div><div><p class="fx-lvl-k">What it needs</p><ul class="fx-lvl-needs"><li>Proof it's yours</li><li>Rules signed by an administrator, with hours and pace</li></ul></div></div></div>
           <div class="fx-lvl-p" id="fx-lvl-2"><h4>Level 2 · Non-intrusive</h4><p>Reads versions and settings to confirm a weakness, without changing anything.</p><div class="fx-lvl-cols"><div><p class="fx-lvl-k">What it does</p><ul class="fx-lvl-does"><li>Everything in level 1</li><li>Checks for open databases and files left public</li><li>Reads versions and settings, and changes nothing</li></ul></div><div><p class="fx-lvl-k">What it needs</p><ul class="fx-lvl-needs"><li>Proof it's yours</li><li>Signed rules, hours and pace</li></ul></div></div></div>
           <div class="fx-lvl-p on" id="fx-lvl-3"><h4>Level 3 · Simulation</h4><p>One login attempt with details you supply for your own system, never a list, so no account gets locked.</p><div class="fx-lvl-cols"><div><p class="fx-lvl-k">What it does</p><ul class="fx-lvl-does"><li>Everything in level 2</li><li>One login attempt with your own details, never a list</li></ul></div><div><p class="fx-lvl-k">What it needs</p><ul class="fx-lvl-needs"><li>Signed rules, hours and pace</li><li>A second administrator signs too</li></ul></div></div><p class="fx-lvl-keys"><svg class="i"><use href="#i-key"/></svg><svg class="i"><use href="#i-key"/></svg><span><b>Two keys.</b> A second administrator must approve level 3.</span></p></div>

@@ -768,7 +768,7 @@ Test your own systems with signed rules, at agreed hours, with a stop button.
   - Your verified networks, the level each allows, and a big stop button.
   - `testing > stop` Stop all tests now: Ends every test at once. Nothing is sent until someone resumes.
   - `testing > scopes` Your networks: Each with its signed level and the level allowed right now.
-  - `testing > levels` What each level does: From 0, which sends nothing, to 3, which tries one login.
+  - `testing > levels` What each level does: From 0, which reads and visits your sites, to 3, which tries one login.
 - **Four levels of testing** (compare)
   - Each level adds a little. You sign the highest one you allow.
   - Level 0 · Only look: Nothing is sent. Public records, uploads and settings checks only. When: Needs a verified domain or network.

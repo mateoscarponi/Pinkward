@@ -2566,7 +2566,7 @@
       {
        "mark": "levels",
        "title": "What each level does",
-       "text": "From 0, which sends nothing, to 3, which tries one login."
+       "text": "From 0, which reads and visits your sites, to 3, which tries one login."
       }
      ]
     },

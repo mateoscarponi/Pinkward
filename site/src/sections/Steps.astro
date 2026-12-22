@@ -44,14 +44,14 @@ import "../styles/fx.css";
             <button type="button" class="step-btn" aria-controls="story-visual">
               <span class="step-n">05</span>
               <span class="step-body"><span class="step-t">Fix it on time</span>
-                <span class="step-d">A short plan with a deadline. The team updates the VPN and takes its admin page off the internet.</span></span>
+                <span class="step-d">A short plan with a deadline. The team closes the VPN to the internet until it is updated, and looks for signs of a break-in.</span></span>
             </button>
           </li>
           <li class="step" data-step="5">
             <button type="button" class="step-btn" aria-controls="story-visual">
               <span class="step-n">06</span>
               <span class="step-body"><span class="step-t">Prove it's fixed</span>
-                <span class="step-d">One click checks it again and saves the proof: Verified fixed. A harmless drill then checks that your alarms ring.</span></span>
+                <span class="step-d">One click checks it again from outside and saves the proof: Verified fixed. A harmless drill then checks that your alarms ring.</span></span>
             </button>
           </li>
         </ol>
@@ -135,7 +135,7 @@ import "../styles/fx.css";
             <div class="vig" data-vig="4">
               <div class="vig-bar"><span class="vig-title"><svg class="i"><use href="#i-file"/></svg>Fix plan</span><span class="tag">3 of 4 done</span></div>
               <ol class="plan">
-                <li class="done"><span class="box"><svg class="i"><use href="#i-check"/></svg></span>Take the admin page off the internet</li>
+                <li class="done"><span class="box"><svg class="i"><use href="#i-check"/></svg></span>Close the gateway to the internet until it is updated</li>
                 <li class="done"><span class="box"><svg class="i"><use href="#i-check"/></svg></span>Install the update that fixes the flaw</li>
                 <li class="done"><span class="box"><svg class="i"><use href="#i-check"/></svg></span>Look for signs of a break-in and change the passwords</li>
                 <li><span class="box"></span>Add a phishing-proof second login step, <span class="fx-gl"><button type="button" class="fx-gl-b" aria-expanded="false" aria-controls="gl-mfa" aria-describedby="gl-mfa"><abbr title="Multi-Factor Authentication">MFA</abbr></button><span class="fx-gl-n" id="gl-mfa" role="note">Multi-factor authentication: a second proof at login, such as a code or a security key.</span></span></li>
@@ -148,7 +148,7 @@ import "../styles/fx.css";
               <ol class="term fx-vf-log">
                 <li><span class="t-dim">retest</span> finding 17 · same check, same address</li>
                 <li><span class="t-dim">guard </span> 192.0.2.10:443 <span class="t-ok">allowed</span> <span class="t-dim">yours, level 2</span></li>
-                <li><span class="t-dim">check </span> version fixed · admin page <span class="t-ok">no longer reachable</span></li>
+                <li><span class="t-dim">check </span> port 443 <span class="t-ok">refuses the connection</span> <span class="t-dim">break-in check on record</span></li>
                 <li><span class="t-dim">saved </span> request, answer and time, in the activity record</li>
               </ol>
               <div class="fx-vf-slot"><div class="fx-vf-stamp"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><div><b>Verified fixed</b><span class="mono">retest #42 · 2026-12-17 10:42 <abbr title="Coordinated Universal Time">UTC</abbr></span></div></div></div>

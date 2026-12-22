@@ -2,7 +2,7 @@ Safe tests try your own systems the way an attacker would, without harming them.
 
 Each network shows the level you signed and the level allowed right now.
 
-Four levels: from 0, which sends nothing, to 3, which tries one login.
+Four levels: from 0, which reads and visits your sites, to 3, which tries one login.
 
 The rules of each network say how far, when, how fast, and who to call.
 

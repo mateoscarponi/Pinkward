@@ -258,3 +258,22 @@ def test_every_acronym_is_explained():
         path = DIST / name.lstrip("/")
         path = path / "index.html" if name.endswith("/") else path
         assert not _unexplained(path.read_text(encoding="utf-8")), name
+
+
+def test_the_site_says_what_the_code_does():
+    """Two sentences the site once had and the code never did (posture/checks.py connects to
+    proven web hosts at level 0; no retest reads the version of a VPN)."""
+    text = " ".join(
+        " ".join(path.read_text(encoding="utf-8").split())
+        for path in sorted(SOURCE.rglob("*"))
+        if path.suffix in {".astro", ".js", ".ts"}
+    ).lower()
+    for wrong in (
+        "sends nothing to your systems",
+        "sending nothing to your systems",
+        "the version is fixed",
+        "version fixed",
+    ):
+        assert wrong not in text, wrong
+    safety = (SOURCE / "sections" / "Safety.astro").read_text(encoding="utf-8")
+    assert "visits your proven web hosts once a day" in safety

@@ -6,6 +6,20 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed (what the site and this file said)
+
+- The site said that level 0 "sends nothing to your systems". It does: once a day the posture
+  checks connect to port 443 of each web host you have proven is yours, to read the certificate,
+  the encryption it accepts, the home page, `security.txt` and the mail policy file. The site, its
+  short answers and the tutorial now say so, and say "test connection" where they describe the
+  guard, which the daily checks do not pass through.
+- The site's demo showed a VPN verified as updated. No retest reads a VPN's version. The example
+  now shows what a retest can prove: the gateway no longer answers from the internet, with the
+  check for a break-in on record.
+- This file said that a domain that changed hands stopped being testable "within three days
+  instead of up to 83". The old limit was 90 days, and the three days run from the first daily
+  check that fails (fourteen when no resolver answers). The entry below is corrected.
+
 ### Changed (the project site)
 
 - The landing page is now a site of several pages that presents Pinkward as what it is: an open
@@ -250,7 +264,8 @@ All notable changes to this project are documented here. The format follows
   tells apart sites that answer "yes" to any address.
 - Ownership is proven with several DNS resolvers that must agree, refuses an alias to somebody
   else's zone, says whether your DNS is signed, and is checked again every day: a domain that
-  changed hands stops being testable within three days instead of up to 83.
+  changed hands stops being testable three days after the first daily check that fails (fourteen
+  when no resolver answers at all), instead of up to 90 days.
 - The remediation assistant's checks compare whole commands and addresses with the sources: a
   package the sources never named, or a web address without `https://`, no longer slips through.
 

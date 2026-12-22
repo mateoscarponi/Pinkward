@@ -26,8 +26,8 @@ BEATS = [
         [("point", "main .table-wrap >> nth=0")],
     ),
     Beat(
-        "Four levels: from 0, which sends nothing, to 3, which tries one login.",
-        "Cuatro niveles: desde 0, que no manda nada, hasta 3, que prueba un ingreso.",
+        "Four levels: from 0, which reads and visits your sites, to 3, which tries one login.",
+        "Cuatro niveles: desde 0, que lee y visita tus sitios, hasta 3, que prueba un ingreso.",
         [("click", "details.explain summary"), ("point", "details.explain table")],
         chapter=("Four levels", "Cuatro niveles"),
         hold=5.0,

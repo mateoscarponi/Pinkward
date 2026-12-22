@@ -2,7 +2,7 @@ Las pruebas seguras revisan tus sistemas como lo haría un atacante, sin dañarl
 
 Cada red muestra el nivel que firmaste y el nivel permitido ahora.
 
-Cuatro niveles: desde 0, que no manda nada, hasta 3, que prueba un ingreso.
+Cuatro niveles: desde 0, que lee y visita tus sitios, hasta 3, que prueba un ingreso.
 
 Las reglas de cada red dicen hasta dónde, cuándo, qué tan rápido y a quién llamar.
 

@@ -135,16 +135,82 @@ def test_https_file_proof(domain_scope, monkeypatch):
     proof = verification.start_proof(scope, Method.HTTPS_FILE, requested_by=user)
     requested = {}
 
-    def fake_get(host, path, max_bytes):
-        requested.update(host=host, path=path)
-        return netsafe.FetchResult(200, proof.token.encode() + b"\n", False, "1.1.1.1")
+    def fake_get(host, path, max_bytes, address=None):
+        requested.update(host=host, path=path, address=address)
+        return netsafe.FetchResult(200, proof.token.encode() + b"\n", False, address)
 
     monkeypatch.setattr(netsafe, "https_get", fake_get)
+    seen = Observed(["2001:db8::7", "198.51.100.7"], answered=3, asked=3)
+    monkeypatch.setattr(verification, "observe_addresses", lambda name: seen)
     assert verification.check_proof(proof).ok
     assert requested == {
         "host": "example.org",
         "path": f"/.well-known/exposure-ownership/{proof.challenge_id}",
+        "address": "198.51.100.7",  # one that every resolver gives, IPv4 first
     }
+    proof.refresh_from_db()
+    assert proof.evidence == {
+        "resolvers": 3,
+        "answered": 3,
+        "signed": False,
+        "address": "198.51.100.7",
+    }
+
+
+@pytest.mark.parametrize(
+    ("seen", "message", "reached"),
+    [
+        # Only this computer's resolver would have been asked before: one poisoned answer.
+        (
+            Observed([], answered=1, asked=3, problem="Only 1 of 3 DNS resolvers answered."),
+            "1 of 3",
+            True,
+        ),
+        (Observed([], answered=0, asked=3), "Too few DNS resolvers", False),
+        (Observed([], answered=3, asked=3), "no address in common", True),
+        (
+            Observed(["198.51.100.7"], answered=3, asked=3, alias="sites.hosting.example"),
+            "is an alias of sites.hosting.example",
+            True,
+        ),
+    ],
+)
+def test_the_https_file_is_fetched_only_where_every_resolver_points(
+    domain_scope, monkeypatch, seen, message, reached
+):
+    scope, user = domain_scope
+    proof = verification.start_proof(scope, Method.HTTPS_FILE, requested_by=user)
+
+    def never(*args, **kwargs):
+        raise AssertionError("nothing may be fetched")
+
+    monkeypatch.setattr(netsafe, "https_get", never)
+    monkeypatch.setattr(verification, "observe_addresses", lambda name: seen)
+    result = verification.check_proof(proof)
+    assert not result.ok
+    assert message in result.detail
+    assert result.reached is reached
+    proof.refresh_from_db()
+    assert proof.status == Status.PENDING
+
+
+def test_addresses_are_what_all_the_resolvers_give(monkeypatch, settings):
+    settings.OWNERSHIP_RESOLVERS = ["192.0.2.1", "192.0.2.2", "192.0.2.3"]
+    answers = {
+        "192.0.2.1": ({"198.51.100.7", "198.51.100.8"}, False, ""),
+        "192.0.2.2": ({"198.51.100.7"}, False, ""),
+        "192.0.2.3": ({"203.0.113.66", "198.51.100.7"}, False, ""),
+    }
+    monkeypatch.setattr(resolvers, "_ask_addresses", lambda server, name: answers[server])
+    seen = resolvers.observe_addresses("example.org")
+    assert (seen.records, seen.problem, seen.answered) == (["198.51.100.7"], "", 3)
+    # One resolver was made to point somewhere else: nothing in common, nothing to fetch.
+    answers["192.0.2.3"] = ({"203.0.113.66"}, False, "")
+    assert resolvers.observe_addresses("example.org").records == []
+    answers["192.0.2.2"] = answers["192.0.2.3"] = None
+    seen = resolvers.observe_addresses("example.org")
+    assert seen.answered == 1
+    assert "Only 1 of 3" in seen.problem
 
 
 @pytest.mark.parametrize(
@@ -160,12 +226,13 @@ def test_https_file_failures(domain_scope, monkeypatch, behaviour, message):
     scope, user = domain_scope
     proof = verification.start_proof(scope, Method.HTTPS_FILE, requested_by=user)
 
-    def fake_get(host, path, max_bytes):
+    def fake_get(host, path, max_bytes, address=None):
         if isinstance(behaviour, Exception):
             raise behaviour
         return behaviour
 
     monkeypatch.setattr(netsafe, "https_get", fake_get)
+    monkeypatch.setattr(verification, "observe_addresses", lambda name: Observed(["1.1.1.1"], 3, 3))
     result = verification.check_proof(proof)
     assert not result.ok
     assert message in result.detail

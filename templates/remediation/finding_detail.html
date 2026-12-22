@@ -54,11 +54,14 @@
 {% elif finding.verified_fixed_at %}
   <p class="message message-success"><span class="badge badge-ok">Verified fixed by {{ finding.verified_by }}</span> on {{ finding.verified_fixed_at|date:"Y-m-d H:i" }} UTC
     (level {{ finding.verification.level }}, port {{ finding.verification.port }}).{% if finding.verification.witness %}
-    The port no longer answers, while {{ finding.verification.witness }}.{% endif %}</p>
+    The port no longer answers, while {{ finding.verification.witness }}. That shows the address can be reached, not that the same machine answered.{% endif %}</p>
   {% if finding.asset.kind == "service" and can_admin %}<p><a href="{% url 'receipts:new' organization.slug finding.pk %}">Make a receipt of this fix</a>, a signed file for an insurer, a customer or an auditor.</p>{% endif %}
 {% elif finding.verification.held and finding.is_active %}
   <p class="message message-warning"><span class="badge badge-neutral">Closed from outside, not verified yet</span> at the last retest ({{ finding.verification.at|slice:":16" }}): the service no longer answers (port {{ finding.verification.port }}).
     {{ finding.status_note }}</p>
+{% elif finding.verification.result == "inconclusive" and finding.verification.why == "no-fix-reported" %}
+  <p class="message message-warning"><span class="badge badge-neutral">No conclusion</span> at the last retest ({{ finding.verification.at|slice:":16" }}): the service no longer answers (port {{ finding.verification.port }}), but nobody has reported a fix.
+    A service that is stopped for a while, or too busy to answer, looks the same as one that was fixed. Report it as fixed, saying what was changed, then retest.</p>
 {% elif finding.verification.result == "inconclusive" %}
   <p class="message message-warning"><span class="badge badge-neutral">No conclusion</span> at the last retest ({{ finding.verification.at|slice:":16" }}): the service gave no clear answer.
     Silence is not proof, because a network problem looks the same as a fix. Retest later, make the firewall refuse the connection instead of dropping it, or import a complete new scan.</p>

@@ -14,7 +14,7 @@ Retest this finding vuelve a probar solo ese servicio, dentro de tus reglas firm
 
 4
 00:00:19.422 --> 00:00:27.448
-No respondió: queda Verified fixed. Se guardan la fecha, el nivel y el puerto.
+El puerto está cerrado: queda Verified fixed. Se guardan la fecha, el nivel y el puerto.
 
 5
 00:00:27.448 --> 00:00:32.985

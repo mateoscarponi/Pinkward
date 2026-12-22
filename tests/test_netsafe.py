@@ -125,6 +125,23 @@ def test_https_get_pins_the_checked_address_and_verifies_tls(fake_pool):
     assert fake_pool["closed"]
 
 
+def test_https_get_connects_to_an_address_the_caller_resolved(fake_pool):
+    """An ownership proof resolves the name from several places and chooses the address."""
+    result = netsafe.https_get("example.org", "/x", address="9.9.9.9")
+    assert fake_pool["pool"]["host"] == "9.9.9.9"
+    assert fake_pool["pool"]["assert_hostname"] == "example.org"  # the certificate is still checked
+    assert result.address == "9.9.9.9"
+    for host, address in (
+        ("example.org", "10.0.0.5"),
+        ("example.org", "127.0.0.1"),
+        ("example.org", "not-an-address"),
+        ("9.9.9.9", "9.9.9.9"),
+        ("example.org", "198.51.100.7"),  # a documentation address is not a public one
+    ):
+        with pytest.raises(netsafe.UnsafeDestinationError):
+            netsafe.https_get(host, "/x", address=address)
+
+
 def test_https_get_truncates_large_bodies(fake_pool):
     fake_pool["response"] = FakeResponse(body=b"x" * 5000)
     result = netsafe.https_get("example.org", "/", max_bytes=4096)

@@ -26,13 +26,13 @@ FLAW = {"id": "CVE-2026-1", "own": True, "active": True, "kev": True}
 
 @pytest.fixture
 def gateway(org_setup, network):  # noqa: F811
-    """A FortiGate with a flaw attackers use, whose port is now closed."""
+    """A FortiGate with a flaw attackers use, whose port is now closed, as someone reported."""
     admin, org, scope, _ = org_setup
     sign(scope, admin, max_probes_per_minute=600)
     asset = _service(org, scope, "192.0.2.20", 10443)
     asset.vendor, asset.product = "Fortinet", "FortiGate SSL VPN"
     asset.save()
-    finding = _finding(org, asset, fingerprint="ssl-vpn-gateway")
+    finding = _finding(org, asset, fingerprint="ssl-vpn-gateway", status="mitigated")
     finding.cves, finding.opened_at = [FLAW], timezone.now() - timedelta(days=2)
     finding.save()
     return admin, finding
@@ -64,7 +64,7 @@ def test_a_closed_door_waits_for_somebody_to_look(gateway, client):
 def test_looking_first_lets_the_retest_close_it(gateway, client):
     admin, finding = gateway
     look(client, admin, finding, "clean")
-    assert finding.status == "open"  # nobody has seen the door closed yet
+    assert finding.status == "mitigated"  # nobody has seen the door closed yet
     engine.retest(finding, user=admin)
     finding.refresh_from_db()
     assert finding.status == "resolved"
@@ -90,9 +90,10 @@ def test_a_look_from_before_does_not_cover_a_new_period(gateway, client):
     finding.refresh_from_db()
     finding.mark_reopened(timezone.now())
     finding.save()
+    services.report_fixed(finding, user=admin)
     engine.retest(finding, user=admin)
     finding.refresh_from_db()
-    assert finding.status == "mitigated"
+    assert (finding.status, finding.status_note) == ("mitigated", intrusion.WAITING)
 
 
 def test_a_snapshot_without_it_does_not_skip_the_question(gateway):

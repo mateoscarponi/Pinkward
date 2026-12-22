@@ -130,7 +130,7 @@ identifier with a random challenge ([ADR 0001](adr/0001-owner-verified-access.md
 | Method | Scope type | What the owner does | Why it proves control |
 |--------|-----------|---------------------|-----------------------|
 | DNS TXT | Domain | Publish `exposure-ownership=<token>` at `_exposure-ownership.<domain>` | Only the domain's DNS operator can publish it |
-| HTTPS file | Domain | Serve the token at `https://<domain>/.well-known/exposure-ownership/<challenge-id>` | Only the operator of the HTTPS origin can serve it |
+| HTTPS file | Domain | Serve the token at `https://<domain>/.well-known/exposure-ownership/<challenge-id>` | Only the operator of the HTTPS origin can serve it. The file is fetched from an address that every resolver gives for the domain, and an alias to somebody else's server is refused |
 | Reverse DNS TXT | CIDR | Publish the TXT record at the reverse-DNS name of the network address, for every /24 in the scope | Reverse zones are delegated to the address holder. Classless (RFC 2317) delegations work because resolvers follow the CNAME. |
 | Registry record and reverse DNS | CIDR | Nothing to publish: an administrator presses *Check and add* on a network found by *Find my networks*, or picks the method on the scope page | Every condition at once: the registry names the organization, the block is not a shared provider's, and reverse names of its addresses lead back to the verified domains and nowhere else (reverse zones are run by the block's holder; [ADR 0011](adr/0011-network-discovery.md)) |
 | Attestation | Any | A staff member other than the requester records why the organization controls the scope (for example a CERT mandate or confirmation from the ISP) | Accountable human decision, fully audited |
@@ -594,11 +594,24 @@ one service and, at level 2, repeats the check that confirmed the issue. If the 
 finding becomes *resolved* with `verified_fixed_at` and its evidence; if not, a finding reported as
 fixed goes back to *open*.
 
-Only an answer can verify a fix. A refused connection does; a port that stays silent twice does
-only when another service of the same address, already in the inventory, answers in the same run
-(a firewall that drops the traffic). Otherwise, and when a level 2 check gets no usable reply, the
-result is *no conclusion* and the finding stays as it was: a network problem looks the same as a
-fix. A finding that comes back loses its `verified_fixed_at`. Training data answers from the
+Only an answer can verify a fix, and an answer that the service is gone verifies only a fix that
+somebody reported. From outside, a service that was removed, one stopped for maintenance and one
+too busy to accept connections look the same, so a retest confirms what a person said was done and
+never guesses it:
+
+- A port that refuses the connection verifies the fix when the finding is *Fix reported*. On a
+  finding nobody reported as fixed the result is *no conclusion*, and the page says to report the
+  fix and retest. The retests the platform schedules by itself follow the same rule.
+- A port that stays silent twice counts only when another service of the same address, already in
+  the inventory, answers before and after one more silent try (silent, witness, silent, witness):
+  asked once, a witness could answer just as an outage ends. It also needs the reported fix. The
+  witness shows that the address can be reached, not that the same machine answered, and the page
+  says so. A fix that rests on silence is tested again the next day, not a month later.
+- A service that still answers, whose level 2 check no longer finds the problem, is verified with
+  or without a report: that is an answer about the problem itself.
+
+Otherwise, and when a level 2 check gets no usable reply, the result is *no conclusion* and the
+finding stays as it was: a network problem looks the same as a fix. A finding that comes back loses its `verified_fixed_at`. Training data answers from the
 scenario, so nothing is sent, and the label says so: *Verified fixed (practice)*, "the practice
 scenario's recorded answer, no connection was opened", in the message, the page, the resolution and
 the activity record.

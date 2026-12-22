@@ -19,6 +19,9 @@ from inventory.models import visible
 from .models import Finding, Fix
 
 RECHECK_AFTER = timedelta(days=30)
+# A fix proven by a silent port rests on less than an answer: a service too busy to accept
+# connections is silent too, for a while. It is tested again the next day.
+RECHECK_SILENCE_AFTER = timedelta(days=1)
 TRY_AGAIN = timedelta(days=1)
 GIVE_UP_AFTER = timedelta(days=37)  # a week of tries without a clear answer
 logger = logging.getLogger(__name__)
@@ -37,7 +40,10 @@ def follow(finding: Finding) -> None:
     fix.proven = proven
     if proven and "run" in finding.verification and not finding.organization.is_training:
         # What monitoring or a cloud check proved is looked at again every day by itself.
-        fix.recheck_due_at = finding.resolved_at + RECHECK_AFTER
+        silent = bool(finding.verification.get("witness"))
+        fix.recheck_due_at = finding.resolved_at + (
+            RECHECK_SILENCE_AFTER if silent else RECHECK_AFTER
+        )
     fix.save()
 
 

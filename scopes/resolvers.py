@@ -47,13 +47,18 @@ def _nameservers() -> list[str]:
     return [str(server) for server in dns.resolver.Resolver().nameservers]
 
 
-def _ask(server: str, name: str):
-    """The answer of one resolver, or None when it did not give a usable one."""
+def _resolver(server: str) -> dns.resolver.Resolver:
     resolver = dns.resolver.Resolver(configure=False)
     resolver.nameservers = [server]
     resolver.lifetime = 4.0
     resolver.use_edns(0, dns.flags.DO, 1232)
     resolver.flags = dns.flags.RD | dns.flags.AD
+    return resolver
+
+
+def _ask(server: str, name: str):
+    """The answer of one resolver, or None when it did not give a usable one."""
+    resolver = _resolver(server)
     try:
         answer = resolver.resolve(f"{name}.", "TXT", raise_on_no_answer=False)
     except dns.resolver.NXDOMAIN:
@@ -69,9 +74,43 @@ def _ask(server: str, name: str):
     return records, bool(answer.response.flags & dns.flags.AD), alias
 
 
+def _ask_addresses(server: str, name: str):
+    """The addresses one resolver gives for a host name, or None when it gave no usable answer."""
+    resolver = _resolver(server)
+    found, signed, alias, answered = set(), True, "", False
+    for rdtype in ("A", "AAAA"):
+        try:
+            answer = resolver.resolve(f"{name}.", rdtype, raise_on_no_answer=False)
+        except dns.resolver.NXDOMAIN:
+            answered = True
+            continue
+        except dns.exception.DNSException:
+            continue
+        answered = True
+        found |= {rdata.to_text() for rdata in answer.rrset or []}
+        signed = signed and bool(answer.response.flags & dns.flags.AD)
+        final = answer.canonical_name.to_text().rstrip(".").lower()
+        alias = alias or (final if final != name.rstrip(".").lower() else "")
+    return (found, signed, alias) if answered else None
+
+
+def observe_addresses(name: str) -> Observed:
+    """Where every resolver says a host is. ``records`` holds the addresses all of them give:
+    a fetch from one of those reaches the same server whichever resolver is asked. Different
+    answers are usual here (one name, several servers), so they are no problem by themselves."""
+    seen = _observe(name, _ask_addresses)
+    if seen.problem and seen.answered >= min(QUORUM, seen.asked) and seen.answered:
+        seen.problem = ""
+    return seen
+
+
 def observe_txt(name: str) -> Observed:
+    return _observe(name, _ask)
+
+
+def _observe(name: str, ask) -> Observed:
     servers = list(dict.fromkeys(_nameservers()))
-    answers = [answer for server in servers if (answer := _ask(server, name)) is not None]
+    answers = [answer for server in servers if (answer := ask(server, name)) is not None]
     result = Observed(answered=len(answers), asked=len(servers))
     if len(answers) < min(QUORUM, len(servers)) or not answers:
         result.problem = (

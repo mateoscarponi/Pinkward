@@ -558,7 +558,13 @@ def _sweep_summary(run: TestRun, rows: list[Row]) -> str:
 
 class RetestResult(models.TextChoices):
     """What a retest can conclude. Only FIXED closes a finding, and only on an answer: silence
-    proves nothing, because a broken link between us and the service looks the same."""
+    proves nothing, because a broken link between us and the service looks the same.
+
+    An answer that the service is gone is not enough either. From outside, a service that was
+    removed, one stopped for maintenance and one too busy to accept connections all look alike.
+    So a port that refuses, or stays silent while the address answers elsewhere, verifies a fix
+    only when somebody reported that fix first: the test confirms what a person said was done,
+    it does not guess it (``_look_again``)."""
 
     FIXED = "fixed", "Verified fixed"
     # Gone from outside, and not called fixed: a person still has to look for an intrusion.
@@ -575,12 +581,31 @@ RECORDED_RESOLUTION = (
 MAX_WITNESSES = 3
 
 
-def _witness(guard, asset: Asset) -> str:
-    """Another service of the same address that answers now, or "".
+# Why a retest that saw the service gone still gave no conclusion (``evidence["why"]``).
+NO_FIX_REPORTED = "no-fix-reported"
+
+
+def _answers(guard, ip: str, port: int) -> str:
+    """How ``port`` answers one connection: open, closed, or "" for silence or a refusal by the
+    guard."""
+    try:
+        state, _ = probes.tcp_connect(guard, ip, port)
+    except TestingStopped:
+        raise
+    except EgressDenied:
+        return ""
+    return state if state in (Probe.Outcome.OPEN, Probe.Outcome.CLOSED) else ""
+
+
+def _witness(guard, asset: Asset) -> tuple[int, str] | None:
+    """Another service of the same address that answers now: its port and how it answered.
 
     When a port stays silent, this tells a firewall that drops the traffic (the usual fix) from an
     address we cannot reach at all. Only services already in the inventory are asked, with the
     same single connection, through the same guard.
+
+    It says that the address can be reached. It does not say that the same machine answered: one
+    address can stand in front of several machines.
     """
     others = Asset.objects.filter(
         organization=asset.organization,
@@ -595,15 +620,29 @@ def _witness(guard, asset: Asset) -> str:
         if not _asset_is_protected(other):
             ports.setdefault(other.port, other)
     for port in list(ports)[:MAX_WITNESSES]:
-        try:
-            state, _ = probes.tcp_connect(guard, asset.ip, port)
-        except TestingStopped:
-            raise
-        except EgressDenied:
-            continue
-        if state in (Probe.Outcome.OPEN, Probe.Outcome.CLOSED):
-            return f"port {port} of the same address answered ({state})"
-    return ""
+        if state := _answers(guard, asset.ip, port):
+            return port, state
+    return None
+
+
+def _silent_between_two_answers(guard, asset: Asset, protected: bool) -> tuple[str, str]:
+    """The port has just stayed silent. Returns its state now, and the witness in words ("" when
+    there is none).
+
+    A witness asked once, after the silence, could be answering just as an outage ends. So the
+    order is: the port is silent, the witness answers, the port is asked again, and the same
+    witness answers again. Only a silence with the address reachable before and after it counts.
+    """
+    witness = _witness(guard, asset)
+    if witness is None:
+        return Probe.Outcome.FILTERED, ""
+    port, first = witness
+    state, _ = probes.tcp_connect(guard, asset.ip, asset.port, protected=protected)
+    if state != Probe.Outcome.FILTERED:
+        return state, ""
+    if not _answers(guard, asset.ip, port):
+        return state, ""
+    return state, f"port {port} of the same address answered before and after ({first})"
 
 
 def _recorded_answer(guard, asset: Asset, protected: bool) -> str:
@@ -632,12 +671,18 @@ def _look_again(guard, finding: Finding, evidence: dict) -> RetestResult:
         state, _banner = probes.tcp_connect(guard, asset.ip, asset.port, protected=protected)
         if state != Probe.Outcome.FILTERED:
             break
-    evidence["port"] = state
-    if state == Probe.Outcome.CLOSED:
-        return RetestResult.FIXED
     if state == Probe.Outcome.FILTERED:
-        evidence["witness"] = _witness(guard, asset)
-        return RetestResult.FIXED if evidence["witness"] else RetestResult.INCONCLUSIVE
+        state, evidence["witness"] = _silent_between_two_answers(guard, asset, protected)
+    evidence["port"] = state
+    if state == Probe.Outcome.FILTERED and not evidence["witness"]:
+        return RetestResult.INCONCLUSIVE
+    if state in (Probe.Outcome.CLOSED, Probe.Outcome.FILTERED):
+        # The service is gone from outside. That is what a fix looks like, and also a service
+        # stopped for maintenance or too busy to accept: only a reported fix is confirmed.
+        if finding.status not in (Finding.Status.MITIGATED, Finding.Status.RESOLVED):
+            evidence["why"] = NO_FIX_REPORTED
+            return RetestResult.INCONCLUSIVE
+        return RetestResult.FIXED
 
     checks = probes.CHECKS_BY_FINGERPRINT.get(finding.fingerprint_id, ())
     if not checks or guard.run.level < Level.NON_INTRUSIVE or protected:

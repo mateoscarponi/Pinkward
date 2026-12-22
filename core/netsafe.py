@@ -105,10 +105,35 @@ def resolve_public_addresses(
 
 
 def https_get(
-    hostname: str, path: str, *, max_bytes: int = 4096, timeout: float = 5.0
+    hostname: str,
+    path: str,
+    *,
+    max_bytes: int = 4096,
+    timeout: float = 5.0,
+    address: str | None = None,
 ) -> FetchResult:
     """GET ``https://<hostname><path>`` with the protections described above."""
-    return https_request("GET", hostname, path, max_bytes=max_bytes, timeout=timeout)
+    return https_request(
+        "GET", hostname, path, max_bytes=max_bytes, timeout=timeout, address=address
+    )
+
+
+def _chosen_address(hostname: str, address: str) -> IPAddress:
+    """An address the caller already resolved, from several places: public, and for a host name
+    (an ownership proof must not trust this computer's resolver alone)."""
+    try:
+        ipaddress.ip_address(hostname)
+    except ValueError:
+        pass
+    else:
+        raise UnsafeDestinationError("IP literals are not accepted; use a host name.")
+    try:
+        chosen = ipaddress.ip_address(address)
+    except ValueError:
+        raise UnsafeDestinationError(f"{hostname} was given an address that is not one.") from None
+    if not is_public_address(chosen):
+        raise UnsafeDestinationError(f"{hostname} resolves to a non-public address.")
+    return chosen
 
 
 _HEADER_NAME = re.compile(r"[A-Za-z0-9-]{1,64}")  # use fullmatch: "$" accepts a final newline
@@ -142,11 +167,14 @@ def https_request(
     max_bytes: int = 4096,
     timeout: float = 5.0,
     own_network: bool = False,
+    address: str | None = None,
 ) -> FetchResult:
     """``method`` to ``https://<hostname><path>`` with the protections described above.
 
     ``headers`` are added to the client's own; ``Host``, ``User-Agent`` and ``Accept-Encoding``
     stay the client's. The connection waits at most 10 seconds, the answer ``timeout``.
+    ``address`` connects to an address the caller resolved itself; it must be public, and the
+    certificate must still be the host's.
     """
     # A tracker updates an issue with PATCH or PUT (ADR 0015). Nothing is ever deleted.
     if method not in ("GET", "POST", "PATCH", "PUT"):
@@ -159,7 +187,10 @@ def https_request(
             raise ValueError("header names and values must be single-line tokens")
         if name.lower() not in _FIXED_HEADERS:
             extra[name] = str(value)
-    address = resolve_public_addresses(hostname, own_network=own_network)[0]
+    if address is None:
+        address = resolve_public_addresses(hostname, own_network=own_network)[0]
+    else:
+        address = _chosen_address(hostname, address)
     pool = urllib3.HTTPSConnectionPool(
         host=str(address),
         port=443,

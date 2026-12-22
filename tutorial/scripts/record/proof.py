@@ -1,8 +1,9 @@
 """Video: prove it is fixed (a retest closes a problem only when it proves the fix).
 
-Record it inside the training testing window (``preview_server.py --any-hour``). The retest
-connects to 192.0.2.30, a documentation address that never answers, so the problem is verified fixed.
-It needs a database where nobody retested that problem yet.
+Record it inside the training testing window (``preview_server.py --any-hour``). With practice
+data the retest opens no connection: it replays the scenario's recorded answer (the port of
+192.0.2.30 is closed), and the page says "Verified fixed (practice)". The video in the repository
+was recorded before that label existed. It needs a database where nobody retested that problem yet.
 """
 
 from _shared import ORG, Beat, chain, finding_url, record, remember
@@ -46,8 +47,8 @@ BEATS = [
         hold=3.8,
     ),
     Beat(
-        "No answer: it is Verified fixed. The date, level and port are saved.",
-        "No respondió: queda Verified fixed. Se guardan la fecha, el nivel y el puerto.",
+        "The port is closed: it is Verified fixed. The date, level and port are saved.",
+        "El puerto está cerrado: queda Verified fixed. Se guardan la fecha, el nivel y el puerto.",
         [("click", RETEST), ("point", ".message-success >> nth=1")],
         chapter=("Verified fixed", "Verified fixed"),
         hold=5.0,

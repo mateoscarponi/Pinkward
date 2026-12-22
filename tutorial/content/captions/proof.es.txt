@@ -4,7 +4,7 @@ Su ticket sigue abierto mientras tanto. Un nuevo control decide si el arreglo es
 
 Retest this finding vuelve a probar solo ese servicio, dentro de tus reglas firmadas.
 
-No respondió: queda Verified fixed. Se guardan la fecha, el nivel y el puerto.
+El puerto está cerrado: queda Verified fixed. Se guardan la fecha, el nivel y el puerto.
 
 El problema pasa a Resolved, y su plazo se cierra.
 

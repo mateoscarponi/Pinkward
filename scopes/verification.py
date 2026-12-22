@@ -21,7 +21,7 @@ from core import netsafe, ratelimit
 from core.audit import record
 
 from .models import OwnershipProof, Scope
-from .resolvers import observe_txt
+from .resolvers import QUORUM, observe_addresses, observe_txt
 
 CHALLENGE_LABEL = "_exposure-ownership"
 TXT_PREFIX = "exposure-ownership="
@@ -110,19 +110,60 @@ def _check_dns_txt(proof: OwnershipProof) -> CheckResult:
     )
 
 
+USE_DNS = "Prove this domain with the DNS record instead."
+
+
 def _check_https_file(proof: OwnershipProof) -> CheckResult:
+    """The file is fetched from an address that every resolver gives for the domain.
+
+    Read from this computer's resolver alone, whoever poisons that one resolver could send the
+    fetch to a server of their own and "prove" a domain that is not theirs: the same weakness the
+    DNS record had before several resolvers were asked (``scopes/resolvers.py``).
+    """
     host = proof.scope.value
+    seen = observe_addresses(host)
+    evidence = seen.as_evidence()
+    if seen.answered < min(QUORUM, seen.asked) or not seen.answered:
+        return CheckResult(
+            False,
+            seen.problem or f"Too few DNS resolvers answered for {host}.",
+            reached=seen.answered > 0,
+            evidence=evidence,
+        )
+    if seen.alias and not proof.scope.contains_hostname(seen.alias):
+        # The file would be served by somebody else's server: they would be proving your domain.
+        return CheckResult(
+            False, f"{host} is an alias of {seen.alias[:80]}. {USE_DNS}", evidence=evidence
+        )
+    if not seen.records:
+        return CheckResult(
+            False,
+            f"The DNS resolvers give no address in common for {host}. {USE_DNS}",
+            evidence=evidence,
+        )
+    # IPv4 first: not every server that runs this can reach IPv6.
+    address = sorted(seen.records, key=lambda value: (":" in value, value))[0]
+    evidence = {**evidence, "address": address}
     try:
-        result = netsafe.https_get(host, https_path(proof), max_bytes=4096)
+        result = netsafe.https_get(host, https_path(proof), max_bytes=4096, address=address)
     except netsafe.UnsafeDestinationError:
-        return CheckResult(False, f"{host} resolves to a non-public address.")
+        return CheckResult(False, f"{host} resolves to a non-public address.", evidence=evidence)
     except netsafe.FetchError:
-        return CheckResult(False, f"Could not fetch the challenge file from {host}.", reached=False)
+        return CheckResult(
+            False,
+            f"Could not fetch the challenge file from {host}.",
+            reached=False,
+            evidence=evidence,
+        )
     if result.status != 200:
-        return CheckResult(False, f"The challenge URL returned HTTP {result.status}.")
+        return CheckResult(
+            False, f"The challenge URL returned HTTP {result.status}.", evidence=evidence
+        )
     if result.body.decode("utf-8", errors="replace").strip() == proof.token:
-        return CheckResult(True, f"Challenge file served by {host}.")
-    return CheckResult(False, "The challenge file does not contain the expected token.")
+        return CheckResult(True, f"Challenge file served by {host}.", evidence=evidence)
+    return CheckResult(
+        False, "The challenge file does not contain the expected token.", evidence=evidence
+    )
 
 
 def _check_reverse_dns(proof: OwnershipProof) -> CheckResult:

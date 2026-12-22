@@ -6,6 +6,29 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed (what counts as "Verified fixed")
+
+Only evidence earns the label (ADR 0013). Four rules were looser than that:
+
+- A port that refuses the connection no longer verifies a fix by itself. A service stopped for
+  maintenance, or too busy to accept connections, refuses too. A refusal now confirms a fix that
+  somebody reported; on a finding nobody reported as fixed the retest gives "No conclusion" and
+  says to report the fix first. The retests the platform schedules by itself follow the same rule.
+- The same holds for a port that stays silent while another port of the address answers. And a
+  fix proven by silence is tested again the next day instead of a month later.
+- The witness, the other port that shows the address can be reached, is asked before and after
+  one more silent try. Asked once, after the silence, it could answer just as an outage ends. The
+  page now says what it shows: that the address can be reached, not that the same machine answered.
+- The proof of a domain by a file on its web site was read once, from the address this computer's
+  resolver gave. The file is now fetched from an address that every DNS resolver gives for the
+  domain (three by default, two must answer), and an alias to somebody else's server is refused, as
+  with the DNS record.
+- A service that still answers, whose level 2 check no longer finds the problem, is verified as
+  before.
+
+The site's demo and the tutorial's captions say the same: a retest confirms a reported fix, and the
+practice answer is a closed port, not silence.
+
 ### Fixed (a label that did not match what happened)
 
 - A retest of a gateway whose flaw attackers use, with the door now closed, showed "Verified

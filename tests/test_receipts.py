@@ -43,6 +43,7 @@ def fixed(org_setup, network):  # noqa: F811
         asset=asset,
         fingerprint_id="redis",
         title=f"Redis on {HOST}",
+        status=Finding.Status.MITIGATED,  # someone reported the fix: a retest confirms that
         first_seen=now,
         last_seen=now,
     )
@@ -366,6 +367,7 @@ def test_the_page_says_when_the_problem_came_back(client, fixed):
     client.force_login(fixed.user)
     page = client.get(reverse("receipts:detail", args=[fixed.organization.slug, receipt.pk]))
     assert "Do not use: the problem came back" in page.content.decode()
+    remediation.report_fixed(fixed, user=fixed.user)
     engine.retest(fixed, user=fixed.user)
     # Fixed again: that is another fix, and it needs another receipt.
     assert services.read(Receipt.objects.get())[0] is services.Standing.CAME_BACK

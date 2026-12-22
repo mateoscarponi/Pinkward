@@ -4,7 +4,7 @@ Its ticket stays open meanwhile. A retest decides if the fix is real.
 
 Retest this finding checks that one service again, within your signed rules.
 
-No answer: it is Verified fixed. The date, level and port are saved.
+The port is closed: it is Verified fixed. The date, level and port are saved.
 
 The problem moves to Resolved, and its deadline closes.
 

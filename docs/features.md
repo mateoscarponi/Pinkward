@@ -192,7 +192,7 @@ decision record where there is one; [`design.md`](design.md) describes the archi
   runs out, the finding reopens by itself and a retest is scheduled.
 - **Tests itself safely, and proves the fix.** Graded tests on what you have proven you own:
   open ports, read-only weakness checks and single-attempt login simulations, each behind signed
-  rules of engagement. One click retests a finding and marks it *Verified fixed* with evidence.
+  rules of engagement. One click retests a finding someone reported as fixed, and marks it *Verified fixed* with evidence.
 - **Speaks to management and auditors.** A posture score with its trend, a printable executive
   report, evidence mapped to the Cybersecurity Framework 2.0 of the US National Institute of
   Standards and Technology (NIST CSF 2.0) and to the CIS Controls v8 of the Center for Internet

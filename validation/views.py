@@ -326,6 +326,13 @@ def retest(request, finding_id):
                 "Closed from outside, not verified yet: the retest no longer finds the service. "
                 + finding.status_note,
             )
+        elif finding.verification.get("why") == engine.NO_FIX_REPORTED:
+            messages.warning(
+                request,
+                "No conclusion: the service no longer answers, but nobody has reported a fix, and "
+                "a service that is stopped for a while looks the same. Report it as fixed, "
+                "saying what was changed, then retest.",
+            )
         elif result is engine.RetestResult.INCONCLUSIVE:
             messages.warning(
                 request,

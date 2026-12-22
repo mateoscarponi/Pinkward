@@ -10,6 +10,7 @@ from django.utils import timezone
 from core.models import AuditEvent
 from inventory.models import Asset
 from orgs.models import Membership
+from remediation import services as remediation
 from remediation.models import Finding
 from scopes.models import Scope
 from tests.test_inventory_import import verified_scope
@@ -338,6 +339,7 @@ def test_retest_of_a_closed_port_and_refusals(org_setup, network):
     with pytest.raises(engine.ValidationError):
         engine.retest(finding, user=admin)  # level 0
     sign(scope, admin, max_probes_per_minute=600)
+    remediation.report_fixed(finding, user=admin)
     _, result = engine.retest(finding, user=admin)
     assert result is RetestResult.FIXED
     plc = _service(org, scope, "192.0.2.11", 502, fingerprint_id="modbus-tcp")
@@ -390,7 +392,9 @@ def test_silence_counts_only_while_the_same_address_answers_elsewhere(org_setup,
     admin, org, scope, _ = org_setup
     sign(scope, admin, max_probes_per_minute=600)
     asset = _service(org, scope, "192.0.2.10", 3389)
-    finding = _finding(org, asset, fingerprint="rdp-remote-desktop")
+    finding = _finding(
+        org, asset, fingerprint="rdp-remote-desktop", status=Finding.Status.MITIGATED
+    )
     _service(org, scope, "192.0.2.10", 443)
     _service(org, scope, "192.0.2.11", 443)  # another address proves nothing about this one
     network[0][("192.0.2.10", 3389)] = _silent
@@ -405,6 +409,141 @@ def test_silence_counts_only_while_the_same_address_answers_elsewhere(org_setup,
     finding.refresh_from_db()
     assert result is RetestResult.FIXED
     assert "port 443" in finding.verification["witness"]
+
+
+def test_a_stopped_service_is_not_a_verified_fix(client, org_setup, network):
+    """A service stopped for maintenance refuses connections, exactly like one that was removed.
+    A refusal used to verify a fix by itself. Now it confirms a fix somebody reported."""
+    from remediation import lifecycle
+
+    admin, org, scope, _ = org_setup
+    sign(scope, admin, max_probes_per_minute=600)
+    asset = _service(org, scope, "192.0.2.10", 3389)
+    finding = _finding(org, asset, fingerprint="rdp-remote-desktop")  # open: nobody fixed it
+    _, result = engine.retest(finding, user=admin)  # nothing listens: the connection is refused
+    finding.refresh_from_db()
+    assert result is RetestResult.INCONCLUSIVE
+    assert (finding.status, finding.verified_fixed_at) == (Finding.Status.OPEN, None)
+    assert finding.verification["port"] == "closed"
+    assert finding.verification["why"] == engine.NO_FIX_REPORTED
+
+    client.force_login(admin)
+    page = client.get(reverse("remediation:detail", args=[org.slug, finding.pk])).content.decode()
+    assert "No conclusion</span>" in page
+    assert "nobody has reported a fix" in page
+    assert "Verified fixed" not in page
+
+    # The retest the platform runs by itself, when a deadline passes, does not close it either.
+    Finding.objects.filter(pk=finding.pk).update(retest_due_at=timezone.now())
+    assert lifecycle.run_due_retests()["retested"] == 1
+    finding.refresh_from_db()
+    assert (finding.status, finding.verified_fixed_at) == (Finding.Status.OPEN, None)
+    assert finding.retest_note == "Scheduled retest: no conclusion."
+
+    remediation.report_fixed(finding, user=admin, note="Closed 3389 on the firewall.")
+    _, result = engine.retest(finding, user=admin)
+    finding.refresh_from_db()
+    assert result is RetestResult.FIXED
+    assert finding.verified_fixed_at is not None
+    assert "why" not in finding.verification
+
+
+def test_a_service_too_busy_to_answer_is_not_a_verified_fix(org_setup, network):
+    """A service that stops accepting connections is silent while the next port answers: the
+    rule "silence with a witness" called that a fix. It needs a reported fix too, and a fix that
+    rests on silence is tested again the next day instead of a month later."""
+    from remediation import history
+
+    admin, org, scope, _ = org_setup
+    sign(scope, admin, max_probes_per_minute=600)
+    asset = _service(org, scope, "192.0.2.10", 3389, fingerprint_id="rdp-remote-desktop")
+    finding = _finding(org, asset, fingerprint="rdp-remote-desktop")
+    _service(org, scope, "192.0.2.10", 443)
+    network[0][("192.0.2.10", 3389)] = _silent  # too busy: it accepts nothing
+    network[0][("192.0.2.10", 443)] = lambda: FakeSocket(b"")
+    _, result = engine.retest(finding, user=admin)
+    finding.refresh_from_db()
+    assert result is RetestResult.INCONCLUSIVE
+    assert finding.status == Finding.Status.OPEN
+    assert finding.verification["why"] == engine.NO_FIX_REPORTED
+
+    # Someone reported a fix and the port is silent, with a witness: that still verifies it,
+    # which a busy service could fake for a while. So it is looked at again the next day.
+    remediation.report_fixed(finding, user=admin)
+    _, result = engine.retest(finding, user=admin)
+    finding.refresh_from_db()
+    assert result is RetestResult.FIXED
+    fix = finding.fixes.get()
+    assert fix.recheck_due_at == finding.resolved_at + timedelta(days=1)
+
+    network[0][("192.0.2.10", 3389)] = lambda: FakeSocket(b"")  # it was only busy
+    assert history.run_due_rechecks(now=timezone.now() + timedelta(days=1, minutes=1)) == {
+        "rechecked": 0,
+        "came_back": 1,
+    }
+    finding.refresh_from_db()
+    assert (finding.status, finding.verified_fixed_at) == (Finding.Status.OPEN, None)
+
+
+def test_the_witness_is_asked_before_and_after_the_silent_port(client, org_setup, network):
+    """Asked once, after the silence, a witness could answer just as an outage ends."""
+    admin, org, scope, _ = org_setup
+    sign(scope, admin, max_probes_per_minute=600)
+    asset = _service(org, scope, "192.0.2.10", 3389)
+    finding = _finding(
+        org, asset, fingerprint="rdp-remote-desktop", status=Finding.Status.MITIGATED
+    )
+    _service(org, scope, "192.0.2.10", 443)
+    port, witness = ("192.0.2.10", 3389), ("192.0.2.10", 443)
+
+    def answers_from(number, place):
+        """A service that is silent until it has been asked ``number`` times: the outage ends."""
+
+        def connect():
+            if network[1].count(place) < number:
+                raise TimeoutError
+            return FakeSocket(b"")
+
+        return connect
+
+    # The outage ends after the two silent tries: the port answers when asked again.
+    network[0][port] = answers_from(3, port)
+    network[0][witness] = lambda: FakeSocket(b"")
+    _, result = engine.retest(finding, user=admin)
+    finding.refresh_from_db()
+    assert result is RetestResult.PRESENT
+    assert network[1] == [port, port, witness, port]
+    assert finding.status == Finding.Status.OPEN
+
+    # The witness answers once and then no more: the address was not reachable after the silence.
+    network[1].clear()
+    remediation.report_fixed(finding, user=admin)
+    network[0][port] = _silent
+
+    def once():
+        if network[1].count(witness) > 1:
+            raise TimeoutError
+        return FakeSocket(b"")
+
+    network[0][witness] = once
+    _, result = engine.retest(finding, user=admin)
+    assert result is RetestResult.INCONCLUSIVE
+    assert network[1] == [port, port, witness, port, witness]
+
+    # Silent between two answers of the witness: only that counts.
+    network[1].clear()
+    network[0][witness] = lambda: FakeSocket(b"")
+    _, result = engine.retest(finding, user=admin)
+    finding.refresh_from_db()
+    assert result is RetestResult.FIXED
+    assert network[1] == [port, port, witness, port, witness]
+    assert finding.verification["witness"] == (
+        "port 443 of the same address answered before and after (open)"
+    )
+    client.force_login(admin)
+    page = client.get(reverse("remediation:detail", args=[org.slug, finding.pk])).content.decode()
+    assert "answered before and after (open). That shows the address can be reached" in page
+    assert "not that the same machine answered" in page
 
 
 def test_a_check_without_an_answer_cannot_vouch_for_a_fix(org_setup, network):
@@ -431,6 +570,7 @@ def test_a_problem_that_comes_back_loses_its_proof(org_setup, network):
 
     def fix():
         network[0].pop(("192.0.2.10", 3389), None)
+        remediation.report_fixed(finding, user=admin)
         engine.retest(finding, user=admin)
         finding.refresh_from_db()
         assert finding.verified_fixed_at is not None
@@ -677,6 +817,11 @@ def test_views_enforce_roles_and_tenancy(client, org_setup, member, network):
     asset = _service(org, scope, "192.0.2.10", 3389)
     finding = _finding(org, asset, fingerprint="rdp-remote-desktop")
     client.force_login(analyst)
+    response = client.post(reverse("validation:retest", args=[org.slug, finding.pk]), follow=True)
+    finding.refresh_from_db()
+    assert finding.status == Finding.Status.OPEN  # the port refuses, and nobody reported a fix
+    assert "nobody has reported a fix" in response.content.decode()
+    remediation.report_fixed(finding, user=analyst)
     response = client.post(reverse("validation:retest", args=[org.slug, finding.pk]))
     assert response.status_code == 302
     finding.refresh_from_db()

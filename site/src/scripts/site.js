@@ -207,7 +207,7 @@
       button.disabled = false;
       label.textContent = done ? "Verified fixed" : "Retest this finding";
       result.classList.toggle("is-done", done);
-      $("#dd-before").textContent = "Open";
+      $("#dd-before").textContent = "Fix reported";
       $("#dd-after").textContent = done ? "Verified fixed" : "Retest to find out";
       place();
     }
@@ -293,7 +293,7 @@
       fixed = {};
       rows.forEach(function (r) {
         $(".status", r).classList.remove("is-fixed");
-        $(".d-s", r).textContent = "Open";
+        $(".d-s", r).textContent = "Fix reported";
       });
       setScore(score());
       reset.hidden = true;

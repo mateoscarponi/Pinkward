@@ -310,8 +310,22 @@ def retest(request, finding_id):
     except ValidationError as exc:
         messages.error(request, " ".join(exc.messages))
     else:
-        if result is engine.RetestResult.FIXED:
+        finding.refresh_from_db()
+        if result is engine.RetestResult.FIXED and finding.verification.get("recorded"):
+            messages.success(
+                request,
+                "Verified fixed (practice): the scenario's recorded answer says the port is "
+                "closed. No connection was opened. With a real organization, this is where the "
+                "retest connects to the service.",
+            )
+        elif result is engine.RetestResult.FIXED:
             messages.success(request, "Verified fixed: the retest no longer finds the issue.")
+        elif result is engine.RetestResult.HELD:
+            messages.warning(
+                request,
+                "Closed from outside, not verified yet: the retest no longer finds the service. "
+                + finding.status_note,
+            )
         elif result is engine.RetestResult.INCONCLUSIVE:
             messages.warning(
                 request,

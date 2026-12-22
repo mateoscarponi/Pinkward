@@ -599,7 +599,18 @@ only when another service of the same address, already in the inventory, answers
 (a firewall that drops the traffic). Otherwise, and when a level 2 check gets no usable reply, the
 result is *no conclusion* and the finding stays as it was: a network problem looks the same as a
 fix. A finding that comes back loses its `verified_fixed_at`. Training data answers from the
-scenario, so nothing is sent.
+scenario, so nothing is sent, and the label says so: *Verified fixed (practice)*, "the practice
+scenario's recorded answer, no connection was opened", in the message, the page, the resolution and
+the activity record.
+
+A retest has four answers. *Verified fixed*, *Still present* and *No conclusion* are above. The
+fourth is *Closed from outside, not verified yet*: the service is gone, but its flaw is one
+attackers use, so the finding waits for a person to look for an intrusion (`remediation/intrusion.py`).
+The message, the page and the activity record all use those words.
+
+Three checks can earn *Verified fixed*: a retest, a check of a connected cloud account and the
+daily posture checks. `Finding.verified_by` names the one behind a finding, and the label on the
+finding's page, the list of tickets and the comment on a ticket carry it.
 
 ## Detection drills (`drills`)
 
@@ -1069,7 +1080,10 @@ version, host name, and a note when the service answers on an unusual port); wha
 surface changes; each step of the finding's plan, with the change's values filled in; the
 priority with its rule, the points of each input, and the KEV and EPSS facts with CISA's required
 action; and each exposure chain that matched. Banners, notes typed by people and other findings are
-never sources.
+never sources. The product and the version are what the service says of itself (for a web service
+the tests do not recognize, the product is the page's title), so they stand between « and » as text
+from outside: the model is told it is data, the checks never let it vouch for a command or an
+address, and it is left out when it reads like one.
 
 **Providers** (`assistant/providers.py`). *Built-in*, the default, writes the draft with fixed
 rules and no model: it names the detected product and version, puts a weakness attackers already

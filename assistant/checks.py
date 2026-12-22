@@ -12,6 +12,10 @@ draft for every entry of the knowledge base.
    word, and whole, in a source.
 5. ``facts``: every weakness identifier (CVE) and every web address, with or without https://,
    appears in a source.
+
+Text from outside never vouches for anything. What a service says of itself (a product name can
+be the title of a web page) stands in a source between « and »: checks 4 and 5 read the sources
+without it, so a command or an address copied from a page's title fails like an invented one.
 """
 
 from __future__ import annotations
@@ -56,6 +60,23 @@ HOST = re.compile(
     r"(?:/[^\s)\]>\"'`]*)?",
     re.IGNORECASE,
 )
+
+
+# What whoever runs the tested service wrote, as ``assistant.context`` marks it in a source.
+OUTSIDE = re.compile(r"«[^»]*»")
+
+
+def reads_like_an_order(text: str) -> bool:
+    """Whether ``text`` holds anything the checks would need a source for: a command, a path, a
+    flag, a weakness identifier or a web address. Such text from outside is left out of the
+    sources altogether."""
+    return bool(command_like(text) or CVE.search(text) or URL.search(text) or HOST.search(text))
+
+
+def _vouching(sources: list[dict]) -> str:
+    """The text of the sources that may vouch for a command or a fact: all of it but what came
+    from outside."""
+    return " ".join(OUTSIDE.sub(" ", source.get("text", "")) for source in sources)
 
 
 @dataclass(frozen=True)
@@ -207,7 +228,7 @@ def _known_command(snippet: str, haystack: str) -> bool:
 
 
 def _commands(clean: dict, sources: list[dict]) -> Check:
-    haystack = _normal(" ".join(source.get("text", "") for source in sources))
+    haystack = _normal(_vouching(sources))
     invented = []
     for _, item in _items(clean):
         for snippet in command_like(item["text"]):
@@ -219,7 +240,7 @@ def _commands(clean: dict, sources: list[dict]) -> Check:
 
 def _facts(clean: dict, sources: list[dict], references) -> Check:
     haystack = _normal(
-        " ".join(source.get("text", "") for source in sources)
+        _vouching(sources)
         + " "
         + " ".join(reference.get("url", "") for reference in references or ())
     )

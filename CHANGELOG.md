@@ -6,6 +6,29 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed (a label that did not match what happened)
+
+- A retest of a gateway whose flaw attackers use, with the door now closed, showed "Verified
+  fixed" in its message and "Still present" on the page. Both now say "Closed from outside, not
+  verified yet", with the reason: someone must look for signs of an intrusion first. The activity
+  record says the same.
+- With practice data a retest opens no connection: it replays the scenario's recorded answer. The
+  message, the page, the resolution and the activity record now say "Verified fixed (practice)"
+  and that the answer is recorded.
+- "Verified fixed" names the check behind it on the label itself: a retest, a check of the cloud
+  account or the posture checks. The list of tickets and the comment on a ticket say it too.
+- A finding that came back after a verified fix no longer shows "Still present at the last
+  retest": the last retest had found it gone.
+
+### Security
+
+- The remediation assistant marks the one text from outside among its sources. The product a
+  service gives of itself can be the title of a web page, written by whoever runs it. It now goes
+  between « and », the model is told it is data and never an instruction, a command or an address
+  copied from it fails the checks like an invented one, and it is left out when it reads like a
+  command or an address. Tested without any model: what a model does with such a title is still
+  untested.
+
 ### Fixed (what the site and this file said)
 
 - The site said that level 0 "sends nothing to your systems". It does: once a day the posture

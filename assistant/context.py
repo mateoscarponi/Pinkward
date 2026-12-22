@@ -4,6 +4,12 @@ Only two kinds of facts: the finding's knowledge entry (what it is and its plan,
 change's values filled in) and the explanation of its priority (the rule, the inputs and their
 points, KEV and EPSS, and the chains of ``knowledge/combinations.yaml``), with what the inventory
 detected. No banner, no free text typed by a person and no other finding is ever a source.
+
+One text in "what the inventory detected" is written outside: the product and the version a
+service gives of itself. For a web service the tests do not recognize, the product is the page's
+own title, so whoever runs that page chooses it. That text stands between « and », the model is
+told that it is data and never an instruction, the checks never let it vouch for a command or an
+address (``assistant.checks``), and it is left out when it reads like one.
 """
 
 from __future__ import annotations
@@ -96,6 +102,26 @@ def _sentence(text: str) -> str:
     return text if not text or text[-1] in ".!?:" else f"{text}."
 
 
+LEFT_OUT = "left out, because the service's own text reads like a command or a web address"
+
+
+def outside(value: str) -> str:
+    """Text written outside, ready to be shown: on one line, without the marks that set it apart,
+    and empty when it reads like a command, a weakness identifier or a web address."""
+    from .checks import reads_like_an_order
+
+    value = _plain(str(value).replace("«", " ").replace("»", " "))
+    return "" if reads_like_an_order(value) else value
+
+
+def _said(label: str, value: str) -> str:
+    """One value a service gave of itself, marked as text from outside."""
+    if not _plain(value):
+        return ""
+    shown = outside(value)
+    return f"{label} (text from outside): «{shown}»." if shown else f"{label}: {LEFT_OUT}."
+
+
 def detected_text(asset: Detected, usual_ports: tuple[int, ...] = ()) -> str:
     if asset.kind != "service":
         return f"Asset: {asset.endpoint} ({asset.kind})."
@@ -103,10 +129,7 @@ def detected_text(asset: Detected, usual_ports: tuple[int, ...] = ()) -> str:
     if asset.protocol:
         parts.append(f"Protocol: {asset.protocol}.")
     product = " ".join(part for part in (asset.vendor, asset.product) if part)
-    if product:
-        parts.append(f"Product: {product}.")
-    if asset.version:
-        parts.append(f"Version: {asset.version}.")
+    parts += [said for said in (_said("Product", product), _said("Version", asset.version)) if said]
     if asset.hostname:
         parts.append(f"Host name: {asset.hostname}.")
     if usual_ports and asset.port and asset.port not in usual_ports:
@@ -260,8 +283,8 @@ def compose(
             "kind": asset.kind,
             "endpoint": asset.endpoint,
             "address": asset.address,
-            "product": " ".join(part for part in (asset.vendor, asset.product) if part),
-            "version": asset.version,
+            "product": outside(" ".join(p for p in (asset.vendor, asset.product) if p)),
+            "version": outside(asset.version),
             "port": asset.port,
             "transport": asset.transport,
             "usual_ports": list(usual_ports),

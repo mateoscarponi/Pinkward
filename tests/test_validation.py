@@ -475,6 +475,45 @@ def test_training_retests_answer_from_the_scenario(org_setup, network):
     assert Probe.objects.get().detail == "recorded training answer"
 
 
+def test_a_practice_retest_says_that_its_answer_is_recorded(client, org_setup, network):
+    """Practice data: no connection is opened, and the label, the message, the resolution and
+    the activity record all say so."""
+    admin, org, scope, _ = org_setup
+    sign(scope, admin, max_probes_per_minute=600)
+    type(org).objects.filter(pk=org.pk).update(is_training=True)
+    finding = _finding(org, _service(org, scope, "192.0.2.10", 3389), fingerprint="rdp")
+    client.force_login(admin)
+    response = client.post(reverse("validation:retest", args=[org.slug, finding.pk]), follow=True)
+    body = response.content.decode()
+    finding.refresh_from_db()
+    assert network[1] == []  # nothing left the machine
+    assert finding.status == Finding.Status.RESOLVED
+    assert finding.resolution == engine.RECORDED_RESOLUTION
+    assert finding.verified_by == "the practice scenario's recorded answer"
+    assert "Verified fixed (practice): the scenario&#x27;s recorded answer" in body  # the message
+    assert "Verified fixed (practice)</span> by the practice scenario" in body  # the page
+    assert "No connection was opened" in body
+    assert "Verified fixed by a retest" not in body
+    assert "Verified fixed: the retest no longer finds the issue" not in body
+    event = AuditEvent.objects.get(action="finding.retested")
+    assert event.details["recorded"] is True
+
+
+def test_the_label_says_which_check_verified_the_fix():
+    now = timezone.now()
+    assert Finding().verified_by == ""
+    assert Finding(verified_fixed_at=now, verification={"run": 1}).verified_by == "a retest"
+    assert (
+        Finding(verified_fixed_at=now, verification={"source": "cloud"}).verified_by
+        == "a check of the cloud account"
+    )
+    assert (
+        Finding(verified_fixed_at=now, verification={"source": "monitoring"}).verified_by
+        == "the posture checks"
+    )
+    assert "recorded" in Finding(verified_fixed_at=now, verification={"recorded": True}).verified_by
+
+
 # --- Simulation -------------------------------------------------------------------------------
 
 

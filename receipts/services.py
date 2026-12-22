@@ -105,7 +105,10 @@ def proof_for(finding: Finding) -> Proof:
     if finding.asset.transport != "tcp":
         raise ValidationError("Our tests only see TCP services, so this one cannot have a receipt.")
     event = _last_word(finding)
-    if event is None or event.details.get("result") != f"{RetestResult.FIXED.label}.":
+    # A retest that was held for a person's look saw the problem gone too: the finding is only
+    # here, verified, because that person then wrote that nobody got in.
+    gone = {f"{RetestResult.FIXED.label}.", f"{RetestResult.HELD.label}."}
+    if event is None or event.details.get("result") not in gone:
         raise ValidationError(
             f"No test of this platform is in the activity record for this fix. {TEST_AGAIN}"
         )

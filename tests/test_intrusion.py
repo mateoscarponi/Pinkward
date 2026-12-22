@@ -167,3 +167,46 @@ def test_a_broken_playbook_is_refused(tmp_path, old, new):
     path.write_text(text.replace(old, new, 1), encoding="utf-8")
     with pytest.raises(SchemaError):
         playbooks.load(path)
+
+
+def test_a_held_retest_says_the_same_in_the_message_the_page_and_the_record(gateway, client):
+    """The door is closed and nobody has looked for an intrusion yet: the message used to say
+    "Verified fixed" while the page said "Still present"."""
+    admin, finding = gateway
+    org = finding.organization
+    client.force_login(admin)
+    response = client.post(reverse("validation:retest", args=[org.slug, finding.pk]), follow=True)
+    body = response.content.decode()
+    finding.refresh_from_db()
+    assert (finding.status, finding.verified_fixed_at) == ("mitigated", None)
+    assert finding.verification["held"] is True
+    assert body.count("Closed from outside, not verified yet") == 2  # the message and the page
+    assert "Verified fixed" not in body
+    assert "Still present" not in body
+    assert body.count(intrusion.WAITING) == 2
+    event = AuditEvent.objects.filter(action="finding.retested").order_by("-sequence").first()
+    assert event.details["result"] == "Closed from outside, not verified yet."
+
+    look(client, admin, finding, "clean")
+    assert finding.status == "resolved"
+    page = client.get(reverse("remediation:detail", args=[org.slug, finding.pk])).content.decode()
+    assert "Verified fixed by a retest</span>" in page
+    assert "Closed from outside" not in page
+    # The retest that was held is still the test behind the fix: a receipt can name it.
+    from receipts.services import proof_for
+
+    assert proof_for(finding).how == "The port refused the connection."
+
+
+def test_a_fix_that_came_back_is_not_called_still_present_at_the_last_retest(gateway, client):
+    admin, finding = gateway
+    look(client, admin, finding, "clean")
+    engine.retest(finding, user=admin)
+    finding.refresh_from_db()
+    assert finding.verified_fixed_at
+    finding.mark_reopened(timezone.now())  # a later scan saw it again
+    finding.save()
+    page = client.get(
+        reverse("remediation:detail", args=[finding.organization.slug, finding.pk])
+    ).content.decode()
+    assert "at the last retest" not in page  # the last retest said it was gone

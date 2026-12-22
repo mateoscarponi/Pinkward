@@ -542,7 +542,7 @@ def test_github_issues_follow_their_findings(org, env, tracker):
     sync.run()
     assert tracker.issues[1]["state"] == "closed"
     assert tracker.issues[1]["state_reason"] == "completed"
-    assert tracker.issues[1]["comments"][-1].startswith("Verified fixed: Verified fixed by retest")
+    assert tracker.issues[1]["comments"][-1].startswith("Verified fixed by retest, on ")
     link.refresh_from_db()
     assert (link.state, link.closed_by) == (TicketLink.State.CLOSED, TicketLink.ClosedBy.PLATFORM)
 

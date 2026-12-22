@@ -86,7 +86,7 @@
               {% elif link.closed_by == "platform" %}<span class="badge badge-ok">Closed by the platform</span>
               {% elif link.closed_by == "done" %}<span class="badge badge-ok">Closed as done there</span>{% if link.waits_for_retest %}<br><span class="muted">Waits for a retest</span>{% endif %}
               {% else %}<span class="badge badge-neutral">Closed without a fix there</span><br><span class="muted">The finding stays open</span>{% endif %}</td>
-            <td class="small">{{ link.finding.get_status_display }}{% if link.finding.verified_fixed_at and link.finding.status == "resolved" %}<br><span class="muted">verified {{ link.finding.verified_fixed_at|date:"Y-m-d" }}</span>{% endif %}</td>
+            <td class="small">{{ link.finding.get_status_display }}{% if link.finding.verified_fixed_at and link.finding.status == "resolved" %}<br><span class="muted">verified by {{ link.finding.verified_by }}, {{ link.finding.verified_fixed_at|date:"Y-m-d" }}</span>{% endif %}</td>
           </tr>
         {% endfor %}
       </tbody>

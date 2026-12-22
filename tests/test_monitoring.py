@@ -442,7 +442,7 @@ def test_a_check_that_got_worse_opens_a_finding_and_closes_when_it_passes(org, c
     assert finding.resolution == "The check passes again."
     assert finding.verified_fixed_at is not None
     page = client.get(reverse("remediation:detail", args=[org.slug, finding.pk])).content.decode()
-    assert "Verified fixed</span> by the posture checks" in page
+    assert "Verified fixed by the posture checks</span> on " in page
     # It got worse again: the same finding reopens.
     check(org, now + timedelta(hours=2), {(SEED, "dmarc"): monitoring})
     finding.refresh_from_db()

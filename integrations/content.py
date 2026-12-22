@@ -87,9 +87,14 @@ def note(link, reason: str) -> str:
     noun = link.integration.ticket_noun
     when = _when(finding.verified_fixed_at or finding.resolved_at)
     if reason == "verified":
-        how = finding.resolution or "Verified fixed by a check"
         closing = f" The platform closed this {noun}." if link.state == "open" else ""
-        return f"Verified fixed: {how.rstrip('.')}, on {when}.{closing}"
+        how = (finding.resolution or "").rstrip(".")
+        if not how.startswith("Verified fixed"):
+            # The reason alone does not say which check saw it: a retest, the cloud account or
+            # the posture checks.
+            by = f"Verified fixed by {finding.verified_by or 'a check'}"
+            how = f"{by}: {how}" if how else by
+        return f"{how}, on {when}.{closing}"
     if reason == "accepted":
         from remediation.lifecycle import current_acceptance
 

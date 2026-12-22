@@ -561,11 +561,17 @@ class RetestResult(models.TextChoices):
     proves nothing, because a broken link between us and the service looks the same."""
 
     FIXED = "fixed", "Verified fixed"
+    # Gone from outside, and not called fixed: a person still has to look for an intrusion.
+    HELD = "held", "Closed from outside, not verified yet"
     PRESENT = "present", "Still present"
     INCONCLUSIVE = "inconclusive", "No conclusion"
 
 
 RETEST_TRIES = 2  # one lost packet must not decide anything
+# Practice data: the label and the record say that no connection was opened.
+RECORDED_RESOLUTION = (
+    "Verified fixed in practice: the scenario's recorded answer, no connection was opened"
+)
 MAX_WITNESSES = 3
 
 
@@ -678,14 +684,19 @@ def retest(
     evidence["result"] = result.value
     if result is RetestResult.FIXED:
         if finding.status != Finding.Status.RESOLVED and intrusion.holds(finding):
-            finding.verification = evidence  # gone from outside; a person still has to look
+            # Gone from outside; a person still has to look. The answer says so too: the
+            # message, the page and the activity record must not call this "Verified fixed".
+            finding.verification = {**evidence, "held": True}
+            result = RetestResult.HELD
         elif finding.status == Finding.Status.RESOLVED and finding.verified_fixed_at:
             # Proven before: the date of the fix stays, and this is one more proof of it.
             finding.verification = {**finding.verification, "checked_again": evidence["at"]}
         else:
             finding.verification = evidence
             finding.resolved_at = finding.verified_fixed_at = now
-            finding.resolution = "Verified fixed by retest"
+            finding.resolution = (
+                RECORDED_RESOLUTION if evidence.get("recorded") else "Verified fixed by retest"
+            )
             finding.status = Finding.Status.RESOLVED
     elif result is RetestResult.PRESENT:
         finding.verification = evidence
@@ -712,6 +723,7 @@ def retest(
         result=summary,
         run=run.pk,
         problem=finding.fingerprint_id,
+        **({"recorded": True} if evidence.get("recorded") else {}),
     )
     _finish(run, TestRun.Status.COMPLETED, summary)
     return run, result

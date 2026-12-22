@@ -1128,7 +1128,10 @@ network looks inside the ones you proved for services nobody listed.
 - **What it does:** connects to that one service at the allowed level and repeats the check that
   confirmed the issue; if it is gone: "Verified fixed: the retest no longer finds the issue." and the
   banner "Verified fixed by a retest on … (level N, port …)"; if not: "Still present", and a fix
-  reported but not confirmed goes back to open.
+  reported but not confirmed goes back to open. With practice data no connection is opened, and
+  both say "Verified fixed (practice)" and that the answer is the scenario's recorded one. For a
+  flaw attackers use, a closed door gives "Closed from outside, not verified yet" until a person
+  writes that they looked for an intrusion.
 - **Why it matters:** "fixed" stops being a promise and becomes evidence.
 
 ## 20. Alarm drills (DR)

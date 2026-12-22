@@ -101,6 +101,8 @@ class Finding(models.Model):
         self.resolved_at = None
         self.resolution = ""
         self.verified_fixed_at = None
+        # A retest that saw the door closed and waited for a person spoke of the last period.
+        self.verification = {k: v for k, v in (self.verification or {}).items() if k != "held"}
         self.reopened_count += 1
         self.opened_at = when  # a fresh deadline from now on
         self.overdue_since = None
@@ -108,6 +110,23 @@ class Finding(models.Model):
     @property
     def is_active(self) -> bool:
         return self.status in self.ACTIVE_STATUSES
+
+    @property
+    def verified_by(self) -> str:
+        """Which check stands behind "Verified fixed", in a few words; "" when none does.
+
+        Three things can earn the label: a retest, a check of a connected cloud account and the
+        daily posture checks. Whoever reads the label must be told which one it was."""
+        if not self.verified_fixed_at:
+            return ""
+        source = (self.verification or {}).get("source")
+        if source == "cloud":
+            return "a check of the cloud account"
+        if source == "monitoring":
+            return "the posture checks"
+        if (self.verification or {}).get("recorded"):
+            return "the practice scenario's recorded answer"
+        return "a retest"
 
     @property
     def time_to_remediation(self):

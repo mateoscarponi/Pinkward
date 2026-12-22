@@ -17,7 +17,8 @@ a town, a company of any size. It is free, you run it on your own computer or se
 sells it: there is no paid version, no account to open and no data sent to us. If it helps you, use
 it. If you can make it better, [come and help](CONTRIBUTING.md).
 
-**[Quick start](#quick-start)** · [Project site](#project-site) · [Tutorial, English and Spanish](tutorial/) ·
+**[Quick start](#quick-start)** · [Project site](https://pinkward-cs.vercel.app/) ·
+[Tutorial, English and Spanish](https://pinkward-cs.vercel.app/tutorial/) ·
 [Every feature](docs/features.md) · [What it will never do](ETHICS.md) · [Security policy](SECURITY.md) ·
 [Accessibility](ACCESSIBILITY.md)
 
@@ -203,7 +204,8 @@ python serve.py                    # http://127.0.0.1:8770/, with the tutorial u
 Once it is built, `runlocal` serves it too, and *About the project* in the application opens it.
 Links to the code use `REPOSITORY_URL` or, without it, the `origin` of your copy, so a fork links to
 the fork. The `Project site` workflow publishes it to GitHub Pages, with the tutorial, once the
-repository variable `PAGES_ENABLED` is `true`. On Vercel, importing the repository is enough (`vercel.json` and `site/publish.sh`).
+repository variable `PAGES_ENABLED` is `true`. On Vercel, importing the repository is enough
+(`vercel.json` and `site/publish.sh`).
 
 ## Documentation
 

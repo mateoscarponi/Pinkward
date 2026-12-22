@@ -37,4 +37,5 @@ Thumbs.db
 # The project site (Astro)
 node_modules/
 site/dist/
+_site/
 site/.astro/

@@ -203,7 +203,7 @@ python serve.py                    # http://127.0.0.1:8770/, with the tutorial u
 Once it is built, `runlocal` serves it too, and *About the project* in the application opens it.
 Links to the code use `REPOSITORY_URL` or, without it, the `origin` of your copy, so a fork links to
 the fork. The `Project site` workflow publishes it to GitHub Pages, with the tutorial, once the
-repository variable `PAGES_ENABLED` is `true`.
+repository variable `PAGES_ENABLED` is `true`. On Vercel, importing the repository is enough (`vercel.json` and `site/publish.sh`).
 
 ## Documentation
 
